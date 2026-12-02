@@ -1,4 +1,4 @@
-httpstyThailand2 not game:IsLoaded() then
+if not game:IsLoaded() then
 	game.Loaded:Wait()
 end
 
