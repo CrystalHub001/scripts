@@ -17,7 +17,7 @@ elseif untitled then
 elseif rdsc then
     loadstring(game:HttpGet("https://raw.githubusercontent.com/CrystalHub001/scripts/main/ragdollfootball.luau"))()
 elseif CityThailand2 then
-    loadstring(game:HttpGet("https://raw.githubusercontent.com/CrystalHub001/scripts/main/Universal.luau"))()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/CrystalHub001/scripts/main/CityThailand2.luau"))()
 else
 	StarterGui:SetCore("SendNotification", {
 		Title = "Crystal Hub",
