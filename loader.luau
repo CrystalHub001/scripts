@@ -9,6 +9,7 @@ local ars = placeid == 286090429
 local untitled = placeid == 13621938427
 local rdsc = placeid == 106931373443671
 local ctl2 = placeid == 4503309821
+local c8b = placeid == 107430170196919
 
 if ars then
 	loadstring(game:HttpGet("https://raw.githubusercontent.com/CrystalHub001/scripts/main/arsenal.luau"))()
@@ -18,6 +19,8 @@ elseif rdsc then
     loadstring(game:HttpGet("https://raw.githubusercontent.com/CrystalHub001/scripts/main/ragdollfootball.luau"))()
 elseif ctl2 then
     loadstring(game:HttpGet("https://raw.githubusercontent.com/CrystalHub001/scripts/main/ctl2.luau"))()
+elseif c8b then
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/CrystalHub001/scripts/main/CRAZY8Ball.luau"))()
 else
 	StarterGui:SetCore("SendNotification", {
 		Title = "Crystal Hub",
