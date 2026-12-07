@@ -9,7 +9,7 @@ local RunService = game:GetService("RunService")
 
 local CrystalUI = {}
 CrystalUI.__index = CrystalUI
-CrystalUI.Version = "5.0"
+CrystalUI.Version = "1.0"
 
 local FontPresets = {
     Tech = {Bold = Enum.Font.Oswald, Medium = Enum.Font.TitilliumWeb, Regular = Enum.Font.TitilliumWeb, Mono = Enum.Font.RobotoMono},
