@@ -45,8 +45,8 @@ local Window = CrystalUI:CreateWindow({
 local FarmSettings = Window:Tab({ Title = "Farm Settings", Icon = "settings" })
 FarmSettings:Section({ Title = "Weapon" })
 
-local Main = Window:Tab({ Title = "Main", Icon = "home" })
-Main:Section({ Title = "Combat / Farm" })
+local Main = Window:Tab({ Title = "Main", Icon = "house" })
+Main:Section({ Title = "Farming" })
 
 local StatsTab = Window:Tab({ Title = "Stats", Icon = "bar-chart-2" })
 StatsTab:Section({ Title = "Auto Stats" })
