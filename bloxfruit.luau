@@ -1,3 +1,9 @@
+local Event = game:GetService("ReplicatedStorage").Remotes.CommF_
+Event:InvokeServer(
+    "SetTeam2",
+    "Pirates"
+)
+
 local env = getgenv()
 
 if type(env.CrystalHubCleanup) == "function" then
