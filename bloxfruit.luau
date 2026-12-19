@@ -82,11 +82,11 @@ local QuestRetryDelay = 3
 local FarmEnabled = false
 local FarmRun = 0
 local BringMobEnabled = true
-local BringRange = 150
-local GatherRange = 150
+local BringRange = 130
+local GatherRange = 130
 local GatherNearDist = 300
 local GatherNearSpeed = 450
-local GatherMax = 25
+local GatherMax = 5
 local GatherHitTime = 0.1
 local GatherTimeout = 6
 local AttackRange = 100
@@ -121,7 +121,7 @@ local Attacking = false
 
 local MultiAttack = {
     Enabled = true,
-    MaxTargets = 10,
+    MaxTargets = 5,
     MaxBatches = 3,
     Interval = 0.05,
 }
