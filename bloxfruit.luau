@@ -103,14 +103,15 @@ local FarmEnabled = false
 local FarmRun = 0
 local BringMobEnabled = true
 local GatherRange = 130
-local GatherEnabled = true -- true = บินไปตีมอนทีละตัวก่อนดึง, false = ดึงมาเฉยๆ ไม่ต้องบินไป
+local GatherEnabled = false -- true = บินไปตีมอนทีละตัวก่อนดึง, false = ดึงมาเฉยๆ ไม่ต้องบินไป
 local GatherNearDist = 500
-local NearSpeedMax = 400
+local NearSpeedMax = 450
 local GatherNearSpeed = NearSpeedMax
 local GatherMax = 5
 local GatherHitTime = 0.1
 local GatherTimeout = 6
-local AttackRange = 60
+local AttackRange = 100
+local BringRange = 120 -- ดึงเฉพาะมอนที่อยู่ห่างจากมอนตัวแรกไม่เกินระยะนี้
 local SelectedToolTip = "Melee"
 local SelectedStats = { "Melee" }
 local AutoStatsEnabled = false
@@ -945,7 +946,7 @@ local function bringAll(mobName)
         if v.Name == mobName then
             local hum = v:FindFirstChildOfClass("Humanoid")
             local hrp = v:FindFirstChild("HumanoidRootPart")
-            if hum and hum.Health > 0 and hrp then
+            if hum and hum.Health > 0 and hrp and (hrp.Position - PosMon.Position).Magnitude <= BringRange then
                 hrp.CanCollide = true
                 hrp.CFrame = PosMon
             end
@@ -1355,7 +1356,14 @@ local function farmLoop(myRun)
                 ActiveQuestKey = ActiveQuestKey or questKey
             end
 
-            if FarmEnabled and myRun == FarmRun then
+            -- ยังไม่มีเควส: ไม่บินไปตีมอน วนกลับไปรับเควสก่อน
+            if FarmEnabled and myRun == FarmRun and not active then
+                AttackMobName = nil
+                AttackTarget = nil
+                resetGather()
+            end
+
+            if FarmEnabled and myRun == FarmRun and active then
                 local now = os.clock()
                 local mob = AttackTarget
                 if not (mob and mob.Parent and isAlive(mob)) then
@@ -1365,9 +1373,6 @@ local function farmLoop(myRun)
                 if not mob or (mob.Name ~= quest.MobName and now >= nextScan) then
                     nextScan = now + 0.5
                     local found = findNearestMob(quest.MobName)
-                    if not found and not active then
-                        found = findNearestMob(nil)
-                    end
                     mob = found
                 end
 
