@@ -105,13 +105,13 @@ local BringMobEnabled = true
 local GatherRange = 130
 local GatherEnabled = false -- true = บินไปตีมอนทีละตัวก่อนดึง, false = ดึงมาเฉยๆ ไม่ต้องบินไป
 local GatherNearDist = 500
-local NearSpeedMax = 450
+local NearSpeedMax = 400
 local GatherNearSpeed = NearSpeedMax
 local GatherMax = 5
 local GatherHitTime = 0.1
 local GatherTimeout = 6
 local AttackRange = 100
-local BringRange = 120 -- ดึงเฉพาะมอนที่อยู่ห่างจากมอนตัวแรกไม่เกินระยะนี้
+local BringRange = 100 -- ดึงเฉพาะมอนที่อยู่ห่างจากมอนตัวแรกไม่เกินระยะนี้
 local SelectedToolTip = "Melee"
 local SelectedStats = { "Melee" }
 local AutoStatsEnabled = false
@@ -145,9 +145,9 @@ local Attacking = false
 local MultiAttack = {
     Enabled = true,
     MaxTargets = 10,
-    MaxBatches = 1,
+    MaxBatches = 3,
     Interval = 0.12,
-    Burst = 1,
+    Burst = 5,
 }
 
 local StatMap = {
