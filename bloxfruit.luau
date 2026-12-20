@@ -113,9 +113,9 @@ v16 = (function()
 		["Hop Server"] = "Server Hop", Settings = "Settings",
 	}
 	local TAB_ORDER = {
-		"Dashboard", "Auto Farm", "Fruits", "Bosses", "Sea Events", "Events", "Raids",
+		"Status", "Farm Settings", "Farm", "Bosses", "Fruits", "Sea Events", "Events", "Raids",
 		"Race", "Haki", "Fighting Styles", "Weapons & Items", "Stats", "Fishing",
-		"Player", "Teleport", "Server Hop", "Config", "Settings",
+		"Player", "Teleport", "Server Hop", "Settings",
 	}
 	local SUB_NAMES = {
 		Main = "General", Mastery = "Mastery", Fruit = "Fruit", Hunt = "Hunt", Skills = "Skills",
