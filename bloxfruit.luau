@@ -90,14 +90,14 @@ v16 = (function()
 	-- ============================================================
 	local CONFIG = {
 		Title = "Crystal Hub",
-		Author = "Blox Fruits",
+		Author = "Premium",
 		Icon = "rbxassetid://129839496275500",
 		Theme = "Purple",
 		Font = "Fredoka",
 		Size = UDim2.fromOffset(640, 400),
 		ToggleKey = Enum.KeyCode.RightShift,
 		InfoKey = Enum.KeyCode.RightControl,
-		ConfigDir = "NightZ",
+		ConfigDir = "bloxfruit Crystal",
 		BuildIdle = 3, -- seconds without new elements before the UI is built
 	}
 
@@ -105,11 +105,12 @@ v16 = (function()
 	--  UI NAMING / ORDER  (edit freely: ["old name"] = "new name")
 	-- ============================================================
 	local TAB_NAMES = {
-		Status = "Dashboard", Farm = "Auto Farm", Fruit = "Fruits", Boss = "Bosses",
+		Status = "Status", Config = "Farm Settings", Farm = "Farm", Stats = "Stats",
+		Boss = "Bosses", Fruit = "Fruit",
 		Sea = "Sea Events", Event = "Events", Events = "Events", Raid = "Raids",
 		Race = "Race", Haki = "Haki", Melee = "Fighting Styles", Items = "Weapons & Items",
-		Stats = "Stats", Fishing = "Fishing", Player = "Player", Travel = "Teleport",
-		["Hop Server"] = "Server Hop", Config = "Config", Settings = "Settings",
+	    Fishing = "Fishing", Player = "Player", Travel = "Teleport",
+		["Hop Server"] = "Server Hop", Settings = "Settings",
 	}
 	local TAB_ORDER = {
 		"Dashboard", "Auto Farm", "Fruits", "Bosses", "Sea Events", "Events", "Raids",
