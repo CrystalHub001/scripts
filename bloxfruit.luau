@@ -102,16 +102,15 @@ local QuestRetryDelay = 3
 local FarmEnabled = false
 local FarmRun = 0
 local BringMobEnabled = true
-local BringRange = 300
 local GatherRange = 130
 local GatherEnabled = false -- true = บินไปตีมอนทีละตัวก่อนดึง, false = ดึงมาเฉยๆ ไม่ต้องบินไป
 local GatherNearDist = 500
-local NearSpeedMax = 450
+local NearSpeedMax = 400
 local GatherNearSpeed = NearSpeedMax
 local GatherMax = 5
 local GatherHitTime = 0.1
 local GatherTimeout = 6
-local AttackRange = 100
+local AttackRange = 300
 local SelectedToolTip = "Melee"
 local SelectedStats = { "Melee" }
 local AutoStatsEnabled = false
@@ -144,10 +143,10 @@ local Attacking = false
 
 local MultiAttack = {
     Enabled = true,
-    MaxTargets = 5,
-    MaxBatches = 6,
-    Interval = 0.03,
-    Burst = 3,
+    MaxTargets = 10,
+    MaxBatches = 1,
+    Interval = 0.12,
+    Burst = 1,
 }
 
 local StatMap = {
@@ -916,18 +915,8 @@ local LockMob = nil
 local LockCF = nil
 -- ระบบมอนตีไม่เข้า: วาปกลับที่เดิม -> บินไปตีเอง -> ค่อยดึงใหม่
 local MobHome = setmetatable({}, { __mode = "k" })
-local NoBring = setmetatable({}, { __mode = "k" })
-local PullWatch = setmetatable({}, { __mode = "k" })
-local RetryCount = setmetatable({}, { __mode = "k" })
-local RetryQueue = {}
-local RetryMob = nil
-local RetryHp = 0
-local RetryStart = 0
-local PullFailTime = 1.5
 local TargetFailTime = 2
 local TargetWatch = { mob = nil, hp = 0, t = 0 }
-local RetryTimeout = 6
-local MaxRetry = 3
 local AllowAttackEveryTime = false -- true = ดึงมอนมารวมก่อน แล้วค่อยตี
 local PullTarget = nil
 local PullSince = 0
@@ -944,68 +933,20 @@ local function isIgnored(mob)
     return untilTime ~= nil and os.clock() < untilTime
 end
 
+-- BringMob แบบในรูป: ดึงมอนทุกตัวที่ชื่อเดียวกันมาที่ PosMon (CanCollide = true)
+-- PosMon = ตำแหน่งมอนตัวแรกที่ล็อกไว้ (lockTarget)
 local function bringAll(mobName)
     local enemies = workspace:FindFirstChild("Enemies")
     if not enemies or not BringPoint then return end
-    if RetryMob then return end -- กำลังบินไปตีมอนที่ตีไม่เข้า หยุดดึงชั่วคราว
 
-    -- ล็อกมอนตัวแรก: จำตำแหน่งตัวที่เลือกเป็นเป้าไว้ครั้งเดียว แล้วตรึงมันไว้ที่จุดนั้นจนกว่าจะตาย
-    local tHrp = AttackTarget and AttackTarget.Parent and AttackTarget:FindFirstChild("HumanoidRootPart")
-    if tHrp and isAlive(AttackTarget) then
-        if LockMob ~= AttackTarget or not LockCF then
-            LockMob = AttackTarget
-            LockCF = tHrp.CFrame
-        end
-        tHrp.AssemblyLinearVelocity = Vector3.zero
-        tHrp.AssemblyAngularVelocity = Vector3.zero
-        tHrp.CFrame = LockCF
-    elseif LockMob and not (LockMob.Parent and isAlive(LockMob)) then
-        LockMob = nil
-        LockCF = nil
-    end
     local PosMon = GatherFixed or LockCF or BringPoint
-    local origin = GatherAnchor or PosMon.Position
 
     for _, v in ipairs(enemies:GetChildren()) do
-        if v.Name == mobName and (v ~= AttackTarget or GatherFixed) and not isIgnored(v) and not NoBring[v] then
+        if v.Name == mobName then
             local hum = v:FindFirstChildOfClass("Humanoid")
             local hrp = v:FindFirstChild("HumanoidRootPart")
-            local wasHit = (not GatherEnabled) or HitMobs[v] or (hum and hum.Health < hum.MaxHealth)
-            if hum and wasHit and hum.Health > 0 and hrp and (hrp.Position - origin).Magnitude <= BringRange then
-                if not MobHome[v] then MobHome[v] = hrp.CFrame end
-
-                -- ตรวจว่ามอนที่ดึงมาโดนตีจริงไหม ถ้าเลือดไม่ลดเกินเวลาที่กำหนด = ตีไม่เข้า
-                local now = os.clock()
-                local w = PullWatch[v]
-                if not w then
-                    PullWatch[v] = { hp = hum.Health, t = now }
-                elseif hum.Health < w.hp or not Attacking then
-                    w.hp = hum.Health
-                    w.t = now
-                elseif now - w.t > PullFailTime then
-                    PullWatch[v] = nil
-                    NoBring[v] = true
-                    RetryCount[v] = (RetryCount[v] or 0) + 1
-                    if MobHome[v] then
-                        hrp.AssemblyLinearVelocity = Vector3.zero
-                        hrp.CFrame = MobHome[v] -- วาปกลับตำแหน่งเดิม
-                    end
-                    if RetryCount[v] > MaxRetry then
-                        IgnoredMobs[v] = os.clock() + IgnoreDuration -- ลองหลายรอบแล้วไม่ได้ ข้ามตัวนี้ไปก่อน
-                    else
-                        RetryQueue[#RetryQueue + 1] = v
-                    end
-                    continue
-                end
-
-                for _, part in ipairs(v:GetDescendants()) do
-                    if part:IsA("BasePart") then
-                        part.CanCollide = false
-                    end
-                end
-                -- ดึงมาซ้อนจุดเดียวกับมอนตัวแรก และตัดแรงเคลื่อนที่ ไม่ให้เดินหนี/ถูกฟิสิกส์ดีดออกนอกระยะตี
-                hrp.AssemblyLinearVelocity = Vector3.zero
-                hrp.AssemblyAngularVelocity = Vector3.zero
+            if hum and hum.Health > 0 and hrp then
+                hrp.CanCollide = true
                 hrp.CFrame = PosMon
             end
         end
@@ -1019,7 +960,7 @@ end
 
 -- ถ้าเปิด Allow Attack Every time: ต้องดึงมอนรอบแรกของเป้าหมายนี้เสร็จ + รอให้มอนเข้าที่ก่อนถึงจะตี
 local function pullReady()
-    if not AllowAttackEveryTime or not BringMobEnabled or RetryMob or not AttackTarget then
+    if not AllowAttackEveryTime or not BringMobEnabled or not AttackTarget then
         return true
     end
     return PullTarget == AttackTarget and os.clock() - PullSince >= PullSettle
@@ -1031,11 +972,6 @@ local function resetGather()
     GatherLastPos = nil
     LockMob = nil
     LockCF = nil
-    table.clear(NoBring)
-    table.clear(PullWatch)
-    table.clear(RetryCount)
-    RetryQueue = {}
-    RetryMob = nil
     PullTarget = nil
     TargetWatch = { mob = nil, hp = 0, t = 0 }
     table.clear(HitMobs)
@@ -1214,6 +1150,9 @@ env.CrystalBringLoop = bringLoopId
 task.spawn(function()
     local lastClaim = 0
     while env.CrystalBringLoop == bringLoopId do
+        if FarmEnabled and AttackTarget then
+            pcall(lockTarget)
+        end
         if FarmEnabled and BringMobEnabled and (not Gathering or #GatherQueue <= 1) and AttackMobName and BringPoint then
             local now = os.clock()
             if now - lastClaim > 0.5 then
@@ -1468,39 +1407,6 @@ local function farmLoop(myRun)
                     end
                 end
 
-                -- มอนที่ตีไม่เข้า: บินไปหาแล้วตีเอง พอโดนตีหรือหมดเวลาค่อยปล่อยให้ดึงใหม่
-                if not RetryMob then
-                    while #RetryQueue > 0 do
-                        local m = table.remove(RetryQueue, 1)
-                        local mh = m and m.Parent and m:FindFirstChildOfClass("Humanoid")
-                        if mh and mh.Health > 0 then
-                            RetryMob = m
-                            RetryHp = mh.Health
-                            RetryStart = now
-                            break
-                        end
-                    end
-                end
-                if RetryMob then
-                    local rh = RetryMob.Parent and RetryMob:FindFirstChildOfClass("Humanoid")
-                    if not rh or rh.Health <= 0 then
-                        RetryMob = nil
-                    elseif rh.Health < RetryHp then
-                        -- ตีเข้าแล้ว ปล่อยให้กลับไปอยู่ในระบบดึงตามปกติ
-                        NoBring[RetryMob] = nil
-                        PullWatch[RetryMob] = nil
-                        RetryMob = nil
-                    elseif now - RetryStart > RetryTimeout then
-                        -- บินไปหาแล้วยังตีไม่เข้า: วาปกลับทันที แล้วข้ามตัวนี้
-                        local rr = RetryMob:FindFirstChild("HumanoidRootPart")
-                        if rr and MobHome[RetryMob] then rr.CFrame = MobHome[RetryMob] end
-                        IgnoredMobs[RetryMob] = now + IgnoreDuration
-                        RetryMob = nil
-                    else
-                        mob = RetryMob
-                    end
-                end
-
                 local mobRoot = mob and getHitPart(mob)
                 if mob and mobRoot then
                     root = getCharacterRoot()
@@ -1544,8 +1450,6 @@ local function farmLoop(myRun)
                                 mobRoot.AssemblyLinearVelocity = Vector3.zero
                                 mobRoot.CFrame = MobHome[mob]
                                 IgnoredMobs[mob] = now + IgnoreDuration
-                                NoBring[mob] = true
-                                if mob == RetryMob then RetryMob = nil end
                                 AttackTarget = nil
                                 LockMob = nil
                                 LockCF = nil
