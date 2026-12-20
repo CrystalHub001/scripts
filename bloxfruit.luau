@@ -1838,7 +1838,7 @@ end)()
 								end)
 							end
 
-							for _, v18 in { "ao", "bv", "at" } do
+							for _, v18 in { "ao", "bv", "bp", "at" } do
 								local v19 = arg[v18]
 
 								if v19 then
@@ -1983,6 +1983,13 @@ end)()
 							arg.bv.P = 100000
 							arg.bv.Velocity = Vector3.zero
 							arg.bv.Parent = r
+							arg.bp = Instance.new("BodyPosition")
+							arg.bp.Name = "BFCT_BodyPosition"
+							arg.bp.MaxForce = Vector3.zero
+							arg.bp.P = 100000
+							arg.bp.D = 5000
+							arg.bp.Position = r.Position
+							arg.bp.Parent = r
 							arg.ao = Instance.new("AlignOrientation")
 							local ao = arg.ao
 							local at3 = arg.at
@@ -2014,7 +2021,7 @@ end)()
 							end
 						end
 
-						local function fn49(Y,s)if not(Y.on)then return;end;if  genv .__BFCustomTween~=Y.hd then  fn46 (Y,"Replaced");return;end;if  fn42 (s)then if s<=0 then return;end;else return;end;s=math.min(s,0.1);local D= Players .LocalPlayer;local T=D and D.Character;local a,O=T and(T:FindFirstChildOfClass("Humanoid")),T and(T:FindFirstChild("HumanoidRootPart"));if a then if a.SeatPart then if os.clock()-( tbl .SailBeat or 0)>0.5 then if os.clock()-(Y.us or 0)>0.5 then Y.us=os.clock();D=a.SeatPart:FindFirstChild("SeatWeld");a.Sit=false;if D then D:Destroy();end;a:ChangeState(Enum.HumanoidStateType.Jumping);if O then O.CFrame=O.CFrame+Vector3.new(0,8,0);end;end;end;end;end;D=T and T:IsDescendantOf(workspace)and a and a.Health>0 and O and O:IsA("BasePart")and not O.Anchored and not a.SeatPart;if(if D then Y.c~=T else not D)or Y.h~=a or Y.r~=O then local I,k= fn45 (Y);if not(I)then  fn46 (Y,"Error",k);return;end;if not D then Y.st="WaitingForCharacter";Y.er="Move Paused: Character Unavailable";return;end; fn48 (Y,T,a,O);Y.lc=nil;end;D=Y.at;if(if D then Y.at.Parent~=O else not D)or not Y.bv then  fn46 (Y,"Error","Move Failed: Controller Removed");return;elseif Y.bv.Parent~=O then  fn46 (Y,"Error","Move Failed: Controller Removed");return;elseif Y.ao then if Y.ao.Parent~=O then  fn46 (Y,"Error","Move Failed: Controller Removed");return;end;else  fn46 (Y,"Error","Move Failed: Controller Removed");return;end;for I,g in Y.pc,nil,nil do if I:IsDescendantOf(T)then I.CanCollide=false;else if not(I.CanCollide)then I.CanCollide=g;end;Y.pc[I]=nil;end;end;a.AutoRotate=false;a.PlatformStand=false;for I,I in  tbl18 ,nil,nil do if a:GetStateEnabled(I)then a:SetStateEnabled(I,false);end;end;if a:GetState()~=Enum.HumanoidStateType.Running then a:ChangeState(Enum.HumanoidStateType.Running);end;a:Move(Vector3.new(0.0,0.0,0.0),false);D,a,T= fn44 (Y.t);if D then if not( fn43 (D))then  fn46 (Y,"Error","Move Failed: Invalid Position");return;end;end;if not( fn43 (O.Position))then  fn46 (Y,"Error","Move Failed: Invalid Character Position");return;end;if D then local I,g=Vector3.new,Y.ht~=nil and Y.ht or a and 25;D+=I(0,g or 0,0);if not( fn43 (D))then  fn46 (Y,"Error","Move Failed: Invalid Offset");return;end;Y.q=Y.q and Y.sm>0 and Y.q:Lerp(D,1-math.exp(-s/Y.sm))or D;D=Y.q;Y.er=nil;else D=O.Position;Y.q=nil;Y.st="WaitingForTarget";Y.er=T;end;if Y.lc then if  fn43 (Y.lc)then if(O.Position-Y.lc).Magnitude>25 then if Y.rb then if(O.Position-Y.rb).Magnitude>50 then Y.rb=O.Position;Y.rbn=1;else Y.rbn=Y.rbn+1;if Y.rbn>3 then Y.slow=true;end;end;else Y.rb=O.Position;Y.rbn=1;end;end;end;end;a,T=Y.slow and math.min(Y.sp,180)or Y.sp,D-O.Position;local I,g=a*s,T.Magnitude;if not( fn42 (g))then  fn46 (Y,"Error","Move Failed: Invalid Distance");return;end;local f,V=g<=I and D or O.Position+T*(I/g),T*Vector3.new(1,0,1);if V.Magnitude>1 then Y.f=V.Unit;end;local Q=T;T=CFrame.lookAt(Vector3.new(0.0,0.0,0.0),Y.f,(Vector3.new(0.0,1.0,0.0)))+f;Y.bv.Velocity=(g<=I and Q/s or Q*(a/g));Y.ao.CFrame=T.Rotation;O.AssemblyAngularVelocity=Vector3.new(0.0,0.0,0.0);Y.lc=O.Position+Y.bv.Velocity*s;if Y.q then Y.st=g<=I+0.001 and"Arrived"or"Moving";end;end
+						local function fn49(Y,s)if not(Y.on)then return;end;if  genv .__BFCustomTween~=Y.hd then  fn46 (Y,"Replaced");return;end;if  fn42 (s)then if s<=0 then return;end;else return;end;s=math.min(s,0.1);local D= Players .LocalPlayer;local T=D and D.Character;local a,O=T and(T:FindFirstChildOfClass("Humanoid")),T and(T:FindFirstChild("HumanoidRootPart"));if a then if a.SeatPart then if os.clock()-( tbl .SailBeat or 0)>0.5 then if os.clock()-(Y.us or 0)>0.5 then Y.us=os.clock();D=a.SeatPart:FindFirstChild("SeatWeld");a.Sit=false;if D then D:Destroy();end;a:ChangeState(Enum.HumanoidStateType.Jumping);if O then O.CFrame=O.CFrame+Vector3.new(0,8,0);end;end;end;end;end;D=T and T:IsDescendantOf(workspace)and a and a.Health>0 and O and O:IsA("BasePart")and not O.Anchored and not a.SeatPart;if(if D then Y.c~=T else not D)or Y.h~=a or Y.r~=O then local I,k= fn45 (Y);if not(I)then  fn46 (Y,"Error",k);return;end;if not D then Y.st="WaitingForCharacter";Y.er="Move Paused: Character Unavailable";return;end; fn48 (Y,T,a,O);Y.lc=nil;end;D=Y.at;if(if D then Y.at.Parent~=O else not D)or not Y.bv or not Y.bp then  fn46 (Y,"Error","Move Failed: Controller Removed");return;elseif Y.bv.Parent~=O then  fn46 (Y,"Error","Move Failed: Controller Removed");return;elseif Y.ao then if Y.ao.Parent~=O then  fn46 (Y,"Error","Move Failed: Controller Removed");return;end;else  fn46 (Y,"Error","Move Failed: Controller Removed");return;end;for I,g in Y.pc,nil,nil do if I:IsDescendantOf(T)then I.CanCollide=false;else if not(I.CanCollide)then I.CanCollide=g;end;Y.pc[I]=nil;end;end;a.AutoRotate=false;a.PlatformStand=false;for I,I in  tbl18 ,nil,nil do if a:GetStateEnabled(I)then a:SetStateEnabled(I,false);end;end;if a:GetState()~=Enum.HumanoidStateType.Running then a:ChangeState(Enum.HumanoidStateType.Running);end;a:Move(Vector3.new(0.0,0.0,0.0),false);D,a,T= fn44 (Y.t);if D then if not( fn43 (D))then  fn46 (Y,"Error","Move Failed: Invalid Position");return;end;end;if not( fn43 (O.Position))then  fn46 (Y,"Error","Move Failed: Invalid Character Position");return;end;if D then local I,g=Vector3.new,Y.ht~=nil and Y.ht or a and 25;D+=I(0,g or 0,0);if not( fn43 (D))then  fn46 (Y,"Error","Move Failed: Invalid Offset");return;end;Y.q=Y.q and Y.sm>0 and Y.q:Lerp(D,1-math.exp(-s/Y.sm))or D;D=Y.q;Y.er=nil;else D=O.Position;Y.q=nil;Y.st="WaitingForTarget";Y.er=T;end;if Y.lc then if  fn43 (Y.lc)then if(O.Position-Y.lc).Magnitude>25 then if Y.rb then if(O.Position-Y.rb).Magnitude>50 then Y.rb=O.Position;Y.rbn=1;else Y.rbn=Y.rbn+1;if Y.rbn>3 then Y.slow=true;end;end;else Y.rb=O.Position;Y.rbn=1;end;end;end;end;a,T=Y.slow and math.min(Y.sp,180)or Y.sp,D-O.Position;local I,g=a*s,T.Magnitude;if not( fn42 (g))then  fn46 (Y,"Error","Move Failed: Invalid Distance");return;end;local f,V=g<=I and D or O.Position+T*(I/g),T*Vector3.new(1,0,1);if V.Magnitude>1 then Y.f=V.Unit;end;local Q=T;T=CFrame.lookAt(Vector3.new(0.0,0.0,0.0),Y.f,(Vector3.new(0.0,1.0,0.0)))+f;if g<=I then Y.bv.MaxForce=Vector3.new(0,0,0);Y.bv.Velocity=Vector3.new(0,0,0);Y.bp.MaxForce=Vector3.new(1/0,1/0,1/0);Y.bp.Position=D;else Y.bp.MaxForce=Vector3.new(0,0,0);Y.bv.MaxForce=Vector3.new(1/0,1/0,1/0);Y.bv.Velocity=Q*(a/g);end;Y.ao.CFrame=T.Rotation;O.AssemblyAngularVelocity=Vector3.new(0.0,0.0,0.0);Y.lc=(g<=I and D or O.Position+Q*(a/g)*s);if Y.q then Y.st=g<=I+0.001 and"Arrived"or"Moving";end;end
 
 						return function(t, arg)
 							if t == nil then
@@ -3482,6 +3489,9 @@ end)()
 							end
 						end,
 						Weakest = function(arg)
+							if tbl16.Focus and fn5(tbl16.Focus) and table.find(tbl16.Mobs, tbl16.Focus) then
+								return tbl16.Focus
+							end
 							local huge = math.huge
 							local v = arg
 
@@ -9814,6 +9824,15 @@ end)()
 						end
 
 						fn16 = function(arg, arg2, arg3, arg4)
+							if typeof(arg2) ~= "Instance" or not arg2:IsDescendantOf(workspace) then
+								return 0.1
+							end
+							do
+								local targetHumanoid = arg2:FindFirstChildOfClass("Humanoid")
+								if targetHumanoid and targetHumanoid.Health <= 0 then
+									return 0.1
+								end
+							end
 							local character = game:GetService("Players").LocalPlayer.Character
 							local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 							local v, n3, v23, tbl25, tbl26, v24, v25, n4, n5, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, attackDelay
@@ -19225,6 +19244,11 @@ end)()
 										state = 3
 									elseif state == 3 then
 										v32 = v31(v28, position)[1]
+										if tbl.StickyMob and tbl.StickyMob.Parent and tbl.StickyMob.Name == v28 and fn5(tbl.StickyMob) and tbl.StickyMob:FindFirstChild("HumanoidRootPart") and (tbl.StickyMob.HumanoidRootPart.Position - position).Magnitude < 200 then
+											v32 = tbl.StickyMob
+										else
+											tbl.StickyMob = v32
+										end
 										local v38 = tbl29[v28]
 
 										if v38 then
@@ -51002,17 +51026,6 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				})
 
 				nightZHub.Add(v24, "Slider", {
-					Name = "Attack Delay",
-					Vietnamese = "Độ Trễ Đánh",
-					Flag = "ZFAttackDelay",
-					Min = 0.01,
-					Max = 1,
-					Step = 0.01,
-					Default = 0.1,
-					Callback = nightZHub.Set(tbl8, "AttackDelay"),
-				})
-
-				nightZHub.Add(v24, "Slider", {
 					Name = "Farm Position Y",
 					Vietnamese = "Độ Cao Farm",
 					Desc = "Height above mobs",
@@ -72186,11 +72199,6 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 			for _, v19 in {
 				{ "Toggle", "Bring Mobs", "Gom Quái", "Enabled" },
-				{ "Slider", "Bring Radius", "Phạm Vi Gom", "Radius", 100, 500, 25 },
-				{ "Slider", "Bring Count", "Số Quái Gom", "Count", 1, 15, 1 },
-				{ "Toggle", "Bring Any Mob", "Gom Mọi Quái", "AnyMob" },
-				{ "Toggle", "Skip If Players Near", "Bỏ Qua Khi Có Người", "SkipPlayers" },
-				{ "Toggle", "Anti Mob Steal", "Chống Cướp Quái", "AntiSteal" },
 			} do
 				tbl13.Add(ui.Section, v19[1], {
 					Name = v19[2],
