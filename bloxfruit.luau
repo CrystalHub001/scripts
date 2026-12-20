@@ -101,6 +101,53 @@ v16 = (function()
 		BuildIdle = 3, -- seconds without new elements before the UI is built
 	}
 
+	-- ============================================================
+	--  UI NAMING / ORDER  (edit freely: ["old name"] = "new name")
+	-- ============================================================
+	local TAB_NAMES = {
+		Status = "Dashboard", Farm = "Auto Farm", Fruit = "Fruits", Boss = "Bosses",
+		Sea = "Sea Events", Event = "Events", Events = "Events", Raid = "Raids",
+		Race = "Race", Haki = "Haki", Melee = "Fighting Styles", Items = "Weapons & Items",
+		Stats = "Stats", Fishing = "Fishing", Player = "Player", Travel = "Teleport",
+		["Hop Server"] = "Server Hop", Config = "Config", Settings = "Settings",
+	}
+	local TAB_ORDER = {
+		"Dashboard", "Auto Farm", "Fruits", "Bosses", "Sea Events", "Events", "Raids",
+		"Race", "Haki", "Fighting Styles", "Weapons & Items", "Stats", "Fishing",
+		"Player", "Teleport", "Server Hop", "Config", "Settings",
+	}
+	local SUB_NAMES = {
+		Main = "General", Mastery = "Mastery", Fruit = "Fruit", Hunt = "Hunt", Skills = "Skills",
+		Swords = "Swords", Guns = "Guns", Accessories = "Accessories", Material = "Materials",
+		Craft = "Crafting", Styles = "Styles", Event = "Event",
+	}
+	local SECTION_NAMES = {
+		["Auto Farm"] = "Farming", Level = "Level Farm", Finder = "Fruit Finder", Stock = "Fruit Stock",
+		["Shop Stock"] = "Shop Stock", Points = "Stat Points", Reset = "Reset Stats", Setup = "Setup",
+		["One Click"] = "One-Click Godhuman", ["Base Styles"] = "Basic Styles", ["V2 Styles"] = "Awakened Styles",
+		["New Styles"] = "Latest Styles", Abilities = "Abilities", Instinct = "Observation Haki",
+		Colours = "Aura Colors", Evolve = "Evolve Race", Obtain = "Get Race", ["Upgraded Race"] = "Race Upgrades",
+		Server = "Server", Teleport = "Teleport", Unlock = "Unlock Seas", ["Boss Drops"] = "Boss Drops",
+		["Hop Islands / Events"] = "Hop for Islands / Events", ["Quests & Crafts"] = "Quests & Crafts",
+		ESP = "ESP / Visuals", Combat = "Combat", Utility = "Utility", Menus = "Quick Menus",
+	}
+	local LABEL_NAMES = {
+		["Select Mode"] = "Farm Mode", ["Select Fruit"] = "Target Fruit", ["Select Weapon"] = "Weapon",
+		["Select Mastery"] = "Mastery Type", ["Select Boat"] = "Boat", ["Select Zone"] = "Sea Zone",
+		["Select Sea Events"] = "Sea Event Targets", ["Auto Farm"] = "Auto Farm",
+		["Auto Find Fruit"] = "Find Fruit", ["Auto Buy Fruit"] = "Buy Fruit", ["Auto Store Fruit"] = "Store Fruit",
+		["Auto Sea Event"] = "Sea Event Hunter", ["Auto Halloween"] = "Halloween Farm",
+		["Auto Gravestone"] = "Gravestone Farm", ["Auto Craft Scrolls"] = "Craft Scrolls",
+		["Auto Draco Gear"] = "Draco Gear", ["Auto Draco Race"] = "Draco Race", ["Auto Draco Trial"] = "Draco Trial",
+		["Auto Upgrade Dragon Talon"] = "Upgrade Dragon Talon", ["Auto Wardens Sword"] = "Warden's Sword",
+		["Auto Snipe Mirage Dealer"] = "Snipe Mirage Dealer", ["Farm Mastery"] = "Mastery Farm",
+		["Extra Fruit Damage"] = "Fruit Damage Boost", ["Sword Mastery On V4"] = "Sword Mastery (V4)",
+	}
+	local function rn(map, v)
+		if type(v) ~= "string" then return v end
+		return map[v] or v
+	end
+
 	local CrystalUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/CrystalHub001/scripts/main/CrystalUI.luau"))()
 	pcall(function() CrystalUI:SetFont(CONFIG.Font) end)
 
@@ -394,7 +441,7 @@ v16 = (function()
 			if kind == "Toggle" then
 				ok, obj = pcall(function()
 					return rt:Toggle({
-						Title = cfg.Name or "Toggle",
+						Title = rn(LABEL_NAMES, cfg.Name) or "Toggle",
 						Desc = cfg.Desc,
 						Default = C.Value == true,
 						Callback = user,
@@ -403,7 +450,7 @@ v16 = (function()
 			elseif kind == "Button" then
 				ok, obj = pcall(function()
 					return rt:Button({
-						Title = cfg.Name or "Button",
+						Title = rn(LABEL_NAMES, cfg.Name) or "Button",
 						Desc = cfg.Desc,
 						Icon = "chevron-right",
 						Callback = function() if cfg.Callback then cfg.Callback() end end,
@@ -413,7 +460,7 @@ v16 = (function()
 				local step = cfg.Step or ((cfg.Decimals and cfg.Decimals > 0) and 0.1 or 1)
 				ok, obj = pcall(function()
 					return rt:Slider({
-						Title = cfg.Name or "Slider",
+						Title = rn(LABEL_NAMES, cfg.Name) or "Slider",
 						Desc = cfg.Desc,
 						Value = { Min = cfg.Min or 0, Max = cfg.Max or 100, Default = C.Value, Step = step },
 						Callback = user,
@@ -425,7 +472,7 @@ v16 = (function()
 				if C.Multi then value = toList(values, C.Value) else value = C.Value end
 				ok, obj = pcall(function()
 					return rt:Dropdown({
-						Title = cfg.Name or "Dropdown",
+						Title = rn(LABEL_NAMES, cfg.Name) or "Dropdown",
 						Desc = cfg.Desc,
 						Values = values,
 						Value = value,
@@ -436,7 +483,7 @@ v16 = (function()
 			elseif kind == "Input" then
 				ok, obj = pcall(function()
 					return rt:Input({
-						Title = cfg.Name or "Input",
+						Title = rn(LABEL_NAMES, cfg.Name) or "Input",
 						Desc = cfg.Desc,
 						Placeholder = cfg.Placeholder or "",
 						RealTime = true,
@@ -446,7 +493,7 @@ v16 = (function()
 			elseif kind == "Color" then
 				ok, obj = pcall(function()
 					return rt:Colorpicker({
-						Title = cfg.Name or "Color",
+						Title = rn(LABEL_NAMES, cfg.Name) or "Color",
 						Default = C.Value or Color3.new(1, 1, 1),
 						Callback = user,
 					})
@@ -454,7 +501,7 @@ v16 = (function()
 			elseif kind == "Keybind" then
 				ok, obj = pcall(function()
 					return rt:Keybind({
-						Title = cfg.Name or "Keybind",
+						Title = rn(LABEL_NAMES, cfg.Name) or "Keybind",
 						Default = C.Value,
 						Callback = function() end,
 						OnChanged = user,
@@ -505,6 +552,15 @@ v16 = (function()
 			if built then return end
 			built = true
 			local nBuilt = 0
+			local rank = {}
+			for i, n in ipairs(TAB_ORDER) do rank[n] = i end
+			local orig = {}
+			for i, t in ipairs(Tabs) do orig[t] = i end
+			table.sort(Tabs, function(a, b)
+				local ra, rb = rank[a.Name] or 99, rank[b.Name] or 99
+				if ra ~= rb then return ra < rb end
+				return orig[a] < orig[b]
+			end)
 			for _, tab in ipairs(Tabs) do
 				-- keep sub tabs together, in order of first appearance
 				local subOrder, bySub = {}, {}
@@ -542,7 +598,7 @@ v16 = (function()
 
 		local function makeSection(tab, subName, cfg)
 			cfg = cfg or {}
-			local name = tostring(cfg.Name or "Section")
+			local name = rn(SECTION_NAMES, tostring(cfg.Name or "Section"))
 			local title = name
 			if subName and subName ~= "" and subName ~= name then
 				title = subName .. "  ›  " .. name
@@ -590,7 +646,7 @@ v16 = (function()
 		function Win.AddTab(_, tcfg)
 			touch()
 			tcfg = tcfg or {}
-			local name = tostring(tcfg.Name or "Tab")
+			local name = rn(TAB_NAMES, tostring(tcfg.Name or "Tab"))
 			local tab = TabByName[name]
 			if not tab then
 				tab = { Name = name, Icon = tcfg.Icon, Sections = {} }
@@ -602,6 +658,7 @@ v16 = (function()
 			function T.AddSection(_, cfg) return makeSection(tab, nil, cfg) end
 			function T.AddSubTab(_, subName)
 				local sub = {}
+				subName = rn(SUB_NAMES, tostring(subName))
 				function sub.AddSection(_, cfg) return makeSection(tab, tostring(subName), cfg) end
 				return setmetatable(sub, {
 					__index = function(_, k)
