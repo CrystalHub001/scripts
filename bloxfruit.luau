@@ -74,10 +74,6 @@ end)() then
 				local fn37, fn38, fn39, fn40
 
 				do
-					pcall(function()
-						game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Night Hub", Text = "Loading script...", Duration = 5 })
-					end)
-
 					local v16
 
 					local tbl17 = {
@@ -93,9 +89,9 @@ v16 = (function()
 	--  but draws everything with Crystal UI.
 	-- ============================================================
 	local CONFIG = {
-		Title = "NIGHT HUB",
+		Title = "Crystal Hub",
 		Author = "Blox Fruits",
-		Icon = "moon",
+		Icon = "rbxassetid://129839496275500",
 		Theme = "Purple",
 		Font = "Fredoka",
 		Size = UDim2.fromOffset(640, 400),
@@ -623,17 +619,8 @@ v16 = (function()
 		----------------------------------------------------------
 		-- window level API (some are called with a dot, some with a colon)
 		----------------------------------------------------------
-		function Win.Notify(a, b)
-			local o = selfless(Win, a, b) or {}
-			pcall(function()
-				real:Notify({
-					Title = o.Title or "Night Hub",
-					Content = o.Content or o.Text or "",
-					Duration = o.Duration or 4,
-					Type = o.Type,
-				})
-			end)
-		end
+		-- notifications removed
+		function Win.Notify() end
 
 		function Win.SetLanguage(a, b)
 			Win.Language = selfless(Win, a, b)
@@ -1844,7 +1831,14 @@ end)()
 
 							table.clear(arg.cs)
 
-							for _, v18 in { "ao", "lv", "at" } do
+							local rootPart = arg.r
+							if rootPart then
+								fn46(function()
+									rootPart.AssemblyLinearVelocity = Vector3.zero
+								end)
+							end
+
+							for _, v18 in { "ao", "bv", "at" } do
 								local v19 = arg[v18]
 
 								if v19 then
@@ -1983,20 +1977,12 @@ end)()
 							local at = arg.at
 							arg.at.Name = "BFCT_Attachment"
 							at.Parent = r
-							arg.lv = Instance.new("LinearVelocity")
-							local lv = arg.lv
-							local at2 = arg.at
-							arg.lv.Name = "BFCT_LinearVelocity"
-							lv.Attachment0 = at2
-							local lv2 = arg.lv
-							local vector = Enum.VelocityConstraintMode.Vector
-							arg.lv.RelativeTo = Enum.ActuatorRelativeTo.World
-							lv2.VelocityConstraintMode = vector
-							local lv3 = arg.lv
-							local lv4 = arg.lv
-							arg.lv.ForceLimitsEnabled = false
-							lv3.VectorVelocity = Vector3.zero
-							lv4.Parent = r
+							arg.bv = Instance.new("BodyVelocity")
+							arg.bv.Name = "BFCT_BodyVelocity"
+							arg.bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+							arg.bv.P = 100000
+							arg.bv.Velocity = Vector3.zero
+							arg.bv.Parent = r
 							arg.ao = Instance.new("AlignOrientation")
 							local ao = arg.ao
 							local at3 = arg.at
@@ -2028,7 +2014,7 @@ end)()
 							end
 						end
 
-						local function fn49(Y,s)if not(Y.on)then return;end;if  genv .__BFCustomTween~=Y.hd then  fn46 (Y,"Replaced");return;end;if  fn42 (s)then if s<=0 then return;end;else return;end;s=math.min(s,0.1);local D= Players .LocalPlayer;local T=D and D.Character;local a,O=T and(T:FindFirstChildOfClass("Humanoid")),T and(T:FindFirstChild("HumanoidRootPart"));if a then if a.SeatPart then if os.clock()-( tbl .SailBeat or 0)>0.5 then if os.clock()-(Y.us or 0)>0.5 then Y.us=os.clock();D=a.SeatPart:FindFirstChild("SeatWeld");a.Sit=false;if D then D:Destroy();end;a:ChangeState(Enum.HumanoidStateType.Jumping);if O then O.CFrame=O.CFrame+Vector3.new(0,8,0);end;end;end;end;end;D=T and T:IsDescendantOf(workspace)and a and a.Health>0 and O and O:IsA("BasePart")and not O.Anchored and not a.SeatPart;if(if D then Y.c~=T else not D)or Y.h~=a or Y.r~=O then local I,k= fn45 (Y);if not(I)then  fn46 (Y,"Error",k);return;end;if not D then Y.st="WaitingForCharacter";Y.er="Move Paused: Character Unavailable";return;end; fn48 (Y,T,a,O);Y.lc=nil;end;D=Y.at;if(if D then Y.at.Parent~=O else not D)or not Y.lv then  fn46 (Y,"Error","Move Failed: Controller Removed");return;elseif Y.lv.Parent~=O then  fn46 (Y,"Error","Move Failed: Controller Removed");return;elseif Y.ao then if Y.ao.Parent~=O then  fn46 (Y,"Error","Move Failed: Controller Removed");return;end;else  fn46 (Y,"Error","Move Failed: Controller Removed");return;end;for I,g in Y.pc,nil,nil do if I:IsDescendantOf(T)then I.CanCollide=false;else if not(I.CanCollide)then I.CanCollide=g;end;Y.pc[I]=nil;end;end;a.AutoRotate=false;a.PlatformStand=false;for I,I in  tbl18 ,nil,nil do if a:GetStateEnabled(I)then a:SetStateEnabled(I,false);end;end;if a:GetState()~=Enum.HumanoidStateType.Running then a:ChangeState(Enum.HumanoidStateType.Running);end;a:Move(Vector3.new(0.0,0.0,0.0),false);D,a,T= fn44 (Y.t);if D then if not( fn43 (D))then  fn46 (Y,"Error","Move Failed: Invalid Position");return;end;end;if not( fn43 (O.Position))then  fn46 (Y,"Error","Move Failed: Invalid Character Position");return;end;if D then local I,g=Vector3.new,Y.ht~=nil and Y.ht or a and 25;D+=I(0,g or 0,0);if not( fn43 (D))then  fn46 (Y,"Error","Move Failed: Invalid Offset");return;end;Y.q=Y.q and Y.sm>0 and Y.q:Lerp(D,1-math.exp(-s/Y.sm))or D;D=Y.q;Y.er=nil;else D=O.Position;Y.q=nil;Y.st="WaitingForTarget";Y.er=T;end;if Y.lc then if  fn43 (Y.lc)then if(O.Position-Y.lc).Magnitude>25 then if Y.rb then if(O.Position-Y.rb).Magnitude>50 then Y.rb=O.Position;Y.rbn=1;else Y.rbn=Y.rbn+1;if Y.rbn>3 then Y.slow=true;end;end;else Y.rb=O.Position;Y.rbn=1;end;end;end;end;a,T=Y.slow and math.min(Y.sp,180)or Y.sp,D-O.Position;local I,g=a*s,T.Magnitude;if not( fn42 (g))then  fn46 (Y,"Error","Move Failed: Invalid Distance");return;end;local f,V=g<=I and D or O.Position+T*(I/g),T*Vector3.new(1,0,1);if V.Magnitude>1 then Y.f=V.Unit;end;T=CFrame.lookAt(Vector3.new(0.0,0.0,0.0),Y.f,(Vector3.new(0.0,1.0,0.0)))+f;Y.lv.VectorVelocity,Y.ao.CFrame=Vector3.new(0.0,0.0,0.0),T.Rotation;O.AssemblyLinearVelocity,O.AssemblyAngularVelocity=Vector3.new(0.0,0.0,0.0),Vector3.new(0.0,0.0,0.0);O.CFrame=T;Y.lc=f;if Y.q then Y.st=g<=I+0.001 and"Arrived"or"Moving";end;end
+						local function fn49(Y,s)if not(Y.on)then return;end;if  genv .__BFCustomTween~=Y.hd then  fn46 (Y,"Replaced");return;end;if  fn42 (s)then if s<=0 then return;end;else return;end;s=math.min(s,0.1);local D= Players .LocalPlayer;local T=D and D.Character;local a,O=T and(T:FindFirstChildOfClass("Humanoid")),T and(T:FindFirstChild("HumanoidRootPart"));if a then if a.SeatPart then if os.clock()-( tbl .SailBeat or 0)>0.5 then if os.clock()-(Y.us or 0)>0.5 then Y.us=os.clock();D=a.SeatPart:FindFirstChild("SeatWeld");a.Sit=false;if D then D:Destroy();end;a:ChangeState(Enum.HumanoidStateType.Jumping);if O then O.CFrame=O.CFrame+Vector3.new(0,8,0);end;end;end;end;end;D=T and T:IsDescendantOf(workspace)and a and a.Health>0 and O and O:IsA("BasePart")and not O.Anchored and not a.SeatPart;if(if D then Y.c~=T else not D)or Y.h~=a or Y.r~=O then local I,k= fn45 (Y);if not(I)then  fn46 (Y,"Error",k);return;end;if not D then Y.st="WaitingForCharacter";Y.er="Move Paused: Character Unavailable";return;end; fn48 (Y,T,a,O);Y.lc=nil;end;D=Y.at;if(if D then Y.at.Parent~=O else not D)or not Y.bv then  fn46 (Y,"Error","Move Failed: Controller Removed");return;elseif Y.bv.Parent~=O then  fn46 (Y,"Error","Move Failed: Controller Removed");return;elseif Y.ao then if Y.ao.Parent~=O then  fn46 (Y,"Error","Move Failed: Controller Removed");return;end;else  fn46 (Y,"Error","Move Failed: Controller Removed");return;end;for I,g in Y.pc,nil,nil do if I:IsDescendantOf(T)then I.CanCollide=false;else if not(I.CanCollide)then I.CanCollide=g;end;Y.pc[I]=nil;end;end;a.AutoRotate=false;a.PlatformStand=false;for I,I in  tbl18 ,nil,nil do if a:GetStateEnabled(I)then a:SetStateEnabled(I,false);end;end;if a:GetState()~=Enum.HumanoidStateType.Running then a:ChangeState(Enum.HumanoidStateType.Running);end;a:Move(Vector3.new(0.0,0.0,0.0),false);D,a,T= fn44 (Y.t);if D then if not( fn43 (D))then  fn46 (Y,"Error","Move Failed: Invalid Position");return;end;end;if not( fn43 (O.Position))then  fn46 (Y,"Error","Move Failed: Invalid Character Position");return;end;if D then local I,g=Vector3.new,Y.ht~=nil and Y.ht or a and 25;D+=I(0,g or 0,0);if not( fn43 (D))then  fn46 (Y,"Error","Move Failed: Invalid Offset");return;end;Y.q=Y.q and Y.sm>0 and Y.q:Lerp(D,1-math.exp(-s/Y.sm))or D;D=Y.q;Y.er=nil;else D=O.Position;Y.q=nil;Y.st="WaitingForTarget";Y.er=T;end;if Y.lc then if  fn43 (Y.lc)then if(O.Position-Y.lc).Magnitude>25 then if Y.rb then if(O.Position-Y.rb).Magnitude>50 then Y.rb=O.Position;Y.rbn=1;else Y.rbn=Y.rbn+1;if Y.rbn>3 then Y.slow=true;end;end;else Y.rb=O.Position;Y.rbn=1;end;end;end;end;a,T=Y.slow and math.min(Y.sp,180)or Y.sp,D-O.Position;local I,g=a*s,T.Magnitude;if not( fn42 (g))then  fn46 (Y,"Error","Move Failed: Invalid Distance");return;end;local f,V=g<=I and D or O.Position+T*(I/g),T*Vector3.new(1,0,1);if V.Magnitude>1 then Y.f=V.Unit;end;local Q=T;T=CFrame.lookAt(Vector3.new(0.0,0.0,0.0),Y.f,(Vector3.new(0.0,1.0,0.0)))+f;Y.bv.Velocity=(g<=I and Q/s or Q*(a/g));Y.ao.CFrame=T.Rotation;O.AssemblyAngularVelocity=Vector3.new(0.0,0.0,0.0);Y.lc=O.Position+Y.bv.Velocity*s;if Y.q then Y.st=g<=I+0.001 and"Arrived"or"Moving";end;end
 
 						return function(t, arg)
 							if t == nil then
@@ -2307,7 +2293,7 @@ end)()
 						tbl8 = {
 							DodgeMobs = true,
 							NoHold = false,
-							QuestMode = "Triple",
+							QuestMode = "Single",
 							TweenSpeed = 350,
 							BoatSpeed = 350,
 							FastAttack = true,
@@ -27162,9 +27148,9 @@ end)()
 					end
 
 					v11 = v16.CreateWindow({
-						Title = "NIGHT HUB",
+						Title = "Crystal Hub",
 						SubTitle = "B L O X  F R U I T S",
-						Owner = "Night",
+						Owner = "Crystal",
 						Version = "Z 1.0",
 						About = "Blox Fruits auto farm",
 						Discord = "discord.gg/VnHnDCTVCE",
@@ -27562,17 +27548,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						table.insert(nightZHub.Queue, arg)
 					end
 
-					nightZHub.Notify = function(arg, arg2)
-						local str4 = arg .. arg2
-						if (nightZHub.Stack.Said[str4] or 0) > os.clock() then
-							return
-						end
-						nightZHub.Stack.Said[str4] = os.clock() + 120
-
-						nightZHub.Defer(function()
-							v11.Notify({ Title = arg, Content = arg2 })
-						end)
-					end
+					nightZHub.Notify = function() end
 
 					nightZHub.Every = function(arg, arg2, arg3)
 						local tbl26 = { Every = arg, Run = arg2, When = arg3, At = os.clock() + math.random() * math.min(arg, 5) }
@@ -50878,16 +50854,6 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				table.sort(tbl23)
 
-				nightZHub.Add(v16, "Dropdown", {
-					Name = "Quest Mode",
-					Vietnamese = "Kiểu Nhiệm Vụ",
-					Desc = "Triple skips the quest wait",
-					Flag = "ZFQuestMode",
-					Options = { "Triple", "Double", "Single" },
-					Default = "Triple",
-					Callback = nightZHub.Set(tbl8, "QuestMode"),
-				})
-
 				local add = nightZHub.Add
 
 				local tbl25 = {
@@ -67860,7 +67826,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				local TweenService = game:GetService("TweenService")
 				local Lighting = game:GetService("Lighting")
 				local ReplicatedStorage2 = game:GetService("ReplicatedStorage")
-				tbl30 = { Queue = {}, Seen = {}, Busy = false, Hold = 7, On = true }
+				tbl30 = { Queue = {}, Seen = {}, Busy = false, Hold = 7, On = false }
 
 				tbl31 = {
 					Present = function(arg)
@@ -69977,8 +69943,6 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					end
 				end
 
-				nightZHub.Every(5, tbl31.Scan)
-				nightZHub.Every(0.5, tbl31.Tick)
 				nightZHub.Every(1, tbl31.MeterTick)
 
 				nightZHub.Add(v11:AddTab({ Name = "Settings" }):AddSection({ Name = "Settings" }), "Toggle", {
@@ -69990,17 +69954,6 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						tbl30.ShowMeter = showMeter
 					end,
 				})
-
-				local tbl46 = {
-					Name = "Dynamic Island",
-					Vietnamese = "Dynamic Island",
-					Desc = "Status pill on top, hints open from it",
-					Flag = "ZIsland",
-					Default = true,
-					Callback = tbl31.Toggle,
-				}
-
-				nightZHub.Add(v11:AddTab({ Name = "Settings" }):AddSection({ Name = "Settings" }), "Toggle", tbl46)
 
 				v11.Gui.Destroying:Connect(function()
 					if tbl44.Gui then
@@ -71605,6 +71558,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				end
 
 				tbl34.Push = function(arg, arg2, arg3, image, ratio)
+					if true then return end
 					if tbl32.Alive then
 						local insert = table.insert
 						local queue = tbl32.Queue
