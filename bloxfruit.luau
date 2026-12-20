@@ -103,7 +103,7 @@ local FarmEnabled = false
 local FarmRun = 0
 local BringMobEnabled = true
 local GatherRange = 130
-local GatherEnabled = false -- true = บินไปตีมอนทีละตัวก่อนดึง, false = ดึงมาเฉยๆ ไม่ต้องบินไป
+local GatherEnabled = true -- true = บินไปตีมอนทีละตัวก่อนดึง, false = ดึงมาเฉยๆ ไม่ต้องบินไป
 local GatherNearDist = 500
 local NearSpeedMax = 400
 local GatherNearSpeed = NearSpeedMax
