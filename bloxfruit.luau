@@ -2067,63 +2067,29 @@ end)()
 							end
 						end
 
+						-- ============================================================
+						--  FLIGHT SYSTEM (HoverBV) - taken from bloxfruit_crystal_updated.lua
+						--  Only a BodyVelocity moves the character. Humanoid states are left alone,
+						--  so no run animation is forced while floating.
+						-- ============================================================
 						local function fn48(arg, c, h, r)
-							local autoRotate = h.AutoRotate
-							local platformStand = h.PlatformStand
 							arg.c = c
 							arg.h = h
 							arg.r = r
-							arg.ar = autoRotate
-							arg.pl = platformStand
+							arg.ar = h.AutoRotate
+							arg.pl = h.PlatformStand
 
 							h.AutoRotate = false
 							h.PlatformStand = false
 							h.Sit = false
 							h:Move(Vector3.zero, false)
-							local n = r.CFrame.LookVector * Vector3.new(1, 0, 1)
-							local unit
 
-							if fn43(n) then
-								local v18 = n
-
-								if v18.Magnitude > 0.001 then
-									unit = v18.Unit or Vector3.new(0, 0, -1)
-								else
-									unit = Vector3.new(0, 0, -1)
-								end
-							else
-								unit = Vector3.new(0, 0, -1)
-							end
-
-							arg.f = unit
-							arg.at = Instance.new("Attachment")
-							local at = arg.at
-							arg.at.Name = "BFCT_Attachment"
-							at.Parent = r
 							arg.bv = Instance.new("BodyVelocity")
 							arg.bv.Name = "BFCT_BodyVelocity"
 							arg.bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
-							arg.bv.P = 100000
+							arg.bv.P = 1e5
 							arg.bv.Velocity = Vector3.zero
 							arg.bv.Parent = r
-							arg.bp = Instance.new("BodyPosition")
-							arg.bp.Name = "BFCT_BodyPosition"
-							arg.bp.MaxForce = Vector3.zero
-							arg.bp.P = 100000
-							arg.bp.D = 5000
-							arg.bp.Position = r.Position
-							arg.bp.Parent = r
-							arg.ao = Instance.new("AlignOrientation")
-							local ao = arg.ao
-							local at3 = arg.at
-							arg.ao.Name = "BFCT_AlignOrientation"
-							ao.Attachment0 = at3
-							local ao2 = arg.ao
-							arg.ao.Mode = Enum.OrientationAlignmentMode.OneAttachment
-							ao2.RigidityEnabled = true
-							local ao3 = arg.ao
-							arg.ao.CFrame = CFrame.lookAt(Vector3.zero, arg.f)
-							ao3.Parent = r
 
 							arg.cs[#arg.cs + 1] = c.DescendantAdded:Connect(function(descendant)
 								if arg.on then
@@ -2139,12 +2105,198 @@ end)()
 								end
 							end)
 
-							for _, v18 in c:QueryDescendants("BasePart") do
-								fn47(arg, v18)
+							for _, part in c:QueryDescendants("BasePart") do
+								fn47(arg, part)
 							end
 						end
 
-						local function fn49(Y,s)if not(Y.on)then return;end;if  genv .__BFCustomTween~=Y.hd then  fn46 (Y,"Replaced");return;end;if  fn42 (s)then if s<=0 then return;end;else return;end;s=math.min(s,0.1);local D= Players .LocalPlayer;local T=D and D.Character;local a,O=T and(T:FindFirstChildOfClass("Humanoid")),T and(T:FindFirstChild("HumanoidRootPart"));if a then if a.SeatPart then if os.clock()-( tbl .SailBeat or 0)>0.5 then if os.clock()-(Y.us or 0)>0.5 then Y.us=os.clock();D=a.SeatPart:FindFirstChild("SeatWeld");a.Sit=false;if D then D:Destroy();end;a:ChangeState(Enum.HumanoidStateType.Jumping);if O then O.CFrame=O.CFrame+Vector3.new(0,8,0);end;end;end;end;end;D=T and T:IsDescendantOf(workspace)and a and a.Health>0 and O and O:IsA("BasePart")and not O.Anchored and not a.SeatPart;if(if D then Y.c~=T else not D)or Y.h~=a or Y.r~=O then local I,k= fn45 (Y);if not(I)then  fn46 (Y,"Error",k);return;end;if not D then Y.st="WaitingForCharacter";Y.er="Move Paused: Character Unavailable";return;end; fn48 (Y,T,a,O);Y.lc=nil;end;D=Y.at;if(if D then Y.at.Parent~=O else not D)or not Y.bv or not Y.bp then  fn46 (Y,"Error","Move Failed: Controller Removed");return;elseif Y.bv.Parent~=O then  fn46 (Y,"Error","Move Failed: Controller Removed");return;elseif Y.ao then if Y.ao.Parent~=O then  fn46 (Y,"Error","Move Failed: Controller Removed");return;end;else  fn46 (Y,"Error","Move Failed: Controller Removed");return;end;for I,g in Y.pc,nil,nil do if I:IsDescendantOf(T)then I.CanCollide=false;else if not(I.CanCollide)then I.CanCollide=g;end;Y.pc[I]=nil;end;end;a.AutoRotate=false;a.PlatformStand=false;a.Sit=false;a:Move(Vector3.new(0.0,0.0,0.0),false);D,a,T= fn44 (Y.t);if D then if not( fn43 (D))then  fn46 (Y,"Error","Move Failed: Invalid Position");return;end;end;if not( fn43 (O.Position))then  fn46 (Y,"Error","Move Failed: Invalid Character Position");return;end;if D then local I,g=Vector3.new,Y.ht~=nil and Y.ht or a and 25;D+=I(0,g or 0,0);if not( fn43 (D))then  fn46 (Y,"Error","Move Failed: Invalid Offset");return;end;Y.q=Y.q and Y.sm>0 and Y.q:Lerp(D,1-math.exp(-s/Y.sm))or D;D=Y.q;Y.er=nil;else D=O.Position;Y.q=nil;Y.st="WaitingForTarget";Y.er=T;end;if Y.lc then if  fn43 (Y.lc)then if(O.Position-Y.lc).Magnitude>25 then if Y.rb then if(O.Position-Y.rb).Magnitude>50 then Y.rb=O.Position;Y.rbn=1;else Y.rbn=Y.rbn+1;if Y.rbn>3 then Y.slow=true;end;end;else Y.rb=O.Position;Y.rbn=1;end;end;end;end;a,T=Y.slow and math.min(Y.sp,180)or Y.sp,D-O.Position;local I,g=a*s,T.Magnitude;if not( fn42 (g))then  fn46 (Y,"Error","Move Failed: Invalid Distance");return;end;local f,V=g<=I and D or O.Position+T*(I/g),T*Vector3.new(1,0,1);if V.Magnitude>1 then Y.f=V.Unit;end;local Q=T;T=CFrame.lookAt(Vector3.new(0.0,0.0,0.0),Y.f,(Vector3.new(0.0,1.0,0.0)))+f;if g<=I then Y.bv.MaxForce=Vector3.new(0,0,0);Y.bv.Velocity=Vector3.new(0,0,0);Y.bp.MaxForce=Vector3.new(1/0,1/0,1/0);Y.bp.Position=D;else Y.bp.MaxForce=Vector3.new(0,0,0);Y.bv.MaxForce=Vector3.new(1/0,1/0,1/0);Y.bv.Velocity=Q.Unit*math.min(a,g*30);end;Y.ao.CFrame=T.Rotation;O.AssemblyAngularVelocity=Vector3.new(0.0,0.0,0.0);Y.lc=(g<=I and D or O.Position+Q*(a/g)*s);if Y.q then Y.st=g<=I+0.001 and"Arrived"or"Moving";end;end
+						local function fn49(ctl, dt)
+							if not ctl.on then
+								return
+							end
+
+							if genv.__BFCustomTween ~= ctl.hd then
+								fn46(ctl, "Replaced")
+								return
+							end
+
+							if not fn42(dt) or dt <= 0 then
+								return
+							end
+
+							dt = math.min(dt, 0.1)
+
+							local player = Players.LocalPlayer
+							local char = player and player.Character
+							local hum = char and char:FindFirstChildOfClass("Humanoid")
+							local root = char and char:FindFirstChild("HumanoidRootPart")
+
+							-- get off a seat / boat before flying
+							if hum and hum.SeatPart then
+								if os.clock() - (tbl.SailBeat or 0) > 0.5 and os.clock() - (ctl.us or 0) > 0.5 then
+									ctl.us = os.clock()
+									local weld = hum.SeatPart:FindFirstChild("SeatWeld")
+									hum.Sit = false
+
+									if weld then
+										weld:Destroy()
+									end
+
+									hum:ChangeState(Enum.HumanoidStateType.Jumping)
+
+									if root then
+										root.CFrame = root.CFrame + Vector3.new(0, 8, 0)
+									end
+								end
+							end
+
+							local valid = char
+								and char:IsDescendantOf(workspace)
+								and hum
+								and hum.Health > 0
+								and root
+								and root:IsA("BasePart")
+								and not root.Anchored
+								and not hum.SeatPart
+
+							local changed = false
+
+							if valid then
+								changed = ctl.c ~= char
+							else
+								changed = true
+							end
+
+							if changed or ctl.h ~= hum or ctl.r ~= root then
+								local ok, err = fn45(ctl)
+
+								if not ok then
+									fn46(ctl, "Error", err)
+									return
+								end
+
+								if not valid then
+									ctl.st = "WaitingForCharacter"
+									ctl.er = "Move Paused: Character Unavailable"
+									return
+								end
+
+								fn48(ctl, char, hum, root)
+								ctl.lc = nil
+							end
+
+							if not ctl.bv or ctl.bv.Parent ~= root then
+								fn46(ctl, "Error", "Move Failed: Controller Removed")
+								return
+							end
+
+							-- noclip bookkeeping
+							for part, original in ctl.pc do
+								if part:IsDescendantOf(char) then
+									part.CanCollide = false
+								else
+									if not part.CanCollide then
+										part.CanCollide = original
+									end
+
+									ctl.pc[part] = nil
+								end
+							end
+
+							hum.AutoRotate = false
+							hum.PlatformStand = false
+							hum.Sit = false
+							hum:Move(Vector3.zero, false)
+							ctl.bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+
+							-- target position (+ height offset, smoothed)
+							local goal, tracked, why = fn44(ctl.t)
+
+							if goal and not fn43(goal) then
+								fn46(ctl, "Error", "Move Failed: Invalid Position")
+								return
+							end
+
+							if not fn43(root.Position) then
+								fn46(ctl, "Error", "Move Failed: Invalid Character Position")
+								return
+							end
+
+							if goal then
+								local lift = ctl.ht
+
+								if lift == nil then
+									lift = tracked and 25 or 0
+								end
+
+								goal = goal + Vector3.new(0, lift, 0)
+
+								if not fn43(goal) then
+									fn46(ctl, "Error", "Move Failed: Invalid Offset")
+									return
+								end
+
+								if ctl.q and ctl.sm > 0 then
+									ctl.q = ctl.q:Lerp(goal, 1 - math.exp(-dt / ctl.sm))
+								else
+									ctl.q = goal
+								end
+
+								goal = ctl.q
+								ctl.er = nil
+							else
+								goal = root.Position
+								ctl.q = nil
+								ctl.st = "WaitingForTarget"
+								ctl.er = why
+							end
+
+							-- rubber-band detection (server pulling us back -> slow down)
+							if ctl.lc and fn43(ctl.lc) and (root.Position - ctl.lc).Magnitude > 25 then
+								if ctl.rb then
+									if (root.Position - ctl.rb).Magnitude > 50 then
+										ctl.rb = root.Position
+										ctl.rbn = 1
+									else
+										ctl.rbn = ctl.rbn + 1
+
+										if ctl.rbn > 3 then
+											ctl.slow = true
+										end
+									end
+								else
+									ctl.rb = root.Position
+									ctl.rbn = 1
+								end
+							end
+
+							local speed = ctl.slow and math.min(ctl.sp, 180) or ctl.sp
+							local off = goal - root.Position
+							local dist = off.Magnitude
+
+							if not fn42(dist) then
+								fn46(ctl, "Error", "Move Failed: Invalid Distance")
+								return
+							end
+
+							if dist <= 3 then
+								-- arrived: hold still and snap onto the goal
+								ctl.bv.Velocity = Vector3.zero
+								root.CFrame = CFrame.new(goal) * root.CFrame.Rotation
+								ctl.lc = goal
+							else
+								-- HoverBV law: fly at full speed, slow down near the goal
+								local vel = off.Unit * math.min(speed, dist * 30)
+								ctl.bv.Velocity = vel
+								ctl.lc = root.Position + vel * dt
+							end
+
+							root.AssemblyAngularVelocity = Vector3.zero
+
+							if ctl.q then
+								ctl.st = dist <= 3.001 and "Arrived" or "Moving"
+							end
+						end
 
 						return function(t, arg)
 							if t == nil then
