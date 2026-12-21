@@ -3618,10 +3618,9 @@ end)()
 					tbl11 = {
 						Enabled = true,
 						Radius = 300,
-						Count = 8,
-						SkipPlayers = true,
+						Count = math.huge, -- no limit on how many mobs are brought
 						AnyMob = false,
-						AntiSteal = false,
+						AntiSteal = true,
 					}
 
 					tbl16 = {
@@ -3965,34 +3964,6 @@ end)()
 						return nil
 					end
 
-					tbl16.PlayerNear = function(arg)
-						local localPlayer = game:GetService("Players").LocalPlayer
-						local players, v, v23 = game:GetService("Players"):GetPlayers()
-
-						for _, v26 in players, v, v23 do
-							local flag5 = v26 ~= localPlayer
-							local character, v27, v28, v29, v30
-
-							if flag5 then
-								character = v26.Character
-							else
-								character = flag5
-							end
-
-							character = character and character:FindFirstChild("HumanoidRootPart")
-
-							if character then
-								if (character.Position - arg).Magnitude < 60 then
-									return true
-								end
-
-								continue
-							end
-						end
-
-						return false
-					end
-
 					tbl16.Scan = function(arg, arg2)
 						tbl16.ScannedAt = os.clock()
 						table.clear(tbl16.Mobs)
@@ -4001,20 +3972,6 @@ end)()
 						if os.clock() - radiusAt > 2 then
 							tbl16.RadiusAt = os.clock()
 							tbl16.Radius(5000)
-
-							if tbl11.SkipPlayers then
-								if not tbl16.Center then
-									if tbl16.PlayerNear(arg.Position) then
-										return
-									end
-								end
-							end
-						elseif tbl11.SkipPlayers then
-							if not tbl16.Center then
-								if tbl16.PlayerNear(arg.Position) then
-									return
-								end
-							end
 						end
 
 						for _, v in v4.Enemies:GetChildren() do
@@ -30619,7 +30576,6 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 								["Bring Radius"] = "Config//Bring Mobs",
 								["Bring Count"] = "Config//Bring Mobs",
 								["Bring Any Mob"] = "Config//Bring Mobs",
-								["Skip If Players Near"] = "Config//Bring Mobs",
 								["Anti Mob Steal"] = "Config//Bring Mobs",
 								["Auto Unlock Sea 2"] = "Quests//Story",
 								["Auto Unlock Sea 3"] = "Quests//Story",
