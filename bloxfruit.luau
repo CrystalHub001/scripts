@@ -3972,38 +3972,40 @@ end)()
 							tbl16.Radius(5000)
 						end
 
+						local now = os.clock()
+						local hit = tbl16.Hit
+						local hitCount = 0
+						local isHit = {}
+						local dist = {}
+
 						for _, v in v4.Enemies:GetChildren() do
 							if tbl16.Eligible(v, arg2, arg) then
 								table.insert(tbl16.Mobs, v)
+								local root = v:FindFirstChild("HumanoidRootPart")
+								dist[v] = root and (root.Position - arg.Position).Magnitude or math.huge
+								local t = hit and hit[v]
+								if t and now - t < 30 and v.Name == arg2 then
+									isHit[v] = true
+									hitCount += 1
+								end
 							end
 						end
 
-						if #tbl16.Mobs <= tbl11.Count then
+						local cap = math.max(tbl11.Count, hitCount)
+						if #tbl16.Mobs <= cap then
 							return
 						end
-						local tbl23 = {}
 
-						for _, v in tbl16.Mobs do
-							tbl23[v] = (v.HumanoidRootPart.Position - arg.Position).Magnitude
-						end
-
-						table.sort(tbl16.Mobs, function(arg3, arg4)
-							return tbl23[arg3] < tbl23[arg4]
+						table.sort(tbl16.Mobs, function(a, b)
+							local ha, hb = isHit[a] == true, isHit[b] == true
+							if ha ~= hb then
+								return ha
+							end
+							return dist[a] < dist[b]
 						end)
 
-						local n2 = #tbl16.Mobs + 0 - -1
-						local n3 = tbl11.Count + 1 + 0
-						local n4 = -1
-
-						while true do
-							local v = n2
-
-							if n2 + n4 >= n3 then
-								n2 += n4
-								tbl16.Mobs[v + n4] = nil
-							else
-								break
-							end
+						for i = #tbl16.Mobs, cap + 1, -1 do
+							tbl16.Mobs[i] = nil
 						end
 					end
 
@@ -4368,6 +4370,11 @@ end)()
 									flag5 = now - v.ChangedAt > 4
 								end
 
+								local hitAt = tbl16.Hit and tbl16.Hit[arg]
+								if flag5 and hitAt and now - hitAt < 30 then
+									flag5 = false
+								end
+
 								if flag5 then
 									tbl16.Ghosts[arg] = now + 10
 									tbl16.Held[arg] = nil
@@ -4533,6 +4540,7 @@ end)()
 						end
 						return nil
 					end
+					tbl16.Hit = setmetatable({}, { __mode = "k" })
 					tbl16.Auto = function()
 						local character = game:GetService("Players").LocalPlayer.Character
 						local mine = character and character:FindFirstChild("HumanoidRootPart")
@@ -4550,9 +4558,11 @@ end)()
 											tbl16.HitName = mob.Name
 											tbl16.Anchor = root.Position
 											tbl16.ScannedAt = 0
+											table.clear(tbl16.Hit)
 										end
 										if tbl16.HitName == mob.Name then
 											tbl16.HitAt = now
+											tbl16.Hit[mob] = now
 										end
 									end
 								end
