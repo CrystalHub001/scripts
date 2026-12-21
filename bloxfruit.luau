@@ -118,7 +118,6 @@ v16 = (function()
 		{ "Multi Farm", "Multi Farm" },
 		{ "Items", "Items" },
 		{ "Sea", "Sea Event" },
-		{ "Stats", "Stats" },
 		{ "Race", "Race" },
 		{ "Prehistoric", "Sea Islands" },
 		{ "Raid", "Raid" },
@@ -127,12 +126,8 @@ v16 = (function()
 		{ "Shop", "Shop" },
 		{ "Player", "PvP" },
 		{ "Player & PvP", "PvP" },
-		{ "Melee", "Fighting Styles" },
-		{ "Event", "Events" },
-		{ "Events", "Events" },
 		{ "Fishing", "Fishing" },
-		{ "Hop Server", "Server Hop" },
-		{ "Haki", "Haki" },
+		{ "Hop Server", "Teleport" },
 		{ "Settings", "Settings" },
 	}
 
@@ -30332,16 +30327,6 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 									},
 								},
 								{
-									Name = "Stats",
-									Desc = "Auto stat points",
-									Icon = "sliders-horizontal",
-									Sections = {
-										{ "Points", "Spend points on", "user" },
-										{ "Preset", "How points are spent", "sliders-horizontal" },
-										{ "Reset", "Refund all points", "arrow-left" },
-									},
-								},
-								{
 									Name = "Items",
 									Desc = "Swords, guns, accessories",
 									Icon = "tag",
@@ -30406,25 +30391,6 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 									},
 								},
 								{
-									Name = "Melee",
-									Desc = "Fighting styles and haki",
-									Icon = "crosshair",
-									Subs = {
-										{
-											Name = "Styles",
-											Sections = { { "One Click", "Whole road to Godhuman", "crown" } },
-										},
-										{
-											Name = "Haki",
-											Sections = {
-												{ "Abilities", "Ability Teacher", "zap" },
-												{ "Instinct", "Observation haki", "eye" },
-												{ "Colours", "Aura colours", "tag" },
-											},
-										},
-									},
-								},
-								{
 									Name = "Fruit",
 									Desc = "Find, buy, raid, awaken",
 									Icon = "zap",
@@ -30460,6 +30426,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 										{ "Summon", "Gets the items, summons, kills", "zap" },
 										{ "Hunt", "Castle raid, factory, awakened", "crosshair" },
 										{ "Hop", "Hop servers until the boss is up", "server" },
+										{ "Halloween", "Halloween rewards", "crown" },
+										{ "Island Secrets", "Sea 1 secret quests", "eye" },
 									},
 								},
 								{
@@ -30473,6 +30441,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 										{ "Elite Quest", "Elite Hunter", "crosshair" },
 										{ "Soul Reaper", "Hallow Essence, summon, kill", "crown" },
 										{ "Fighting Styles", "Get every style", "swords" },
+										{ "Haki", "Abilities, Instinct, aura colours", "eye" },
+										{ "Stats", "Auto stat points", "sliders-horizontal" },
 									},
 								},
 								{
@@ -30547,7 +30517,6 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 										{ "Crafts", "Dragon Hunter and Fossil Expert", "tag" },
 									},
 								},
-								{ Name = "Event", Desc = "Seasonal events", Icon = "eye" },
 								{
 									Name = "Fishing",
 									Desc = "Fish, bait, angler quests",
@@ -30567,7 +30536,15 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 										{ "Menus", "Game menus anywhere", "tag" },
 									},
 								},
-								{ Name = "Travel", Desc = "Seas, islands, NPCs", Icon = "globe" },
+								{
+									Name = "Travel",
+									Desc = "Seas, islands, NPCs",
+									Icon = "globe",
+									Sections = {
+										{ "Unlock", "Sea quests", "globe" },
+										{ "Teleport", "Islands and seas", "eye" },
+									},
+								},
 								{
 									Name = "Hop Server",
 									Desc = "Hop to boss and event servers",
@@ -30640,6 +30617,20 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 								["Fishing/Sell & Rewards"] = "Farm//Fishing",
 								["Fishing/Quests"] = "Farm//Fishing",
 								["Fishing/Campfire"] = "Farm//Fishing",
+								["Melee/One Click"] = "Multi Farm//Fighting Styles",
+								["Melee/Base Styles"] = "Multi Farm//Fighting Styles",
+								["Melee/V2 Styles"] = "Multi Farm//Fighting Styles",
+								["Melee/New Styles"] = "Multi Farm//Fighting Styles",
+								["Melee/Sharkman Master"] = "Multi Farm//Fighting Styles",
+								["Melee/Styles/Dragon Talon Upgrade"] = "Multi Farm//Fighting Styles",
+								["Haki/Abilities"] = "Multi Farm//Haki",
+								["Haki/Instinct"] = "Multi Farm//Haki",
+								["Haki/Colours"] = "Multi Farm//Haki",
+								["Stats/Points"] = "Multi Farm//Stats",
+								["Stats/Preset"] = "Multi Farm//Stats",
+								["Stats/Reset"] = "Multi Farm//Stats",
+								["Event/Halloween"] = "Boss//Halloween",
+								["Event/Island Secrets"] = "Boss//Island Secrets",
 								["Events/Leviathan"] = "Sea/Leviathan/Leviathan",
 								["Sea/Event/Leviathan"] = "Sea/Leviathan/Leviathan",
 								["Events/Islands"] = "Sea/Event/Kitsune",
