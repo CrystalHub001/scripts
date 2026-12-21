@@ -4434,7 +4434,17 @@ end)()
 
 									if humanoidRootPart then
 										if (humanoidRootPart.Position - cframe.Position).Magnitude > 150 then
-											tbl16.Release()
+											if next(tbl16.Held) then
+												tbl16.Release()
+											end
+											-- keep the mob list fresh while out of range, so the farm loop can still find and collect mobs
+											if os.clock() - tbl16.ScannedAt > 0.3 then
+												tbl16.Scan(arg, arg2)
+											end
+											if os.clock() - (tbl16.DebugAt or 0) > 1 then
+												tbl16.DebugAt = os.clock()
+												warn("[Bring] far from anchor", math.floor((humanoidRootPart.Position - cframe.Position).Magnitude), "mobs", #tbl16.Mobs)
+											end
 											return
 										end
 										local scannedAt = tbl16.ScannedAt
@@ -4443,6 +4453,17 @@ end)()
 											tbl16.Scan(arg, arg2)
 										end
 
+										if os.clock() - (tbl16.DebugAt or 0) > 1 then
+											tbl16.DebugAt = os.clock()
+											local owned = 0
+											for _, mob in tbl16.Mobs do
+												local root = mob:FindFirstChild("HumanoidRootPart")
+												if root and tbl16.Owns(root) then
+													owned += 1
+												end
+											end
+											warn("[Bring] target", arg2, "mobs", #tbl16.Mobs, "owned", owned)
+										end
 										local n2 = os.clock() * 25
 										local n3 = 6.2831853071795862 / math.max(#tbl16.Mobs, 1)
 
