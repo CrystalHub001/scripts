@@ -110,28 +110,28 @@ v16 = (function()
 
 	-- [1] แท็บ  (ลำดับบรรทัด = ลำดับแท็บในเมนู ย้ายบรรทัดขึ้นลงได้เลย)
 	local TABS = {
-		{ "Status",       "Status" },
-		{ "Config",       "Farm Settings" },
-		{ "Farm",         "Farm" },
-		{ "Quests",       "Quests" },
-		{ "Boss",         "Bosses" },
-		{ "Fruit",        "Fruit" },
-		{ "Sea",          "Sea Events" },
-		{ "Event",        "Events" },
-		{ "Events",       "Events" },
-		{ "Prehistoric",  "Prehistoric" },
-		{ "Raid",         "Raids" },
-		{ "Race",         "Race" },
-		{ "Haki",         "Haki" },
-		{ "Melee",        "Fighting Styles" },
-		{ "Items",        "Weapons & Items" },
-		{ "Stats",        "Stats" },
-		{ "Fishing",      "Fishing" },
-		{ "Player & PvP", "Player & PvP" },
-		{ "Player",       "Player & PvP" },
-		{ "Travel",       "Teleport" },
-		{ "Hop Server",   "Server Hop" },
-		{ "Settings",     "Settings" },
+		{ "Status", "Home" },
+		{ "Config", "Farm Settings" },
+		{ "Farm", "Farm" },
+		{ "Boss", "Bosses & Events" },
+		{ "Quests", "Quests" },
+		{ "Items", "Items" },
+		{ "Race", "Race" },
+		{ "Sea", "Sea Event" },
+		{ "Prehistoric", "Sea Islands" },
+		{ "Raid", "Raid" },
+		{ "Travel", "Teleport" },
+		{ "Fruit", "Fruit" },
+		{ "Player", "PvP" },
+		{ "Player & PvP", "PvP" },
+		{ "Stats", "Stats" },
+		{ "Melee", "Fighting Styles" },
+		{ "Event", "Events" },
+		{ "Events", "Events" },
+		{ "Fishing", "Fishing" },
+		{ "Hop Server", "Server Hop" },
+		{ "Haki", "Haki" },
+		{ "Settings", "Settings" },
 	}
 
 	-- [2] แท็บย่อย
@@ -3618,9 +3618,10 @@ end)()
 					tbl11 = {
 						Enabled = true,
 						Radius = 300,
-						Count = math.huge, -- no limit on how many mobs are brought
+						Count = 8,
 						AnyMob = false,
-						AntiSteal = true,
+						AntiSteal = false,
+						SkipPlayers = true,
 					}
 
 					tbl16 = {
@@ -4416,6 +4417,21 @@ end)()
 						tbl16.Focus = nil
 					end
 
+					tbl16.PlayerNear = function(position)
+						local players = game:GetService("Players")
+						for _, player in players:GetPlayers() do
+							if player ~= players.LocalPlayer then
+								local character = player.Character
+								local root = character and character:FindFirstChild("HumanoidRootPart")
+								local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+								if root and humanoid and humanoid.Health > 0 and (root.Position - position).Magnitude <= 60 then
+									return true
+								end
+							end
+						end
+						return false
+					end
+
 					tbl16.Step = function(arg, arg2)
 						if arg then
 							if tbl11.Enabled then
@@ -4433,6 +4449,10 @@ end)()
 									local humanoidRootPart = character:FindFirstChild("HumanoidRootPart")
 
 									if humanoidRootPart then
+										if tbl11.SkipPlayers and (tbl16.PlayerNear(cframe.Position) or tbl16.PlayerNear(humanoidRootPart.Position)) then
+											tbl16.Release()
+											return
+										end
 										if (humanoidRootPart.Position - cframe.Position).Magnitude > 150 then
 											if next(tbl16.Held) then
 												tbl16.Release()
@@ -10713,10 +10733,10 @@ end)()
 						}
 
 						tbl2.skillWeaponLabels = {
-							{ Type = "Melee", English = "Melee", Vietnamese = "Cận Chiến" },
-							{ Type = "Sword", English = "Sword", Vietnamese = "Kiếm" },
+							{ Type = "Melee", English = "Melee", Vietnamese = "หมัด" },
+							{ Type = "Sword", English = "Sword", Vietnamese = "Sword" },
 							{ Type = "Gun", English = "Gun", Vietnamese = "Súng" },
-							{ Type = "Blox Fruit", English = "Fruit", Vietnamese = "Trái Ác Quỷ" },
+							{ Type = "Blox Fruit", English = "Fruit", Vietnamese = "ผลปีศาจ" },
 						}
 
 						tbl2.skillAimRenderName = "NightHubSkillAim"
@@ -27348,7 +27368,7 @@ end)()
 					end)
 
 					if v10 ~= "English" then
-						if v10 ~= "Tiếng Việt" then
+						if v10 ~= "ไทย" then
 							v10 = nil
 						end
 					end
@@ -27638,7 +27658,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					}
 
 					fn28 = function(language)
-						local flag5 = language == "Tiếng Việt"
+						local flag5 = language == "ไทย"
 						ui.Language = language
 						v23 = nil
 
@@ -27677,7 +27697,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						if flag5 then
 							v27 = setPlaceholder
 							v28 = v26
-							str4 = "Bị Lỗi Gì Vậy?"
+							str4 = "str4"
 						else
 							v27 = setPlaceholder
 							v28 = v26
@@ -27740,7 +27760,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 							local v27 = arg:AddSection({ Name = ("%* Skills"):format(v26.English), Icon = "sliders-horizontal" })
 							local v28 = tbl2.skillKeysByWeapon[v26.Type]
 
-							local v29 = tbl13.Pick(v27, ("Select %* Skill"):format(v26.English), ("Chọn Chiêu %*"):format(v26.Vietnamese), ("%*%*Skills"):format(arg3, v26.English), table.clone(v28), table.clone(v28), function(arg9)
+							local v29 = tbl13.Pick(v27, ("Select %* Skill"):format(v26.English), ("Select %* Skill"):format(v26.Vietnamese), ("%*%*Skills"):format(arg3, v26.English), table.clone(v28), table.clone(v28), function(arg9)
 								arg5[v26.Type] = arg9
 								arg8()
 							end)
@@ -27763,7 +27783,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 								local v36 = tbl13.Add(v27, "Slider", {
 									Name = ("Hold %* %*"):format(v26.English, v35),
-									Vietnamese = ("Giữ %* %*"):format(v26.Vietnamese, v35),
+									Vietnamese = ("กดค้าง %* %*"):format(v26.Vietnamese, v35),
 									Flag = str5,
 									Min = 0.1,
 									Max = 5,
@@ -31010,865 +31030,865 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					end
 
 					v11.Dictionary = {
-						["W E L C O M E   T O"] = "C H À O   M Ừ N G   Đ Ế N",
-						["<font color=\"#EB2828\">BEST</font>  ROBLOX SCRIPT IN  <font color=\"#EB2828\">2026</font>"] = "<font color=\"#EB2828\">SCRIPT</font>  ROBLOX TỐT NHẤT  <font color=\"#EB2828\">2026</font>",
+						["W E L C O M E   T O"] = "W E L C O M E   T O",
+						["<font color=\"#EB2828\">BEST</font>  ROBLOX SCRIPT IN  <font color=\"#EB2828\">2026</font>"] = "<font color=\"#EB2828\">BEST</font>  ROBLOX SCRIPT IN  <font color=\"#EB2828\">2026</font>",
 						["Q U I C K   T A B S"] = "T A B   N H A N H",
 						FARM = "CÀY",
-						["Level, material, mastery"] = "Cấp, nguyên liệu, thông thạo",
-						CONFIG = "CẤU HÌNH",
-						["How the farm fights"] = "Cách cày đánh quái",
-						["Summon and kill every boss"] = "Triệu hồi và giết mọi boss",
-						SEA = "BIỂN",
-						["Sea events and islands"] = "Sự kiện biển và đảo",
-						STATUS = "TRẠNG THÁI",
-						["Moon, islands, bosses, players"] = "Trăng, đảo, boss, người chơi",
-						FRUIT = "TRÁI ÁC QUỶ",
-						["Find, stock, raid, awaken"] = "Tìm, stock, raid, thức tỉnh",
-						ITEMS = "VẬT PHẨM",
-						["Swords, guns, accessories"] = "Kiếm, súng, phụ kiện",
+						["Level, material, mastery"] = "Level, material, mastery",
+						CONFIG = "CONFIG",
+						["How the farm fights"] = "How the farm fights",
+						["Summon and kill every boss"] = "Summon and kill every boss",
+						SEA = "SEA",
+						["Sea events and islands"] = "Sea events and islands",
+						STATUS = "STATUS",
+						["Moon, islands, bosses, players"] = "Moon, islands, bosses, players",
+						FRUIT = "FRUIT",
+						["Find, stock, raid, awaken"] = "Find, stock, raid, awaken",
+						ITEMS = "ITEMS",
+						["Swords, guns, accessories"] = "Swords, guns, accessories",
 						MELEE = "VÕ",
 						["Fighting styles and haki"] = "Môn võ và haki",
-						RACE = "TỘC",
-						["Race V2 to V4"] = "Race V2 đến V4",
-						["PLAYER & PVP"] = "NGƯỜI CHƠI & PVP",
-						["Movement, PvP, ESP, utility"] = "Di chuyển, PvP, ESP, tiện ích",
-						EVENT = "SỰ KIỆN",
-						["Seasonal events"] = "Sự kiện theo mùa",
+						RACE = "RACE",
+						["Race V2 to V4"] = "Race V2 to V4",
+						["PLAYER & PVP"] = "PLAYER & PVP",
+						["Movement, PvP, ESP, utility"] = "Movement, PvP, ESP, utility",
+						EVENT = "EVENT",
+						["Seasonal events"] = "Seasonal events",
 						FISHING = "CÂU CÁ",
-						["Fish, bait, angler quests"] = "Cá, mồi, nhiệm vụ câu cá",
-						TRAVEL = "DI CHUYỂN",
-						["Seas, islands, servers"] = "Sea, đảo, server",
-						STATS = "CHỈ SỐ",
-						["Auto stat points"] = "Tự cộng điểm",
-						SETTINGS = "CÀI ĐẶT",
-						["Language and support"] = "Ngôn ngữ và hỗ trợ",
-						["Everything. One Hub."] = "Mọi thứ. Một Hub.",
-						["AUTO SAVE"] = "TỰ LƯU",
-						["LITE MODE"] = "CHẾ ĐỘ NHẸ",
-						["A L L   T A B S"] = "T Ấ T   C Ả   T A B",
+						["Fish, bait, angler quests"] = "Fish, bait, angler quests",
+						TRAVEL = "TRAVEL",
+						["Seas, islands, servers"] = "Seas, islands, servers",
+						STATS = "STATS",
+						["Auto stat points"] = "Auto stat points",
+						SETTINGS = "SETTINGS",
+						["Language and support"] = "Language and support",
+						["Everything. One Hub."] = "Everything. One Hub.",
+						["AUTO SAVE"] = "AUTO SAVE",
+						["LITE MODE"] = "LITE MODE",
+						["A L L   T A B S"] = "A L L   T A B S",
 						Page = "Trang",
-						["O W N E R"] = "C H Ủ   S Ở   H Ữ U",
+						["O W N E R"] = "O W N E R",
 						["Blox Fruits auto farm"] = "Auto farm Blox Fruits",
-						["S U B S C R I P T I O N"] = "G Ó I   Đ Ă N G   K Ý",
-						Free = "Miễn phí",
-						["Expires in 0 days"] = "Hết hạn sau 0 ngày",
-						ACTIVE = "HOẠT ĐỘNG",
+						["S U B S C R I P T I O N"] = "S U B S C R I P T I O N",
+						Free = "Free",
+						["Expires in 0 days"] = "Expires in 0 days",
+						ACTIVE = "ACTIVE",
 						["P A G E   /   FARM"] = "T R A N G   /   CÀY",
 						Main = "Chính",
-						Material = "Nguyên Liệu",
-						Mastery = "Thông Thạo",
-						["Level, bones, Katakuri"] = "Cấp, xương, Katakuri",
-						["Triple skips the quest wait"] = "Triple bỏ qua thời gian chờ nhiệm vụ",
-						["Mob mode farms every picked mob"] = "Chế độ Mob cày mọi quái đã chọn",
-						["Used by Nearest mode"] = "Dùng cho chế độ Nearest",
-						["Nearest mode farms around this spot"] = "Chế độ Nearest cày quanh vị trí này",
-						STACK = "XẾP CHỒNG",
-						["Every auto that is on runs by priority"] = "Mọi auto đang bật chạy theo thứ tự ưu tiên",
-						["Running: Base Farm  |  Queue: -"] = "Đang chạy: Base Farm  |  Hàng đợi: -",
-						["Turn every stacked auto off"] = "Tắt mọi auto đang xếp chồng",
-						MATERIAL = "NGUYÊN LIỆU",
-						["Collect mob drops"] = "Nhặt đồ quái rơi",
-						CHESTS = "RƯƠNG",
-						["Chests and berries"] = "Rương và berry",
-						["Collect chests, stop on a legendary item"] = "Nhặt rương, dừng khi có vật phẩm huyền thoại",
-						["Collect every berry bush"] = "Hái mọi bụi berry",
-						["New server when chests run out, stops on Fist or Chalice"] = "Đổi server khi hết rương, dừng khi có Fist hoặc Chalice",
-						["New server when berries run out"] = "Đổi server khi hết berry",
-						MASTERY = "THÔNG THẠO",
-						["Level fruit or gun mastery"] = "Cày thông thạo trái hoặc súng",
-						["ALL WEAPONS"] = "TẤT CẢ VŨ KHÍ",
-						["Level every owned weapon"] = "Cày mọi vũ khí đang có",
-						["Farms each owned weapon to the target"] = "Cày từng vũ khí đang có tới mục tiêu",
-						["P A G E   /   CONFIG"] = "T R A N G   /   CẤU HÌNH",
-						COMBAT = "CHIẾN ĐẤU",
-						["Weapon and damage"] = "Vũ khí và sát thương",
-						["Off = normal swing speed"] = "Tắt = tốc độ đánh bình thường",
-						["Hits mobs and bosses near you, farm or not"] = "Tự đánh quái và boss quanh mày, có farm hay không",
-						["WHILE FARMING"] = "KHI ĐANG CÀY",
-						["Race skills and haki"] = "Skill tộc và haki",
-						["Use the race ability"] = "Dùng kỹ năng tộc",
-						["Awaken when the meter is full"] = "Thức tỉnh khi đầy thanh",
-						["V3 and V4 only during a farm"] = "Chỉ V3 và V4 khi đang cày",
-						["Training step and V4 meter"] = "Bước luyện và thanh V4",
-						["Keep Instinct on"] = "Luôn bật Instinct",
+						Material = "วัตถุดิบ",
+						Mastery = "มาสเตอรี่",
+						["Level, bones, Katakuri"] = "Level, bones, Katakuri",
+						["Triple skips the quest wait"] = "Triple skips the quest wait",
+						["Mob mode farms every picked mob"] = "Mob mode farms every picked mob",
+						["Used by Nearest mode"] = "Used by Nearest mode",
+						["Nearest mode farms around this spot"] = "Nearest mode farms around this spot",
+						STACK = "STACK",
+						["Every auto that is on runs by priority"] = "Every auto that is on runs by priority",
+						["Running: Base Farm  |  Queue: -"] = "Running: Base Farm  |  Queue: -",
+						["Turn every stacked auto off"] = "Turn every stacked auto off",
+						MATERIAL = "MATERIAL",
+						["Collect mob drops"] = "Collect mob drops",
+						CHESTS = "CHESTS",
+						["Chests and berries"] = "Chests and berries",
+						["Collect chests, stop on a legendary item"] = "Collect chests, stop on a legendary item",
+						["Collect every berry bush"] = "Collect every berry bush",
+						["New server when chests run out, stops on Fist or Chalice"] = "New server when chests run out, stops on Fist or Chalice",
+						["New server when berries run out"] = "New server when berries run out",
+						MASTERY = "MASTERY",
+						["Level fruit or gun mastery"] = "Level fruit or gun mastery",
+						["ALL WEAPONS"] = "ALL WEAPONS",
+						["Level every owned weapon"] = "Level every owned weapon",
+						["Farms each owned weapon to the target"] = "Farms each owned weapon to the target",
+						["P A G E   /   CONFIG"] = "P A G E   /   CONFIG",
+						COMBAT = "COMBAT",
+						["Weapon and damage"] = "Weapon and damage",
+						["Off = normal swing speed"] = "Off = normal swing speed",
+						["Hits mobs and bosses near you, farm or not"] = "Hits mobs and bosses near you, farm or not",
+						["WHILE FARMING"] = "WHILE FARMING",
+						["Race skills and haki"] = "Race skills and haki",
+						["Use the race ability"] = "Use the race ability",
+						["Awaken when the meter is full"] = "Awaken when the meter is full",
+						["V3 and V4 only during a farm"] = "V3 and V4 only during a farm",
+						["Training step and V4 meter"] = "Training step and V4 meter",
+						["Keep Instinct on"] = "Keep Instinct on",
 						["GUN SKILLS"] = "SKILL SÚNG",
-						["Skills used for mastery"] = "Skill dùng để cày thông thạo",
-						["Auto Warrior Helmet"] = "Tự Động Nhiệm Vụ Bartilo",
-						["Auto Musketeer Hat"] = "Tự Động Nhiệm Vụ Citizen",
-						["Story, NPC and island quests"] = "Cốt truyện, NPC và nhiệm vụ đảo",
-						STORY = "CỐT TRUYỆN",
-						["Unlock seas and island secrets"] = "Mở biển và nhiệm vụ ẩn",
-						["NPC QUESTS"] = "NHIỆM VỤ NPC",
-						["Quest lines from NPCs"] = "Chuỗi nhiệm vụ của NPC",
-						REPEATABLE = "LẶP LẠI",
-						["Quests you can redo"] = "Nhiệm vụ làm lại được",
-						["Takes the dummy quest and kills the Training Dummy"] = "Nhận nhiệm vụ và đánh Training Dummy",
-						["No skill effects, race V4, damage numbers or death effects"] = "Tắt hiệu ứng chiêu, tộc V4, số damage, hiệu ứng chết",
-						["Press again to hide"] = "Bấm lần nữa để ẩn",
+						["Skills used for mastery"] = "Skills used for mastery",
+						["Auto Warrior Helmet"] = "Auto Warrior Helmet",
+						["Auto Musketeer Hat"] = "Auto Musketeer Hat",
+						["Story, NPC and island quests"] = "Story, NPC and island quests",
+						STORY = "STORY",
+						["Unlock seas and island secrets"] = "Unlock seas and island secrets",
+						["NPC QUESTS"] = "NPC QUESTS",
+						["Quest lines from NPCs"] = "Quest lines from NPCs",
+						REPEATABLE = "REPEATABLE",
+						["Quests you can redo"] = "Quests you can redo",
+						["Takes the dummy quest and kills the Training Dummy"] = "Takes the dummy quest and kills the Training Dummy",
+						["No skill effects, race V4, damage numbers or death effects"] = "No skill effects, race V4, damage numbers or death effects",
+						["Press again to hide"] = "Press again to hide",
 						["BRING MOBS"] = "GOM QUÁI",
-						["Gather mobs to your target"] = "Gom quái về mục tiêu",
+						["Gather mobs to your target"] = "Gather mobs to your target",
 						["FRUIT SKILLS"] = "SKILL TRÁI",
-						MOVEMENT = "DI CHUYỂN",
-						["Travel speed"] = "Tốc độ di chuyển",
-						["Higher is riskier"] = "Càng cao càng rủi ro",
+						MOVEMENT = "MOVEMENT",
+						["Travel speed"] = "Travel speed",
+						["Higher is riskier"] = "Higher is riskier",
 						["P A G E   /   BOSS"] = "T R A N G   /   BOSS",
-						["Pick one or kill all"] = "Chọn một hoặc giết hết",
-						["Cycle every boss that is up or summonable"] = "Lần lượt đánh mọi boss đang có hoặc triệu hồi được",
+						["Pick one or kill all"] = "Pick one or kill all",
+						["Cycle every boss that is up or summonable"] = "Cycle every boss that is up or summonable",
 						HUNT = "SĂN",
-						["Elite, castle raid, factory"] = "Elite, raid lâu đài, nhà máy",
-						["Take the quest and kill elites"] = "Nhận nhiệm vụ và giết elite",
-						["Pirates attack Castle on the Sea, kill them"] = "Hải tặc tấn công Castle on the Sea, giết chúng",
+						["Elite, castle raid, factory"] = "Elite, castle raid, factory",
+						["Take the quest and kill elites"] = "Take the quest and kill elites",
+						["Pirates attack Castle on the Sea, kill them"] = "Pirates attack Castle on the Sea, kill them",
 						["Kill the factory core"] = "Phá lõi nhà máy",
-						SUMMON = "TRIỆU HỒI",
-						["Gets the items, summons, kills"] = "Lấy vật phẩm, triệu hồi, giết",
-						["Microchip, summon and kill Order"] = "Microchip, triệu hồi và giết Order",
-						["Cocoa, Sweet Chalice, 500 cake mobs, kill"] = "Cocoa, Sweet Chalice, 500 quái bánh, giết",
-						["Haki pads, God's Chalice, kill"] = "Bục haki, God's Chalice, giết",
-						["Hallow Essence from bones, summon, kill"] = "Hallow Essence từ xương, triệu hồi, giết",
-						["Light the eyes, break vases, kill"] = "Thắp mắt, đập bình, giết",
-						["Fist of Darkness, summon, kill"] = "Fist of Darkness, triệu hồi, giết",
-						["Wait on the Cursed Ship, kill"] = "Chờ trên Cursed Ship, giết",
-						["Microchip, law raid, kill"] = "Microchip, raid Law, giết",
-						HOP = "ĐỔI SERVER",
-						["Hop servers until the boss is up"] = "Đổi server tới khi boss xuất hiện",
-						["Hop until a picked boss is up, kill it"] = "Đổi server tới khi boss đã chọn xuất hiện, giết",
-						["Hop to servers near the portal, spawn, kill"] = "Đổi sang server gần cổng, triệu hồi, giết",
-						["Kill elites, hop when none"] = "Giết elite, đổi server khi hết",
-						["Hop until Darkbeard is up"] = "Đổi server tới khi Darkbeard xuất hiện",
-						["Hop until Dough King is up"] = "Đổi server tới khi Dough King xuất hiện",
-						["Kill the hourly awakened First Sea boss"] = "Giết boss thức tỉnh hằng giờ ở Sea 1",
-						["P A G E   /   SEA"] = "T R A N G   /   BIỂN",
-						Event = "Sự Kiện",
-						Skills = "Kỹ Năng",
-						SETUP = "THIẾT LẬP",
-						["Boat, zone, targets"] = "Thuyền, vùng, mục tiêu",
+						SUMMON = "SUMMON",
+						["Gets the items, summons, kills"] = "Gets the items, summons, kills",
+						["Microchip, summon and kill Order"] = "Microchip, summon and kill Order",
+						["Cocoa, Sweet Chalice, 500 cake mobs, kill"] = "Cocoa, Sweet Chalice, 500 cake mobs, kill",
+						["Haki pads, God's Chalice, kill"] = "Haki pads, God's Chalice, kill",
+						["Hallow Essence from bones, summon, kill"] = "Hallow Essence from bones, summon, kill",
+						["Light the eyes, break vases, kill"] = "Light the eyes, break vases, kill",
+						["Fist of Darkness, summon, kill"] = "Fist of Darkness, summon, kill",
+						["Wait on the Cursed Ship, kill"] = "Wait on the Cursed Ship, kill",
+						["Microchip, law raid, kill"] = "Microchip, law raid, kill",
+						HOP = "HOP",
+						["Hop servers until the boss is up"] = "Hop servers until the boss is up",
+						["Hop until a picked boss is up, kill it"] = "Hop until a picked boss is up, kill it",
+						["Hop to servers near the portal, spawn, kill"] = "Hop to servers near the portal, spawn, kill",
+						["Kill elites, hop when none"] = "Kill elites, hop when none",
+						["Hop until Darkbeard is up"] = "Hop until Darkbeard is up",
+						["Hop until Dough King is up"] = "Hop until Dough King is up",
+						["Kill the hourly awakened First Sea boss"] = "Kill the hourly awakened First Sea boss",
+						["P A G E   /   SEA"] = "P A G E   /   SEA",
+						Event = "อีเวนต์",
+						Skills = "สกิล",
+						SETUP = "SETUP",
+						["Boat, zone, targets"] = "Boat, zone, targets",
 						["Frozen Dimension hunt"] = "Săn Frozen Dimension",
-						["Elite, cake, spy, moon, islands"] = "Elite, bánh, spy, trăng, đảo",
-						["Pay the spy to track the Leviathan"] = "Trả tiền spy để dò Leviathan",
-						["Find, open gate, kill, harpoon the heart"] = "Tìm, mở cổng, giết, phóng lao vào tim",
-						["Drive the harpooned heart back to Tiki"] = "Lái tim đã móc về Tiki",
-						BOAT = "THUYỀN",
-						["Speed, rough sea, repair"] = "Tốc độ, biển động, sửa thuyền",
-						["Your boat sails at the set speed"] = "Thuyền chạy theo tốc độ đã đặt",
-						["Leave a rough sea storm right away"] = "Thoát bão biển động ngay",
-						["Move your boat next to you"] = "Đưa thuyền tới cạnh bạn",
-						["Shipwright repairs your boat when damaged"] = "Shipwright sửa thuyền khi bị hư",
-						["Start, buy and equip the Shipwright subclass"] = "Bắt đầu, mua và trang bị subclass Shipwright",
-						["Attack style and start"] = "Kiểu tấn công và bắt đầu",
-						["Sink Brigades, Grand Brigades and Haunted Ships near you"] = "Đánh chìm Brigade, Grand Brigade và Haunted Ship gần bạn",
-						ISLANDS = "ĐẢO",
-						["Find island, start Blue Moon, embers, trade"] = "Tìm đảo, bật Blue Moon, ember, trao đổi",
-						["Find island and take the Blue Gear"] = "Tìm đảo và lấy Blue Gear",
-						["Scrap Metal, Blaze Ember, craft"] = "Scrap Metal, Blaze Ember, chế tạo",
-						["Find island, relic, golems, eggs, bones"] = "Tìm đảo, relic, golem, trứng, xương",
-						["Hop until a full moon server"] = "Đổi server tới khi có trăng tròn",
-						RECOMMEND = "GỢI Ý",
-						["Best setup for sea events"] = "Setup tốt nhất cho sự kiện biển",
-						["Data 2026-11-19, main Blox Fruit"] = "Dữ liệu 2026-11-19, Blox Fruit chính",
-						["Wear: Leviathan Crown (SeaMaterialDropRate 40%, HealthRegen 25%, SeaDamage 35%, AllDamage.Melee 12%, DodgeBoost 100%)"] = "Đeo: Leviathan Crown (SeaMaterialDropRate 40%, HealthRegen 25%, SeaDamage 35%, AllDamage.Melee 12%, DodgeBoost 100%)",
-						["Best to get: Leviathan Shield (Health 1000, AllResist.Melee 15%, SeaResist 30%, AllResist.Gun 15%, SeaDamageReduction 90%, AllResist.Sword 15%)"] = "Nên lấy: Leviathan Shield (Health 1000, AllResist.Melee 15%, SeaResist 30%, AllResist.Gun 15%, SeaDamageReduction 90%, AllResist.Sword 15%)",
-						["Top Blox Fruit: Dragon-Dragon"] = "Blox Fruit mạnh nhất: Dragon-Dragon",
-						["Points: Defense > Demon Fruit > Melee"] = "Điểm: Phòng Thủ > Trái Ác Quỷ > Võ",
-						["Zone: Level 6, boat Brigade"] = "Vùng: Level 6, thuyền Brigade",
-						["Read inventory again"] = "Đọc lại túi đồ",
-						["Skills fire first, this hits in between"] = "Skill hồi xong là xả trước, cái này đánh lúc chờ skill",
-						["Puts on the suggested accessory"] = "Đeo phụ kiện được gợi ý",
-						["Free points go in the suggested order"] = "Điểm trống cộng theo thứ tự gợi ý",
-						["Sets the sea event zone"] = "Đặt vùng sự kiện biển",
+						["Elite, cake, spy, moon, islands"] = "Elite, cake, spy, moon, islands",
+						["Pay the spy to track the Leviathan"] = "Pay the spy to track the Leviathan",
+						["Find, open gate, kill, harpoon the heart"] = "Find, open gate, kill, harpoon the heart",
+						["Drive the harpooned heart back to Tiki"] = "Drive the harpooned heart back to Tiki",
+						BOAT = "BOAT",
+						["Speed, rough sea, repair"] = "Speed, rough sea, repair",
+						["Your boat sails at the set speed"] = "Your boat sails at the set speed",
+						["Leave a rough sea storm right away"] = "Leave a rough sea storm right away",
+						["Move your boat next to you"] = "Move your boat next to you",
+						["Shipwright repairs your boat when damaged"] = "Shipwright repairs your boat when damaged",
+						["Start, buy and equip the Shipwright subclass"] = "Start, buy and equip the Shipwright subclass",
+						["Attack style and start"] = "Attack style and start",
+						["Sink Brigades, Grand Brigades and Haunted Ships near you"] = "Sink Brigades, Grand Brigades and Haunted Ships near you",
+						ISLANDS = "ISLANDS",
+						["Find island, start Blue Moon, embers, trade"] = "Find island, start Blue Moon, embers, trade",
+						["Find island and take the Blue Gear"] = "Find island and take the Blue Gear",
+						["Scrap Metal, Blaze Ember, craft"] = "Scrap Metal, Blaze Ember, craft",
+						["Find island, relic, golems, eggs, bones"] = "Find island, relic, golems, eggs, bones",
+						["Hop until a full moon server"] = "Hop until a full moon server",
+						RECOMMEND = "RECOMMEND",
+						["Best setup for sea events"] = "Best setup for sea events",
+						["Data 2026-11-19, main Blox Fruit"] = "Data 2026-11-19, main Blox Fruit",
+						["Wear: Leviathan Crown (SeaMaterialDropRate 40%, HealthRegen 25%, SeaDamage 35%, AllDamage.Melee 12%, DodgeBoost 100%)"] = "Wear: Leviathan Crown (SeaMaterialDropRate 40%, HealthRegen 25%, SeaDamage 35%, AllDamage.Melee 12%, DodgeBoost 100%)",
+						["Best to get: Leviathan Shield (Health 1000, AllResist.Melee 15%, SeaResist 30%, AllResist.Gun 15%, SeaDamageReduction 90%, AllResist.Sword 15%)"] = "Best to get: Leviathan Shield (Health 1000, AllResist.Melee 15%, SeaResist 30%, AllResist.Gun 15%, SeaDamageReduction 90%, AllResist.Sword 15%)",
+						["Top Blox Fruit: Dragon-Dragon"] = "Top Blox Fruit: Dragon-Dragon",
+						["Points: Defense > Demon Fruit > Melee"] = "Points: Defense > Demon Fruit > Melee",
+						["Zone: Level 6, boat Brigade"] = "Zone: Level 6, boat Brigade",
+						["Read inventory again"] = "Read inventory again",
+						["Skills fire first, this hits in between"] = "Skills fire first, this hits in between",
+						["Puts on the suggested accessory"] = "Puts on the suggested accessory",
+						["Free points go in the suggested order"] = "Free points go in the suggested order",
+						["Sets the sea event zone"] = "Sets the sea event zone",
 						["MELEE SKILLS"] = "SKILL VÕ",
-						["SWORD SKILLS"] = "SKILL KIẾM",
-						["P A G E   /   STATUS"] = "T R A N G   /   TRẠNG THÁI",
-						["SERVER STATUS"] = "TRẠNG THÁI SERVER",
-						["Moon, islands, bosses"] = "Trăng, đảo, boss",
+						["SWORD SKILLS"] = "SWORD SKILLS",
+						["P A G E   /   STATUS"] = "P A G E   /   STATUS",
+						["SERVER STATUS"] = "SERVER STATUS",
+						["Moon, islands, bosses"] = "Moon, islands, bosses",
 						["Moon 3/8 | 08:16 Day"] = "Trăng 3/8 | 08:16 Ngày",
-						["Islands: none"] = "Đảo: không có",
+						["Islands: none"] = "Islands: none",
 						["Bosses: Beautiful Pirate, Longma"] = "Boss: Beautiful Pirate, Longma",
-						["Elite, cake count, sword dealer"] = "Elite, số quái bánh, người bán kiếm",
-						["8/12 players | Admin: none"] = "8/12 người chơi | Admin: không có",
+						["Elite, cake count, sword dealer"] = "Elite, cake count, sword dealer",
+						["8/12 players | Admin: none"] = "8/12 players | Admin: none",
 						["SHOP STOCK"] = "HÀNG TRONG SHOP",
-						["What every dealer sells now"] = "Mỗi người bán đang bán gì",
-						["Legendary Sword: Not here in this sea"] = "Legendary Sword: Không có ở sea này",
-						["Updated 18:48:09"] = "Cập nhật 18:48:09",
-						["Read every shop again"] = "Đọc lại mọi shop",
-						["P A G E   /   FRUIT"] = "T R A N G   /   TRÁI ÁC QUỶ",
+						["What every dealer sells now"] = "What every dealer sells now",
+						["Legendary Sword: Not here in this sea"] = "Legendary Sword: Not here in this sea",
+						["Updated 18:48:09"] = "Updated 18:48:09",
+						["Read every shop again"] = "Read every shop again",
+						["P A G E   /   FRUIT"] = "P A G E   /   FRUIT",
 						FINDER = "TÌM TRÁI",
-						["Get fruits on the map"] = "Nhặt trái trên bản đồ",
-						["Buy chip, clear, awaken"] = "Mua chip, clear, thức tỉnh",
-						["Buy chip, start and clear"] = "Mua chip, bắt đầu và clear",
-						["Instant kill raid mobs from island 3"] = "Giết ngay quái raid từ đảo 3",
-						["Unlock awakened skills"] = "Mở khóa skill thức tỉnh",
-						["Stop Raid At Fragments"] = "Dừng Raid Khi Đủ Fragments",
-						["Turns Auto Raid off at the cap below"] = "Tắt Auto Raid khi chạm mức bên dưới",
-						["Fragment Cap"] = "Mức Fragment",
-						DUNGEON = "HẦM NGỤC",
-						["Simulation Hub dungeons"] = "Hầm ngục Simulation Hub",
-						["Dungeon Difficulty"] = "Độ Khó Hầm Ngục",
-						["Card Priority"] = "Ưu Tiên Thẻ",
-						["Auto Dungeon"] = "Auto Hầm Ngục",
-						["Joins a pad, clears floors, picks buff cards"] = "Vào bục, clear tầng, chọn thẻ buff",
+						["Get fruits on the map"] = "Get fruits on the map",
+						["Buy chip, clear, awaken"] = "Buy chip, clear, awaken",
+						["Buy chip, start and clear"] = "Buy chip, start and clear",
+						["Instant kill raid mobs from island 3"] = "Instant kill raid mobs from island 3",
+						["Unlock awakened skills"] = "Unlock awakened skills",
+						["Stop Raid At Fragments"] = "Stop Raid At Fragments",
+						["Turns Auto Raid off at the cap below"] = "Turns Auto Raid off at the cap below",
+						["Fragment Cap"] = "Fragment Cap",
+						DUNGEON = "DUNGEON",
+						["Simulation Hub dungeons"] = "Simulation Hub dungeons",
+						["Dungeon Difficulty"] = "Dungeon Difficulty",
+						["Card Priority"] = "Card Priority",
+						["Auto Dungeon"] = "Auto Dungeon",
+						["Joins a pad, clears floors, picks buff cards"] = "Joins a pad, clears floors, picks buff cards",
 						STOCK = "KHO",
-						["Buy and store fruits"] = "Mua và cất trái",
-						DEALER = "NGƯỜI BÁN",
-						["Mirage dealer, eat, spawns"] = "Người bán Mirage, ăn trái, spawn",
+						["Buy and store fruits"] = "Buy and store fruits",
+						DEALER = "DEALER",
+						["Mirage dealer, eat, spawns"] = "Mirage dealer, eat, spawns",
 						["Snipe Fruits"] = "Săn Trái",
 						["Auto Snipe Mirage Dealer"] = "Auto Săn Trái Mirage Dealer",
-						["Buys picked fruits from the Advanced Fruit Dealer"] = "Mua trái đã chọn từ Advanced Fruit Dealer",
-						["Eat Priority"] = "Ưu Tiên Ăn",
-						["Auto Eat Best Fruit"] = "Auto Ăn Trái Tốt Nhất",
-						["Eats the priciest picked fruit you own when it beats yours"] = "Ăn trái đắt nhất đã chọn bạn có khi nó hơn trái hiện tại",
+						["Buys picked fruits from the Advanced Fruit Dealer"] = "Buys picked fruits from the Advanced Fruit Dealer",
+						["Eat Priority"] = "Eat Priority",
+						["Auto Eat Best Fruit"] = "Auto Eat Best Fruit",
+						["Eats the priciest picked fruit you own when it beats yours"] = "Eats the priciest picked fruit you own when it beats yours",
 						["Fruit Spawn Notify"] = "Báo Trái Spawn",
 						["Toast when a fruit spawns in the world"] = "Thông báo khi có trái spawn trên map",
-						["Next Fruit Spawn"] = "Trái Spawn Tiếp Theo",
-						["Minutes until the next world fruit"] = "Số phút tới lần spawn trái tiếp theo",
-						["HIDDEN ABILITIES"] = "KỸ NĂNG ẨN",
-						["Research and craft your fruit's abilities"] = "Nghiên cứu và chế kỹ năng của trái",
-						["Status: -"] = "Trạng thái: -",
-						["Tap to refresh"] = "Bấm để làm mới",
-						["Unlocks every hidden ability of your fruit"] = "Mở mọi kỹ năng ẩn của trái",
-						["P A G E   /   ITEMS"] = "T R A N G   /   VẬT PHẨM",
-						Swords = "Kiếm",
+						["Next Fruit Spawn"] = "ผลเกิดรอบถัดไป",
+						["Minutes until the next world fruit"] = "Minutes until the next world fruit",
+						["HIDDEN ABILITIES"] = "HIDDEN ABILITIES",
+						["Research and craft your fruit's abilities"] = "Research and craft your fruit's abilities",
+						["Status: -"] = "Status: -",
+						["Tap to refresh"] = "Tap to refresh",
+						["Unlocks every hidden ability of your fruit"] = "Unlocks every hidden ability of your fruit",
+						["P A G E   /   ITEMS"] = "P A G E   /   ITEMS",
+						Swords = "ดาบ",
 						Guns = "Súng",
-						Accessories = "Phụ Kiện",
-						Craft = "Chế Tạo",
-						["SWORD SHOP"] = "SHOP KIẾM",
-						["Beli swords and the legendary dealer"] = "Kiếm mua bằng Beli và người bán huyền thoại",
-						["Select Sword"] = "Chọn Kiếm",
-						["Buy Selected Sword"] = "Mua Kiếm Đã Chọn",
-						["Buy All Missing Sword"] = "Mua Tất Cả Kiếm Còn Thiếu",
-						["Buy Legendary Sword Dealer"] = "Mua Ở Legendary Sword Dealer",
-						["Auto Buy Legendary Sword"] = "Auto Mua Kiếm Huyền Thoại",
-						["Buys the dealer sword whenever it shows up (Sea 2)"] = "Mua kiếm của dealer mỗi khi xuất hiện (Sea 2)",
-						["BOSS DROPS"] = "ĐỒ BOSS RƠI",
-						["Kills the boss until it drops"] = "Giết boss tới khi rơi đồ",
-						["Lightning God drop, Sea 1"] = "Lightning God rơi, Sea 1",
-						["The Saw drop, Sea 1"] = "The Saw rơi, Sea 1",
-						["Fishman Lord drop, Sea 1"] = "Fishman Lord rơi, Sea 1",
-						["Diamond drop, Sea 2"] = "Diamond rơi, Sea 2",
-						["Tide Keeper drop, Sea 2"] = "Tide Keeper rơi, Sea 2",
-						["Smoke Admiral drop, Sea 2"] = "Smoke Admiral rơi, Sea 2",
-						["Orbitus drop, Sea 2"] = "Orbitus rơi, Sea 2",
-						["Cake Queen drop, Sea 3"] = "Cake Queen rơi, Sea 3",
-						["Cake Prince / Dough King drop, Sea 3"] = "Cake Prince / Dough King rơi, Sea 3",
-						["Beautiful Pirate drop, Sea 3"] = "Beautiful Pirate rơi, Sea 3",
-						["Captain Elephant drop, Sea 3"] = "Captain Elephant rơi, Sea 3",
-						["Summons and kills Soul Reaper, Sea 3"] = "Triệu hồi và giết Soul Reaper, Sea 3",
-						["rip_indra drop, hops to his servers"] = "rip_indra rơi, đổi sang server có hắn",
-						["Order raid drop, start the raid yourself"] = "Rơi từ raid Order, tự bắt đầu raid",
-						LEGENDARY = "HUYỀN THOẠI",
-						["Full quest chains"] = "Làm trọn chuỗi nhiệm vụ",
-						["Jungle plates, torch, cup, relic, Saber Expert (Sea 1)"] = "Bục rừng, đuốc, cốc, relic, Saber Expert (Sea 1)",
-						["Hidden Key from Awakened Ice Admiral, opens the chest (Sea 2)"] = "Hidden Key từ Awakened Ice Admiral, mở rương (Sea 2)",
-						["Farms 100 Ectoplasm and buys it (Sea 2)"] = "Cày 100 Ectoplasm rồi mua (Sea 2)",
-						["Trades Shizu, Oroshi, Saishi at 300 mastery (Sea 2)"] = "Đổi Shizu, Oroshi, Saishi khi đủ 300 thông thạo (Sea 2)",
-						["Robot, Indra and love letters with Dark Blade (Sea 1)"] = "Robot, Indra và thư tình với Dark Blade (Sea 1)",
-						["30 Elite Hunters then pulls the sealed katana (Sea 3)"] = "30 Elite Hunter rồi rút katana bị phong ấn (Sea 3)",
-						["Holy Torch, five torches, kills Longma (Sea 3)"] = "Holy Torch, năm ngọn đuốc, giết Longma (Sea 3)",
-						["Both trial paths and the final boss (Sea 3)"] = "Cả hai đường thử thách và boss cuối (Sea 3)",
-						["Crafts necklace, jaw and anchor from sea event drops"] = "Chế vòng cổ, hàm và mỏ neo từ đồ sự kiện biển",
-						UPGRADE = "NÂNG CẤP",
-						["Blacksmith and sword forms"] = "Thợ rèn và các dạng kiếm",
-						["Auto Upgrade Swords"] = "Auto Nâng Cấp Kiếm",
-						["Loads each sword, farms its materials, upgrades it"] = "Cầm từng kiếm, cày nguyên liệu, nâng cấp",
-						["Holds Pole (1st Form) in a Rough Sea until lightning hits"] = "Cầm Pole (1st Form) ở Rough Sea tới khi bị sét đánh",
-						["Kills the Warden until it drops (Sea 1)"] = "Giết Warden tới khi rơi (Sea 1)",
+						Accessories = "เครื่องประดับ",
+						Craft = "คราฟต์",
+						["SWORD SHOP"] = "SWORD SHOP",
+						["Beli swords and the legendary dealer"] = "Beli swords and the legendary dealer",
+						["Select Sword"] = "Select Sword",
+						["Buy Selected Sword"] = "Buy Selected Sword",
+						["Buy All Missing Sword"] = "Buy All Missing Sword",
+						["Buy Legendary Sword Dealer"] = "Buy Legendary Sword Dealer",
+						["Auto Buy Legendary Sword"] = "Auto Buy Legendary Sword",
+						["Buys the dealer sword whenever it shows up (Sea 2)"] = "Buys the dealer sword whenever it shows up (Sea 2)",
+						["BOSS DROPS"] = "BOSS DROPS",
+						["Kills the boss until it drops"] = "Kills the boss until it drops",
+						["Lightning God drop, Sea 1"] = "Lightning God drop, Sea 1",
+						["The Saw drop, Sea 1"] = "The Saw drop, Sea 1",
+						["Fishman Lord drop, Sea 1"] = "Fishman Lord drop, Sea 1",
+						["Diamond drop, Sea 2"] = "Diamond drop, Sea 2",
+						["Tide Keeper drop, Sea 2"] = "Tide Keeper drop, Sea 2",
+						["Smoke Admiral drop, Sea 2"] = "Smoke Admiral drop, Sea 2",
+						["Orbitus drop, Sea 2"] = "Orbitus drop, Sea 2",
+						["Cake Queen drop, Sea 3"] = "Cake Queen drop, Sea 3",
+						["Cake Prince / Dough King drop, Sea 3"] = "Cake Prince / Dough King drop, Sea 3",
+						["Beautiful Pirate drop, Sea 3"] = "Beautiful Pirate drop, Sea 3",
+						["Captain Elephant drop, Sea 3"] = "Captain Elephant drop, Sea 3",
+						["Summons and kills Soul Reaper, Sea 3"] = "Summons and kills Soul Reaper, Sea 3",
+						["rip_indra drop, hops to his servers"] = "rip_indra drop, hops to his servers",
+						["Order raid drop, start the raid yourself"] = "Order raid drop, start the raid yourself",
+						LEGENDARY = "LEGENDARY",
+						["Full quest chains"] = "Full quest chains",
+						["Jungle plates, torch, cup, relic, Saber Expert (Sea 1)"] = "Jungle plates, torch, cup, relic, Saber Expert (Sea 1)",
+						["Hidden Key from Awakened Ice Admiral, opens the chest (Sea 2)"] = "Hidden Key from Awakened Ice Admiral, opens the chest (Sea 2)",
+						["Farms 100 Ectoplasm and buys it (Sea 2)"] = "Farms 100 Ectoplasm and buys it (Sea 2)",
+						["Trades Shizu, Oroshi, Saishi at 300 mastery (Sea 2)"] = "Trades Shizu, Oroshi, Saishi at 300 mastery (Sea 2)",
+						["Robot, Indra and love letters with Dark Blade (Sea 1)"] = "Robot, Indra and love letters with Dark Blade (Sea 1)",
+						["30 Elite Hunters then pulls the sealed katana (Sea 3)"] = "30 Elite Hunters then pulls the sealed katana (Sea 3)",
+						["Holy Torch, five torches, kills Longma (Sea 3)"] = "Holy Torch, five torches, kills Longma (Sea 3)",
+						["Both trial paths and the final boss (Sea 3)"] = "Both trial paths and the final boss (Sea 3)",
+						["Crafts necklace, jaw and anchor from sea event drops"] = "Crafts necklace, jaw and anchor from sea event drops",
+						UPGRADE = "UPGRADE",
+						["Blacksmith and sword forms"] = "Blacksmith and sword forms",
+						["Auto Upgrade Swords"] = "Auto Upgrade Swords",
+						["Loads each sword, farms its materials, upgrades it"] = "Loads each sword, farms its materials, upgrades it",
+						["Holds Pole (1st Form) in a Rough Sea until lightning hits"] = "Holds Pole (1st Form) in a Rough Sea until lightning hits",
+						["Kills the Warden until it drops (Sea 1)"] = "Kills the Warden until it drops (Sea 1)",
 						["GUN SHOP"] = "SHOP SÚNG",
-						["Beli guns"] = "Súng mua bằng Beli",
-						["Select Gun"] = "Chọn Súng",
-						["Buy Selected Gun"] = "Mua Súng Đã Chọn",
-						["Buy All Missing Gun"] = "Mua Tất Cả Súng Còn Thiếu",
+						["Beli guns"] = "Beli guns",
+						["Select Gun"] = "Select Gun",
+						["Buy Selected Gun"] = "Buy Selected Gun",
+						["Buy All Missing Gun"] = "Buy All Missing Gun",
 						["Buy Kabucha"] = "Mua Kabucha",
-						Blacksmith = "Thợ Rèn",
-						["Auto Upgrade Guns"] = "Auto Nâng Cấp Súng",
-						["Loads each gun, farms its materials, upgrades it"] = "Cầm từng súng, cày nguyên liệu, nâng cấp",
-						["SPECIAL GUNS"] = "SÚNG ĐẶC BIỆT",
-						["Quests, shops and drops"] = "Nhiệm vụ, shop và đồ rơi",
-						["Full moon puzzle, materials and buy (Sea 3)"] = "Câu đố trăng tròn, nguyên liệu rồi mua (Sea 3)",
-						["Farms 25 Ectoplasm and buys it (Sea 2)"] = "Cày 25 Ectoplasm rồi mua (Sea 2)",
-						["Magma General drop, Sea 1"] = "Magma General rơi, Sea 1",
-						["Sky Warlord drop, Sea 1"] = "Sky Warlord rơi, Sea 1",
-						["Factory raid drop, waits for the raid"] = "Rơi từ raid Factory, chờ raid",
-						["Hydra Leader drop, Sea 3"] = "Hydra Leader rơi, Sea 3",
-						["ACCESSORY SHOP"] = "SHOP PHỤ KIỆN",
-						["Beli and Ectoplasm accessories"] = "Phụ kiện mua bằng Beli và Ectoplasm",
-						["Select Accessory"] = "Chọn Phụ Kiện",
-						["Buy Selected Accessory"] = "Mua Phụ Kiện Đã Chọn",
-						["Buy All Missing Accessory"] = "Mua Tất Cả Phụ Kiện Còn Thiếu",
-						["Farms 50 Ectoplasm and buys it (Sea 2)"] = "Cày 50 Ectoplasm rồi mua (Sea 2)",
-						["QUESTS & CRAFTS"] = "NHIỆM VỤ & CHẾ TẠO",
-						["Quest rewards and sea event crafts"] = "Thưởng nhiệm vụ và đồ chế sự kiện biển",
-						["Finishes the Bartilo quest (Sea 2)"] = "Làm xong nhiệm vụ Bartilo (Sea 2)",
-						["Finishes the Citizen quest (Sea 3)"] = "Làm xong nhiệm vụ Citizen (Sea 3)",
-						["Crafts it from Shark Tooth and Mutant Tooth"] = "Chế từ Shark Tooth và Mutant Tooth",
-						["Crafts it from sea event drops"] = "Chế từ đồ rơi sự kiện biển",
-						EQUIP = "TRANG BỊ",
-						["Wear the best one"] = "Đeo món tốt nhất",
-						["Equip Best Accessory"] = "Đeo Phụ Kiện Tốt Nhất",
-						["Wears the rarest accessory you own"] = "Đeo phụ kiện hiếm nhất bạn có",
-						["Vice Admiral drop, Sea 1"] = "Vice Admiral rơi, Sea 1",
-						["Cyborg drop, Sea 1"] = "Cyborg rơi, Sea 1",
-						["Jeremy drop, Sea 2"] = "Jeremy rơi, Sea 2",
-						["Don Swan drop, Sea 2"] = "Don Swan rơi, Sea 2",
-						["Cursed Captain drop, hops to his servers"] = "Cursed Captain rơi, đổi sang server có hắn",
-						["Darkbeard drop, uses Fist of Darkness or hops"] = "Darkbeard rơi, dùng Fist of Darkness hoặc đổi server",
-						["Stone drop, Sea 3"] = "Stone rơi, Sea 3",
-						["Kilo Admiral drop, Sea 3"] = "Kilo Admiral rơi, Sea 3",
-						["Dough King drop, hops to his servers"] = "Dough King rơi, đổi sang server có hắn",
+						Blacksmith = "Blacksmith",
+						["Auto Upgrade Guns"] = "Auto Upgrade Guns",
+						["Loads each gun, farms its materials, upgrades it"] = "Loads each gun, farms its materials, upgrades it",
+						["SPECIAL GUNS"] = "SPECIAL GUNS",
+						["Quests, shops and drops"] = "Quests, shops and drops",
+						["Full moon puzzle, materials and buy (Sea 3)"] = "Full moon puzzle, materials and buy (Sea 3)",
+						["Farms 25 Ectoplasm and buys it (Sea 2)"] = "Farms 25 Ectoplasm and buys it (Sea 2)",
+						["Magma General drop, Sea 1"] = "Magma General drop, Sea 1",
+						["Sky Warlord drop, Sea 1"] = "Sky Warlord drop, Sea 1",
+						["Factory raid drop, waits for the raid"] = "Factory raid drop, waits for the raid",
+						["Hydra Leader drop, Sea 3"] = "Hydra Leader drop, Sea 3",
+						["ACCESSORY SHOP"] = "ACCESSORY SHOP",
+						["Beli and Ectoplasm accessories"] = "Beli and Ectoplasm accessories",
+						["Select Accessory"] = "Select Accessory",
+						["Buy Selected Accessory"] = "Buy Selected Accessory",
+						["Buy All Missing Accessory"] = "Buy All Missing Accessory",
+						["Farms 50 Ectoplasm and buys it (Sea 2)"] = "Farms 50 Ectoplasm and buys it (Sea 2)",
+						["QUESTS & CRAFTS"] = "QUESTS & CRAFTS",
+						["Quest rewards and sea event crafts"] = "Quest rewards and sea event crafts",
+						["Finishes the Bartilo quest (Sea 2)"] = "Finishes the Bartilo quest (Sea 2)",
+						["Finishes the Citizen quest (Sea 3)"] = "Finishes the Citizen quest (Sea 3)",
+						["Crafts it from Shark Tooth and Mutant Tooth"] = "Crafts it from Shark Tooth and Mutant Tooth",
+						["Crafts it from sea event drops"] = "Crafts it from sea event drops",
+						EQUIP = "EQUIP",
+						["Wear the best one"] = "Wear the best one",
+						["Equip Best Accessory"] = "ใส่เครื่องประดับที่ดีที่สุด",
+						["Wears the rarest accessory you own"] = "Wears the rarest accessory you own",
+						["Vice Admiral drop, Sea 1"] = "Vice Admiral drop, Sea 1",
+						["Cyborg drop, Sea 1"] = "Cyborg drop, Sea 1",
+						["Jeremy drop, Sea 2"] = "Jeremy drop, Sea 2",
+						["Don Swan drop, Sea 2"] = "Don Swan drop, Sea 2",
+						["Cursed Captain drop, hops to his servers"] = "Cursed Captain drop, hops to his servers",
+						["Darkbeard drop, uses Fist of Darkness or hops"] = "Darkbeard drop, uses Fist of Darkness or hops",
+						["Stone drop, Sea 3"] = "Stone drop, Sea 3",
+						["Kilo Admiral drop, Sea 3"] = "Kilo Admiral drop, Sea 3",
+						["Dough King drop, hops to his servers"] = "Dough King drop, hops to his servers",
 						["HAKI COLOR"] = "MÀU HAKI",
-						["Color dealer"] = "Người bán màu",
+						["Color dealer"] = "Color dealer",
 						["Auto Buy Haki Color"] = "Auto Mua Màu Haki",
-						["Buys the color on sale, fragments"] = "Mua màu đang bán bằng fragments",
+						["Buys the color on sale, fragments"] = "Buys the color on sale, fragments",
 						["Dragon Hunter and Fossil Expert"] = "Dragon Hunter và Fossil Expert",
-						["Crafts from 15 Blaze Ember, 6 Dinosaur Bones, 1 Dragon Egg"] = "Chế từ 15 Blaze Ember, 6 Dinosaur Bones, 1 Dragon Egg",
-						["Crafts from 30 Blaze Ember, 10 Dinosaur Bones, 5 Dragon Scale, 2 Dragon Egg"] = "Chế từ 30 Blaze Ember, 10 Dinosaur Bones, 5 Dragon Scale, 2 Dragon Egg",
-						["Crafts from 30 Fool's Gold, 20 Leviathan Scale, 6 Shark Tooth, 2 Mutant Tooth, 6 Electric Wing"] = "Chế từ 30 Fool's Gold, 20 Leviathan Scale, 6 Shark Tooth, 2 Mutant Tooth, 6 Electric Wing",
-						["Crafts from 25 Dinosaur Bones, 10 Mini Tusk"] = "Chế từ 25 Dinosaur Bones, 10 Mini Tusk",
-						["Crafts from 5 Dragon Scale, 8 Dinosaur Bones"] = "Chế từ 5 Dragon Scale, 8 Dinosaur Bones",
+						["Crafts from 15 Blaze Ember, 6 Dinosaur Bones, 1 Dragon Egg"] = "Crafts from 15 Blaze Ember, 6 Dinosaur Bones, 1 Dragon Egg",
+						["Crafts from 30 Blaze Ember, 10 Dinosaur Bones, 5 Dragon Scale, 2 Dragon Egg"] = "Crafts from 30 Blaze Ember, 10 Dinosaur Bones, 5 Dragon Scale, 2 Dragon Egg",
+						["Crafts from 30 Fool's Gold, 20 Leviathan Scale, 6 Shark Tooth, 2 Mutant Tooth, 6 Electric Wing"] = "Crafts from 30 Fool's Gold, 20 Leviathan Scale, 6 Shark Tooth, 2 Mutant Tooth, 6 Electric Wing",
+						["Crafts from 25 Dinosaur Bones, 10 Mini Tusk"] = "Crafts from 25 Dinosaur Bones, 10 Mini Tusk",
+						["Crafts from 5 Dragon Scale, 8 Dinosaur Bones"] = "Crafts from 5 Dragon Scale, 8 Dinosaur Bones",
 						SCROLLS = "SCROLL",
-						["Scroll Tier"] = "Cấp Scroll",
-						["Auto Craft Scrolls"] = "Auto Chế Scroll",
-						["Crafts the picked tier while materials last"] = "Chế cấp đã chọn tới khi hết nguyên liệu",
+						["Scroll Tier"] = "ระดับคัมภีร์",
+						["Auto Craft Scrolls"] = "Auto Craft Scrolls",
+						["Crafts the picked tier while materials last"] = "Crafts the picked tier while materials last",
 						ENCHANT = "PHÙ PHÉP",
 						["Scroll enchants on your weapon"] = "Phù phép scroll lên vũ khí",
-						["Enchants until the target level or out of scrolls"] = "Phù phép tới cấp mục tiêu hoặc hết scroll",
-						["Beast Hunter crafts"] = "Đồ chế Beast Hunter",
-						["Crafts from 5 Electric Wing, 10 Leviathan Scale, 1 Dark Fragment"] = "Chế từ 5 Electric Wing, 10 Leviathan Scale, 1 Dark Fragment",
-						["Crafts from 20 Fool's Gold, 1 Mirror Fractal, 30 Leviathan Scale, 10 Electric Wing"] = "Chế từ 20 Fool's Gold, 1 Mirror Fractal, 30 Leviathan Scale, 10 Electric Wing",
-						["Bones, gravestone, candy"] = "Xương, bia mộ, kẹo",
-						["Auto Random Bone"] = "Auto Random Xương",
-						["Rolls the Death King surprise, 50 bones each (Sea 3)"] = "Quay quà Death King, 50 xương mỗi lần (Sea 3)",
-						["Keep Bones"] = "Giữ Lại Xương",
-						["Gravestone Action"] = "Hành Động Ở Bia Mộ",
-						["Auto Gravestone"] = "Auto Bia Mộ",
-						["Prays or tries luck at the gravestone every night"] = "Cầu nguyện hoặc thử vận ở bia mộ mỗi đêm",
-						["Buy Candy 2x EXP"] = "Mua Kẹo 2x EXP",
-						["Event candy shop, 2x EXP"] = "Shop kẹo sự kiện, 2x EXP",
-						["Buy Candy 500 Fragments"] = "Mua Kẹo 500 Fragments",
-						["Event candy shop, 500 Fragments"] = "Shop kẹo sự kiện, 500 Fragments",
-						["Juice aura crafting"] = "Chế aura nước ép",
-						["Crafts every unlocked aura you have berries for"] = "Chế mọi aura đã mở khi đủ berry",
+						["Enchants until the target level or out of scrolls"] = "Enchants until the target level or out of scrolls",
+						["Beast Hunter crafts"] = "Beast Hunter crafts",
+						["Crafts from 5 Electric Wing, 10 Leviathan Scale, 1 Dark Fragment"] = "Crafts from 5 Electric Wing, 10 Leviathan Scale, 1 Dark Fragment",
+						["Crafts from 20 Fool's Gold, 1 Mirror Fractal, 30 Leviathan Scale, 10 Electric Wing"] = "Crafts from 20 Fool's Gold, 1 Mirror Fractal, 30 Leviathan Scale, 10 Electric Wing",
+						["Bones, gravestone, candy"] = "Bones, gravestone, candy",
+						["Auto Random Bone"] = "Auto Random Bone",
+						["Rolls the Death King surprise, 50 bones each (Sea 3)"] = "Rolls the Death King surprise, 50 bones each (Sea 3)",
+						["Keep Bones"] = "เก็บกระดูกไว้",
+						["Gravestone Action"] = "Gravestone Action",
+						["Auto Gravestone"] = "Auto Gravestone",
+						["Prays or tries luck at the gravestone every night"] = "Prays or tries luck at the gravestone every night",
+						["Buy Candy 2x EXP"] = "Buy Candy 2x EXP",
+						["Event candy shop, 2x EXP"] = "Event candy shop, 2x EXP",
+						["Buy Candy 500 Fragments"] = "Buy Candy 500 Fragments",
+						["Event candy shop, 500 Fragments"] = "Event candy shop, 500 Fragments",
+						["Juice aura crafting"] = "Juice aura crafting",
+						["Crafts every unlocked aura you have berries for"] = "Crafts every unlocked aura you have berries for",
 						["P A G E   /   MELEE"] = "T R A N G   /   VÕ",
 						Styles = "Môn Võ",
-						["ONE CLICK"] = "MỘT CHẠM",
-						["Whole road to Godhuman"] = "Trọn đường lên Godhuman",
-						["Get every style up to Godhuman, skips owned"] = "Lấy mọi môn võ tới Godhuman, bỏ qua môn đã có",
+						["ONE CLICK"] = "ONE CLICK",
+						["Whole road to Godhuman"] = "Whole road to Godhuman",
+						["Get every style up to Godhuman, skips owned"] = "Get every style up to Godhuman, skips owned",
 						["V2 STYLES"] = "VÕ V2",
-						["Upgraded styles"] = "Võ đã nâng cấp",
-						["Black Leg 400, Library Key, then Death Step"] = "Black Leg 400, Library Key, rồi Death Step",
-						["Fishman Karate 400, Water Key, then Sharkman Karate"] = "Fishman Karate 400, Water Key, rồi Sharkman Karate",
-						["Electro 400, hero run, then Electric Claw"] = "Electro 400, chạy nhiệm vụ hero, rồi Electric Claw",
-						["Dragon Claw 400, Fire Essence, then Dragon Talon"] = "Dragon Claw 400, Fire Essence, rồi Dragon Talon",
-						["Train owned V2 styles, farm materials, learn Godhuman"] = "Luyện võ V2 đang có, cày nguyên liệu, học Godhuman",
-						["DRAGON TALON UPGRADE"] = "NÂNG CẤP DRAGON TALON",
-						["Uzoth skill upgrades"] = "Nâng skill ở Uzoth",
-						["Auto Upgrade Dragon Talon"] = "Auto Nâng Cấp Dragon Talon",
-						["Pays Uzoth for each skill upgrade"] = "Trả tiền Uzoth cho mỗi lần nâng skill",
-						["BASE STYLES"] = "VÕ CƠ BẢN",
-						["First styles"] = "Các môn võ đầu",
-						["Learn Black Leg"] = "Học Black Leg",
-						["Learn Electro"] = "Học Electro",
-						["Learn Fishman Karate"] = "Học Fishman Karate",
-						["Learn Dragon Claw"] = "Học Dragon Claw",
-						["Get the 4 base styles to 300 and learn Superhuman"] = "Đưa 4 võ cơ bản lên 300 và học Superhuman",
-						["NEW STYLES"] = "VÕ MỚI",
-						["Latest styles"] = "Võ mới nhất",
-						["Learn Sanguine Art when you hold its items"] = "Học Sanguine Art khi có đủ vật phẩm",
-						["Claim Advanced Combat after the secret quest"] = "Nhận Advanced Combat sau nhiệm vụ ẩn",
-						ABILITIES = "KỸ NĂNG",
-						["Learn Aura (Buso)"] = "Học Aura (Buso)",
-						["Learn Air Jump (Geppo)"] = "Học Air Jump (Geppo)",
-						["Learn Flash Step (Soru)"] = "Học Flash Step (Soru)",
+						["Upgraded styles"] = "Upgraded styles",
+						["Black Leg 400, Library Key, then Death Step"] = "Black Leg 400, Library Key, then Death Step",
+						["Fishman Karate 400, Water Key, then Sharkman Karate"] = "Fishman Karate 400, Water Key, then Sharkman Karate",
+						["Electro 400, hero run, then Electric Claw"] = "Electro 400, hero run, then Electric Claw",
+						["Dragon Claw 400, Fire Essence, then Dragon Talon"] = "Dragon Claw 400, Fire Essence, then Dragon Talon",
+						["Train owned V2 styles, farm materials, learn Godhuman"] = "Train owned V2 styles, farm materials, learn Godhuman",
+						["DRAGON TALON UPGRADE"] = "DRAGON TALON UPGRADE",
+						["Uzoth skill upgrades"] = "Uzoth skill upgrades",
+						["Auto Upgrade Dragon Talon"] = "Auto Upgrade Dragon Talon",
+						["Pays Uzoth for each skill upgrade"] = "Pays Uzoth for each skill upgrade",
+						["BASE STYLES"] = "BASE STYLES",
+						["First styles"] = "First styles",
+						["Learn Black Leg"] = "Learn Black Leg",
+						["Learn Electro"] = "Learn Electro",
+						["Learn Fishman Karate"] = "Learn Fishman Karate",
+						["Learn Dragon Claw"] = "Learn Dragon Claw",
+						["Get the 4 base styles to 300 and learn Superhuman"] = "Get the 4 base styles to 300 and learn Superhuman",
+						["NEW STYLES"] = "NEW STYLES",
+						["Latest styles"] = "Latest styles",
+						["Learn Sanguine Art when you hold its items"] = "Learn Sanguine Art when you hold its items",
+						["Claim Advanced Combat after the secret quest"] = "Claim Advanced Combat after the secret quest",
+						ABILITIES = "ABILITIES",
+						["Learn Aura (Buso)"] = "Learn Aura (Buso)",
+						["Learn Air Jump (Geppo)"] = "Learn Air Jump (Geppo)",
+						["Learn Flash Step (Soru)"] = "Learn Flash Step (Soru)",
 						COLOURS = "MÀU",
 						["Aura colours"] = "Màu aura",
-						["Buy today's aura colour recipe"] = "Mua công thức màu aura hôm nay",
-						["Skip rare colours"] = "Bỏ qua màu hiếm",
-						["Get Rainbow Saviour aura"] = "Lấy aura Rainbow Saviour",
+						["Buy today's aura colour recipe"] = "Buy today's aura colour recipe",
+						["Skip rare colours"] = "Skip rare colours",
+						["Get Rainbow Saviour aura"] = "Get Rainbow Saviour aura",
 						INSTINCT = "HAKI QUAN SÁT",
 						["Observation haki"] = "Haki quan sát",
-						["Learn Instinct (Ken)"] = "Học Instinct (Ken)",
+						["Learn Instinct (Ken)"] = "Learn Instinct (Ken)",
 						["Max Instinct EXP to 5000"] = "Max EXP Instinct lên 5000",
-						["Get Instinct V2"] = "Lấy Instinct V2",
-						["P A G E   /   RACE"] = "T R A N G   /   TỘC",
-						EVOLVE = "TIẾN HÓA",
+						["Get Instinct V2"] = "Get Instinct V2",
+						["P A G E   /   RACE"] = "P A G E   /   RACE",
+						EVOLVE = "EVOLVE",
 						["Race V2 and V3"] = "Race V2 và V3",
-						["Sea 2 Alchemist then Arowe quest, PvP races need a team"] = "Nhiệm vụ Alchemist rồi Arowe Sea 2, tộc PvP cần đồng đội",
-						["Temple, train, trial"] = "Đền, luyện, thử thách",
-						["Unlock temple, Mirage gear, lever"] = "Mở khóa đền, Mirage gear, cần gạt",
-						["Unlock temple and pull the lever, changes server for Mirage"] = "Mở đền và gạt cần, tự đổi server có Mirage",
-						["Goes to your door and finishes your race trial"] = "Tự lên đền, tới cửa và làm xong thử thách tộc",
-						["Changes to a full moon server when the moon ends"] = "Hết trăng tròn thì tự đổi sang server có trăng tròn",
-						["V2, V3, lever, full moon trial with 3+ players"] = "V2, V3, gạt cần, thử thách trăng tròn đủ 3+ người",
-						["Sail in circles at the zone to meet sea events and islands"] = "Chạy thuyền vòng tròn ở vùng biển để gặp sự kiện biển và đảo",
-						["Turns V3 on when 2+ players at the doors have it on"] = "Tự bật V3 khi có 2+ người ở cửa đã bật",
-						["Wins the PvP round for the gear point"] = "Thắng vòng PvP để lấy điểm gear",
-						["Auto Farm at the spot trains V4 and buys gears"] = "Auto Farm ở bãi đã chọn, tự luyện V4 và mua gear",
-						["Full moon solo trial, PvP round needs a team"] = "Thử thách solo trăng tròn, vòng PvP cần đồng đội",
-						["TEMPLE & MIRAGE"] = "ĐỀN & MIRAGE",
-						["Teleports and moon"] = "Dịch chuyển và trăng",
+						["Sea 2 Alchemist then Arowe quest, PvP races need a team"] = "Sea 2 Alchemist then Arowe quest, PvP races need a team",
+						["Temple, train, trial"] = "Temple, train, trial",
+						["Unlock temple, Mirage gear, lever"] = "Unlock temple, Mirage gear, lever",
+						["Unlock temple and pull the lever, changes server for Mirage"] = "Unlock temple and pull the lever, changes server for Mirage",
+						["Goes to your door and finishes your race trial"] = "Goes to your door and finishes your race trial",
+						["Changes to a full moon server when the moon ends"] = "Changes to a full moon server when the moon ends",
+						["V2, V3, lever, full moon trial with 3+ players"] = "V2, V3, lever, full moon trial with 3+ players",
+						["Sail in circles at the zone to meet sea events and islands"] = "Sail in circles at the zone to meet sea events and islands",
+						["Turns V3 on when 2+ players at the doors have it on"] = "Turns V3 on when 2+ players at the doors have it on",
+						["Wins the PvP round for the gear point"] = "Wins the PvP round for the gear point",
+						["Auto Farm at the spot trains V4 and buys gears"] = "Auto Farm at the spot trains V4 and buys gears",
+						["Full moon solo trial, PvP round needs a team"] = "Full moon solo trial, PvP round needs a team",
+						["TEMPLE & MIRAGE"] = "TEMPLE & MIRAGE",
+						["Teleports and moon"] = "Teleports and moon",
 						["Hop Server"] = "Hop Server",
-						["Hop to boss and event servers"] = "Hop tới server có boss, sự kiện",
-						["Hop to a server where the boss is up"] = "Hop tới server đang có boss",
-						["Hop Islands / Events"] = "Hop Đảo / Sự Kiện",
+						["Hop to boss and event servers"] = "Hop to boss and event servers",
+						["Hop to a server where the boss is up"] = "Hop to a server where the boss is up",
+						["Hop Islands / Events"] = "Hop Islands / Events",
 						["Server List"] = "Danh Sách Server",
 						Advanced = "Nâng Cao",
-						["Key, status, joined list"] = "Key, trạng thái, list server đã vào",
-						["Pick bosses, hop until one is up"] = "Chọn boss, hop tới khi có boss",
-						["Servers for the picked boss or island"] = "Server của boss / đảo đang chọn",
-						["Hop until a picked boss is up, then kill it"] = "Hop tới khi có boss đã chọn rồi giết",
+						["Key, status, joined list"] = "Key, status, joined list",
+						["Pick bosses, hop until one is up"] = "Pick bosses, hop until one is up",
+						["Servers for the picked boss or island"] = "Servers for the picked boss or island",
+						["Hop until a picked boss is up, then kill it"] = "Hop until a picked boss is up, then kill it",
 						["Moon, Mirage, Kitsune, raids"] = "Trăng, Mirage, Kitsune, raid",
-						["Night Hub server finder"] = "Bộ tìm server Night Hub",
-						["Stays once a picked boss is in this server"] = "Dừng hop khi server có boss đã chọn",
-						["Stays once a picked event is in this server"] = "Dừng hop khi server có sự kiện đã chọn",
-						["Optional, joins fresh servers sooner"] = "Không bắt buộc, vào server mới sớm hơn",
-						["What the finder is doing"] = "Bộ tìm đang làm gì",
-						["Any open server you have not joined"] = "Server còn chỗ mà mày chưa vào",
-						["Lets the finder rejoin old servers"] = "Cho phép vào lại server cũ",
-						["Rolls the Blox Fruit Gacha whenever the cooldown is up"] = "Tự quay Gacha trái mỗi khi hết hồi",
-						["Teleport To Fruit Spawn"] = "Bay Tới Trái Spawn",
-						["Flies to the nearest fruit on the map"] = "Bay tới trái gần nhất trên map",
-						["Auto Collect Fruit Spawn"] = "Tự Động Nhặt Trái Spawn",
-						["Flies to every fruit that spawns and picks it up"] = "Bay tới trái mới spawn rồi nhặt",
-						["Hits every mob within 90 studs with melee or sword, whichever stat is higher"] = "Đánh mọi quái trong 90 studs bằng melee hoặc kiếm, cái nào điểm cao hơn",
-						["Go To Temple Of Time"] = "Tới Temple Of Time",
-						["Auto Beast Hunter Boat"] = "Tự Động Chế Thuyền Beast Hunter",
-						["Go To Ancient Clock"] = "Tới Ancient Clock",
-						["Go To Race Door"] = "Tới Cửa Tộc",
-						["Go To Mirage Gear"] = "Tới Mirage Gear",
-						["Go To Mirage Peak"] = "Tới Mirage Peak",
-						["Go To Advanced Fruit Dealer"] = "Tới Advanced Fruit Dealer",
+						["Night Hub server finder"] = "Night Hub server finder",
+						["Stays once a picked boss is in this server"] = "Stays once a picked boss is in this server",
+						["Stays once a picked event is in this server"] = "Stays once a picked event is in this server",
+						["Optional, joins fresh servers sooner"] = "Optional, joins fresh servers sooner",
+						["What the finder is doing"] = "What the finder is doing",
+						["Any open server you have not joined"] = "Any open server you have not joined",
+						["Lets the finder rejoin old servers"] = "Lets the finder rejoin old servers",
+						["Rolls the Blox Fruit Gacha whenever the cooldown is up"] = "Rolls the Blox Fruit Gacha whenever the cooldown is up",
+						["Teleport To Fruit Spawn"] = "Teleport To Fruit Spawn",
+						["Flies to the nearest fruit on the map"] = "Flies to the nearest fruit on the map",
+						["Auto Collect Fruit Spawn"] = "Auto Collect Fruit Spawn",
+						["Flies to every fruit that spawns and picks it up"] = "Flies to every fruit that spawns and picks it up",
+						["Hits every mob within 90 studs with melee or sword, whichever stat is higher"] = "Hits every mob within 90 studs with melee or sword, whichever stat is higher",
+						["Go To Temple Of Time"] = "Go To Temple Of Time",
+						["Auto Beast Hunter Boat"] = "Auto Beast Hunter Boat",
+						["Go To Ancient Clock"] = "Go To Ancient Clock",
+						["Go To Race Door"] = "Go To Race Door",
+						["Go To Mirage Gear"] = "Go To Mirage Gear",
+						["Go To Mirage Peak"] = "Go To Mirage Peak",
+						["Go To Advanced Fruit Dealer"] = "Go To Advanced Fruit Dealer",
 						["Look At Moon"] = "Nhìn Trăng",
-						["Faces the moon at night for the Mirage resonance"] = "Nhìn trăng ban đêm để cộng hưởng Mirage",
-						OBTAIN = "NHẬN TỘC",
-						["New race"] = "Tộc mới",
+						["Faces the moon at night for the Mirage resonance"] = "Faces the moon at night for the Mirage resonance",
+						OBTAIN = "OBTAIN",
+						["New race"] = "New race",
 						["Sea 2 lab machine"] = "Máy lab Sea 2",
-						["Needs Ghoul owned"] = "Cần đã có Ghoul",
-						["Needs Cyborg owned"] = "Cần đã có Cyborg",
-						["3000 Fragments each, replaces your race"] = "3000 Fragments mỗi lần, thay tộc của bạn",
-						["Dragon Wizard chain"] = "Chuỗi Dragon Wizard",
-						["Switch To Draco"] = "Đổi Sang Draco",
-						["Replaces your race with Draco (needs the Dragon Egg trade)"] = "Đổi tộc thành Draco (cần trao đổi Dragon Egg)",
-						["Auto Draco Race"] = "Auto Tộc Draco",
-						["Dragon Tether, V2 fire flowers, V3 Terrorshark"] = "Dragon Tether, hoa lửa V2, Terrorshark V3",
-						["Auto Draco Trial"] = "Auto Thử Thách Draco",
-						["Enters the Prehistoric portal and carries the relics"] = "Vào cổng Prehistoric và mang relic",
+						["Needs Ghoul owned"] = "Needs Ghoul owned",
+						["Needs Cyborg owned"] = "Needs Cyborg owned",
+						["3000 Fragments each, replaces your race"] = "3000 Fragments each, replaces your race",
+						["Dragon Wizard chain"] = "Dragon Wizard chain",
+						["Switch To Draco"] = "Switch To Draco",
+						["Replaces your race with Draco (needs the Dragon Egg trade)"] = "Replaces your race with Draco (needs the Dragon Egg trade)",
+						["Auto Draco Race"] = "Auto Draco Race",
+						["Dragon Tether, V2 fire flowers, V3 Terrorshark"] = "Dragon Tether, V2 fire flowers, V3 Terrorshark",
+						["Auto Draco Trial"] = "Auto Draco Trial",
+						["Enters the Prehistoric portal and carries the relics"] = "Enters the Prehistoric portal and carries the relics",
 						["Auto Draco Gear"] = "Auto Gear Draco",
-						["Buys the Draco V4 gear when it is offered"] = "Mua gear Draco V4 khi được bán",
-						["P A G E   /   PLAYER & PVP"] = "T R A N G   /   NGƯỜI CHƠI & PVP",
-						["Speed, water, noclip"] = "Tốc độ, đi trên nước, xuyên tường",
-						["Run faster by the multiplier below"] = "Chạy nhanh theo hệ số bên dưới",
-						["Hold the jump below"] = "Giữ lực nhảy theo mức bên dưới",
-						["Stand on the sea"] = "Đứng trên mặt biển",
-						["Walk through walls"] = "Đi xuyên tường",
-						["See through the map"] = "Nhìn xuyên bản đồ",
-						["Name, health, team, race"] = "Tên, máu, phe, tộc",
-						["Dropped fruits"] = "Trái bị rơi",
-						["Open chests"] = "Rương chưa nhặt",
-						["Island names"] = "Tên đảo",
-						["Race V2 and fire flowers"] = "Race V2 và hoa lửa",
-						["Bosses alive in this sea"] = "Boss còn sống ở sea này",
-						["Ripe berries"] = "Berry đã chín",
-						["Your own boat"] = "Thuyền của bạn",
-						["Follow or watch a player"] = "Bám theo hoặc theo dõi người chơi",
-						["Fly to and follow them"] = "Bay tới và bám theo họ",
-						["Watch them with your camera"] = "Xem họ bằng camera",
-						["Camera keeps facing them"] = "Camera luôn hướng về họ",
-						["Sea 3 bounty quest"] = "Nhiệm vụ truy nã Sea 3",
-						TARGET = "MỤC TIÊU",
-						["Who the PvP features go after"] = "Người mà các tính năng PvP nhắm tới",
-						["Current target"] = "Mục tiêu hiện tại",
-						["Skip Marines on your team"] = "Bỏ qua Hải Quân cùng phe",
-						["Leave your friends alone"] = "Không đánh bạn bè",
-						["Circle around your cursor"] = "Vòng tròn quanh con trỏ",
-						["Ring on the current target"] = "Vòng đánh dấu mục tiêu",
-						AIM = "NGẮM",
-						["Camera lock and silent aim"] = "Khoá camera và ngắm ẩn",
-						["Camera snaps to the target"] = "Camera tự hướng vào mục tiêu",
-						["Skills and shots land on the target"] = "Chiêu và đạn trúng mục tiêu",
-						ATTACK = "TẤN CÔNG",
-						["Hits the target for you"] = "Tự đánh mục tiêu",
-						["Hits players close to you"] = "Đánh người chơi ở gần",
-						["Fires ready skills at the target"] = "Tung chiêu sẵn sàng vào mục tiêu",
-						["Shoots your gun at the target"] = "Bắn súng vào mục tiêu",
-						["Enemies are easier to hit"] = "Kẻ địch dễ trúng hơn",
-						["PVP MOVEMENT"] = "DI CHUYỂN PVP",
+						["Buys the Draco V4 gear when it is offered"] = "Buys the Draco V4 gear when it is offered",
+						["P A G E   /   PLAYER & PVP"] = "P A G E   /   PLAYER & PVP",
+						["Speed, water, noclip"] = "Speed, water, noclip",
+						["Run faster by the multiplier below"] = "Run faster by the multiplier below",
+						["Hold the jump below"] = "Hold the jump below",
+						["Stand on the sea"] = "Stand on the sea",
+						["Walk through walls"] = "Walk through walls",
+						["See through the map"] = "See through the map",
+						["Name, health, team, race"] = "Name, health, team, race",
+						["Dropped fruits"] = "Dropped fruits",
+						["Open chests"] = "Open chests",
+						["Island names"] = "Island names",
+						["Race V2 and fire flowers"] = "Race V2 and fire flowers",
+						["Bosses alive in this sea"] = "Bosses alive in this sea",
+						["Ripe berries"] = "Ripe berries",
+						["Your own boat"] = "Your own boat",
+						["Follow or watch a player"] = "Follow or watch a player",
+						["Fly to and follow them"] = "Fly to and follow them",
+						["Watch them with your camera"] = "Watch them with your camera",
+						["Camera keeps facing them"] = "Camera keeps facing them",
+						["Sea 3 bounty quest"] = "Sea 3 bounty quest",
+						TARGET = "TARGET",
+						["Who the PvP features go after"] = "Who the PvP features go after",
+						["Current target"] = "Current target",
+						["Skip Marines on your team"] = "Skip Marines on your team",
+						["Leave your friends alone"] = "Leave your friends alone",
+						["Circle around your cursor"] = "Circle around your cursor",
+						["Ring on the current target"] = "Ring on the current target",
+						AIM = "AIM",
+						["Camera lock and silent aim"] = "Camera lock and silent aim",
+						["Camera snaps to the target"] = "Camera snaps to the target",
+						["Skills and shots land on the target"] = "Skills and shots land on the target",
+						ATTACK = "ATTACK",
+						["Hits the target for you"] = "Hits the target for you",
+						["Hits players close to you"] = "Hits players close to you",
+						["Fires ready skills at the target"] = "Fires ready skills at the target",
+						["Shoots your gun at the target"] = "Shoots your gun at the target",
+						["Enemies are easier to hit"] = "Enemies are easier to hit",
+						["PVP MOVEMENT"] = "PVP MOVEMENT",
 						["Stay on them, dodge, escape"] = "Bám, né, thoát",
-						["Stays right on the target"] = "Bám sát mục tiêu",
-						["Side steps when an enemy faces you"] = "Né sang bên khi địch quay về phía bạn",
-						["Shrugs off knockback and stun"] = "Không bị đẩy lùi hay choáng",
-						["Flies away when your HP is low"] = "Bay đi khi máu thấp",
-						UTILITY = "TIỆN ÍCH",
-						["AFK, rejoin, screen"] = "AFK, vào lại, màn hình",
-						["Never get idle kicked"] = "Không bị kick vì AFK",
-						["Rejoin after a disconnect"] = "Vào lại sau khi mất kết nối",
-						["Hit mobs near you when not farming"] = "Đánh quái gần bạn khi không cày",
-						["Stop 3D rendering"] = "Tắt render 3D",
-						["Clear fog and haze"] = "Xóa sương mù",
-						["No damage popups"] = "Ẩn số sát thương",
-						["No game toasts"] = "Ẩn thông báo game",
-						["Zoom the camera far out"] = "Kéo camera ra thật xa",
-						["Cap at 240 instead of 60"] = "Giới hạn 240 thay vì 60",
-						["Hides skill and hit effects for more FPS"] = "Ẩn hiệu ứng skill và đòn đánh để tăng FPS",
-						["Turn off shadows and effects"] = "Tắt bóng và hiệu ứng",
-						["Try every known code"] = "Nhập mọi code đã biết",
-						["8/12 players | Moon 3/8 | 08:16 | Sea3"] = "8/12 người chơi | Trăng 3/8 | 08:16 | Sea3",
-						["Click to copy Job Id"] = "Bấm để copy Job Id",
-						["Black screen, no 3D"] = "Màn hình đen, không 3D",
+						["Stays right on the target"] = "Stays right on the target",
+						["Side steps when an enemy faces you"] = "Side steps when an enemy faces you",
+						["Shrugs off knockback and stun"] = "Shrugs off knockback and stun",
+						["Flies away when your HP is low"] = "Flies away when your HP is low",
+						UTILITY = "UTILITY",
+						["AFK, rejoin, screen"] = "AFK, rejoin, screen",
+						["Never get idle kicked"] = "Never get idle kicked",
+						["Rejoin after a disconnect"] = "Rejoin after a disconnect",
+						["Hit mobs near you when not farming"] = "Hit mobs near you when not farming",
+						["Stop 3D rendering"] = "Stop 3D rendering",
+						["Clear fog and haze"] = "Clear fog and haze",
+						["No damage popups"] = "No damage popups",
+						["No game toasts"] = "No game toasts",
+						["Zoom the camera far out"] = "Zoom the camera far out",
+						["Cap at 240 instead of 60"] = "Cap at 240 instead of 60",
+						["Hides skill and hit effects for more FPS"] = "Hides skill and hit effects for more FPS",
+						["Turn off shadows and effects"] = "Turn off shadows and effects",
+						["Try every known code"] = "Try every known code",
+						["8/12 players | Moon 3/8 | 08:16 | Sea3"] = "8/12 players | Moon 3/8 | 08:16 | Sea3",
+						["Click to copy Job Id"] = "Click to copy Job Id",
+						["Black screen, no 3D"] = "Black screen, no 3D",
 						["Leave when staff is here"] = "Thoát khi có staff vào",
 						TEAM = "PHE",
-						["Pirates or Marines"] = "Pirates hoặc Marines",
-						["Join the picked team"] = "Vào phe đã chọn",
+						["Pirates or Marines"] = "Pirates or Marines",
+						["Join the picked team"] = "Join the picked team",
 						MENUS = "MENU",
-						["Game menus anywhere"] = "Mở menu game ở mọi nơi",
-						["P A G E   /   EVENT"] = "T R A N G   /   SỰ KIỆN",
-						["Rolls the Halloween pumpkin gacha when ready"] = "Quay gacha bí ngô Halloween khi sẵn sàng",
-						["Dojo Trainer belts"] = "Đai Dojo Trainer",
-						["Claim belts, do the elite belt, say what the rest need"] = "Nhận đai, làm đai elite, báo phần còn thiếu",
+						["Game menus anywhere"] = "Game menus anywhere",
+						["P A G E   /   EVENT"] = "P A G E   /   EVENT",
+						["Rolls the Halloween pumpkin gacha when ready"] = "Rolls the Halloween pumpkin gacha when ready",
+						["Dojo Trainer belts"] = "Dojo Trainer belts",
+						["Claim belts, do the elite belt, say what the rest need"] = "Claim belts, do the elite belt, say what the rest need",
 						["P A G E   /   FISHING"] = "T R A N G   /   CÂU CÁ",
-						["Rod, bait, spot"] = "Cần, mồi, điểm câu",
-						["Cast, hook and reel by itself"] = "Tự quăng, móc và kéo cá",
-						["Used by the Saved spot"] = "Dùng cho điểm Saved",
-						["Caught: 0"] = "Đã câu: 0",
-						["Fish caught this session"] = "Số cá câu được phiên này",
-						BAIT = "MỒI",
-						["Keep bait stocked"] = "Luôn giữ đủ mồi",
-						["Craft the chosen bait when low"] = "Chế mồi đã chọn khi sắp hết",
-						QUESTS = "NHIỆM VỤ",
-						["Angler tasks"] = "Nhiệm vụ Angler",
-						["Take and turn in angler quests"] = "Nhận và trả nhiệm vụ Angler",
-						ASSIST = "HỖ TRỢ",
-						["Reel, rod skill, slap"] = "Kéo cá, skill cần, đập cá",
-						["Fire the rod skill when charged"] = "Dùng skill cần khi đầy năng lượng",
-						["Pull the treasure with each fish"] = "Kéo kho báu theo mỗi con cá",
-						["Easy manual reeling"] = "Kéo cá thủ công dễ hơn",
-						["Win the fish slap bar"] = "Thắng thanh đập cá",
-						["SELL & REWARDS"] = "BÁN & THƯỞNG",
-						["Beli and chests"] = "Beli và rương",
-						["Sell spare fish, keep the rare ones"] = "Bán cá dư, giữ cá hiếm",
-						["Open sunken chests"] = "Mở rương chìm",
-						CAMPFIRE = "LỬA TRẠI",
-						["Cook fish into food and drinks"] = "Nấu cá thành đồ ăn và đồ uống",
-						["Campfire: -"] = "Lửa trại: -",
-						["Cooks the picked item while you have the fish"] = "Nấu món đã chọn khi còn cá",
-						["P A G E   /   TRAVEL"] = "T R A N G   /   DI CHUYỂN",
-						UNLOCK = "MỞ KHÓA",
-						["Sea quests"] = "Nhiệm vụ qua sea",
-						["Level 700, Ice Admiral"] = "Cấp 700, Ice Admiral",
-						["Level 1500, Bartilo, Trevor, Indra"] = "Cấp 1500, Bartilo, Trevor, Indra",
-						["Hop and rejoin"] = "Đổi server và vào lại",
-						["Retries 5 times if full"] = "Thử lại 5 lần nếu đầy",
-						["Low Players"] = "Ít Người",
-						["Low Ping"] = "Ping Thấp",
-						["Players, ping, id"] = "Người chơi, ping, id",
-						TELEPORT = "DỊCH CHUYỂN",
-						["Islands and seas"] = "Đảo và sea",
-						["Fly to the picked island"] = "Bay tới đảo đã chọn",
-						["Fly to the picked NPC"] = "Bay tới NPC đã chọn",
-						["Cancel any travel"] = "Hủy mọi di chuyển",
-						["EVENT FINDER"] = "TÌM SỰ KIỆN",
-						["Hop until the event is up"] = "Đổi server tới khi có sự kiện",
-						["Stops in a server that has one"] = "Dừng ở server có sự kiện",
-						["P A G E   /   STATS"] = "T R A N G   /   CHỈ SỐ",
-						POINTS = "ĐIỂM",
-						["Spend points on"] = "Cộng điểm vào",
-						PRESET = "CÀI SẴN",
-						["How points are spent"] = "Cách cộng điểm",
-						["0 = all at once"] = "0 = cộng hết một lần",
-						["Melee and Defense first, then Sword and Fruit by level"] = "Melee và Defense trước, rồi Sword và Fruit theo cấp",
-						RESET = "ĐẶT LẠI",
-						["Refund all points"] = "Hoàn lại toàn bộ điểm",
-						["P A G E   /   SETTINGS"] = "T R A N G   /   CÀI ĐẶT",
-						Language = "Ngôn Ngữ",
-						["Combat and language"] = "Chiến đấu và ngôn ngữ",
-						["Weak drops the 3D car, restarts the UI"] = "Weak bỏ xe 3D, khởi động lại UI",
-						["Boss, fruit, dojo autos hop when needed"] = "Auto boss, trái, dojo tự đổi server khi cần",
-						["Respawn instead of a long trip"] = "Hồi sinh thay vì đi đường xa",
-						["Save, load, share"] = "Lưu, tải, chia sẻ",
-						["Every option back to default"] = "Đưa mọi tùy chọn về mặc định",
-						["Every change is kept and loads on start"] = "Mọi thay đổi được lưu và tải khi khởi động",
-						["Reloads the hub after a teleport"] = "Tải lại hub sau khi dịch chuyển",
-						SUPPORT = "HỖ TRỢ",
-						["Report a problem"] = "Báo lỗi",
-						Home = "Trang Chủ",
-						About = "Giới Thiệu",
-						Common = "Thường",
-						Rare = "Hiếm",
-						Legendary = "Huyền Thoại",
-						Mythical = "Thần Thoại",
-						Nearest = "Gần Nhất",
+						["Rod, bait, spot"] = "Rod, bait, spot",
+						["Cast, hook and reel by itself"] = "Cast, hook and reel by itself",
+						["Used by the Saved spot"] = "Used by the Saved spot",
+						["Caught: 0"] = "Caught: 0",
+						["Fish caught this session"] = "Fish caught this session",
+						BAIT = "BAIT",
+						["Keep bait stocked"] = "Keep bait stocked",
+						["Craft the chosen bait when low"] = "Craft the chosen bait when low",
+						QUESTS = "QUESTS",
+						["Angler tasks"] = "Angler tasks",
+						["Take and turn in angler quests"] = "Take and turn in angler quests",
+						ASSIST = "ASSIST",
+						["Reel, rod skill, slap"] = "Reel, rod skill, slap",
+						["Fire the rod skill when charged"] = "Fire the rod skill when charged",
+						["Pull the treasure with each fish"] = "Pull the treasure with each fish",
+						["Easy manual reeling"] = "Easy manual reeling",
+						["Win the fish slap bar"] = "Win the fish slap bar",
+						["SELL & REWARDS"] = "SELL & REWARDS",
+						["Beli and chests"] = "Beli and chests",
+						["Sell spare fish, keep the rare ones"] = "Sell spare fish, keep the rare ones",
+						["Open sunken chests"] = "Open sunken chests",
+						CAMPFIRE = "CAMPFIRE",
+						["Cook fish into food and drinks"] = "Cook fish into food and drinks",
+						["Campfire: -"] = "Campfire: -",
+						["Cooks the picked item while you have the fish"] = "Cooks the picked item while you have the fish",
+						["P A G E   /   TRAVEL"] = "P A G E   /   TRAVEL",
+						UNLOCK = "UNLOCK",
+						["Sea quests"] = "Sea quests",
+						["Level 700, Ice Admiral"] = "Level 700, Ice Admiral",
+						["Level 1500, Bartilo, Trevor, Indra"] = "Level 1500, Bartilo, Trevor, Indra",
+						["Hop and rejoin"] = "Hop and rejoin",
+						["Retries 5 times if full"] = "Retries 5 times if full",
+						["Low Players"] = "Low Players",
+						["Low Ping"] = "Low Ping",
+						["Players, ping, id"] = "Players, ping, id",
+						TELEPORT = "TELEPORT",
+						["Islands and seas"] = "Islands and seas",
+						["Fly to the picked island"] = "Fly to the picked island",
+						["Fly to the picked NPC"] = "Fly to the picked NPC",
+						["Cancel any travel"] = "Cancel any travel",
+						["EVENT FINDER"] = "EVENT FINDER",
+						["Hop until the event is up"] = "Hop until the event is up",
+						["Stops in a server that has one"] = "Stops in a server that has one",
+						["P A G E   /   STATS"] = "P A G E   /   STATS",
+						POINTS = "POINTS",
+						["Spend points on"] = "Spend points on",
+						PRESET = "PRESET",
+						["How points are spent"] = "How points are spent",
+						["0 = all at once"] = "0 = all at once",
+						["Melee and Defense first, then Sword and Fruit by level"] = "Melee and Defense first, then Sword and Fruit by level",
+						RESET = "RESET",
+						["Refund all points"] = "Refund all points",
+						["P A G E   /   SETTINGS"] = "P A G E   /   SETTINGS",
+						Language = "ภาษา",
+						["Combat and language"] = "Combat and language",
+						["Weak drops the 3D car, restarts the UI"] = "Weak drops the 3D car, restarts the UI",
+						["Boss, fruit, dojo autos hop when needed"] = "Boss, fruit, dojo autos hop when needed",
+						["Respawn instead of a long trip"] = "Respawn instead of a long trip",
+						["Save, load, share"] = "Save, load, share",
+						["Every option back to default"] = "Every option back to default",
+						["Every change is kept and loads on start"] = "Every change is kept and loads on start",
+						["Reloads the hub after a teleport"] = "Reloads the hub after a teleport",
+						SUPPORT = "SUPPORT",
+						["Report a problem"] = "Report a problem",
+						Home = "Home",
+						About = "About",
+						Common = "Common",
+						Rare = "Rare",
+						Legendary = "ตำนาน",
+						Mythical = "Mythical",
+						Nearest = "Nearest",
 						Smart = "Thông Minh",
-						["Low Health"] = "Máu Thấp",
-						Selected = "Đã Chọn",
-						["In Combat"] = "Khi Đánh Nhau",
+						["Low Health"] = "Low Health",
+						Selected = "Selected",
+						["In Combat"] = "In Combat",
 						Always = "Luôn Luôn",
 						None = "Không",
-						Pirates = "Hải Tặc",
-						Marines = "Hải Quân",
-						Sword = "Kiếm",
+						Pirates = "Pirates",
+						Marines = "Marines",
+						Sword = "Sword",
 						Melee = "Võ",
 						Gun = "Súng",
-						Rod = "Cần Câu",
-						Triple = "3 Nhiệm Vụ",
-						Double = "2 Nhiệm Vụ",
-						Single = "1 Nhiệm Vụ",
-						Strong = "Máy Mạnh",
-						Weak = "Máy Yếu",
-						Level = "Cấp",
-						Bone = "Xương",
+						Rod = "เบ็ด",
+						Triple = "Triple",
+						Double = "Double",
+						Single = "Single",
+						Strong = "Strong",
+						Weak = "Weak",
+						Level = "เลเวล",
+						Bone = "Bone",
 						Mob = "Quái",
-						["Nearest Mob"] = "Quái Gần Nhất",
-						["Blox Fruit"] = "Trái Ác Quỷ",
-						["Sea Beast"] = "Quái Biển",
-						["How sea beasts are hit"] = "Cách đánh quái biển",
-						["Dragonstorm first, then skills, then M1"] = "Ưu tiên Dragonstorm, rồi skill, rồi M1",
+						["Nearest Mob"] = "Nearest Mob",
+						["Blox Fruit"] = "Blox Fruit",
+						["Sea Beast"] = "Sea Beast",
+						["How sea beasts are hit"] = "How sea beasts are hit",
+						["Dragonstorm first, then skills, then M1"] = "Dragonstorm first, then skills, then M1",
 						Ship = "Tàu",
-						Shark = "Cá Mập",
+						Shark = "Shark",
 						Piranha = "Cá Piranha",
-						Terrorshark = "Cá Mập Khủng Bố",
+						Terrorshark = "Terrorshark",
 						["Main Weapon"] = "Vũ Khí Chính",
-						["Skills Cooldown"] = "Khi Chiêu Hồi",
-						["Ships Only"] = "Chỉ Tàu",
-						["Ship And Sea Beast Only"] = "Chỉ Tàu Và Quái Biển",
-						Human = "Người",
-						Mink = "Thỏ",
-						Fishman = "Người Cá",
-						Skypiea = "Thiên Thần",
+						["Skills Cooldown"] = "Skills Cooldown",
+						["Ships Only"] = "Ships Only",
+						["Ship And Sea Beast Only"] = "Ship And Sea Beast Only",
+						Human = "Human",
+						Mink = "Mink",
+						Fishman = "Fishman",
+						Skypiea = "Skypiea",
 						FOV = "Vòng FOV",
-						["Level 1"] = "Cấp 1",
-						["Level 2"] = "Cấp 2",
-						["Level 3"] = "Cấp 3",
-						["Level 4"] = "Cấp 4",
-						["Level 5"] = "Cấp 5",
-						["Level 6"] = "Cấp 6",
-						["Bring Fruit"] = "Nhặt Trái",
-						["Picks up every fruit on the map"] = "Nhặt mọi trái trên map",
-						["Picks up every fruit that spawns"] = "Nhặt mọi trái vừa spawn",
-						Normal = "Thường",
+						["Level 1"] = "Level 1",
+						["Level 2"] = "Level 2",
+						["Level 3"] = "Level 3",
+						["Level 4"] = "Level 4",
+						["Level 5"] = "Level 5",
+						["Level 6"] = "Level 6",
+						["Bring Fruit"] = "ดึงผลมา",
+						["Picks up every fruit on the map"] = "Picks up every fruit on the map",
+						["Picks up every fruit that spawns"] = "Picks up every fruit that spawns",
+						Normal = "Normal",
 						Hard = "Khó",
-						Challenge = "Thử Thách",
-						Hyper = "Siêu Tốc",
+						Challenge = "Challenge",
+						Hyper = "Hyper",
 						Overflow = "Tràn",
-						Fortress = "Pháo Đài",
-						Sniper = "Bắn Tỉa",
+						Fortress = "Fortress",
+						Sniper = "Sniper",
 						Lifesteal = "Hút Máu",
-						Unbreakable = "Bất Hoại",
+						Unbreakable = "Unbreakable",
 						Health = "Máu",
-						Defense = "Phòng Thủ",
+						Defense = "Defense",
 						Armor = "Giáp",
 						Fruit = "Trái",
-						Any = "Bất Kỳ",
-						Pray = "Cầu Nguyện",
-						["Try Luck"] = "Thử Vận May",
-						Here = "Tại Đây",
-						Saved = "Đã Lưu",
-						Uncommon = "Không Thường",
-						["Common Scroll"] = "Cuộn Thường",
-						["Rare Scroll"] = "Cuộn Hiếm",
-						["Legendary Scroll"] = "Cuộn Huyền Thoại",
-						["Mythical Scroll"] = "Cuộn Thần Thoại",
-						Gunpowder = "Thuốc Súng",
+						Any = "Any",
+						Pray = "Pray",
+						["Try Luck"] = "Try Luck",
+						Here = "Here",
+						Saved = "Saved",
+						Uncommon = "Uncommon",
+						["Common Scroll"] = "Common Scroll",
+						["Rare Scroll"] = "Rare Scroll",
+						["Legendary Scroll"] = "Legendary Scroll",
+						["Mythical Scroll"] = "Mythical Scroll",
+						Gunpowder = "Gunpowder",
 						Leather = "Da",
-						["Scrap Metal"] = "Sắt Vụn",
-						["Fish Tail"] = "Đuôi Cá",
-						["Dragon Scale"] = "Vảy Rồng",
-						["Mini Tusk"] = "Ngà Nhỏ",
+						["Scrap Metal"] = "Scrap Metal",
+						["Fish Tail"] = "Fish Tail",
+						["Dragon Scale"] = "Dragon Scale",
+						["Mini Tusk"] = "Mini Tusk",
 						["Conjured Cocoa"] = "Ca Cao Phép",
-						["Demonic Wisp"] = "Linh Hồn Quỷ",
-						["Fishing Rod"] = "Cần Câu",
-						["Gold Rod"] = "Cần Vàng",
-						["Shark Rod"] = "Cần Cá Mập",
-						["Shell Rod"] = "Cần Vỏ Sò",
-						["Treasure Rod"] = "Cần Kho Báu",
-						["Shark (Corrupted)"] = "Cá Mập (Hắc Hóa)",
-						["Shell (Celestial)"] = "Vỏ Sò (Thiên Thể)",
-						["Basic Bait"] = "Mồi Cơ Bản",
-						["Good Bait"] = "Mồi Tốt",
-						["Kelp Bait"] = "Mồi Tảo",
-						["Frozen Bait"] = "Mồi Băng",
-						["Abyssal Bait"] = "Mồi Vực Thẳm",
-						["Carnivore Bait"] = "Mồi Ăn Thịt",
-						["Epic Bait"] = "Mồi Sử Thi",
-						["Tasty Bait"] = "Mồi Ngon",
+						["Demonic Wisp"] = "Demonic Wisp",
+						["Fishing Rod"] = "Fishing Rod",
+						["Gold Rod"] = "Gold Rod",
+						["Shark Rod"] = "Shark Rod",
+						["Shell Rod"] = "Shell Rod",
+						["Treasure Rod"] = "Treasure Rod",
+						["Shark (Corrupted)"] = "Shark (Corrupted)",
+						["Shell (Celestial)"] = "Shell (Celestial)",
+						["Basic Bait"] = "Basic Bait",
+						["Good Bait"] = "Good Bait",
+						["Kelp Bait"] = "Kelp Bait",
+						["Frozen Bait"] = "Frozen Bait",
+						["Abyssal Bait"] = "Abyssal Bait",
+						["Carnivore Bait"] = "Carnivore Bait",
+						["Epic Bait"] = "Epic Bait",
+						["Tasty Bait"] = "Tasty Bait",
 						["Fish Kebab"] = "Xiên Cá",
-						["Event Vortex"] = "Lốc Sự Kiện",
-						["Curse of the Thief"] = "Lời Nguyền Kẻ Trộm",
-						["Curse of the Reaper"] = "Lời Nguyền Thần Chết",
-						["Curse of the Leviathan"] = "Lời Nguyền Leviathan",
-						["Curse of the Whale"] = "Lời Nguyền Cá Voi",
-						["Curse of the Terrorshark"] = "Lời Nguyền Terrorshark",
-						["Blessing of an Angler's Treasure"] = "Phước Lành Kho Báu Ngư Dân",
-						["Blessing of Bait Efficiency"] = "Phước Lành Tiết Kiệm Mồi",
-						["Baitless Catch"] = "Câu Không Mồi",
-						["Experience Sharing"] = "Chia Sẻ Kinh Nghiệm",
+						["Event Vortex"] = "Event Vortex",
+						["Curse of the Thief"] = "Curse of the Thief",
+						["Curse of the Reaper"] = "Curse of the Reaper",
+						["Curse of the Leviathan"] = "Curse of the Leviathan",
+						["Curse of the Whale"] = "Curse of the Whale",
+						["Curse of the Terrorshark"] = "Curse of the Terrorshark",
+						["Blessing of an Angler's Treasure"] = "Blessing of an Angler's Treasure",
+						["Blessing of Bait Efficiency"] = "Blessing of Bait Efficiency",
+						["Baitless Catch"] = "Baitless Catch",
+						["Experience Sharing"] = "Experience Sharing",
 						["Fish Scanner"] = "Dò Cá",
-						["Resilient Fishing Rod"] = "Cần Câu Bền",
+						["Resilient Fishing Rod"] = "Resilient Fishing Rod",
 						Storm = "Bão",
-						Rot = "Mục Rữa",
-						Frozen = "Đóng Băng",
-						Burning = "Thiêu Đốt",
-						Unreal = "Hư Ảo",
-						["Strong Grip"] = "Cầm Chắc",
-						Sharpshooter = "Xạ Thủ",
-						Rage = "Cuồng Nộ",
-						Masterpiece = "Kiệt Tác",
-						Agile = "Nhanh Nhẹn",
+						Rot = "Rot",
+						Frozen = "Frozen",
+						Burning = "Burning",
+						Unreal = "Unreal",
+						["Strong Grip"] = "Strong Grip",
+						Sharpshooter = "Sharpshooter",
+						Rage = "Rage",
+						Masterpiece = "Masterpiece",
+						Agile = "Agile",
 						Beast = "Quái Thú",
-						Deadly = "Chí Mạng",
-						Efficient = "Hiệu Quả",
-						Elemental = "Nguyên Tố",
-						Fortune = "Tài Lộc",
-						Lucky = "May Mắn",
-						Natural = "Tự Nhiên",
+						Deadly = "Deadly",
+						Efficient = "Efficient",
+						Elemental = "Elemental",
+						Fortune = "Fortune",
+						Lucky = "Lucky",
+						Natural = "Natural",
 						Piercing = "Xuyên Giáp",
-						Sharp = "Sắc Bén",
+						Sharp = "Sharp",
 						Siphon = "Hút",
-						Vampiric = "Ma Cà Rồng",
+						Vampiric = "Vampiric",
 						["Full Moon"] = "Trăng Tròn",
-						["Near Full Moon"] = "Gần Trăng Tròn",
-						Mirage = "Ảo Ảnh",
-						Prehistoric = "Tiền Sử",
+						["Near Full Moon"] = "Near Full Moon",
+						Mirage = "Mirage",
+						Prehistoric = "Prehistoric",
 						Elite = "Tinh Anh",
-						Berry = "Quả Mọng",
-						["Pirate Raid"] = "Hải Tặc Tấn Công",
-						["Legendary Sword"] = "Kiếm Huyền Thoại",
-						["Legendary Haki"] = "Haki Huyền Thoại",
-						["Mirage Island"] = "Đảo Ảo Ảnh",
-						["Kitsune Island"] = "Đảo Kitsune",
-						["Prehistoric Island"] = "Đảo Tiền Sử",
-						["Remove Blox Fruit"] = "Xóa Trái Ác Quỷ",
-						["Set Home Point"] = "Đặt Điểm Hồi Sinh",
-						["Boat Dealer"] = "Người Bán Thuyền",
-						["Blox Fruit Dealer"] = "Người Bán Trái",
-						["Blox Fruit Gacha"] = "Gacha Trái Ác Quỷ",
-						["RACE V4"] = "TỘC V4",
-						Unlock = "Mở Khóa",
-						["Temple, gears, training"] = "Đền, bánh răng, luyện tập",
-						Trial = "Thử Thách",
-						["Full moon trial and PvP"] = "Thử thách trăng tròn và PvP",
-						["Full moon, door, finish your race trial"] = "Trăng tròn, vào cửa, hoàn thành thử thách",
-						["Respawn instead of the PvP round"] = "Hồi sinh thay vì đánh PvP",
-						["Win the PvP round for the gear point"] = "Thắng vòng PvP để lấy điểm bánh răng",
-						["Waits for the team at the doors, kills everyone else after"] = "Chờ team ở cửa, sau đó giết người ngoài team",
-						["Refresh Players"] = "Làm Mới Người Chơi",
-						["Upgraded Race"] = "Nâng Cấp Tộc",
-						["Temple, train, trial, PvP"] = "Đền, luyện, thử thách, PvP",
-						["Buy, start, clear"] = "Mua chip, bắt đầu, dọn đảo",
+						Berry = "Berry",
+						["Pirate Raid"] = "Pirate Raid",
+						["Legendary Sword"] = "Legendary Sword",
+						["Legendary Haki"] = "Legendary Haki",
+						["Mirage Island"] = "Mirage Island",
+						["Kitsune Island"] = "Kitsune Island",
+						["Prehistoric Island"] = "Prehistoric Island",
+						["Remove Blox Fruit"] = "Remove Blox Fruit",
+						["Set Home Point"] = "Set Home Point",
+						["Boat Dealer"] = "Boat Dealer",
+						["Blox Fruit Dealer"] = "Blox Fruit Dealer",
+						["Blox Fruit Gacha"] = "Blox Fruit Gacha",
+						["RACE V4"] = "RACE V4",
+						Unlock = "ปลดล็อก",
+						["Temple, gears, training"] = "Temple, gears, training",
+						Trial = "Trial",
+						["Full moon trial and PvP"] = "Full moon trial and PvP",
+						["Full moon, door, finish your race trial"] = "Full moon, door, finish your race trial",
+						["Respawn instead of the PvP round"] = "Respawn instead of the PvP round",
+						["Win the PvP round for the gear point"] = "Win the PvP round for the gear point",
+						["Waits for the team at the doors, kills everyone else after"] = "Waits for the team at the doors, kills everyone else after",
+						["Refresh Players"] = "รีเฟรชผู้เล่น",
+						["Upgraded Race"] = "Upgraded Race",
+						["Temple, train, trial, PvP"] = "Temple, train, trial, PvP",
+						["Buy, start, clear"] = "Buy, start, clear",
 						["Order boss, Sea 2"] = "Boss Order, Sea 2",
-						["Sea 2 Ectoplasm + Hellfire Torch"] = "Sea 2 Ectoplasm + Đuốc Hellfire",
-						["Status pill on top, hints open from it"] = "Thanh trạng thái phía trên, gợi ý mở ra từ đó",
-						SHOP = "CỬA HÀNG",
-						RANDOM = "QUAY NGẪU NHIÊN",
-						CANDY = "KẸO",
-						["EAT & SPAWN"] = "ĂN & TRÁI RƠI",
-						PLAYER = "NGƯỜI CHƠI",
+						["Sea 2 Ectoplasm + Hellfire Torch"] = "Sea 2 Ectoplasm + Hellfire Torch",
+						["Status pill on top, hints open from it"] = "Status pill on top, hints open from it",
+						SHOP = "SHOP",
+						RANDOM = "RANDOM",
+						CANDY = "CANDY",
+						["EAT & SPAWN"] = "EAT & SPAWN",
+						PLAYER = "PLAYER",
 						SERVER = "SERVER",
 						["HOP BOSS"] = "HOP BOSS",
-						["Running auto and stop all"] = "Auto đang chạy và dừng tất cả",
-						["Buy, random and dealers"] = "Mua, quay và người bán",
-						["Fruit, bone and event gacha"] = "Quay trái, xương và gacha sự kiện",
-						["Buy, store and snipe fruits"] = "Mua, cất và săn trái",
-						["Sword dealers"] = "Người bán kiếm",
-						["Gun dealers"] = "Người bán súng",
-						["Accessory dealers"] = "Người bán phụ kiện",
-						["Colour dealer and recipes"] = "Người bán màu và công thức",
-						["Death King candy"] = "Kẹo Death King",
-						["Open the game shops"] = "Mở các shop trong game",
-						["Race, items, account"] = "Tộc, vật phẩm, tài khoản",
-						["Eat best fruit, spawn alerts"] = "Ăn trái tốt nhất, báo trái rơi",
-						["Find, eat, raid, awaken"] = "Tìm, ăn, raid, thức tỉnh",
-						["Hop, rejoin, job id"] = "Đổi server, vào lại, job id",
-						["Hop until the boss is up"] = "Đổi server tới khi có boss",
-						["Hop until the island or moon is up"] = "Đổi server tới khi có đảo hoặc trăng",
-						["Hop until an event shows"] = "Đổi server tới khi có sự kiện",
-						["Box around players"] = "Khung quanh người chơi",
-						["Line to players"] = "Đường kẻ tới người chơi",
-						["Health bar beside players"] = "Thanh máu cạnh người chơi",
-						["Night Hop Boss window"] = "Mở cửa sổ Night Hop Boss",
-						["Spends gear points as soon as you get them"] = "Có điểm gear là tự cộng ngay",
-						["AUTO FARM"] = "TỰ ĐỘNG CÀY",
+						["Running auto and stop all"] = "Running auto and stop all",
+						["Buy, random and dealers"] = "Buy, random and dealers",
+						["Fruit, bone and event gacha"] = "Fruit, bone and event gacha",
+						["Buy, store and snipe fruits"] = "Buy, store and snipe fruits",
+						["Sword dealers"] = "Sword dealers",
+						["Gun dealers"] = "Gun dealers",
+						["Accessory dealers"] = "Accessory dealers",
+						["Colour dealer and recipes"] = "Colour dealer and recipes",
+						["Death King candy"] = "Death King candy",
+						["Open the game shops"] = "Open the game shops",
+						["Race, items, account"] = "Race, items, account",
+						["Eat best fruit, spawn alerts"] = "Eat best fruit, spawn alerts",
+						["Find, eat, raid, awaken"] = "Find, eat, raid, awaken",
+						["Hop, rejoin, job id"] = "Hop, rejoin, job id",
+						["Hop until the boss is up"] = "Hop until the boss is up",
+						["Hop until the island or moon is up"] = "Hop until the island or moon is up",
+						["Hop until an event shows"] = "Hop until an event shows",
+						["Box around players"] = "Box around players",
+						["Line to players"] = "Line to players",
+						["Health bar beside players"] = "Health bar beside players",
+						["Night Hop Boss window"] = "Night Hop Boss window",
+						["Spends gear points as soon as you get them"] = "Spends gear points as soon as you get them",
+						["AUTO FARM"] = "AUTO FARM",
 						["LAW RAID"] = "RAID LAW",
-						EVENTS = "SỰ KIỆN",
-						DOJO = "VÕ ĐƯỜNG",
-						["RACE TRAINER"] = "THẦY LUYỆN TỘC",
+						EVENTS = "EVENTS",
+						DOJO = "DOJO",
+						["RACE TRAINER"] = "RACE TRAINER",
 						AURA = "HÀO QUANG",
-						["ISLAND SECRETS"] = "BÍ MẬT ĐẢO",
-						GAME = "TRÒ CHƠI",
-						["Every fighting style"] = "Mọi môn võ",
+						["ISLAND SECRETS"] = "ISLAND SECRETS",
+						GAME = "GAME",
+						["Every fighting style"] = "Every fighting style",
 						["Aura, Instinct, colours"] = "Aura, Instinct, màu haki",
-						["Race V2 to V4, Cyborg, Ghoul"] = "Tộc V2 đến V4, Cyborg, Ghoul",
-						["Buys the next gear from anywhere when you can afford it"] = "Đủ tiền là tự mua bánh răng tiếp, đứng đâu cũng được",
-						["Trains V4 and buys gears while any farm kills mobs"] = "Luyện V4 và mua bánh răng trong lúc farm giết quái",
-						["Raids and awakening"] = "Raid và thức tỉnh",
-						["Instant kill raid mobs from island 4"] = "Giết ngay quái raid từ đảo 4",
-						["Kills it when up, uses a chalice if you have one"] = "Có boss là giết, có chén thì tự triệu hồi",
-						["Kills it when up, summons with God's Chalice"] = "Có boss là giết, triệu hồi bằng God's Chalice",
-						["Kills it when up, summons with Hallow Essence"] = "Có boss là giết, triệu hồi bằng Hallow Essence",
-						["Kill the Leviathan, harpoon the heart"] = "Giết Leviathan, phóng lao móc tim",
-						["Sail your boat to the Frozen gate"] = "Lái thuyền tới cổng Frozen",
-						["Ride the picked player's boat, kill the Leviathan"] = "Đi ké thuyền người đã chọn, giết Leviathan",
-						["Elite, raids, all bosses"] = "Elite, raid, mọi boss",
-						["Leviathan, islands, chests"] = "Leviathan, đảo, rương",
-						["Race skills, haki, movement"] = "Kỹ năng tộc, haki, di chuyển",
-						["Also hits players within 60 studs"] = "Đánh luôn người chơi trong 60 studs",
+						["Race V2 to V4, Cyborg, Ghoul"] = "Race V2 to V4, Cyborg, Ghoul",
+						["Buys the next gear from anywhere when you can afford it"] = "Buys the next gear from anywhere when you can afford it",
+						["Trains V4 and buys gears while any farm kills mobs"] = "Trains V4 and buys gears while any farm kills mobs",
+						["Raids and awakening"] = "Raids and awakening",
+						["Instant kill raid mobs from island 4"] = "Instant kill raid mobs from island 4",
+						["Kills it when up, uses a chalice if you have one"] = "Kills it when up, uses a chalice if you have one",
+						["Kills it when up, summons with God's Chalice"] = "Kills it when up, summons with God's Chalice",
+						["Kills it when up, summons with Hallow Essence"] = "Kills it when up, summons with Hallow Essence",
+						["Kill the Leviathan, harpoon the heart"] = "Kill the Leviathan, harpoon the heart",
+						["Sail your boat to the Frozen gate"] = "Sail your boat to the Frozen gate",
+						["Ride the picked player's boat, kill the Leviathan"] = "Ride the picked player's boat, kill the Leviathan",
+						["Elite, raids, all bosses"] = "Elite, raids, all bosses",
+						["Leviathan, islands, chests"] = "Leviathan, islands, chests",
+						["Race skills, haki, movement"] = "Race skills, haki, movement",
+						["Also hits players within 60 studs"] = "Also hits players within 60 studs",
 						["Rises above mobs while they cast a skill"] = "Bay lên cao lúc quái tung chiêu",
-						["Height above mobs"] = "Độ cao trên đầu quái",
-						["Short trips, long trips go slower"] = "Cho đường ngắn, đường xa sẽ chậm hơn",
-						["Over 400 shakes"] = "Trên 400 thuyền bị rung",
-						["Bought for long trips, Dinghy if Beli is short"] = "Mua để đi xa, thiếu Beli thì mua Dinghy",
-						["Belts and upgrades from the Sharkman Master"] = "Đai và nâng cấp từ Sharkman Master",
-						["Sharkman Karate V3 belts"] = "Đai Sharkman Karate V3",
-						["What the V4 trainer says"] = "Thầy luyện V4 nói gì",
-						["Ask the trainer again"] = "Hỏi lại thầy luyện",
-						["Sea 1 secret quests"] = "Nhiệm vụ bí mật Sea 1",
-						["Finishes every Sea 1 island secret and claims the rewards"] = "Làm hết bí mật đảo Sea 1 và nhận thưởng",
-						["Aim, aura, skills"] = "Ngắm, aura, chiêu",
-						["Joins this many at once, first one in wins"] = "Vào cùng lúc nhiêu đây server, vào được cái nào trước thì lấy",
-						["Level, boss, fruit, mastery"] = "Cấp, boss, trái, thông thạo",
-						["Level, bone, katakuri"] = "Cấp, xương, Katakuri",
-						["Hunt one boss"] = "Săn một boss",
+						["Height above mobs"] = "Height above mobs",
+						["Short trips, long trips go slower"] = "Short trips, long trips go slower",
+						["Over 400 shakes"] = "Over 400 shakes",
+						["Bought for long trips, Dinghy if Beli is short"] = "Bought for long trips, Dinghy if Beli is short",
+						["Belts and upgrades from the Sharkman Master"] = "Belts and upgrades from the Sharkman Master",
+						["Sharkman Karate V3 belts"] = "Sharkman Karate V3 belts",
+						["What the V4 trainer says"] = "What the V4 trainer says",
+						["Ask the trainer again"] = "Ask the trainer again",
+						["Sea 1 secret quests"] = "Sea 1 secret quests",
+						["Finishes every Sea 1 island secret and claims the rewards"] = "Finishes every Sea 1 island secret and claims the rewards",
+						["Aim, aura, skills"] = "Aim, aura, skills",
+						["Joins this many at once, first one in wins"] = "Joins this many at once, first one in wins",
+						["Level, boss, fruit, mastery"] = "Level, boss, fruit, mastery",
+						["Level, bone, katakuri"] = "Level, bone, katakuri",
+						["Hunt one boss"] = "Hunt one boss",
 						["Seasonal farm"] = "Farm theo mùa",
-						["Halloween rewards"] = "Phần thưởng Halloween",
-						["Sea event hunt"] = "Săn sự kiện biển",
-						["Weapon, language, support"] = "Vũ khí, ngôn ngữ, hỗ trợ",
-						["Jump in the air without limit"] = "Nhảy trên không vô hạn",
-						["Removes the frame cap"] = "Bỏ giới hạn khung hình",
-						["Circle in the middle of the screen"] = "Vòng tròn giữa màn hình",
-						["Leave Marines teammates and friends alone"] = "Chừa đồng đội Hải Quân và bạn bè ra",
-						["Stays behind the target"] = "Bám sau lưng mục tiêu",
-						Refresh = "Làm Mới",
-						["Press Refresh"] = "Bấm Làm Mới",
+						["Halloween rewards"] = "Halloween rewards",
+						["Sea event hunt"] = "Sea event hunt",
+						["Weapon, language, support"] = "Weapon, language, support",
+						["Jump in the air without limit"] = "Jump in the air without limit",
+						["Removes the frame cap"] = "Removes the frame cap",
+						["Circle in the middle of the screen"] = "Circle in the middle of the screen",
+						["Leave Marines teammates and friends alone"] = "Leave Marines teammates and friends alone",
+						["Stays behind the target"] = "Stays behind the target",
+						Refresh = "รีเฟรช",
+						["Press Refresh"] = "Press Refresh",
 						Join = "Vào",
-						Joining = "Đang vào",
-						["Loading..."] = "Đang tải...",
-						["All v"] = "Tất cả v",
-						["No server yet, press Refresh"] = "Chưa có server, bấm Làm Mới",
-						["Failed, press Refresh"] = "Lỗi rồi, bấm Làm Mới",
-						PREHISTORIC = "TIỀN SỬ",
-						["Prehistoric island, Dojo, Draco"] = "Đảo tiền sử, Dojo, Draco",
-						ISLAND = "ĐẢO",
-						["Volcanic Magnet and the island"] = "Volcanic Magnet và đảo",
-						CRAFTS = "CHẾ TẠO",
+						Joining = "Joining",
+						["Loading..."] = "Loading...",
+						["All v"] = "All v",
+						["No server yet, press Refresh"] = "No server yet, press Refresh",
+						["Failed, press Refresh"] = "Failed, press Refresh",
+						PREHISTORIC = "PREHISTORIC",
+						["Prehistoric island, Dojo, Draco"] = "Prehistoric island, Dojo, Draco",
+						ISLAND = "ISLAND",
+						["Volcanic Magnet and the island"] = "Volcanic Magnet and the island",
+						CRAFTS = "CRAFTS",
 						DRACO = "DRACO",
 						["V2 & V3"] = "V2 & V3",
 						V4 = "V4",
-						["PULL LEVER"] = "GẠT CẦN",
-						["Temple, Mirage gear, lever"] = "Đền, Mirage gear, cần gạt",
+						["PULL LEVER"] = "PULL LEVER",
+						["Temple, Mirage gear, lever"] = "Temple, Mirage gear, lever",
 						["MIRAGE & MOON"] = "MIRAGE & TRĂNG",
-						["Mirage island, moon, teleports"] = "Đảo Mirage, trăng, dịch chuyển",
-						["GEAR & TRAIN"] = "GEAR & LUYỆN",
-						["Train V4 and spend gears"] = "Luyện V4 và cộng gear",
-						TRIAL = "THỬ THÁCH",
+						["Mirage island, moon, teleports"] = "Mirage island, moon, teleports",
+						["GEAR & TRAIN"] = "GEAR & TRAIN",
+						["Train V4 and spend gears"] = "Train V4 and spend gears",
+						TRIAL = "TRIAL",
 						KITSUNE = "KITSUNE",
-						["Kitsune island and Blue Moon"] = "Đảo Kitsune và Trăng Xanh",
+						["Kitsune island and Blue Moon"] = "Kitsune island and Blue Moon",
 						LEVIATHAN = "LEVIATHAN",
-						["Sea events, Leviathan, Kitsune"] = "Sự kiện biển, Leviathan, Kitsune",
-						["Find, buy, raid, awaken"] = "Tìm, mua, raid, thức tỉnh",
-						["Buy, store, random, snipe, eat"] = "Mua, cất, quay, săn, ăn trái",
-						["Research and craft your fruit abilities"] = "Nghiên cứu và chế kỹ năng của trái",
-						["Castle raid, factory, awakened"] = "Raid lâu đài, nhà máy, boss thức tỉnh",
-						["Seas, islands, NPCs"] = "Sea, đảo, NPC",
-						EVOLVE = "TIẾN HÓA",
-						["Travel, hop, respawn"] = "Di chuyển, đổi server, hồi sinh",
-						["Language, device, display"] = "Ngôn ngữ, thiết bị, hiển thị",
-						["Take the quest and kill elites, hop when none"] = "Nhận nhiệm vụ và giết elite, hết thì đổi server",
+						["Sea events, Leviathan, Kitsune"] = "Sea events, Leviathan, Kitsune",
+						["Find, buy, raid, awaken"] = "Find, buy, raid, awaken",
+						["Buy, store, random, snipe, eat"] = "Buy, store, random, snipe, eat",
+						["Research and craft your fruit abilities"] = "Research and craft your fruit abilities",
+						["Castle raid, factory, awakened"] = "Castle raid, factory, awakened",
+						["Seas, islands, NPCs"] = "Seas, islands, NPCs",
+						EVOLVE = "EVOLVE",
+						["Travel, hop, respawn"] = "Travel, hop, respawn",
+						["Language, device, display"] = "Language, device, display",
+						["Take the quest and kill elites, hop when none"] = "Take the quest and kill elites, hop when none",
 					}
 
 					ui.Farm = v11:AddTab({ Name = "Farm", Desc = "Level, boss, fruit, mastery", Icon = "swords" })
@@ -31878,12 +31898,12 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					tbl14 = { masterySkills = {}, masteryHolds = {} }
 					ui.Section = ui.FarmMain:AddSection({ Name = "Level", Desc = "Level, bone, katakuri", Icon = "zap" })
 
-					tbl14.mode = tbl13.Pick(ui.Section, "Select Mode", "Chọn Chế Độ", "FarmMode", tbl2.farmModes, "Level", function(arg)
+					tbl14.mode = tbl13.Pick(ui.Section, "Select Mode", "เลือกโหมด", "FarmMode", tbl2.farmModes, "Level", function(arg)
 						str2 = arg
 						fn11()
 					end)
 
-					v7 = tbl13.Toggle(ui.Section, "Auto Farm", "Tự Động Farm", "AutoFarmLevel", function(arg)
+					v7 = tbl13.Toggle(ui.Section, "Auto Farm", "ออโต้ฟาร์ม", "AutoFarmLevel", function(arg)
 						flag = arg
 
 						if not arg then
@@ -31935,7 +31955,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 							tbl27 = { "None" }
 						end
 
-						selectFruit = v25(v26, "Select Fruit", "Chọn Trái", "FruitPick", tbl27, {}, function(arg)
+						selectFruit = v25(v26, "Select Fruit", "Select Fruit", "FruitPick", tbl27, {}, function(arg)
 							tbl18 = arg
 							fn55()
 
@@ -31946,7 +31966,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 							end
 						end)
 
-						v5 = tbl13.Toggle(ui.Section, "Auto Find Fruit", "Tự Động Tìm Trái", "AutoFindFruit", function(arg)
+						v5 = tbl13.Toggle(ui.Section, "Auto Find Fruit", "หาผลปีศาจอัตโนมัติ", "AutoFindFruit", function(arg)
 							flag3 = arg
 							local v27
 
@@ -31973,7 +31993,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 						v12 = tbl13.Add(ui.Section, "Toggle", {
 							Name = "Auto Random Fruit",
-							Vietnamese = "Tự Động Random Trái",
+							Vietnamese = "สุ่มผลปีศาจอัตโนมัติ",
 							Desc = "Rolls the Blox Fruit Gacha whenever the cooldown is up",
 							Flag = "AutoRandomFruit",
 							Default = false,
@@ -31984,7 +32004,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 							end,
 						})
 
-						v13 = tbl13.Toggle(ui.Section, "Auto Buy Fruit", "Tự Động Mua Trái Cửa Hàng", "AutoBuyFruit", function(isOn)
+						v13 = tbl13.Toggle(ui.Section, "Auto Buy Fruit", "ซื้อผลอัตโนมัติ", "AutoBuyFruit", function(isOn)
 							tbl21.isOn = isOn
 							tbl21.checkedAt = 0
 							tbl21.target = nil
@@ -31998,7 +32018,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 							fn55()
 						end)
 
-						v14 = tbl13.Toggle(ui.Section, "Auto Store Fruit", "Tự Động Cất Trái", "AutoStoreFruit", function(arg)
+						v14 = tbl13.Toggle(ui.Section, "Auto Store Fruit", "เก็บผลเข้าคลังอัตโนมัติ", "AutoStoreFruit", function(arg)
 							tbl.SetLoop("__NuBfStore", arg, fn58)
 							fn55()
 						end)
@@ -32011,20 +32031,20 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 						ui.Mastery = ui.Section
 
-						tbl14.masteryWeapon = tbl13.Pick(ui.Section, "Select Mastery", "Chọn Thông Thạo", "MasteryWeapon", { "Blox Fruit", "Gun" }, "Blox Fruit", function(weapon)
+						tbl14.masteryWeapon = tbl13.Pick(ui.Section, "Select Mastery", "เลือกมาสเตอรี่", "MasteryWeapon", { "Blox Fruit", "Gun" }, "Blox Fruit", function(weapon)
 							tbl7.weapon = weapon
 							tbl7.isWeaponMissing = false
 							tbl7.shotFailure = nil
 							fn11()
 						end)
 
-						tbl14.farmMastery = tbl13.Toggle(ui.Section, "Farm Mastery", "Cày Thông Thạo", "FarmMastery", function(isOn)
+						tbl14.farmMastery = tbl13.Toggle(ui.Section, "Farm Mastery", "ฟาร์มมาสเตอรี่", "FarmMastery", function(isOn)
 							tbl7.isOn = isOn
 							tbl7.isWeaponMissing = false
 							fn11()
 						end)
 
-						tbl13.Toggle(ui.Section, "Sword Mastery On V4", "Cày Kiếm Khi Bật V4", "SwordMasteryV4", function(swordOnV4)
+						tbl13.Toggle(ui.Section, "Sword Mastery On V4", "Sword Mastery On V4", "SwordMasteryV4", function(swordOnV4)
 							tbl7.swordOnV4 = swordOnV4
 						end)
 
@@ -32050,11 +32070,11 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						ui.Section = ui.Stats:AddSection({ Name = "Points", Desc = "Spend points on", Icon = "user" })
 
 						for _, v27 in {
-							{ "AutoMelee", "Melee", "Cận Chiến", "Melee" },
-							{ "AutoDefense", "Defense", "Phòng Thủ", "Defense" },
-							{ "AutoSword", "Sword", "Kiếm", "Sword" },
+							{ "AutoMelee", "Melee", "หมัด", "Melee" },
+							{ "AutoDefense", "Defense", "Defense", "Defense" },
+							{ "AutoSword", "Sword", "Sword", "Sword" },
 							{ "AutoGun", "Gun", "Súng", "Gun" },
-							{ "AutoFruit", "Blox Fruit", "Trái Ác Quỷ", "Demon Fruit" },
+							{ "AutoFruit", "Blox Fruit", "Blox Fruit", "Demon Fruit" },
 						} do
 							tbl13.Toggle(ui.Section, v27[2], v27[3], v27[1], function(arg)
 								local v28 = tbl25
@@ -32087,7 +32107,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 						v = tbl13.Add(ui.Section, "Button", {
 							Name = "Reset Stats",
-							Vietnamese = "Đặt Lại Chỉ Số",
+							Vietnamese = "รีเซ็ตค่าสถานะ",
 							Callback = function()
 								if v23 then
 									v23 = nil
@@ -32103,8 +32123,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 								local v27 = v
 								local str4
 
-								if ui.Language == "Tiếng Việt" then
-									str4 = "Bấm Lần Nữa"
+								if ui.Language == "ไทย" then
+									str4 = "str4"
 								else
 									str4 = "Click Again"
 								end
@@ -32124,7 +32144,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						ui.Event = v11:AddTab({ Name = "Event", Desc = "Seasonal farm", Icon = "zap" })
 						ui.Section = ui.Event:AddSection({ Name = "Halloween", Desc = "Halloween rewards", Icon = "crown" })
 
-						tbl14.halloween = tbl13.Toggle(ui.Section, "Auto Halloween", "Tự Động Halloween", "AutoHalloween", function(isOn)
+						tbl14.halloween = tbl13.Toggle(ui.Section, "Auto Halloween", "Auto Halloween", "AutoHalloween", function(isOn)
 							tbl10.isOn = isOn
 							fn59()
 							fn11()
@@ -32135,7 +32155,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						ui.SeaSkill = ui.Sea:AddSubTab("Skills")
 						ui.Section = ui.SeaHunt:AddSection({ Name = "Setup", Desc = "Boat, zone, targets", Icon = "globe" })
 
-						tbl13.Pick(ui.Section, "Select Boat", "Chọn Thuyền", "SeaBoat", {
+						tbl13.Pick(ui.Section, "Select Boat", "เลือกเรือ", "SeaBoat", {
 							"Dinghy",
 							"Sloop",
 							"Brigade",
@@ -32150,14 +32170,14 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 							tbl5.seaEventBoat = seaEventBoat
 						end)
 
-						tbl13.Pick(ui.Section, "Select Zone", "Chọn Vùng", "SeaZone", { "Level 1", "Level 2", "Level 3", "Level 4", "Level 5", "Level 6" }, "Level 6", function(seaEventZone)
+						tbl13.Pick(ui.Section, "Select Zone", "เลือกโซน", "SeaZone", { "Level 1", "Level 2", "Level 3", "Level 4", "Level 5", "Level 6" }, "Level 6", function(seaEventZone)
 							tbl5.seaEventZone = seaEventZone
 							tbl5.circleCenter = nil
 						end)
 
 						tbl13.Add(ui.Section, "Toggle", {
 							Name = "Circle While Waiting",
-							Vietnamese = "Đi Vòng Tròn Khi Chờ",
+							Vietnamese = "บินวนระหว่างรอ",
 							Desc = "Sail in circles at the zone to meet sea events and islands",
 							Flag = "SeaCircle",
 							Default = true,
@@ -32180,17 +32200,17 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 							end,
 						})
 
-						tbl13.Pick(ui.Section, "Select Sea Events", "Chọn Sự Kiện", "SeaEventKinds", { "Sea Beast", "Ship", "Shark", "Terrorshark", "Piranha" }, { "Sea Beast", "Ship", "Shark", "Terrorshark", "Piranha" }, function(seaEventKinds)
+						tbl13.Pick(ui.Section, "Select Sea Events", "เลือกอีเวนต์ทะเล", "SeaEventKinds", { "Sea Beast", "Ship", "Shark", "Terrorshark", "Piranha" }, { "Sea Beast", "Ship", "Shark", "Terrorshark", "Piranha" }, function(seaEventKinds)
 							tbl5.seaEventKinds = seaEventKinds
 						end)
 
-						tbl13.Pick(ui.Section, "Select Weapon", "Chọn Vũ Khí", "SeaEventWeapons", { "Melee", "Sword", "Gun", "Blox Fruit" }, {}, function(seaEventWeapons)
+						tbl13.Pick(ui.Section, "Select Weapon", "เลือกอาวุธ", "SeaEventWeapons", { "Melee", "Sword", "Gun", "Blox Fruit" }, {}, function(seaEventWeapons)
 							tbl5.seaEventWeapons = seaEventWeapons
 						end)
 
 						ui.Section = ui.SeaHunt:AddSection({ Name = "Hunt", Desc = "Attack style and start", Icon = "crosshair" })
 
-						v6 = tbl13.Toggle(ui.Section, "Auto Sea Event", "Tự Động Sự Kiện Biển", "AutoSeaEvent", function(arg)
+						v6 = tbl13.Toggle(ui.Section, "Auto Sea Event", "ทำอีเวนต์ทะเลอัตโนมัติ", "AutoSeaEvent", function(arg)
 							flag2 = arg
 							local tbl28
 
@@ -33344,7 +33364,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 							Name = arg2,
 							Vietnamese = arg3,
 							Desc = arg4,
-							Flag = "Z" .. arg2:gsub("%s", ""),
+							Flag = "" .. arg2:gsub("%s", ""),
 							Run = arg5,
 							After = tbl26.RestoreWeapon,
 							Ready = function()
@@ -33366,7 +33386,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 					tbl26.AddStyles = function(arg, arg2, arg3)
 						for _, v24 in arg2 do
-							tbl26.AddToggle(arg, "Auto " .. v24, "Tự Động " .. v24, tbl26.Styles[v24].Desc, function(arg4)
+							tbl26.AddToggle(arg, "Auto " .. v24, "Auto " .. v24, tbl26.Styles[v24].Desc, function(arg4)
 								return tbl26.Run(arg4, v24, arg3)
 							end, v24)
 						end
@@ -33401,7 +33421,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 							Arg = "Buso",
 							Tag = "Buso",
 							Beli = 25000,
-							Vietnamese = "Tự Động Haki Vũ Trang",
+							Vietnamese = "Aura",
 							Desc = "Learn Aura (Buso)",
 						},
 						{
@@ -33409,7 +33429,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 							Arg = "Geppo",
 							Tag = "Geppo",
 							Beli = 10000,
-							Vietnamese = "Tự Động Nhảy Trên Không",
+							Vietnamese = "Air Jump",
 							Desc = "Learn Air Jump (Geppo)",
 						},
 						{
@@ -33417,7 +33437,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 							Arg = "Soru",
 							Tag = "Soru",
 							Beli = 100000,
-							Vietnamese = "Tự Động Flash Step",
+							Vietnamese = "Flash Step",
 							Desc = "Learn Flash Step (Soru)",
 						},
 					}
@@ -33854,7 +33874,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 					tbl26.Tab = v11:AddTab({ Name = "Melee", Desc = "Every fighting style", Icon = "swords" })
 					tbl26.Section = tbl26.Tab:AddSection({ Name = "One Click", Desc = "Whole road to Godhuman", Icon = "crown" })
-					tbl26.AddToggle(tbl26.Section, "Auto Godhuman Chain", "Tự Động Lấy Godhuman", "Get every style up to Godhuman, skips owned", tbl26.RunChain, "Godhuman")
+					tbl26.AddToggle(tbl26.Section, "Auto Godhuman Chain", "Auto Godhuman Chain", "Get every style up to Godhuman, skips owned", tbl26.RunChain, "Godhuman")
 					tbl26.Section = tbl26.Tab:AddSection({ Name = "Base Styles", Desc = "First styles", Icon = "zap" })
 					tbl26.AddStyles(tbl26.Section, { "Black Leg", "Electro", "Fishman Karate", "Dragon Claw", "Superhuman" }, true)
 					tbl26.Section = tbl26.Tab:AddSection({ Name = "V2 Styles", Desc = "Upgraded styles", Icon = "zap" })
@@ -33862,7 +33882,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					tbl26.AddStyles(tbl26.Section, { "Godhuman" }, false)
 					tbl26.Section = tbl26.Tab:AddSection({ Name = "New Styles", Desc = "Latest styles", Icon = "tag" })
 					tbl26.AddStyles(tbl26.Section, { "Sanguine Art" }, true)
-					tbl26.AddToggle(tbl26.Section, "Auto Advanced Combat", "Tự Động Advanced Combat", "Claim Advanced Combat after the secret quest", tbl26.RunAdvanced, "Advanced Combat")
+					tbl26.AddToggle(tbl26.Section, "Auto Advanced Combat", "Auto Advanced Combat", "Claim Advanced Combat after the secret quest", tbl26.RunAdvanced, "Advanced Combat")
 					tbl27.Tab = v11:AddTab({ Name = "Haki", Desc = "Aura, Instinct, colours", Icon = "eye" })
 					tbl27.Section = tbl27.Tab:AddSection({ Name = "Abilities", Desc = "Ability Teacher", Icon = "zap" })
 
@@ -33874,23 +33894,23 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 					tbl27.Section = tbl27.Tab:AddSection({ Name = "Instinct", Desc = "Observation haki", Icon = "eye" })
 
-					tbl26.AddToggle(tbl27.Section, "Auto Instinct", "Tự Động Haki Quan Sát", "Learn Instinct (Ken)", function(arg)
+					tbl26.AddToggle(tbl27.Section, "Auto Instinct", "Auto Instinct", "Learn Instinct (Ken)", function(arg)
 						return tbl27.BuyAbility(arg, tbl27.Instinct)
 					end)
 
-					tbl26.AddToggle(tbl27.Section, "Auto Instinct EXP", "Tự Động Cày EXP Quan Sát", "Max Instinct EXP to 5000", tbl27.FarmKen)
-					tbl26.AddToggle(tbl27.Section, "Auto Instinct V2", "Tự Động Quan Sát V2", "Get Instinct V2", tbl27.RunKenV2)
+					tbl26.AddToggle(tbl27.Section, "Auto Instinct EXP", "Auto Instinct EXP", "Max Instinct EXP to 5000", tbl27.FarmKen)
+					tbl26.AddToggle(tbl27.Section, "Auto Instinct V2", "Auto Instinct V2", "Get Instinct V2", tbl27.RunKenV2)
 					tbl27.Section = tbl27.Tab:AddSection({ Name = "Colours", Desc = "Aura colours", Icon = "tag" })
-					tbl26.AddToggle(tbl27.Section, "Auto Aura Recipe", "Tự Động Mua Công Thức Màu", "Buy today's aura colour recipe", tbl27.RunRecipe)
+					tbl26.AddToggle(tbl27.Section, "Auto Aura Recipe", "Auto Aura Recipe", "Buy today's aura colour recipe", tbl27.RunRecipe)
 
 					shared.Toggle(tbl27.Section, {
 						Name = "Legendary Recipe Only",
-						Vietnamese = "Chỉ Màu Huyền Thoại",
+						Vietnamese = "เฉพาะสูตรระดับตำนาน",
 						Desc = "Skip rare colours",
-						Flag = "ZLegendaryRecipe",
+						Flag = "LegendaryRecipe",
 					})
 
-					tbl26.AddToggle(tbl27.Section, "Auto Rainbow Haki", "Tự Động Haki Cầu Vồng", "Get Rainbow Saviour aura", tbl27.RunRainbow)
+					tbl26.AddToggle(tbl27.Section, "Auto Rainbow Haki", "Auto Rainbow Haki", "Get Rainbow Saviour aura", tbl27.RunRainbow)
 				end
 
 				local tbl17, tbl18, tbl19
@@ -34351,7 +34371,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 								Name = "Auto " .. arg2,
 								Job = arg2,
 								Desc = arg3,
-								Flag = "ZItems" .. string.gsub(arg2, "%W", ""),
+								Flag = "Items" .. string.gsub(arg2, "%W", ""),
 								Run = function(arg7)
 									return tbl19.Run(arg7, arg4, arg5, arg6)
 								end,
@@ -34414,7 +34434,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						AddShop = function(arg, arg2, arg3)
 							local v = nightZHub.Add(arg, "Dropdown", {
 								Name = "Select " .. arg2,
-								Flag = "ZItemsShop" .. arg2,
+								Flag = "ItemsShop" .. arg2,
 								Options = arg3,
 								Default = arg3[1],
 								Callback = function()
@@ -36301,7 +36321,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					shared.Toggle(tbl19.Section, {
 						Name = "Auto Buy Legendary Sword",
 						Desc = "Buys the dealer sword whenever it shows up (Sea 2)",
-						Flag = "ZItemsLegendaryDealer",
+						Flag = "ItemsLegendaryDealer",
 					}, 20, function()
 						if nightZHub.GetSea() == "Sea2" then
 							tbl19.CheckBuy("", "LegendarySwordDealer")
@@ -37328,7 +37348,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				tbl22.Toggle = function(arg, arg2)
 					local run = arg2.Run
-					arg2.Flag = "Z" .. arg2.Job
+					arg2.Flag = "" .. arg2.Job
 
 					arg2.Run = function(arg3)
 						return hunt.Loop(arg3, run)
@@ -38981,12 +39001,12 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				tbl23.TrainIdle = function()
 					if tbl20.TrainOn then
 						if getgenv().__NuBfFarm == nil then
-							local flag3 = v11.Language == "Tiếng Việt"
+							local flag3 = v11.Language == "ไทย"
 							local notify = nightZHub.Notify
 							local str3
 
 							if flag3 then
-								str3 = "Luyện Tộc"
+								str3 = "str3"
 							else
 								str3 = "Train Race"
 							end
@@ -38996,7 +39016,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 							if flag3 then
 								v = notify
 								v16 = str3
-								str4 = "Bật Auto Farm để luyện tộc"
+								str4 = "str4"
 							else
 								v = notify
 								v16 = str3
@@ -42986,7 +43006,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				end
 
 				tbl23.OneClickGear = function()
-					for _, v17 in { "ZBuyGear", "ZAutoGear" } do
+					for _, v17 in { "BuyGear", "AutoGear" } do
 						local v18 = v11.Flags[v17]
 						local flag3, v19, v20, v21, v22
 
@@ -43873,7 +43893,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						if Level < 1500 then
 							return "Needs Level 1500 - Farm First"
 						end
-						local ZQuestProgress = nightZHub.Invoke("ZQuestProgress", "Check")
+						local ZQuestProgress = nightZHub.Invoke("QuestProgress", "Check")
 
 						if ZQuestProgress == 1 then
 							nightZHub.Invoke("TravelZou")
@@ -43887,13 +43907,13 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 									if fn6("rip_indra") then
 										nightZHub.Kill(arg, "rip_indra")
 									elseif ZQuestProgress == 0 then
-										nightZHub.Talk(arg, Vector3.new(-1926.8, 12.2, 1739.8), "Indra Start", "ZQuestProgress", "Begin")
+										nightZHub.Talk(arg, Vector3.new(-1926.8, 12.2, 1739.8), "Indra Start", "QuestProgress", "Begin")
 										nightZHub.Wait(arg, 5)
 									else
 										hunt.KillAny(arg, { "Don Swan" })
 									end
 								elseif ZQuestProgress == 0 then
-									nightZHub.Talk(arg, Vector3.new(-1926.8, 12.2, 1739.8), "Indra Start", "ZQuestProgress", "Begin")
+									nightZHub.Talk(arg, Vector3.new(-1926.8, 12.2, 1739.8), "Indra Start", "QuestProgress", "Begin")
 									nightZHub.Wait(arg, 5)
 								else
 									hunt.KillAny(arg, { "Don Swan" })
@@ -43951,7 +43971,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					local tbl26 = {
 						Job = "RaceV2V3",
 						Name = "Auto Race V2 V3",
-						Vietnamese = "Tự Động Tộc V2 V3",
+						Vietnamese = "ทำเผ่า V2 V3 อัตโนมัติ",
 						Desc = "Sea 2 Alchemist then Arowe quest, PvP races need a team",
 						Run = tbl22.V2V3,
 					}
@@ -43962,7 +43982,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					tbl22.Toggle(v16, {
 						Job = "Cyborg",
 						Name = "Auto Get Cyborg",
-						Vietnamese = "Tự Động Lấy Cyborg",
+						Vietnamese = "หาเผ่าไซบอร์กอัตโนมัติ",
 						Desc = "Sea 2 lab machine",
 						Run = tbl22.GetCyborg,
 					})
@@ -43970,14 +43990,14 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					tbl22.Toggle(v16, {
 						Job = "Ghoul",
 						Name = "Auto Get Ghoul",
-						Vietnamese = "Tự Động Lấy Ghoul",
+						Vietnamese = "หาเผ่ากูลอัตโนมัติ",
 						Desc = "Sea 2 Ectoplasm + Hellfire Torch",
 						Run = tbl22.GetGhoul,
 					})
 
 					nightZHub.Add(v16, "Button", {
 						Name = "Switch To Ghoul",
-						Vietnamese = "Đổi Sang Ghoul",
+						Vietnamese = "เปลี่ยนเป็นกูล",
 						Desc = "Needs Ghoul owned",
 						Callback = function()
 							tbl22.Switch("Ghoul", "Ectoplasm", "Change", 4)
@@ -43986,7 +44006,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 					nightZHub.Add(v16, "Button", {
 						Name = "Switch To Cyborg",
-						Vietnamese = "Đổi Sang Cyborg",
+						Vietnamese = "เปลี่ยนเป็นไซบอร์ก",
 						Desc = "Needs Cyborg owned",
 						Callback = function()
 							tbl22.Switch("Cyborg", "CyborgTrainer", "Buy")
@@ -43995,8 +44015,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 					nightZHub.Add(v16, "Dropdown", {
 						Name = "Reroll Target",
-						Vietnamese = "Tộc Muốn Đổi",
-						Flag = "ZRerollTarget",
+						Vietnamese = "เผ่าที่ต้องการ",
+						Flag = "RerollTarget",
 						Options = { "Human", "Mink", "Fishman", "Skypiea" },
 						Default = "Human",
 						Callback = hunt.Set(tbl20, "RerollTarget"),
@@ -44005,7 +44025,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					tbl22.Toggle(v16, {
 						Job = "Reroll",
 						Name = "Auto Reroll Race",
-						Vietnamese = "Tự Động Đổi Tộc",
+						Vietnamese = "สุ่มเผ่าอัตโนมัติ",
 						Desc = "3000 Fragments each, replaces your race",
 						Run = tbl22.Reroll,
 					})
@@ -44029,7 +44049,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					tbl22.Toggle(v17, {
 						Job = "Temple",
 						Name = "Auto Temple Of Time",
-						Vietnamese = "Tự Động Mở Đền Thời Gian",
+						Vietnamese = "เปิดวิหารแห่งกาลเวลาอัตโนมัติ",
 						Desc = "Unlock temple, Mirage gear, lever",
 						Run = tbl23.Unlock,
 					})
@@ -44037,16 +44057,16 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					tbl22.Toggle(v17, {
 						Job = "TempleHop",
 						Name = "Auto Pull Lever [HOP]",
-						Vietnamese = "Tự Động Gạt Cần [HOP]",
+						Vietnamese = "ดึงคันโยกอัตโนมัติ [HOP]",
 						Desc = "Unlock temple and pull the lever, changes server for Mirage",
 						Run = tbl23.UnlockHop,
 					})
 
 					nightZHub.Add(v17, "Dropdown", {
 						Name = "Gear Plan",
-						Vietnamese = "Chọn Gear",
+						Vietnamese = "แผนเกียร์",
 						Desc = "One per gear, unpicked gear uses Omega",
-						Flag = "ZGearPlan",
+						Flag = "GearPlan",
 						Options = tbl23.GearOptions(),
 						Multi = true,
 						Default = {},
@@ -44055,9 +44075,9 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 					nightZHub.Add(v17, "Toggle", {
 						Name = "Auto Buy Gear",
-						Vietnamese = "Tự Mua Gear",
+						Vietnamese = "ซื้อเกียร์อัตโนมัติ",
 						Desc = "Buys the next gear from anywhere when you can afford it",
-						Flag = "ZBuyGear",
+						Flag = "BuyGear",
 						Default = false,
 						Callback = hunt.Set(tbl20, "BuyGear"),
 					})
@@ -44071,9 +44091,9 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 					nightZHub.Add(v17, "Toggle", {
 						Name = "Auto Choose Gear",
-						Vietnamese = "Tự Chọn Gear",
+						Vietnamese = "เลือกเกียร์อัตโนมัติ",
 						Desc = "Spends gear points as soon as you get them",
-						Flag = "ZAutoGear",
+						Flag = "AutoGear",
 						Default = false,
 						Callback = hunt.Set(tbl20, "AutoGear"),
 					})
@@ -44086,9 +44106,9 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 					tbl23.TrainRow = nightZHub.Add(v17, "Toggle", {
 						Name = "Auto Train Race",
-						Vietnamese = "Tự Động Luyện Tộc",
+						Vietnamese = "ฝึกเผ่าอัตโนมัติ",
 						Desc = "Trains V4 and buys gears while any farm kills mobs",
-						Flag = "ZTrain",
+						Flag = "Train",
 						Default = false,
 						Callback = tbl23.TrainToggle,
 					})
@@ -44096,7 +44116,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					tbl23.TrialEntry = tbl22.Toggle(v17, {
 						Job = "Trial",
 						Name = "Auto Trial",
-						Vietnamese = "Tự Động Thử Thách",
+						Vietnamese = "ทำ Trial อัตโนมัติ",
 						Desc = "Goes to your door and finishes your race trial",
 						Run = tbl23.Trial,
 						Lock = tbl23.Lock,
@@ -44105,7 +44125,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					tbl23.TrialHopEntry = tbl22.Toggle(v17, {
 						Job = "TrialHop",
 						Name = "Auto Trial [HOP]",
-						Vietnamese = "Tự Động Thử Thách [HOP]",
+						Vietnamese = "ทำ Trial อัตโนมัติ [HOP]",
 						Desc = "Changes to a full moon server when the moon ends",
 						Run = tbl23.TrialHop,
 						Lock = tbl23.Lock,
@@ -44113,27 +44133,27 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 					nightZHub.Add(v17, "Toggle", {
 						Name = "Auto Turn V3 At Door",
-						Vietnamese = "Tự Bật V3 Ở Cửa",
+						Vietnamese = "เปิด V3 หน้าประตูอัตโนมัติ",
 						Desc = "Turns V3 on when 2+ players at the doors have it on",
-						Flag = "ZTrialDoorV3",
+						Flag = "TrialDoorV3",
 						Default = false,
 						Callback = hunt.Set(tbl23.TrialSettings, "DoorV3"),
 					})
 
 					nightZHub.Add(v17, "Toggle", {
 						Name = "Use Dragonstorm On No Ken",
-						Vietnamese = "Dùng Dragonstorm Khi Địch Tắt Ken",
+						Vietnamese = "ใช้ Dragonstorm กับคนไม่มี Ken",
 						Desc = "Shoots the target with Dragonstorm while its Ken is off",
-						Flag = "ZTrialStorm",
+						Flag = "TrialStorm",
 						Default = false,
 						Callback = hunt.Set(tbl23.TrialSettings, "Storm"),
 					})
 
 					nightZHub.Add(v17, "Toggle", {
 						Name = "Auto Reset Character When Trial Complete",
-						Vietnamese = "Tự Reset Khi Xong Thử Thách",
+						Vietnamese = "รีตัวเมื่อจบ Trial",
 						Desc = "Respawn instead of the PvP round",
-						Flag = "ZTrialReset",
+						Flag = "TrialReset",
 						Default = false,
 						Callback = hunt.Set(tbl23.TrialSettings, "Reset"),
 					})
@@ -44141,7 +44161,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					tbl22.Toggle(v17, {
 						Job = "TrialKill",
 						Name = "Auto Kill Player After Trial",
-						Vietnamese = "Tự Giết Người Sau Thử Thách",
+						Vietnamese = "ฆ่าผู้เล่นหลังจบ Trial",
 						Desc = "Wins the PvP round for the gear point",
 						Ready = tbl23.KillReady,
 						Every = 1,
@@ -44150,8 +44170,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 					tbl23.TeamRow = nightZHub.Add(v17, "Dropdown", {
 						Name = "Select Trial Team",
-						Vietnamese = "Chọn Đồng Đội",
-						Flag = "ZTrialTeam",
+						Vietnamese = "เลือกทีม Trial",
+						Flag = "TrialTeam",
 						Options = tbl23.PlayerNames(),
 						Multi = true,
 						Default = {},
@@ -44186,7 +44206,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 					nightZHub.Add(v17, "Button", {
 						Name = "Refresh Players",
-						Vietnamese = "Làm Mới Người Chơi",
+						Vietnamese = "รีเฟรชผู้เล่น",
 						Callback = function()
 							if tbl23.TeamRow then
 								if tbl23.TeamRow.Control then
@@ -44200,9 +44220,9 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 					nightZHub.Add(v17, "Toggle", {
 						Name = "Multi Trial",
-						Vietnamese = "Thử Thách Theo Team",
+						Vietnamese = "Trial หลายไอดี",
 						Desc = "Waits for the team at the doors, kills everyone else after",
-						Flag = "ZTrialMulti",
+						Flag = "TrialMulti",
 						Default = false,
 						Callback = hunt.Set(tbl23.TrialSettings, "Multi"),
 					})
@@ -44212,8 +44232,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				nightZHub.Add(v, "Dropdown", {
 					Name = "Select Chip",
-					Vietnamese = "Chọn Chip",
-					Flag = "ZRaidChip",
+					Vietnamese = "เลือกชิป",
+					Flag = "RaidChip",
 					Options = tbl24.GetChips(),
 					Default = "Flame",
 					Callback = hunt.Set(tbl20, "Chip"),
@@ -44222,7 +44242,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				tbl22.Toggle(v, {
 					Job = "Raid",
 					Name = "Auto Raid",
-					Vietnamese = "Tự Động Raid",
+					Vietnamese = "ลงเรดอัตโนมัติ",
 					Desc = "Buy chip, start and clear",
 					Run = tbl24.Run,
 					Lock = tbl24.Lock,
@@ -44230,17 +44250,17 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				nightZHub.Add(v, "Toggle", {
 					Name = "Awaken After Raid",
-					Vietnamese = "Thức Tỉnh Sau Raid",
-					Flag = "ZAwakenAfterRaid",
+					Vietnamese = "ปลุกพลังหลังจบเรด",
+					Flag = "AwakenAfterRaid",
 					Default = true,
 					Callback = hunt.Set(tbl20, "AwakenAfterRaid"),
 				})
 
 				nightZHub.Add(v, "Toggle", {
 					Name = "Kill Aura Island 4-5",
-					Vietnamese = "Kill Aura Đảo 4-5",
+					Vietnamese = "Kill Aura เกาะ 4-5",
 					Desc = "Instant kill raid mobs from island 4",
-					Flag = "ZRaidKillAura",
+					Flag = "RaidKillAura",
 					Default = true,
 					Callback = hunt.Set(tbl20, "RaidKillAura"),
 				})
@@ -44248,7 +44268,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				tbl22.Toggle(v, {
 					Job = "Awaken",
 					Name = "Awaken Fruit Now",
-					Vietnamese = "Thức Tỉnh Trái Ngay",
+					Vietnamese = "ปลุกพลังผลตอนนี้",
 					Desc = "Unlock awakened skills",
 					Run = tbl24.AwakenOnly,
 				})
@@ -44260,7 +44280,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					tbl22.Toggle(v17, {
 						Job = "Sea2",
 						Name = "Auto Unlock Sea 2",
-						Vietnamese = "Tự Động Mở Biển 2",
+						Vietnamese = "ปลดล็อกซี 2 อัตโนมัติ",
 						Desc = "Level 700, Ice Admiral",
 						Run = tbl25.Sea2,
 					})
@@ -44268,7 +44288,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					tbl22.Toggle(v17, {
 						Job = "Sea3",
 						Name = "Auto Unlock Sea 3",
-						Vietnamese = "Tự Động Mở Biển 3",
+						Vietnamese = "ปลดล็อกซี 3 อัตโนมัติ",
 						Desc = "Level 1500, Bartilo, Trevor, Indra",
 						Run = tbl25.Sea3,
 					})
@@ -44277,8 +44297,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 					nightZHub.Add(v18, "Dropdown", {
 						Name = "Select Island",
-						Vietnamese = "Chọn Đảo",
-						Flag = "ZIslandPick",
+						Vietnamese = "เลือกเกาะ",
+						Flag = "IslandPick",
 						Options = tbl25.IslandNames(),
 						Callback = hunt.Set(tbl20, "Island"),
 					})
@@ -44286,7 +44306,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					tbl22.Toggle(v18, {
 						Job = "TravelIsland",
 						Name = "Teleport To Island",
-						Vietnamese = "Dịch Chuyển Tới Đảo",
+						Vietnamese = "วาร์ปไปเกาะ",
 						Desc = "Fly to the picked island",
 						Run = tbl25.Teleport,
 					})
@@ -44297,12 +44317,12 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					for k, v21 in { "Sea1", "Sea2", "Sea3" } do
 						nightZHub.Add(v20, "Button", {
 							Name = "Travel Sea " .. k,
-							Vietnamese = "Qua Biển " .. k,
+							Vietnamese = "Travel Sea " .. k,
 							Callback = hunt.Spawn(hunt.Travel, v21),
 						})
 					end
 
-					local tbl26 = { Name = "Rejoin", Vietnamese = "Vào Lại Server", Callback = hunt.Rejoin }
+					local tbl26 = { Name = "Rejoin", Vietnamese = "เข้าเซิร์ฟเดิมใหม่", Callback = hunt.Rejoin }
 					nightZHub.Add(v19:AddSection({ Name = "Server", Desc = "Hop and rejoin", Icon = "arrow-left" }), "Button", tbl26)
 				end
 
@@ -46696,7 +46716,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					local tbl30 = {
 						In = "Summon",
 						Name = "Auto Dough King",
-						Vietnamese = "Tự Động Dough King",
+						Vietnamese = "Auto Dough King",
 						Desc = "Kills it when up, uses a chalice if you have one",
 						Sea = "Sea3",
 						Run = tbl26.DoughKing,
@@ -46706,7 +46726,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					local tbl31 = {
 						In = "Summon",
 						Name = "Auto Rip Indra",
-						Vietnamese = "Tự Động Rip Indra",
+						Vietnamese = "Auto Rip Indra",
 						Desc = "Kills it when up, summons with God's Chalice",
 						Sea = "Sea3",
 						Run = tbl26.RipIndra,
@@ -46716,7 +46736,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					local tbl32 = {
 						In = "Summon",
 						Name = "Auto Soul Reaper",
-						Vietnamese = "Tự Động Soul Reaper",
+						Vietnamese = "Auto Soul Reaper",
 						Desc = "Kills it when up, summons with Hallow Essence",
 						Sea = "Sea3",
 						Run = tbl26.SoulReaper,
@@ -46726,7 +46746,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					local tbl33 = {
 						In = "Summon",
 						Name = "Auto Tyrant",
-						Vietnamese = "Tự Động Tyrant",
+						Vietnamese = "Auto Tyrant",
 						Desc = "Light the eyes, break vases, kill",
 						Sea = "Sea3",
 						Run = tbl26.Tyrant,
@@ -46737,7 +46757,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					local tbl34 = {
 						In = "Summon",
 						Name = "Auto Darkbeard",
-						Vietnamese = "Tự Động Darkbeard",
+						Vietnamese = "Auto Darkbeard",
 						Desc = "Fist of Darkness, summon, kill",
 						Sea = "Sea2",
 						Run = tbl26.Darkbeard,
@@ -46748,7 +46768,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					local tbl35 = {
 						In = "Summon",
 						Name = "Auto Cursed Captain",
-						Vietnamese = "Tự Động Cursed Captain",
+						Vietnamese = "Auto Cursed Captain",
 						Desc = "Wait on the Cursed Ship, kill",
 						Sea = "Sea2",
 						Run = tbl26.CursedCaptain,
@@ -46758,7 +46778,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					local tbl36 = {
 						In = "Summon",
 						Name = "Auto Order",
-						Vietnamese = "Tự Động Order",
+						Vietnamese = "Auto Order",
 						Desc = "Microchip, law raid, kill",
 						Sea = "Sea2",
 						Run = tbl26.Order,
@@ -46769,7 +46789,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					local tbl37 = {
 						In = "Hunt",
 						Name = "Auto Arena Trainer",
-						Vietnamese = "Tự Động Arena Trainer",
+						Vietnamese = "Auto Arena Trainer",
 						Desc = "Takes the dummy quest and kills the Training Dummy",
 						Sea = "Sea3",
 						Run = tbl26.ArenaTrainer,
@@ -46781,7 +46801,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					local tbl38 = {
 						In = "Hunt",
 						Name = "Auto Castle Raid",
-						Vietnamese = "Tự Động Raid Lâu Đài",
+						Vietnamese = "Auto Castle Raid",
 						Desc = "Pirates attack Castle on the Sea, kill them",
 						Sea = "Sea3",
 						Run = tbl26.PirateRaid,
@@ -46791,7 +46811,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					local tbl39 = {
 						In = "Hunt",
 						Name = "Auto Factory",
-						Vietnamese = "Tự Động Factory",
+						Vietnamese = "Auto Factory",
 						Desc = "Kill the factory core",
 						Sea = "Sea2",
 						Run = tbl26.Factory,
@@ -46801,7 +46821,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					local tbl40 = {
 						In = "Hunt",
 						Name = "Auto All Bosses",
-						Vietnamese = "Tự Động Mọi Boss",
+						Vietnamese = "ตีบอสทั้งหมดอัตโนมัติ",
 						Desc = "Cycle every boss that is up or summonable",
 						Run = tbl26.All,
 						Ready = tbl29.AllReady,
@@ -46811,7 +46831,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					local tbl41 = {
 						In = "Leviathan",
 						Name = "Auto Leviathan",
-						Vietnamese = "Tự Động Leviathan",
+						Vietnamese = "Auto Leviathan",
 						Desc = "Kill the Leviathan, harpoon the heart",
 						Sea = "Sea3",
 						Run = tbl27.Leviathan,
@@ -46822,7 +46842,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					local tbl42 = {
 						In = "Leviathan",
 						Name = "Auto Find Leviathan",
-						Vietnamese = "Tự Động Tìm Leviathan",
+						Vietnamese = "หา Leviathan อัตโนมัติ",
 						Desc = "Sail your boat to the Frozen gate",
 						Sea = "Sea3",
 						Run = tbl27.FindLeviathan,
@@ -46832,7 +46852,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					local tbl43 = {
 						In = "Leviathan",
 						Name = "Start Multi Leviathan",
-						Vietnamese = "Bắt Đầu Săn Leviathan Chung",
+						Vietnamese = "เริ่ม Leviathan หลายไอดี",
 						Desc = "Ride the picked player's boat, kill the Leviathan",
 						Sea = "Sea3",
 						Run = tbl27.MultiLeviathan,
@@ -46845,7 +46865,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					local tbl44 = {
 						In = "Islands",
 						Name = "Auto Kitsune",
-						Vietnamese = "Tự Động Kitsune",
+						Vietnamese = "Auto Kitsune",
 						Desc = "Find island, start Blue Moon, embers, trade",
 						Sea = "Sea3",
 						Run = tbl27.Kitsune,
@@ -46855,7 +46875,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					local tbl45 = {
 						In = "Islands",
 						Name = "Auto Mirage",
-						Vietnamese = "Tự Động Mirage",
+						Vietnamese = "Auto Mirage",
 						Desc = "Find island and take the Blue Gear",
 						Sea = "Sea3",
 						Run = tbl27.Mirage,
@@ -46865,7 +46885,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					local tbl46 = {
 						In = "Islands",
 						Name = "Auto Volcanic Magnet",
-						Vietnamese = "Tự Động Volcanic Magnet",
+						Vietnamese = "Auto Volcanic Magnet",
 						Desc = "Scrap Metal, Blaze Ember, craft",
 						Sea = "Sea3",
 						Run = tbl27.Magnet,
@@ -46884,7 +46904,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						In = "Islands",
 						Name = "Auto Prehistoric",
 						Lock = tbl27.PrehistoricLock,
-						Vietnamese = "Tự Động Prehistoric",
+						Vietnamese = "Auto Prehistoric",
 						Desc = "Find island, relic, golems, eggs, bones",
 						Sea = "Sea3",
 						Run = tbl27.Prehistoric,
@@ -46908,7 +46928,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					local tbl48 = {
 						In = "Farm",
 						Name = "Auto Chest",
-						Vietnamese = "Tự Động Rương",
+						Vietnamese = "เก็บกล่องอัตโนมัติ",
 						Desc = "Collect chests, stop on a legendary item",
 						Run = tbl28.Chest,
 						Ready = tbl29.ChestReady,
@@ -46919,7 +46939,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					local tbl49 = {
 						In = "Farm",
 						Name = "Auto Berry",
-						Vietnamese = "Tự Động Berry",
+						Vietnamese = "เก็บเบอร์รี่อัตโนมัติ",
 						Desc = "Collect every berry bush",
 						Run = tbl28.Berry,
 						Ready = tbl29.BerryReady,
@@ -46969,9 +46989,9 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				nightZHub.Add(tbl29.Ui.Leviathan, "Dropdown", {
 					Name = "Hit While Skills Cool Down",
-					Vietnamese = "Đánh Khi Skill Đang Hồi",
+					Vietnamese = "ตีระหว่างรอคูลดาวน์สกิล",
 					Desc = "Skills fire first, this hits in between",
-					Flag = "ZLeviWeapon",
+					Flag = "LeviWeapon",
 					Options = { "M1", "Dragonstorm" },
 					Default = "M1",
 					Callback = nightZHub.Set(tbl27.LeviSettings, "Weapon"),
@@ -46979,8 +46999,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				nightZHub.Add(tbl29.Ui.Leviathan, "Slider", {
 					Name = "Leviathan Boat Speed",
-					Vietnamese = "Tốc Độ Thuyền Leviathan",
-					Flag = "ZLeviSpeed",
+					Vietnamese = "ความเร็วเรือ Leviathan",
+					Flag = "LeviSpeed",
 					Min = 100,
 					Max = 400,
 					Step = 10,
@@ -46990,15 +47010,15 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				tbl27.HostPick = nightZHub.Add(tbl29.Ui.Leviathan, "Dropdown", {
 					Name = "Select Multi Target",
-					Vietnamese = "Chọn Người Săn Chung",
-					Flag = "ZLeviHost",
+					Vietnamese = "เลือกหลายเป้าหมาย",
+					Flag = "LeviHost",
 					Options = tbl27.Players(),
 					Callback = nightZHub.Set(tbl27.LeviSettings, "Host"),
 				})
 
 				nightZHub.Add(tbl29.Ui.Leviathan, "Button", {
 					Name = "Refresh Players",
-					Vietnamese = "Làm Mới Người Chơi",
+					Vietnamese = "รีเฟรชผู้เล่น",
 					Callback = function()
 						if tbl27.HostPick then
 							if tbl27.HostPick.Control.SetValues then
@@ -48330,22 +48350,22 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 			player.Section = function(arg, arg2, arg3, arg4)
 				local v = player.Tab:AddSubTab(arg):AddSection({ Name = arg, Desc = arg2, Icon = arg3 })
-				nightZHub.Toggles(v, player.On, "ZP", arg4)
+				nightZHub.Toggles(v, player.On, "P", arg4)
 				return v
 			end
 
 			player.Tab = v11:AddTab({ Name = "Player", Desc = "Race skills, haki, movement", Icon = "user" })
 
 			player.Race = player.Section("Race", "V3 ability and V4 awaken", "zap", {
-				{ "Auto Race V3", "Tự Động Bật Tộc V3", "Use the race ability" },
-				{ "Auto Race V4", "Tự Động Bật Tộc V4", "Awaken when the meter is full" },
-				{ "Only While Farming", "Chỉ Khi Đang Farm", "V3 and V4 only during a farm" },
+				{ "Auto Race V3", "Auto Race V3", "Use the race ability" },
+				{ "Auto Race V4", "Auto Race V4", "Awaken when the meter is full" },
+				{ "Only While Farming", "Only While Farming", "V3 and V4 only during a farm" },
 			})
 
 			nightZHub.Add(player.Race, "Dropdown", {
 				Name = "V3 When",
-				Vietnamese = "Bật V3 Khi",
-				Flag = "ZPV3Mode",
+				Vietnamese = "ใช้ V3 เมื่อ",
+				Flag = "PV3Mode",
 				Options = { "In Combat", "Low Health", "Always" },
 				Default = "In Combat",
 				Callback = function(v3Mode)
@@ -48353,24 +48373,24 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				end,
 			})
 
-			player.Section("Haki", "Observation", "eye", { { "Auto Ken", "Tự Động Bật Haki Quan Sát", "Keep Instinct on" } })
+			player.Section("Haki", "Observation", "eye", { { "Auto Ken", "Auto Ken", "Keep Instinct on" } })
 
 			do
-				local tbl17 = { "Walk On Water", "Đi Trên Nước", "Stand on the sea", player.Water }
+				local tbl17 = { "Walk On Water", "Walk On Water", "Stand on the sea", player.Water }
 
 				local tbl18 = {
 					"Infinite Geppo",
-					"Geppo Vô Hạn",
+					"กระโดดกลางอากาศไม่จำกัด",
 					"Jump in the air without limit",
 					player.GeppoScript,
 				}
 
-				local tbl19 = { "No Clip", "Xuyên Tường", "Walk through walls", player.Noclip }
+				local tbl19 = { "No Clip", "No Clip", "Walk through walls", player.Noclip }
 
 				player.Move = player.Section("Movement", "Speed, water, noclip", "crosshair", {
 					{
 						"Walk Speed",
-						"Tốc Độ Chạy",
+						"ความเร็ววิ่ง",
 						"Run faster by the multiplier below",
 						function(arg)
 							if arg then
@@ -48381,7 +48401,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					},
 					{
 						"Jump Power",
-						"Lực Nhảy",
+						"แรงกระโดด",
 						"Hold the jump below",
 						function(arg)
 							if arg then
@@ -48398,8 +48418,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 			nightZHub.Add(player.Move, "Slider", {
 				Name = "Speed Multiplier",
-				Vietnamese = "Hệ Số Tốc Độ",
-				Flag = "ZPSpeedX",
+				Vietnamese = "ตัวคูณความเร็ว",
+				Flag = "PSpeedX",
 				Min = 1,
 				Max = 10,
 				Step = 0.1,
@@ -48409,8 +48429,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 			nightZHub.Add(player.Move, "Slider", {
 				Name = "Jump",
-				Vietnamese = "Nhảy",
-				Flag = "ZPJump",
+				Vietnamese = "กระโดด",
+				Flag = "PJump",
 				Min = 50,
 				Max = 150,
 				Step = 1,
@@ -48418,15 +48438,15 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				Callback = nightZHub.Set(tbl15, "Jump"),
 			})
 
-			local tbl17 = { "Infinite Zoom", "Zoom Vô Hạn", "Zoom the camera far out", player.Zoom }
+			local tbl17 = { "Infinite Zoom", "Infinite Zoom", "Zoom the camera far out", player.Zoom }
 
 			player.Util = player.Section("Utility", "AFK, rejoin, screen", "settings", {
-				{ "Anti AFK", "Chống AFK", "Never get idle kicked", Default = true },
-				{ "Auto Rejoin", "Tự Vào Lại", "Rejoin after a disconnect" },
-				{ "No Fog", "Xoá Sương Mù", "Clear fog and haze", player.Fog },
+				{ "Anti AFK", "Anti AFK", "Never get idle kicked", Default = true },
+				{ "Auto Rejoin", "Auto Rejoin", "Rejoin after a disconnect" },
+				{ "No Fog", "No Fog", "Clear fog and haze", player.Fog },
 				{
 					"Hide Damage Numbers",
-					"Ẩn Số Sát Thương",
+					"ซ่อนตัวเลขดาเมจ",
 					"No damage popups",
 					function(arg)
 						game:GetService("ReplicatedStorage").Assets.GUI.DamageCounter.Enabled = not arg
@@ -48434,7 +48454,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				},
 				{
 					"Hide Notifications",
-					"Ẩn Thông Báo",
+					"ซ่อนการแจ้งเตือน",
 					"No game toasts",
 					function(arg)
 						local notifications = Players.LocalPlayer.PlayerGui:FindFirstChild("Notifications")
@@ -48447,7 +48467,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				tbl17,
 				{
 					"Unlock FPS",
-					"Mở Khoá FPS",
+					"ปลดล็อก FPS",
 					"Removes the frame cap",
 					function(arg)
 						if setfpscap then
@@ -49624,23 +49644,23 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				notify("Show Items", str3)
 			end
 
-			nightZHub.Button(player.Util, "Show All Account Items", "Show Tất Cả Vật Phẩm Của Acc", "Press again to hide", function()
+			nightZHub.Button(player.Util, "Show All Account Items", "แสดงไอเทมทั้งหมดในไอดี", "Press again to hide", function()
 				player.Showcase(Players.LocalPlayer.PlayerGui:FindFirstChild("NightShowcase") == nil)
 			end)
 
 			nightZHub.Add(player.Util, "Toggle", {
 				Name = "Low Effects",
-				Vietnamese = "Giảm Hiệu Ứng",
+				Vietnamese = "ลดเอฟเฟกต์",
 				Desc = "Hides skill and hit effects for more FPS",
-				Flag = "ZPLowEffects",
+				Flag = "PLowEffects",
 				Default = true,
 				Callback = player.LowEffects,
 			})
 
-			player.LowEffects(v11.Flags.ZPLowEffects.Value ~= false)
+			player.LowEffects(v11.Flags.PLowEffects.Value ~= false)
 			nightZHub.Button(player.Util, "FPS Boost", "Tăng FPS", "Turn off shadows and effects", player.FpsBoost)
-			nightZHub.Button(player.Util, "Ultra Fix Lag", "Siêu Giảm Lag", "No skill effects, race V4, damage numbers or death effects", player.UltraFixLag)
-			nightZHub.Button(player.Util, "Redeem All Codes", "Nhập Tất Cả Code", "Try every known code", player.Redeem)
+			nightZHub.Button(player.Util, "Ultra Fix Lag", "Ultra Fix Lag", "No skill effects, race V4, damage numbers or death effects", player.UltraFixLag)
+			nightZHub.Button(player.Util, "Redeem All Codes", "ใส่โค้ดทั้งหมด", "Try every known code", player.Redeem)
 
 			player.Rows.Info = nightZHub.Button(player.Util, "Server Info", "Thông Tin Server", "Click to copy Job Id", function()
 				if setclipboard then
@@ -49651,13 +49671,13 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 			end)
 
 			player.Section("ESP", "See through the map", "eye", {
-				{ "ESP Players", "ESP Người Chơi", "Name, health, team, race" },
+				{ "ESP Players", "ESP Players", "Name, health, team, race" },
 				{ "ESP Box", "ESP Khung", "Box around players" },
-				{ "ESP Tracer", "ESP Đường Kẻ", "Line to players" },
+				{ "ESP Tracer", "ESP Tracer", "Line to players" },
 				{ "ESP Health Bar", "ESP Thanh Máu", "Health bar beside players" },
 				{ "ESP Fruits", "ESP Trái", "Dropped fruits" },
-				{ "ESP Chests", "ESP Rương", "Open chests" },
-				{ "ESP Islands", "ESP Đảo", "Island names" },
+				{ "ESP Chests", "ESP Chests", "Open chests" },
+				{ "ESP Islands", "ESP Islands", "Island names" },
 				{ "ESP Flowers", "ESP Hoa", "Race V2 and fire flowers" },
 			})
 
@@ -50403,7 +50423,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						nightZHub.Add(arg, "Dropdown", {
 							Name = arg2,
 							Vietnamese = arg3,
-							Flag = "ZF" .. arg5,
+							Flag = "F" .. arg5,
 							Options = arg4,
 							Default = tbl18[arg5],
 							Callback = function(arg6)
@@ -50413,7 +50433,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					end,
 					Section = function(arg, arg2, arg3, arg4)
 						local v = tbl19.Tab:AddSection({ Name = arg, Desc = arg2, Icon = arg3 })
-						nightZHub.Toggles(v, tbl19.On, "ZF", arg4)
+						nightZHub.Toggles(v, tbl19.On, "F", arg4)
 						return v
 					end,
 				}
@@ -50449,15 +50469,15 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				tbl19.Tab = v11:AddTab({ Name = "Fishing", Desc = "Fish, bait, angler quests", Icon = "globe" })
 				tbl19.Main = tbl19.Tab:AddSection({ Name = "Fishing", Desc = "Rod, bait, spot", Icon = "globe" })
-				tbl19.Pick(tbl19.Main, "Rod", "Cần Câu", tbl18.Rods, "Rod")
-				tbl19.Pick(tbl19.Main, "Bait", "Mồi", tbl18.Baits, "Bait")
-				tbl19.Pick(tbl19.Main, "Spot", "Chỗ Câu", { "Here", "Saved", "Event Vortex" }, "Spot")
+				tbl19.Pick(tbl19.Main, "Rod", "เบ็ด", tbl18.Rods, "Rod")
+				tbl19.Pick(tbl19.Main, "Bait", "เหยื่อ", tbl18.Baits, "Bait")
+				tbl19.Pick(tbl19.Main, "Spot", "จุดตกปลา", { "Here", "Saved", "Event Vortex" }, "Spot")
 
 				nightZHub.AddAuto(tbl19.Main, {
 					Name = "Auto Fish",
-					Vietnamese = "Tự Động Câu Cá",
+					Vietnamese = "ตกปลาอัตโนมัติ",
 					Desc = "Cast, hook and reel by itself",
-					Flag = "ZFAutoFish",
+					Flag = "FAutoFish",
 					Priority = 30,
 					Park = 120,
 					Run = tbl19.Run,
@@ -50478,20 +50498,20 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				})
 
 				tbl19.Section("Assist", "Reel, rod skill, slap", "zap", {
-					{ "Use Rod Skill", "Dùng Kỹ Năng Cần", "Fire the rod skill when charged" },
+					{ "Use Rod Skill", "Use Rod Skill", "Fire the rod skill when charged" },
 					{ "Catch Treasure", "Câu Kho Báu", "Pull the treasure with each fish" },
 					{ "Bigger Reel Zone", "Vùng Kéo To", "Easy manual reeling" },
-					{ "Auto Fish Slap", "Tự Động Tát Cá", "Win the fish slap bar" },
+					{ "Auto Fish Slap", "Auto Fish Slap", "Win the fish slap bar" },
 				})
 
-				nightZHub.Button(tbl19.Main, "Save Spot Here", "Lưu Chỗ Câu", "Used by the Saved spot", tbl19.SaveSpot)
+				nightZHub.Button(tbl19.Main, "Save Spot Here", "บันทึกจุดนี้", "Used by the Saved spot", tbl19.SaveSpot)
 				tbl19.Rows.Status = nightZHub.Add(tbl19.Main, "Button", { Name = "Caught: 0", Desc = "Fish caught this session", Callback = tbl19.Status })
-				tbl19.Bag = tbl19.Section("Bait", "Keep bait stocked", "tag", { { "Auto Craft Bait", "Tự Động Làm Mồi", "Craft the chosen bait when low" } })
+				tbl19.Bag = tbl19.Section("Bait", "Keep bait stocked", "tag", { { "Auto Craft Bait", "Auto Craft Bait", "Craft the chosen bait when low" } })
 
 				nightZHub.Add(tbl19.Bag, "Slider", {
 					Name = "Bait Stock",
-					Vietnamese = "Số Mồi Giữ",
-					Flag = "ZFBaitStock",
+					Vietnamese = "สต็อกเหยื่อ",
+					Flag = "FBaitStock",
 					Min = 10,
 					Max = 200,
 					Step = 10,
@@ -50500,16 +50520,16 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				})
 
 				tbl19.Shop = tbl19.Section("Sell & Rewards", "Beli and chests", "crown", {
-					{ "Auto Sell Fish", "Tự Động Bán Cá", "Sell spare fish, keep the rare ones" },
-					{ "Auto Open Chests", "Tự Động Mở Rương", "Open sunken chests" },
+					{ "Auto Sell Fish", "Auto Sell Fish", "Sell spare fish, keep the rare ones" },
+					{ "Auto Open Chests", "Auto Open Chests", "Open sunken chests" },
 				})
 
-				tbl19.Pick(tbl19.Shop, "Keep From", "Giữ Từ Độ Hiếm", { "Uncommon", "Rare", "Legendary", "Mythical" }, "Keep")
+				tbl19.Pick(tbl19.Shop, "Keep From", "Keep From", { "Uncommon", "Rare", "Legendary", "Mythical" }, "Keep")
 
 				tbl19.Section("Quests", "Angler tasks", "user", {
 					{
 						"Auto Angler Quest",
-						"Tự Động Nhiệm Vụ Angler",
+						"ทำเควส Angler อัตโนมัติ",
 						"Take and turn in angler quests",
 					},
 				})
@@ -51134,9 +51154,9 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				local tbl25 = {
 					Name = "Select Mob",
-					Vietnamese = "Chọn Quái",
+					Vietnamese = "เลือกมอน",
 					Desc = "Mob mode farms every picked mob",
-					Flag = "ZFMobs",
+					Flag = "FMobs",
 					Multi = true,
 				}
 
@@ -51159,9 +51179,9 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				nightZHub.Add(v16, "Slider", {
 					Name = "Aura Radius",
-					Vietnamese = "Phạm Vi Aura",
+					Vietnamese = "รัศมีออร่า",
 					Desc = "Used by Nearest mode",
-					Flag = "ZFRadius",
+					Flag = "FRadius",
 					Min = 100,
 					Max = 1500,
 					Step = 50,
@@ -51171,7 +51191,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				nightZHub.Add(v16, "Button", {
 					Name = "Set Aura Anchor Here",
-					Vietnamese = "Đặt Tâm Aura Tại Đây",
+					Vietnamese = "ตั้งจุดออร่าตรงนี้",
 					Desc = "Nearest mode farms around this spot",
 					Callback = function()
 						local v21, v22, v23 = nightZHub.GetBody()
@@ -51188,8 +51208,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				nightZHub.Add(v21, "Dropdown", {
 					Name = "Mastery Type",
-					Vietnamese = "Loại Vũ Khí",
-					Flag = "ZFMasteryKind",
+					Vietnamese = "ประเภทมาสเตอรี่",
+					Flag = "FMasteryKind",
 					Options = { "Sword", "Gun", "Melee" },
 					Default = "Sword",
 					Callback = nightZHub.Set(tbl19, "Kind"),
@@ -51197,8 +51217,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				nightZHub.Add(v21, "Slider", {
 					Name = "Target Mastery",
-					Vietnamese = "Thông Thạo Mục Tiêu",
-					Flag = "ZFMasteryGoal",
+					Vietnamese = "มาสเตอรี่เป้าหมาย",
+					Flag = "FMasteryGoal",
 					Min = 100,
 					Max = 600,
 					Step = 50,
@@ -51208,9 +51228,9 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				tbl20.Row = nightZHub.Add(v21, "Toggle", {
 					Name = "Auto Mastery All",
-					Vietnamese = "Tự Động Thông Thạo Tất Cả",
+					Vietnamese = "ฟาร์มมาสเตอรี่ทั้งหมด",
 					Desc = "Farms each owned weapon to the target",
-					Flag = "ZFMasteryAll",
+					Flag = "FMasteryAll",
 					Default = false,
 					Callback = tbl20.Toggle,
 				})
@@ -51222,16 +51242,16 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					{
 						"Chest",
 						"Chest Hop",
-						"Đổi Server Rương",
+						"ย้ายเซิร์ฟเก็บกล่อง",
 						"New server when chests run out, stops on Fist or Chalice",
 					},
-					{ "Berry", "Berry Hop", "Đổi Server Berry", "New server when berries run out" },
+					{ "Berry", "Berry Hop", "Berry Hop", "New server when berries run out" },
 				}) do
 					tbl21.Rows[v24[1]] = nightZHub.Add(v23, "Toggle", {
 						Name = v24[2],
 						Vietnamese = v24[3],
 						Desc = v24[4],
-						Flag = "ZF" .. v24[1] .. "Hop",
+						Flag = "F" .. v24[1] .. "Hop",
 						Default = false,
 						Callback = function(arg)
 							tbl21.Toggle(v24[1], arg)
@@ -51243,27 +51263,27 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				nightZHub.Add(v24, "Toggle", {
 					Name = "Fast Attack",
-					Vietnamese = "Đánh Nhanh",
+					Vietnamese = "ตีเร็ว",
 					Desc = "Hits mobs and bosses near you, farm or not",
-					Flag = "ZFFastAttack",
+					Flag = "FFastAttack",
 					Default = true,
 					Callback = nightZHub.Set(tbl8, "FastAttack"),
 				})
 
 				nightZHub.Add(v24, "Toggle", {
 					Name = "Attack Without Holding",
-					Vietnamese = "Đánh Không Cần Cầm Vũ Khí",
+					Vietnamese = "ตีโดยไม่ต้องกดค้าง",
 					Desc = "Hits every mob within 90 studs with melee or sword, whichever stat is higher",
-					Flag = "ZFNoHold",
+					Flag = "FNoHold",
 					Default = false,
 					Callback = nightZHub.Set(tbl8, "NoHold"),
 				})
 
 				nightZHub.Add(v24, "Toggle", {
 					Name = "Fast Attack Players",
-					Vietnamese = "Fast Attack Người Chơi",
+					Vietnamese = "ตีเร็วใส่ผู้เล่น",
 					Desc = "Also hits players within 60 studs",
-					Flag = "ZFHitPlayers",
+					Flag = "FHitPlayers",
 					Default = false,
 					Callback = nightZHub.Set(tbl8, "HitPlayers"),
 				})
@@ -51272,16 +51292,16 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					Name = "Dodge Mob Skills",
 					Vietnamese = "Né Skill Quái",
 					Desc = "Rises above mobs while they cast a skill",
-					Flag = "ZFDodgeMobs",
+					Flag = "FDodgeMobs",
 					Default = true,
 					Callback = nightZHub.Set(tbl8, "DodgeMobs"),
 				})
 
 				nightZHub.Add(v24, "Slider", {
 					Name = "Farm Position Y",
-					Vietnamese = "Độ Cao Farm",
+					Vietnamese = "ความสูงตอนฟาร์ม",
 					Desc = "Height above mobs",
-					Flag = "ZFFarmY",
+					Flag = "FFarmY",
 					Min = 5,
 					Max = 50,
 					Step = 1,
@@ -51291,9 +51311,9 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				nightZHub.Add(v15:AddSection({ Name = "Sea Beast", Desc = "How sea beasts are hit", Icon = "crosshair" }), "Dropdown", {
 					Name = "Weapon Kill Sea Beast & Ghost Ship",
-					Vietnamese = "Vũ Khí Đánh Quái Biển & Tàu Ma",
+					Vietnamese = "อาวุธตี Sea Beast และเรือผี",
 					Desc = "Dragonstorm first, then skills, then M1",
-					Flag = "ZFBeastAttack",
+					Flag = "FBeastAttack",
 					Multi = true,
 					Options = { "Skill", "M1", "Dragonstorm" },
 					Default = { "Skill" },
@@ -51304,9 +51324,9 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				nightZHub.Add(v25, "Slider", {
 					Name = "Tween Speed",
-					Vietnamese = "Tốc Độ Bay",
+					Vietnamese = "ความเร็วบิน",
 					Desc = "Short trips, long trips go slower",
-					Flag = "ZFFlySpeed",
+					Flag = "FFlySpeed",
 					Min = 100,
 					Max = 500,
 					Step = 10,
@@ -51316,9 +51336,9 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				nightZHub.Add(v25, "Slider", {
 					Name = "Boat Speed",
-					Vietnamese = "Tốc Độ Thuyền",
+					Vietnamese = "ความเร็วเรือ",
 					Desc = "Over 400 shakes",
-					Flag = "ZFBoatSpeed",
+					Flag = "FBoatSpeed",
 					Min = 100,
 					Max = 500,
 					Step = 10,
@@ -51328,7 +51348,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				nightZHub.Add(v25, "Dropdown", {
 					Name = "Travel Boat",
-					Vietnamese = "Thuyền Di Chuyển",
+					Vietnamese = "เรือเดินทาง",
 					Desc = "Bought for long trips, Dinghy if Beli is short",
 					Flag = "TravelBoat",
 					Options = {
@@ -51351,9 +51371,9 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				nightZHub.Add(v26, "Slider", {
 					Name = "Points Per Tick",
-					Vietnamese = "Điểm Mỗi Lần",
+					Vietnamese = "แต้มต่อครั้ง",
 					Desc = "0 = all at once",
-					Flag = "ZFStatStep",
+					Flag = "FStatStep",
 					Min = 0,
 					Max = 1000,
 					Step = 10,
@@ -51374,9 +51394,9 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				nightZHub.Add(v26, "Toggle", {
 					Name = "Auto Stats Kaitun",
-					Vietnamese = "Tự Động Điểm Kaitun",
+					Vietnamese = "อัปสเตตัสแบบ Kaitun",
 					Desc = "Melee and Defense first, then Sword and Fruit by level",
-					Flag = "ZFStatKaitun",
+					Flag = "FStatKaitun",
 					Default = false,
 					Callback = nightZHub.Set(tbl22, "On"),
 				})
@@ -51407,7 +51427,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				nightZHub.Add(v16, "TextBox", {
 					Name = "Config Name",
-					Vietnamese = "Tên Cấu Hình",
+					Vietnamese = "ชื่อคอนฟิก",
 					Placeholder = name,
 					Default = tbl18.Name,
 					Callback = nightZHub.Set(tbl18, "Name", function(arg)
@@ -51427,13 +51447,13 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					end),
 				})
 
-				for _, v17 in ipairs({ { "Save", "Lưu" }, { "Load", "Tải" }, { "Copy", "Sao Chép" } }) do
-					nightZHub.Button(v16, v17[1] .. " Config", v17[2] .. " Cấu Hình", nil, function()
+				for _, v17 in ipairs({ { "Save", "Save" }, { "Load", "Load" }, { "Copy", "Sao Chép" } }) do
+					nightZHub.Button(v16, v17[1] .. " Config", v17[2] .. " Config", nil, function()
 						tbl18.Run(v17[1])
 					end)
 				end
 
-				nightZHub.Button(v16, "Reset Config", "Đặt Lại Cấu Hình", "Every option back to default", function()
+				nightZHub.Button(v16, "Reset Config", "รีเซ็ตคอนฟิก", "Every option back to default", function()
 					nightZHub.StopAll()
 					local v17, v18, v19 = pairs(v11.Flags)
 
@@ -51474,7 +51494,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				nightZHub.Add(v16, "Toggle", {
 					Name = "Auto Save Config",
-					Vietnamese = "Tự Lưu Cấu Hình",
+					Vietnamese = "บันทึกคอนฟิกอัตโนมัติ",
 					Desc = "Every change is kept and loads on start",
 					Default = false,
 					Callback = function(arg)
@@ -51554,7 +51574,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				nightZHub.Add(v16, "Toggle", {
 					Name = "Auto Execute On Hop",
-					Vietnamese = "Tự Chạy Lại Khi Đổi Server",
+					Vietnamese = "รันสคริปต์อัตโนมัติเมื่อย้ายเซิร์ฟ",
 					Desc = "Reloads the hub after a teleport",
 					Default = true,
 					Callback = function(arg)
@@ -52190,7 +52210,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					EliteHop = {
 						In = "Hop",
 						Name = "Auto Elite Hunter",
-						Vietnamese = "Tự Động Elite Hunter",
+						Vietnamese = "Auto Elite Hunter",
 						Desc = "Take the quest and kill elites, hop when none",
 						Sea = "Sea3",
 						Hop = true,
@@ -52307,7 +52327,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						end
 					end,
 					CakeLeft = function()
-						return nightZHub.Cached("ZHuntCake", 3, tbl22.ReadCake)
+						return nightZHub.Cached("HuntCake", 3, tbl22.ReadCake)
 					end,
 					ReadCake = function()
 						return tonumber(string.match(tostring(nightZHub.Invoke("CakePrinceSpawner", true)), "%d+")) or 0
@@ -52954,7 +52974,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						return arg == "Shipwright unlocked"
 					end,
 					DojoQuest = function()
-						return nightZHub.Cached("ZHuntDojo", 30, tbl22.ReadDojo)
+						return nightZHub.Cached("HuntDojo", 30, tbl22.ReadDojo)
 					end,
 					ReadDojo = function()
 						local v = hunt.Call(hunt.Net("RF/InteractDragonQuest"), { NPC = "Dojo Trainer", Command = "RequestQuest" })
@@ -53278,8 +53298,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				nightZHub.Add(tbl22.Ui.Hop, "Dropdown", {
 					Name = "Bosses",
-					Vietnamese = "Chọn Boss",
-					Flag = "ZHopBosses",
+					Vietnamese = "บอส",
+					Flag = "HopBosses",
 					Options = {
 						"Cake Prince",
 						"Dough King",
@@ -53597,14 +53617,14 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					{
 						In = "Hop",
 						Name = "Boss Hop",
-						Vietnamese = "Hop Tới Khi Có Boss Rồi Giết",
+						Vietnamese = "ย้ายเซิร์ฟหาบอส",
 						Desc = "Hop until a picked boss is up, then kill it",
 						Hop = true,
 					},
 					{
 						In = "Hop",
 						Name = "Katakuri Hop",
-						Vietnamese = "Đổi Server Katakuri",
+						Vietnamese = "ย้ายเซิร์ฟหา Katakuri",
 						Desc = "Hop to servers near the portal, spawn, kill",
 						Sea = "Sea3",
 						Ready = tbl22.KatakuriReady,
@@ -53614,7 +53634,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					{
 						In = "Hop",
 						Name = "Auto Awakened Boss",
-						Vietnamese = "Tự Động Boss Thức Tỉnh",
+						Vietnamese = "Auto Awakened Boss",
 						Desc = "Kill the hourly awakened First Sea boss",
 						Every = 5,
 						Up = 90,
@@ -53624,7 +53644,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					{
 						In = "Boat",
 						Name = "Auto Repair Boat",
-						Vietnamese = "Tự Động Sửa Thuyền",
+						Vietnamese = "ซ่อมเรืออัตโนมัติ",
 						Desc = "Shipwright repairs your boat when damaged",
 						Up = 95,
 						Check = tbl22.Damaged,
@@ -53633,7 +53653,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					{
 						In = "Boat",
 						Name = "Auto Unlock Shipwright",
-						Vietnamese = "Tự Động Mở Shipwright",
+						Vietnamese = "Auto Unlock Shipwright",
 						Desc = "Start, buy and equip the Shipwright subclass",
 						Park = 120,
 						Done = tbl22.ShipwrightDone,
@@ -53642,7 +53662,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					{
 						In = "Ships",
 						Name = "Auto Raid Ships",
-						Vietnamese = "Tự Động Đánh Tàu",
+						Vietnamese = "Auto Raid Ships",
 						Desc = "Sink Brigades, Grand Brigades and Haunted Ships near you",
 						Up = 95,
 						Check = tbl22.EnemyShip,
@@ -53651,7 +53671,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					{
 						In = "Leviathan",
 						Name = "Auto Tow Heart",
-						Vietnamese = "Tự Động Kéo Tim",
+						Vietnamese = "Auto Tow Heart",
 						Desc = "Drive the harpooned heart back to Tiki",
 						Up = 100,
 						Check = tbl22.Harpooned,
@@ -53661,7 +53681,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					{
 						In = "Shark",
 						Name = "Auto Sharkman Master",
-						Vietnamese = "Tự Động Võ Cá V3",
+						Vietnamese = "Auto Sharkman Master",
 						Desc = "Belts and upgrades from the Sharkman Master",
 						Sea = "Sea3",
 						Park = 120,
@@ -53671,7 +53691,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					{
 						In = "Dojo",
 						Name = "Auto Dojo Belts",
-						Vietnamese = "Tự Động Đai Dojo",
+						Vietnamese = "Auto Dojo Belts",
 						Desc = "Claim belts, do the elite belt, say what the rest need",
 						Sea = "Sea3",
 						Park = 300,
@@ -53702,7 +53722,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						arg.Ready = tbl22.CheckReady(arg)
 					end
 
-					arg.Prefix = "ZHunt"
+					arg.Prefix = "Hunt"
 					arg.Park = arg.Park or 10
 					hunt.Auto(tbl22.Ui[arg.In], arg)
 				end
@@ -53726,8 +53746,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				nightZHub.Add(tbl22.Ui.Boat, "Slider", {
 					Name = "Boost Speed",
-					Vietnamese = "Tốc Độ Tăng Tốc Thuyền",
-					Flag = "ZHuntBoatSpeed",
+					Vietnamese = "ความเร็วบูสต์",
+					Flag = "HuntBoatSpeed",
 					Min = 100,
 					Max = 500,
 					Step = 10,
@@ -53737,25 +53757,25 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				nightZHub.Add(tbl22.Ui.Boat, "Toggle", {
 					Name = "Boat Speed Boost",
-					Vietnamese = "Tăng Tốc Thuyền",
+					Vietnamese = "บูสต์ความเร็วเรือ",
 					Desc = "Your boat sails at the set speed",
-					Flag = "ZHuntBoatBoost",
+					Flag = "HuntBoatBoost",
 					Default = false,
 					Callback = tbl22.BoatToggle("Speed"),
 				})
 
 				nightZHub.Add(tbl22.Ui.Boat, "Toggle", {
 					Name = "Escape Rough Sea",
-					Vietnamese = "Thoát Biển Động",
+					Vietnamese = "หนีทะเลคลั่ง",
 					Desc = "Leave a rough sea storm right away",
-					Flag = "ZHuntRough",
+					Flag = "HuntRough",
 					Default = false,
 					Callback = tbl22.BoatToggle("Rough"),
 				})
 
 				nightZHub.Add(tbl22.Ui.Boat, "Button", {
 					Name = "Bring Boat",
-					Vietnamese = "Gọi Thuyền",
+					Vietnamese = "ดึงเรือมา",
 					Desc = "Move your boat next to you",
 					Callback = hunt.Spawn(tbl22.BringBoat),
 				})
@@ -54093,7 +54113,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						nightZHub.AddAuto(arg, {
 							Name = arg2,
 							Desc = arg3,
-							Flag = "ZGear" .. string.gsub(arg2, "%W", ""),
+							Flag = "Gear" .. string.gsub(arg2, "%W", ""),
 							Ready = arg6,
 							Every = 5,
 							Run = function(arg7)
@@ -54107,7 +54127,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					Pick = function(arg, arg2, arg3, arg4, arg5, arg6, arg7)
 						nightZHub.Add(arg, "Dropdown", {
 							Name = arg2,
-							Flag = "ZGear" .. string.gsub(arg2, "%W", ""),
+							Flag = "Gear" .. string.gsub(arg2, "%W", ""),
 							Options = arg3,
 							Default = arg4,
 							Multi = arg6,
@@ -54129,7 +54149,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					Slider = function(arg, arg2, arg3, arg4, arg5, arg6, arg7)
 						nightZHub.Add(arg, "Slider", {
 							Name = arg2,
-							Flag = "ZGear" .. arg3,
+							Flag = "Gear" .. arg3,
 							Min = arg4,
 							Max = arg5,
 							Default = arg6,
@@ -55561,7 +55581,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				shared.Toggle(tbl21.Ui.Bones, {
 					Name = "Auto Random Bone",
 					Desc = "Rolls the Death King surprise, 50 bones each (Sea 3)",
-					Flag = "ZGearAutoRandomBone",
+					Flag = "GearAutoRandomBone",
 				}, 1.5, tbl22.RollBone)
 
 				tbl22.Slider(tbl21.Ui.Bones, "Keep Bones", "KeepBones", 0, 5000, 0, 50)
@@ -55621,7 +55641,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				shared.Toggle(tbl21.Ui.Temple, {
 					Name = "Look At Moon",
 					Desc = "Faces the moon at night for the Mirage resonance",
-					Flag = "ZGearLookAtMoon",
+					Flag = "GearLookAtMoon",
 				}, 0.2, tbl22.LookMoon)
 
 				tbl22.Pick(tbl21.Ui.Dealer, "Snipe Fruits", v9, {}, "Snipe", true)
@@ -55631,13 +55651,13 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				shared.Toggle(tbl21.Ui.Dealer, {
 					Name = "Auto Eat Best Fruit",
 					Desc = "Eats the priciest picked fruit you own when it beats yours",
-					Flag = "ZGearAutoEatBestFruit",
+					Flag = "GearAutoEatBestFruit",
 				}, 15, tbl22.EatBest)
 
 				shared.Toggle(tbl21.Ui.Dealer, {
 					Name = "Fruit Spawn Notify",
 					Desc = "Toast when a fruit spawns in the world",
-					Flag = "ZGearFruitSpawnNotify",
+					Flag = "GearFruitSpawnNotify",
 				})
 
 				table.insert(v11.Connections, workspace.ChildAdded:Connect(function(child)
@@ -55838,7 +55858,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				shared.Toggle(tbl21.Ui.Raid, {
 					Name = "Stop Raid At Fragments",
 					Desc = "Turns Auto Raid off at the cap below",
-					Flag = "ZGearStopRaidAtFragments",
+					Flag = "GearStopRaidAtFragments",
 				}, 5, tbl22.CapRaid)
 
 				tbl22.Slider(tbl21.Ui.Raid, "Fragment Cap", "FragLimit", 1000, 100000, 20000, 1000)
@@ -56695,35 +56715,35 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				tbl24.Menus = {
 					{
 						"Open Fruit Shop",
-						"Mở Shop Trái",
+						"เปิดร้านผลปีศาจ",
 						function()
 							tbl24.Shop()
 						end,
 					},
 					{
 						"Open Mirage Fruit Shop",
-						"Mở Shop Trái Mirage",
+						"เปิดร้านผล Mirage",
 						function()
 							tbl24.Shop("AdvancedFruitDealer")
 						end,
 					},
 					{
 						"Open Titles",
-						"Mở Danh Hiệu",
+						"เปิดฉายา",
 						function()
 							Players3.LocalPlayer.PlayerGui.TitlesMenu.Open:Fire()
 						end,
 					},
 					{
 						"Open Haki Colours",
-						"Mở Màu Haki",
+						"Open Haki Colours",
 						function()
 							Players3.LocalPlayer.PlayerGui.Main.Colors.Visible = true
 						end,
 					},
 					{
 						"Open Awakenings",
-						"Mở Thức Tỉnh",
+						"Open Awakenings",
 						function()
 							local awakeningTogglerUI = Players3.LocalPlayer.PlayerGui.Popups.AwakeningTogglerUI
 							awakeningTogglerUI.Enabled = true
@@ -56856,29 +56876,29 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 			nightZHub.Add(v, "Dropdown", {
 				Name = "Team",
 				Vietnamese = "Phe",
-				Flag = "ZQTeam",
+				Flag = "QTeam",
 				Options = { "Pirates", "Marines" },
 				Default = "Marines",
 				Callback = nightZHub.Set(pvp, "Team"),
 			})
 
-			nightZHub.Button(v, "Switch Team", "Đổi Phe", "Join the picked team", tbl20.Team)
+			nightZHub.Button(v, "Switch Team", "เปลี่ยนทีม", "Join the picked team", tbl20.Team)
 
 			do
 				local v15 = ipairs
 
 				local tbl25 = {
 					{ "Moon", "Moon", "Trăng" },
-					{ "Islands", "Islands", "Đảo" },
+					{ "Islands", "Islands", "เกาะ" },
 					{ "Bosses", "Bosses", "Boss" },
 					{
 						"Elite",
 						"Elite: click to check",
-						"Elite: bấm để xem",
+						"Elite: click to check",
 						"Elite, cake count, sword dealer",
 						tbl20.Check,
 					},
-					{ "Players", "Players", "Người Chơi" },
+					{ "Players", "Players", "Players" },
 				}
 
 				local v16 = pvp.PlayerTab:AddSection({ Name = "Server Status", Desc = "Moon, islands, bosses", Icon = "eye" })
@@ -56927,7 +56947,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 			pvp.Rows.Target = nightZHub.Add(v15, "Dropdown", {
 				Name = "Select Player",
-				Vietnamese = "Chọn Người Chơi",
+				Vietnamese = "เลือกผู้เล่น",
 				Options = tbl23.Names(),
 				Default = "None",
 				Callback = nightZHub.Set(pvp, "Target"),
@@ -56936,26 +56956,26 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 			pvp.Rows.Follow = nightZHub.Toggles(v15, pvp.On, nil, {
 				{
 					"Tween To Player",
-					"Bay Tới Người Chơi",
+					"Tween To Player",
 					"Fly to and follow them",
 					tbl23.SetFollow,
 				},
 				{
 					"Spectate Player",
-					"Theo Dõi Người Chơi",
+					"Spectate Player",
 					"Watch them with your camera",
 					tbl23.Watch,
 				},
 				{ "Camera Lock", "Khoá Camera", "Camera keeps facing them", tbl23.Lock },
 			})["Tween To Player"]
 
-			nightZHub.Button(v15, "Player Hunter Quest", "Nhận Nhiệm Vụ Săn Người", "Sea 3 bounty quest", tbl23.Hunter)
+			nightZHub.Button(v15, "Player Hunter Quest", "Player Hunter Quest", "Sea 3 bounty quest", tbl23.Hunter)
 			local on = pvp.On
 
 			nightZHub.Toggles(pvp.PlayerTab:AddSection({ Name = "ESP", Desc = "See through the map", Icon = "eye" }), on, nil, {
-				{ "ESP Bosses", "ESP Boss", "Bosses alive in this sea", Flag = "ZQEspBoss" },
-				{ "ESP Berries", "ESP Quả Mọng", "Ripe berries", Flag = "ZQEspBerry" },
-				{ "ESP Boat", "ESP Thuyền Của Tôi", "Your own boat", Flag = "ZQEspBoat" },
+				{ "ESP Bosses", "ESP Boss", "Bosses alive in this sea", Flag = "QEspBoss" },
+				{ "ESP Berries", "ESP Berries", "Ripe berries", Flag = "QEspBerry" },
+				{ "ESP Boat", "ESP Boat", "Your own boat", Flag = "QEspBoat" },
 			})
 
 			do
@@ -56964,21 +56984,21 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				local tbl25 = {
 					{
 						"Black Screen",
-						"Màn Hình Đen",
+						"จอดำ",
 						"Black screen, no 3D",
 						tbl24.Black,
-						Flag = "ZQBlack",
+						Flag = "QBlack",
 					},
 					{
 						"Hop If Admin Joins",
-						"Đổi Server Khi Có Admin",
+						"Hop If Admin Joins",
 						"Leave when staff is here",
 						function()
 							for _, player2 in ipairs(Players3:GetPlayers()) do
 								tbl21.Admin(player2)
 							end
 						end,
-						Flag = "ZQAdmin",
+						Flag = "QAdmin",
 					},
 				}
 
@@ -56997,14 +57017,14 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 			pvp.Rows.Npc = nightZHub.Add(v17, "Dropdown", {
 				Name = "Select NPC",
-				Vietnamese = "Chọn NPC",
+				Vietnamese = "เลือก NPC",
 				Options = { "None" },
 				Default = "None",
 				Callback = nightZHub.Set(pvp, "Npc"),
 			})
 
-			nightZHub.Button(v17, "Tween To NPC", "Bay Tới NPC", "Fly to the picked NPC", tbl22.Go)
-			nightZHub.Button(v17, "Stop Tween", "Dừng Bay", "Cancel any travel", tbl22.Stop)
+			nightZHub.Button(v17, "Tween To NPC", "บินไปหา NPC", "Fly to the picked NPC", tbl22.Go)
+			nightZHub.Button(v17, "Stop Tween", "หยุดบิน", "Cancel any travel", tbl22.Stop)
 			local v18 = pvp.TravelTab:AddSection({ Name = "Server", Desc = "Hop and rejoin", Icon = "arrow-left" })
 
 			nightZHub.Add(v18, "TextBox", {
@@ -57156,7 +57176,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				end
 
 				tbl25.Time = v21:AddLabel("Updated -")
-				nightZHub.Button(v21, "Refresh Stock", "Làm Mới Hàng", "Read every shop again", tbl25.Refresh)
+				nightZHub.Button(v21, "Refresh Stock", "รีเฟรชสต็อก", "Read every shop again", tbl25.Refresh)
 				nightZHub.Every(60, tbl25.Refresh)
 				local tbl27
 
@@ -57186,7 +57206,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				local v22 = v20:AddSection({ Name = "Race Trainer", Desc = "What the V4 trainer says", Icon = "zap" })
 				tbl27.Label = v22:AddLabel("...")
-				nightZHub.Button(v22, "Refresh Race", "Làm Mới Tộc", "Ask the trainer again", tbl27.Refresh)
+				nightZHub.Button(v22, "Refresh Race", "รีเฟรชเผ่า", "Ask the trainer again", tbl27.Refresh)
 				nightZHub.Every(30, tbl27.Refresh)
 			end
 
@@ -57494,15 +57514,15 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					recommend.Labels[v21] = v20:AddLabel("...")
 				end
 
-				nightZHub.Button(v20, "Refresh", "Làm Mới", "Read inventory again", recommend.Refresh)
+				nightZHub.Button(v20, "Refresh", "รีเฟรช", "Read inventory again", recommend.Refresh)
 
-				nightZHub.Button(v20, "Wear Accessory", "Đeo Phụ Kiện", "Puts on the suggested accessory", function()
+				nightZHub.Button(v20, "Wear Accessory", "ใส่เครื่องประดับ", "Puts on the suggested accessory", function()
 					if recommend.Best then
 						nightZHub.Invoke("LoadItem", recommend.Best)
 					end
 				end)
 
-				nightZHub.Button(v20, "Spend Points", "Cộng Điểm", "Free points go in the suggested order", recommend.Spend)
+				nightZHub.Button(v20, "Spend Points", "ใช้แต้ม", "Free points go in the suggested order", recommend.Spend)
 
 				nightZHub.Button(v20, "Use Zone", "Dùng Vùng Này", "Sets the sea event zone", function()
 					if recommend.Picked then
@@ -57585,7 +57605,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 							Name = arg2,
 							Vietnamese = arg3,
 							Desc = arg4,
-							Flag = "ZCraft" .. string.gsub(arg2, "%W", ""),
+							Flag = "Craft" .. string.gsub(arg2, "%W", ""),
 							Run = function(arg6)
 								return tbl28.Loop(arg6, arg5)
 							end,
@@ -57929,7 +57949,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				nightZHub.Add(v19, "Dropdown", {
 					Name = "Enchant Weapon",
 					Vietnamese = "Vũ Khí Enchant",
-					Flag = "ZCraftWeapon",
+					Flag = "CraftWeapon",
 					Options = { "Sword", "Gun", "Rod" },
 					Default = "Sword",
 					Callback = nightZHub.Set(tbl25, "Weapon"),
@@ -57937,8 +57957,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				nightZHub.Add(v19, "Dropdown", {
 					Name = "Scroll Tier",
-					Vietnamese = "Loại Scroll",
-					Flag = "ZCraftScroll",
+					Vietnamese = "ระดับคัมภีร์",
+					Flag = "CraftScroll",
 					Options = { "Common", "Rare", "Legendary", "Mythical" },
 					Default = "Common",
 					Callback = nightZHub.Set(tbl25, "Scroll"),
@@ -57946,8 +57966,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				nightZHub.Add(v19, "Dropdown", {
 					Name = "Target Enchant",
-					Vietnamese = "Enchant Mục Tiêu",
-					Flag = "ZCraftTarget",
+					Vietnamese = "เอนชานต์ที่ต้องการ",
+					Flag = "CraftTarget",
 					Options = tbl27.Targets,
 					Default = "Any",
 					Callback = nightZHub.Set(tbl25, "Target"),
@@ -57955,8 +57975,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				nightZHub.Add(v19, "Slider", {
 					Name = "Target Level",
-					Vietnamese = "Cấp Mục Tiêu",
-					Flag = "ZCraftLevel",
+					Vietnamese = "เลเวลเป้าหมาย",
+					Flag = "CraftLevel",
 					Min = 1,
 					Max = 10,
 					Default = 10,
@@ -57964,8 +57984,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					Callback = nightZHub.Set(tbl25, "Level"),
 				})
 
-				tbl28.Auto(v19, "Auto Enchant Weapon", "Tự Enchant Vũ Khí", "Enchants until the target level or out of scrolls", tbl27.Step)
-				tbl28.Auto(v20, "Auto Craft All Aura", "Tự Chế Tất Cả Aura", "Crafts every unlocked aura you have berries for", tbl26.Step)
+				tbl28.Auto(v19, "Auto Enchant Weapon", "Auto Enchant Weapon", "Enchants until the target level or out of scrolls", tbl27.Step)
+				tbl28.Auto(v20, "Auto Craft All Aura", "Auto Craft All Aura", "Crafts every unlocked aura you have berries for", tbl26.Step)
 			end
 
 			do
@@ -58570,9 +58590,9 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				nightZHub.AddAuto(v19, {
 					Name = "Auto Hidden Abilities",
-					Vietnamese = "Tự Động Kỹ Năng Ẩn",
+					Vietnamese = "Auto Hidden Abilities",
 					Desc = "Unlocks every hidden ability of your fruit",
-					Flag = "ZAbHidden",
+					Flag = "AbHidden",
 					Every = 5,
 					Park = 120,
 					Ready = tbl26.Ready,
@@ -58592,7 +58612,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				table.sort(tbl28)
 				tbl25.Item = tbl28[1]
 				local add = nightZHub.Add
-				local tbl29 = { Name = "Campfire Item", Vietnamese = "Món Lửa Trại", Flag = "ZAbCampfireItem" }
+				local tbl29 = { Name = "Campfire Item", Vietnamese = "Campfire Item", Flag = "AbCampfireItem" }
 				local v21, v22, options
 
 				if #tbl28 > 0 then
@@ -58628,9 +58648,9 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				nightZHub.AddAuto(v20, {
 					Name = "Auto Campfire Item",
-					Vietnamese = "Tự Động Nấu Lửa Trại",
+					Vietnamese = "Auto Campfire Item",
 					Desc = "Cooks the picked item while you have the fish",
-					Flag = "ZAbCampfire",
+					Flag = "AbCampfire",
 					Every = 5,
 					Park = 120,
 					Ready = tbl27.Ready,
@@ -64559,9 +64579,9 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 			local tbl29 = {
 				Name = "Auto Secret Quest",
-				Vietnamese = "Tự Động Nhiệm Vụ Ẩn",
+				Vietnamese = "Auto Secret Quest",
 				Desc = "Finishes every Sea 1 island secret and claims the rewards",
-				Flag = "ZSecretQuest",
+				Flag = "SecretQuest",
 				Park = 120,
 				Run = function(arg)
 					return hunt.Loop(arg, tbl27.Step, "Sea1")
@@ -65867,8 +65887,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				nightZHub.Add(v19, "Dropdown", {
 					Name = "Target Mode",
-					Vietnamese = "Chọn Mục Tiêu",
-					Flag = "ZPvMode2",
+					Vietnamese = "โหมดเป้าหมาย",
+					Flag = "PvMode2",
 					Options = { "FOV", "Nearest", "Smart", "Low Health", "Selected" },
 					Default = "FOV",
 					Callback = nightZHub.Set(tbl30, "Mode"),
@@ -65879,39 +65899,39 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						"Aimbot",
 						"Aimbot",
 						"Camera locks on the target in the FOV",
-						Flag = "ZPvAimbot",
+						Flag = "PvAimbot",
 					},
 					{
 						"Silent Aim",
-						"Ngắm Ẩn",
+						"ล็อกเป้าแบบซ่อน",
 						"Skills and shots land on the target",
 						tbl32.SetSilent,
-						Flag = "ZPvSilent",
+						Flag = "PvSilent",
 					},
 					{
 						"Show FOV",
-						"Hiện Vòng FOV",
+						"Show FOV",
 						"Circle in the middle of the screen",
-						Flag = "ZPvShowFov",
+						Flag = "PvShowFov",
 					},
 					{
 						"360 Aim",
-						"Ngắm 360 Độ",
+						"360 Aim",
 						"Locks the nearest enemy all around you, even behind",
-						Flag = "ZPv360",
+						Flag = "Pv360",
 					},
 					{
 						"Skip Team & Friends",
-						"Bỏ Qua Đồng Đội & Bạn Bè",
+						"Skip Team & Friends",
 						"Leave Marines teammates and friends alone",
-						Flag = "ZPvSkip",
+						Flag = "PvSkip",
 					},
 				})
 
 				nightZHub.Add(v19, "Slider", {
 					Name = "FOV Radius",
 					Vietnamese = "Bán Kính FOV",
-					Flag = "ZPvFov",
+					Flag = "PvFov",
 					Min = 30,
 					Max = 600,
 					Step = 10,
@@ -65920,19 +65940,19 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				})
 
 				nightZHub.Toggles(v19, tbl30.On, nil, {
-					{ "Kill Aura", "Kill Aura", "Hits players close to you", Flag = "ZPvAura" },
+					{ "Kill Aura", "Kill Aura", "Hits players close to you", Flag = "PvAura" },
 					{
 						"Auto Skills",
-						"Tự Dùng Chiêu",
+						"Auto Skills",
 						"Fires ready skills at the target",
-						Flag = "ZPvSkills",
+						Flag = "PvSkills",
 					},
 				})
 
 				nightZHub.Add(v19, "Slider", {
 					Name = "Aura Range",
-					Vietnamese = "Tầm Kill Aura",
-					Flag = "ZPvAuraRange",
+					Vietnamese = "ระยะออร่า",
+					Flag = "PvAuraRange",
 					Min = 5,
 					Max = 60,
 					Step = 1,
@@ -65943,7 +65963,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				nightZHub.Add(v19, "Dropdown", {
 					Name = "Skill Keys",
 					Vietnamese = "Phím Chiêu",
-					Flag = "ZPvSkillKeys",
+					Flag = "PvSkillKeys",
 					Options = { "Z", "X", "C", "V", "F" },
 					Multi = true,
 					Default = { "Z", "X", "C", "V" },
@@ -65953,15 +65973,15 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				nightZHub.Toggles(v19, tbl30.On, nil, {
 					{
 						"Stick To Target",
-						"Bám Mục Tiêu",
+						"Stick To Target",
 						"Stays behind the target",
-						Flag = "ZPvStick",
+						Flag = "PvStick",
 					},
 					{
 						"No Stun",
-						"Chống Choáng",
+						"No Stun",
 						"Shrugs off knockback and stun",
-						Flag = "ZPvNoStun",
+						Flag = "PvNoStun",
 					},
 				})
 
@@ -66132,10 +66152,10 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						gone = "Server expired, press Refresh",
 						same = "You are already in this server",
 						joined = "Already joined this server",
-						token = "Mạng lag, phiên hết hạn, thử lại",
-						seq = "Mạng lag, thử lại",
-						hash = "Mạng lag, thử lại",
-						clock = "Đồng bộ giờ, thử lại",
+						token = "token",
+						seq = "seq",
+						hash = "hash",
+						clock = "clock",
 						premium = "Fresh server, free mode waits 10s",
 					},
 				}
@@ -67581,7 +67601,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				tbl33.Selected = function()
 					local tbl35 = {}
 
-					for _, v21 in { { "Boss", "ZHopBoss", "Bosses" }, { "Island", "ZHopIsland", "Islands" } } do
+					for _, v21 in { { "Boss", "HopBoss", "Bosses" }, { "Island", "HopIsland", "Islands" } } do
 						local tbl36, v22, v23, v24, v25
 
 						if shared.On[v21[2]] then
@@ -67617,7 +67637,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				tbl33.List = function()
 					local v19 = tbl33.Chosen()
 					if #v19 == 0 then
-						return v11.Notify({ Title = "Hop Server", Content = "Chọn boss hoặc đảo trước" })
+						return v11.Notify({ Title = "Hop Server", Content = "Content" })
 					end
 					tbl30.Status = "Listing servers"
 					local v20, v21 = tbl33.Fetch(v19)
@@ -67709,7 +67729,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 					v11.Notify({
 						Title = "Hop Server",
-						Content = #v25 .. " server trong list, " .. #v23 - #tbl35 .. " server full bị ẩn",
+						Content = #v25 .. " server trong list, " .. #v23 - #tbl35 .. " server trong list, ",
 					})
 				end
 
@@ -67730,7 +67750,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						if v21 == "gone" then
 							v22 = notify
 							v23 = tbl35
-							content = "Server hết hạn, bấm List lại"
+							content = "content"
 						else
 							local v24 = tbl35
 							local v25 = v21
@@ -67741,7 +67761,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 							if v25 then
 								content = tbl33.Why(v25)
 							else
-								content = "Server full hoặc đã vào, thử cái khác"
+								content = "content"
 							end
 						end
 
@@ -67750,7 +67770,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						return
 					end
 
-					return v11.Notify({ Title = "Hop Server", Content = "Chọn 1 server trong list" })
+					return v11.Notify({ Title = "Hop Server", Content = "Content" })
 				end
 
 				tbl33.Step = function()
@@ -67976,8 +67996,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				nightZHub.Add(v19, "Dropdown", {
 					Name = "Islands / Events",
-					Vietnamese = "Chọn Đảo / Sự Kiện",
-					Flag = "ZHopIslands",
+					Vietnamese = "เกาะ / อีเวนต์",
+					Flag = "HopIslands",
 					Options = tbl33.Names("Island"),
 					Multi = true,
 					Default = {},
@@ -67986,12 +68006,12 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				shared.Toggle(v19, {
 					Name = "Auto Hop Islands",
-					Vietnamese = "Hop Tới Khi Có Đảo / Sự Kiện",
+					Vietnamese = "ย้ายเซิร์ฟหาเกาะ",
 					Desc = "Stays once a picked event is in this server",
-					Flag = "ZHopIsland",
+					Flag = "HopIsland",
 				}, 6, tbl33.Step)
 
-				nightZHub.Button(tbl30.Tab:AddSection({ Name = "Server" }), "Random Hop", "Hop Ngẫu Nhiên", "Any open server you have not joined", function()
+				nightZHub.Button(tbl30.Tab:AddSection({ Name = "Server" }), "Random Hop", "Random Hop", "Any open server you have not joined", function()
 					task.spawn(tbl33.Random)
 				end)
 
@@ -68000,7 +68020,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				nightZHub.Add(v20, "TextBox", {
 					Name = "Premium Key",
 					Vietnamese = "Key Premium",
-					Flag = "ZHopKey",
+					Flag = "HopKey",
 					Placeholder = "Optional, joins fresh servers sooner",
 					Default = "",
 					Callback = function(arg)
@@ -68009,11 +68029,11 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					end,
 				})
 
-				nightZHub.Button(v20, "Hop Status", "Trạng Thái Hop", "What the finder is doing", function()
+				nightZHub.Button(v20, "Hop Status", "สถานะการย้ายเซิร์ฟ", "What the finder is doing", function()
 					v11.Notify({ Title = "Hop Server", Content = tbl30.Status or "Idle" })
 				end)
 
-				nightZHub.Button(v20, "Open Hop Script", "Mở Hop Script", "Night Hop Boss window", function()
+				nightZHub.Button(v20, "Open Hop Script", "Open Hop Script", "Night Hop Boss window", function()
 					task.spawn(function()
 						local ok, result = pcall(function()
 							loadstring(game:HttpGet("https://nighthub.site/HopScript.lua"))()
@@ -68027,9 +68047,9 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				nightZHub.Add(v20, "Slider", {
 					Name = "Servers Per Hop",
-					Vietnamese = "Số Server Mỗi Lần Hop",
+					Vietnamese = "จำนวนเซิร์ฟต่อรอบ",
 					Desc = "Joins this many at once, first one in wins",
-					Flag = "ZHopBurst",
+					Flag = "HopBurst",
 					Min = 5,
 					Max = 12,
 					Step = 1,
@@ -68037,7 +68057,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					Callback = nightZHub.Set(tbl30, "Burst"),
 				})
 
-				nightZHub.Button(v20, "Clear Joined Servers", "Xóa List Server Đã Vào", "Lets the finder rejoin old servers", function()
+				nightZHub.Button(v20, "Clear Joined Servers", "Clear Joined Servers", "Lets the finder rejoin old servers", function()
 					tbl31.Joined = {}
 					table.clear(tbl3)
 					fn12()
@@ -68047,24 +68067,24 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				local v21 = tbl30.Tab:AddSection({
 					Name = "Server List",
-					Desc = "Hiện server của boss/đảo đã chọn rồi bấm hop thủ công",
+					Desc = "Desc",
 					Icon = "server",
 				})
 
 				tbl30.ListControl = nightZHub.Add(v21, "Dropdown", {
 					Name = "Servers",
 					Vietnamese = "Danh Sách Server",
-					Flag = "ZHopPick",
+					Flag = "HopPick",
 					Options = {},
 					Default = "",
 					Callback = nightZHub.Set(tbl30, "Pick"),
 				}).Control
 
-				nightZHub.Button(v21, "List Servers", "Tìm & Hiện List", "Quét server của boss / đảo đang chọn", function()
+				nightZHub.Button(v21, "List Servers", "รายชื่อเซิร์ฟเวอร์", "สแกนเซิร์ฟของบอส / เกาะที่เลือก", function()
 					task.spawn(tbl33.List)
 				end)
 
-				nightZHub.Button(v21, "Join Picked Server", "Hop Server Đã Chọn", "Hop vào server đang chọn trong list", function()
+				nightZHub.Button(v21, "Join Picked Server", "เข้าเซิร์ฟที่เลือก", "ย้ายไปเซิร์ฟที่เลือกในรายการ", function()
 					task.spawn(tbl33.JoinPicked)
 				end)
 
@@ -68260,8 +68280,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						"Pick the chip: Fruit → Raid → Select Chip. Kill Aura and Awaken After Raid are there too.",
 					},
 					Vi = {
-						"Đã Bật Auto Raid",
-						"Chọn chip ở: Trái Ác Quỷ → Raid → Chọn Chip. Kill Aura và Thức Tỉnh Sau Raid cũng ở đó.",
+						"Auto Raid Is On",
+						"Pick the chip: Fruit → Raid → Select Chip. Kill Aura and Awaken After Raid are there too.",
 					},
 				}
 
@@ -68274,8 +68294,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						"Hit weapon and boat speed: Sea → Event → Leviathan.",
 					},
 					Vi = {
-						"Đã Bật Săn Leviathan",
-						"Vũ khí đánh lúc chờ skill và tốc độ thuyền: Biển → Sự Kiện → Leviathan.",
+						"Leviathan Hunt Is On",
+						"Hit weapon and boat speed: Sea → Event → Leviathan.",
 					},
 				}
 
@@ -68288,8 +68308,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						"Race → Upgraded Race: Auto Turn V3 At Door, Use Dragonstorm On No Ken, Auto Kill Player After Trial.",
 					},
 					Vi = {
-						"Đã Bật Thử Thách Tộc",
-						"Tộc → Nâng Cấp Tộc: Tự Bật V3 Ở Cửa, Dùng Dragonstorm Khi Địch Tắt Ken, Tự Giết Người Sau Thử Thách.",
+						"Race Trial Is On",
+						"Race → Upgraded Race: Auto Turn V3 At Door, Use Dragonstorm On No Ken, Auto Kill Player After Trial.",
 					},
 				}
 
@@ -68302,8 +68322,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						"Rod, bait and spot: Fishing → Fishing. Auto Craft Bait keeps bait stocked.",
 					},
 					Vi = {
-						"Đã Bật Auto Câu Cá",
-						"Cần, mồi, chỗ câu: Câu Cá → Câu Cá. Bật Tự Động Làm Mồi để không hết mồi.",
+						"Auto Fish Is On",
+						"Rod, bait and spot: Fishing → Fishing. Auto Craft Bait keeps bait stocked.",
 					},
 				}
 
@@ -68313,8 +68333,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					Check = tbl31.NoBoss,
 					En = { "No Boss Picked", "Boss Hop needs a boss: Hop Server → Hop Boss → Bosses." },
 					Vi = {
-						"Chưa Chọn Boss",
-						"Hop Boss cần chọn boss ở: Hop Server → Hop Boss → Chọn Boss.",
+						"No Boss Picked",
+						"Boss Hop needs a boss: Hop Server → Hop Boss → Bosses.",
 					},
 				}
 
@@ -68346,8 +68366,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						"This item drops rarely from its boss, it can take many kills or server hops.",
 					},
 					Vi = {
-						"Tỉ Lệ Rơi Thấp",
-						"Món này boss rơi rất hiếm, có thể phải giết nhiều lần hoặc đổi nhiều server.",
+						"Low Drop Rate",
+						"This item drops rarely from its boss, it can take many kills or server hops.",
 					},
 				}
 
@@ -68369,8 +68389,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						"Needs rare drops (Leviathan Scale, Mirror Fractal, Dragon Egg, Terror Eyes, Mutant Tooth, Dark Fragment). Farm them from sea events, Leviathan, Prehistoric or bosses first.",
 					},
 					Vi = {
-						"Nguyên Liệu Khó Kiếm",
-						"Cần đồ hiếm (Leviathan Scale, Mirror Fractal, Dragon Egg, Terror Eyes, Mutant Tooth, Dark Fragment). Cày trước từ sự kiện biển, Leviathan, Tiền Sử hoặc boss.",
+						"Hard Materials",
+						"Needs rare drops (Leviathan Scale, Mirror Fractal, Dragon Egg, Terror Eyes, Mutant Tooth, Dark Fragment). Farm them from sea events, Leviathan, Prehistoric or bosses first.",
 					},
 				}
 
@@ -68383,8 +68403,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						"It is not used on sea beasts and ships. Turn it on: Config → Sea Beast → Weapon Kill Sea Beast & Ghost Ship → Dragonstorm.",
 					},
 					Vi = {
-						"Mày Có Dragonstorm",
-						"Đang không dùng để đánh quái biển và tàu. Bật ở: Cấu Hình → Quái Biển → Vũ Khí Đánh Quái Biển & Tàu Ma → Dragonstorm.",
+						"You Have Dragonstorm",
+						"It is not used on sea beasts and ships. Turn it on: Config → Sea Beast → Weapon Kill Sea Beast & Ghost Ship → Dragonstorm.",
 					},
 				}
 
@@ -68396,8 +68416,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						"Race V4: Race → Upgraded Race → Auto Trial. Kitsune also spawns tonight.",
 					},
 					Vi = {
-						"Trăng Tròn",
-						"Up tộc V4: Tộc → Nâng Cấp Tộc → Tự Động Thử Thách. Đêm nay có thể ra đảo Kitsune.",
+						"Full Moon",
+						"Race V4: Race → Upgraded Race → Auto Trial. Kitsune also spawns tonight.",
 					},
 				}
 
@@ -68405,21 +68425,21 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					Key = "Leviathan",
 					Check = tbl31.Leviathan,
 					En = { "Leviathan", "Sea → Event → Leviathan → Auto Leviathan" },
-					Vi = { "Leviathan", "Biển → Sự Kiện → Leviathan → Tự Động Leviathan" },
+					Vi = { "Leviathan", "Sea → Event → Leviathan → Auto Leviathan" },
 				}
 
 				local tbl42 = {
 					Key = "Elite",
 					Check = tbl31.Elite,
 					En = { "Elite Hunter Target", "Quests → Repeatable → Auto Elite Hunter" },
-					Vi = { "Có Elite", "Nhiệm Vụ → Repeatable → Tự Động Elite Hunter" },
+					Vi = { "Elite Hunter Target", "Quests → Repeatable → Auto Elite Hunter" },
 				}
 
 				local tbl43 = {
 					Key = "Fruit",
 					Check = tbl31.Fruit,
 					En = { "Fruit On The Map", "Fruit → Dealer → Bring Fruit" },
-					Vi = { "Có Trái Trên Map", "Trái Ác Quỷ → Dealer → Nhặt Trái" },
+					Vi = { "Fruit On The Map", "Fruit → Dealer → Bring Fruit" },
 				}
 
 				rules[1] = {
@@ -68433,8 +68453,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						"Pick the weapon: Config → Combat → Weapon. Fast attack and farm height are in the same section.",
 					},
 					Vi = {
-						"Đã Bật Auto Farm",
-						"Chọn vũ khí ở: Cấu Hình → Chiến Đấu → Vũ Khí. Đánh nhanh và độ cao farm cũng nằm ở đó.",
+						"Auto Farm Is On",
+						"Pick the weapon: Config → Combat → Weapon. Fast attack and farm height are in the same section.",
 					},
 				}
 
@@ -68449,8 +68469,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						"Boat, zone, targets: Sea → Event → Setup. Skills: Sea → Skills. Sea beast weapon: Config → Sea Beast.",
 					},
 					Vi = {
-						"Đã Bật Săn Sự Kiện Biển",
-						"Thuyền, vùng, mục tiêu: Biển → Sự Kiện → Thiết Lập. Chiêu: Biển → Kỹ Năng. Vũ khí đánh quái biển: Cấu Hình → Quái Biển.",
+						"Auto Sea Event Is On",
+						"Boat, zone, targets: Sea → Event → Setup. Skills: Sea → Skills. Sea beast weapon: Config → Sea Beast.",
 					},
 				}
 
@@ -68467,8 +68487,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						"Skills, hold time and Mastery Health %: Farm → Mastery.",
 					},
 					Vi = {
-						"Đã Bật Cày Thông Thạo",
-						"Chọn chiêu, thời gian giữ và % máu quái: Cày → Thông Thạo.",
+						"Farm Mastery Is On",
+						"Skills, hold time and Mastery Health %: Farm → Mastery.",
 					},
 				}
 
@@ -68483,8 +68503,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						"Pick the material: Farm → Material → Select Material.",
 					},
 					Vi = {
-						"Đã Bật Auto Nguyên Liệu",
-						"Chọn nguyên liệu ở: Cày → Nguyên Liệu → Chọn Nguyên Liệu.",
+						"Auto Material Is On",
+						"Pick the material: Farm → Material → Select Material.",
 					},
 				}
 
@@ -68503,7 +68523,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						return tbl31.Present("KitsuneIsland")
 					end,
 					En = { "Kitsune Island", "Sea → Event → Islands → Auto Kitsune" },
-					Vi = { "Đảo Kitsune", "Biển → Sự Kiện → Islands → Tự Động Kitsune" },
+					Vi = { "Kitsune Island", "Sea → Event → Islands → Auto Kitsune" },
 				}
 
 				rules[15] = {
@@ -68516,8 +68536,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						"Sea → Event → Islands → Auto Prehistoric. Draco: Race → Draco → Auto Draco Trial.",
 					},
 					Vi = {
-						"Đảo Tiền Sử",
-						"Biển → Sự Kiện → Islands → Tự Động Prehistoric. Tộc Draco: Tộc → Draco → Auto Thử Thách Draco.",
+						"Prehistoric Island",
+						"Sea → Event → Islands → Auto Prehistoric. Draco: Race → Draco → Auto Draco Trial.",
 					},
 				}
 
@@ -68531,8 +68551,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						"Sea → Event → Islands → Auto Mirage. Need V4: Race → Upgraded Race → Auto Temple Of Time.",
 					},
 					Vi = {
-						"Đảo Ảo Ảnh",
-						"Biển → Sự Kiện → Islands → Tự Động Mirage. Cần V4: Tộc → Nâng Cấp Tộc → Tự Động Mở Đền Thời Gian.",
+						"Mirage Island",
+						"Sea → Event → Islands → Auto Mirage. Need V4: Race → Upgraded Race → Auto Temple Of Time.",
 					},
 				}
 
@@ -68544,7 +68564,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						return tbl31.Boss("Dough King")
 					end,
 					En = { "Dough King Spawned", "Boss → Boss → pick Dough King" },
-					Vi = { "Dough King Đã Ra", "Boss → Boss → chọn Dough King" },
+					Vi = { "Dough King Spawned", "Boss → Boss → pick Dough King" },
 				}
 
 				rules[19] = {
@@ -68553,7 +68573,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						return tbl31.Boss("Cake Prince")
 					end,
 					En = { "Cake Prince Spawned", "Boss → Boss → pick Cake Prince" },
-					Vi = { "Cake Prince Đã Ra", "Boss → Boss → chọn Cake Prince" },
+					Vi = { "Cake Prince Spawned", "Boss → Boss → pick Cake Prince" },
 				}
 
 				rules[20] = {
@@ -68562,7 +68582,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						return tbl31.Boss("rip_indra True Form")
 					end,
 					En = { "rip_indra Spawned", "Boss → Boss → pick rip_indra True Form" },
-					Vi = { "rip_indra Đã Ra", "Boss → Boss → chọn rip_indra True Form" },
+					Vi = { "rip_indra Spawned", "Boss → Boss → pick rip_indra True Form" },
 				}
 
 				rules[21] = {
@@ -68571,7 +68591,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						return tbl31.Boss("Darkbeard")
 					end,
 					En = { "Darkbeard Spawned", "Boss → Boss → pick Darkbeard" },
-					Vi = { "Darkbeard Đã Ra", "Boss → Boss → chọn Darkbeard" },
+					Vi = { "Darkbeard Spawned", "Boss → Boss → pick Darkbeard" },
 				}
 
 				rules[22] = {
@@ -68580,7 +68600,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						return tbl31.Boss("Soul Reaper")
 					end,
 					En = { "Soul Reaper Spawned", "Boss → Boss → pick Soul Reaper" },
-					Vi = { "Soul Reaper Đã Ra", "Boss → Boss → chọn Soul Reaper" },
+					Vi = { "Soul Reaper Spawned", "Boss → Boss → pick Soul Reaper" },
 				}
 
 				rules[23] = tbl42
@@ -69414,7 +69434,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				tbl31.Lang = function(arg, arg2)
 					local v19
 
-					if v11.Language == "Tiếng Việt" then
+					if v11.Language == "ไทย" then
 						v19 = arg2
 					else
 						v19 = arg
@@ -69544,7 +69564,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					for _, v22 in arg do
 						local vi, v23, v24, v25, v26
 
-						if v11.Language == "Tiếng Việt" then
+						if v11.Language == "ไทย" then
 							vi = v22.Vi
 						else
 							vi = v22.En
@@ -69574,7 +69594,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					local v22 = tbl31.SubHeight(sub)
 					local v23
 
-					if v11.Language == "Tiếng Việt" then
+					if v11.Language == "ไทย" then
 						v23 = arg[1].Vi[1]
 					else
 						v23 = arg[1].En[1]
@@ -69587,12 +69607,12 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					local tbl47 = { Kind = tbl44.Kinds[arg[1].Key] or "Carry", Mode = "Expanded" }
 
 					if #arg > 1 then
-						v23 = tbl31.Lang(#arg .. " things to do", #arg .. " việc nên làm")
+						v23 = tbl31.Lang(#arg .. " things to do", #arg .. " things to do")
 					end
 
 					tbl47.Title = v23
 					tbl47.Sub = sub
-					tbl47.Value = tbl31.Lang("Tip", "Gợi ý")
+					tbl47.Value = tbl31.Lang("Tip", "Tip")
 					tbl47.SubHeight = v22
 					tbl47.Height = math.max(88, 46 + v22 + 18)
 					tbl47.Hold = hold
@@ -69845,7 +69865,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				tbl31.Word = function(arg)
 					local v19
 
-					if v11.Language == "Tiếng Việt" then
+					if v11.Language == "ไทย" then
 						if v11.Dictionary then
 							v19 = v11.Dictionary[arg] or arg
 						else
@@ -69900,7 +69920,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				tbl31.EntryState = function(arg)
 					if arg == nightZHub.Stack.Current then
 						local v19 = tbl31.Short(tbl.Feed, arg.Name)
-						local Running = tbl31.Lang("Running", "Đang chạy")
+						local Running = tbl31.Lang("Running", "Running")
 						local v20 = v19
 						local v21, str3
 
@@ -69918,13 +69938,13 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					if arg.RestUntil > os.clock() then
 						local ceil = math.ceil
 						local restUntil = arg.RestUntil
-						return tbl31.Lang("Resting ", "Nghỉ ") .. ceil(restUntil - os.clock()) .. "s"
+						return tbl31.Lang("Resting ", "Resting ") .. ceil(restUntil - os.clock()) .. "s"
 					end
 
 					if arg.ParkUntil > os.clock() then
-						return tbl31.Lang("Paused: ", "Tạm dừng: ") .. (arg.ParkWhy or "")
+						return tbl31.Lang("Paused: ", "Paused: ") .. (arg.ParkWhy or "")
 					end
-					return tbl31.Lang("Waiting for its turn", "Chờ tới lượt")
+					return tbl31.Lang("Waiting for its turn", "Waiting for its turn")
 				end
 
 				tbl31.Panel = function()
@@ -69960,7 +69980,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 							local v29 = v20
 							v23 = insert
 							v24 = v21
-							Running = tbl31.Lang("Running", "Đang chạy")
+							Running = tbl31.Lang("Running", "Running")
 							v25 = v29
 
 							if v25 then
@@ -70021,7 +70041,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					end
 
 					if #tbl46 == 0 then
-						table.insert(tbl46, tbl31.Lang("Nothing is running. Turn on a feature in the hub.", "Chưa bật chức năng nào. Mở hub để bật."))
+						table.insert(tbl46, tbl31.Lang("Nothing is running. Turn on a feature in the hub.", "Nothing is running. Turn on a feature in the hub."))
 					end
 
 					local str3 = table.concat(tbl46, "\n")
@@ -70030,9 +70050,9 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					return {
 						Kind = "Idle",
 						Mode = "Expanded",
-						Title = tbl31.Lang("Status", "Trạng Thái") .. " · " .. #tbl46,
+						Title = tbl31.Lang("Status", "สถานะ") .. " · " .. #tbl46,
 						Sub = str3,
-						Value = #tbl46 .. tbl31.Lang(" on", " đang bật"),
+						Value = #tbl46 .. tbl31.Lang(" on", " on"),
 						SubHeight = v21,
 						Height = math.max(88, 46 + v21 + 18),
 					}
@@ -70105,8 +70125,8 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 								v23.Rest = "Compact"
 
 								v23.Title = ({
-									Quest = tbl31.Lang("Quest", "Nhiệm Vụ"),
-									Boat = tbl31.Lang("Boat", "Thuyền"),
+									Quest = tbl31.Lang("Quest", "Quest"),
+									Boat = tbl31.Lang("Boat", "เรือ"),
 									Kick = "Security",
 									Weapon = tbl31.Lang("Weapon", "Vũ Khí"),
 								})[alert.Tag] or "Night Hub"
@@ -70207,18 +70227,6 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						return
 					end
 				end
-
-				nightZHub.Every(1, tbl31.MeterTick)
-
-				nightZHub.Add(v11:AddTab({ Name = "Settings" }):AddSection({ Name = "Settings" }), "Toggle", {
-					Name = "Show FPS & Ping",
-					Vietnamese = "Hiện FPS & Ping",
-					Flag = "ZMeter",
-					Default = true,
-					Callback = function(showMeter)
-						tbl30.ShowMeter = showMeter
-					end,
-				})
 
 				v11.Gui.Destroying:Connect(function()
 					if tbl44.Gui then
@@ -71551,7 +71559,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				tbl35.Lang = function(arg, arg2)
 					local v19
 
-					if v11.Language == "Tiếng Việt" then
+					if v11.Language == "ไทย" then
 						v19 = arg2
 					else
 						v19 = arg
@@ -71719,7 +71727,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 						TextSize = 12,
 						TextColor3 = tbl32.Dim,
 						TextXAlignment = Enum.TextXAlignment.Right,
-						Text = tbl35.Lang("now", "bây giờ"),
+						Text = tbl35.Lang("now", "now"),
 					}, CanvasGroup)
 
 					make("TextLabel", {
@@ -72236,14 +72244,14 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 					local v19 = tbl37.Chunk()
 
 					if v19 then
-						tbl34.Push(arg.title or arg.label or "Night Hub", tbl35.Lang("Night Hub updating…", "Night Hub đang cập nhật…"), 3)
+						tbl34.Push(arg.title or arg.label or "Night Hub", tbl35.Lang("Night Hub updating…", "Night Hub updating…"), 3)
 						task.wait(3)
 						pcall(v11.Destroy)
 						task.defer(v19)
 						return
 					end
 
-					tbl34.Push(arg.title or arg.label or "Night Hub", tbl35.Lang("Update available, re-execute the script", "Có bản cập nhật, chạy lại script nhé"), 12)
+					tbl34.Push(arg.title or arg.label or "Night Hub", tbl35.Lang("Update available, re-execute the script", "Update available, re-execute the script"), 12)
 				end
 
 				tbl37.Run = function(arg)
@@ -72387,7 +72395,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 				local tbl32 = {
 					Name = "Device",
-					Vietnamese = "Thiết Bị",
+					Vietnamese = "อุปกรณ์",
 					Desc = "Weak drops the 3D car, restarts the UI",
 					Options = { "Strong", "Weak" },
 				}
@@ -72424,7 +72432,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 			tbl13.Add(ui.Section, "Toggle", {
 				Name = "Allow Server Hop",
-				Vietnamese = "Cho Phép Đổi Server",
+				Vietnamese = "อนุญาตให้ย้ายเซิร์ฟ",
 				Desc = "Boss, fruit, dojo autos hop when needed",
 				Flag = "AllowHop",
 				Default = true,
@@ -72435,7 +72443,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 			tbl13.Add(ui.Section, "Toggle", {
 				Name = "Reset If Spawn Closer",
-				Vietnamese = "Reset Khi Spawn Gần Hơn",
+				Vietnamese = "รีตัวถ้าจุดเกิดใกล้กว่า",
 				Desc = "Respawn instead of a long trip",
 				Flag = "AllowReset",
 				Default = true,
@@ -72444,7 +72452,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				end,
 			})
 
-			tbl14.extraFruitDamage = tbl13.Toggle(ui.Section, "Extra Fruit Damage", "Thêm Sát Thương Trái", "ExtraFruitDamage", function(arg)
+			tbl14.extraFruitDamage = tbl13.Toggle(ui.Section, "Extra Fruit Damage", "เพิ่มดาเมจผล", "ExtraFruitDamage", function(arg)
 				tbl.SetLoop("__NuBfFruitShot", arg, fn24)
 				fn11()
 			end)
@@ -72467,7 +72475,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 				})
 			end
 
-			tbl13.Pick(ui.Section, "Language", "Ngôn Ngữ", "Language", { "English", "Tiếng Việt" }, v10 or "English", function(arg)
+			tbl13.Pick(ui.Section, "Language", "ภาษา", "Language", { "English", "ไทย" }, v10 or "English", function(arg)
 				pcall(function()
 					tbl.MakeFolder()
 					writefile(tbl.Folder .. "/Language.json", game:GetService("HttpService"):JSONEncode({ Language = arg }))
@@ -72484,7 +72492,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 			v8 = tbl13.Add(ui.Section, "TextBox", {
 				Name = "Problem",
-				Vietnamese = "Vấn Đề",
+				Vietnamese = "ปัญหา",
 				Flag = "Problem",
 				Placeholder = "What Went Wrong?",
 				Default = "",
@@ -72495,7 +72503,7 @@ tbl26.Box = tbl26.Control and tbl26.Control.BoxProxy
 
 			tbl13.Add(ui.Section, "Button", {
 				Name = "Send Log To Developer",
-				Vietnamese = "Gửi Nhật Ký Cho Nhà Phát Triển",
+				Vietnamese = "ส่ง Log ให้ผู้พัฒนา",
 				Callback = function()
 					log("[Config] Button SendLog")
 					task.spawn(fn27)
