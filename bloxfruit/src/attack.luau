@@ -202,23 +202,6 @@ ok = ok or sent
 end
 return ok
 end
--- ตีเฉพาะตัวที่เลือดเยอะก่อน ให้เลือดเท่ากันแล้วตายพร้อมกัน
-function evenOutTargets(list)
-if not list then return nil end
-local top = 0
-for _, t in ipairs(list) do
-local hum = t.mob:FindFirstChildOfClass("Humanoid")
-if hum and not (Blacklist[t.mob] and Blacklist[t.mob] > os.clock()) then
-top = math.max(top, hum.Health / hum.MaxHealth)
-end
-end
-local out = {}
-for _, t in ipairs(list) do
-local hum = t.mob:FindFirstChildOfClass("Humanoid")
-if hum and hum.Health / hum.MaxHealth >= top - 0.005 then out[#out + 1] = t end
-end
-return out
-end
 function FastAttack()
 local char = LocalPlayer.Character
 local root = getCharacterRoot()
@@ -232,7 +215,7 @@ end)
 if not okNet or not enemiesFolder then return false end
 local t = AttackTarget
 local hasTarget = t ~= nil and t.Parent ~= nil and isAlive(t)
-local targets = evenOutTargets(collectTargets(hasTarget and t.Name or nil, hasTarget))
+local targets = collectTargets(hasTarget and t.Name or nil, hasTarget)
 if not targets then return false end
 local burst = AttackCfg.Fast and MultiAttack.Burst or 1
 for _ = 1, burst do
