@@ -3,12 +3,14 @@ if not game:IsLoaded() then
 end
 
 local BASE = "https://raw.githubusercontent.com/CrystalHub001/scripts/main/Bloxfruit/"
+local CACHE_BUSTER = false -- เปลี่ยนเป็น true ชั่วคราวตอนแก้ไฟล์บน GitHub แล้วค่อยปิด
 
 local ctx = {
 	base = BASE,
 	placeId = game.PlaceId,
 	gameId = game.GameId,
 	modules = {},
+	config = {},
 	core = {},
 	systems = {},
 	ui = {},
@@ -16,8 +18,16 @@ local ctx = {
 	state = {},
 }
 
-local function fetchModule(relPath)
+local function buildUrl(relPath)
 	local url = BASE .. relPath
+	if CACHE_BUSTER then
+		url ..= "?t=" .. tostring(os.clock())
+	end
+	return url
+end
+
+local function fetchModule(relPath)
+	local url = buildUrl(relPath)
 	local okFetch, source = pcall(function()
 		return game:HttpGet(url)
 	end)
@@ -41,7 +51,8 @@ local function fetchModule(relPath)
 	return result
 end
 
-local function mountModule(name, relPath)
+local function mountModule(name, relPath, opts)
+	opts = opts or {}
 	local mod = fetchModule(relPath)
 	if mod == nil then
 		return nil
@@ -49,68 +60,78 @@ local function mountModule(name, relPath)
 
 	ctx.modules[name] = mod
 
-	local okInit, initErr = pcall(function()
-		if type(mod) == "function" then
-			mod(ctx)
-		elseif type(mod) == "table" then
-			if type(mod.init) == "function" then
-				mod:init(ctx)
-			elseif type(mod.Init) == "function" then
-				mod:Init(ctx)
+	if not opts.skipInit then
+		local okInit, initErr = pcall(function()
+			if type(mod) == "function" then
+				mod(ctx)
+			elseif type(mod) == "table" then
+				if type(mod.init) == "function" then
+					mod:init(ctx)
+				elseif type(mod.Init) == "function" then
+					mod:Init(ctx)
+				end
 			end
+		end)
+		if not okInit then
+			warn("[Bloxfruit Loader] init failed:", name, initErr)
 		end
-	end)
-
-	if not okInit then
-		warn("[Bloxfruit Loader] init failed:", name, initErr)
 	end
 
 	return mod
 end
 
-local function mountFirstAvailable(name, candidates)
-	for _, relPath in ipairs(candidates) do
-		local mod = mountModule(name, relPath)
-		if mod ~= nil then
-			return mod
-		end
+local function mountGroup(targetTable, prefix, files, opts)
+	for _, fileName in ipairs(files) do
+		local key = fileName:gsub("%.luau$", "")
+		local relPath = prefix .. "/" .. fileName
+		targetTable[key] = mountModule(prefix .. "." .. key, relPath, opts)
 	end
-	warn("[Bloxfruit Loader] No module found for:", name)
-	return nil
 end
 
--- 1. Configs
-mountModule("quests", "config/quests.luau")
-mountModule("seas", "config/seas.luau")
+-- 1. Configs (แก้รายชื่อไฟล์ให้ตรงกับโฟลเดอร์ config/)
+mountGroup(ctx.config, "config", {
+	"quests.luau",
+	"seas.luau",
+})
 
 -- 2. Core systems (ตรงกับไฟล์ที่เห็นใน core/)
-ctx.core = {
-	remote = mountModule("remote", "core/remote.luau"),
-	state = mountModule("state", "core/state.luau"),
-	visual = mountModule("visual", "core/visual.luau"),
-}
-
--- 3. Gameplay systems (แก้ชื่อไฟล์ตามจริงใน Bloxfruit/systems/)
-ctx.systems.main = mountFirstAvailable("systems", {
-	"systems/init.luau",
-	"systems/main.luau",
-	"systems/combat.luau",
-	"systems/farm.luau",
+mountGroup(ctx.core, "core", {
+	"remote.luau",
+	"state.luau",
+	"visual.luau",
 })
 
--- 4. UI & Tabs (แก้ชื่อไฟล์ตามจริงใน Bloxfruit/ui/)
-local uiMod = mountFirstAvailable("ui", {
-	"ui/init.luau",
-	"ui/main.luau",
-	"ui/window.luau",
-	"ui/tabs.luau",
+-- 3. Gameplay systems (ใส่ชื่อไฟล์จริงใน systems/ แบบไม่มี init.luau)
+mountGroup(ctx.systems, "systems", {
+	"autofarm.luau",
+	"combat.luau",
+	"teleport.luau",
+	"stats.luau",
+	"fruits.luau",
 })
 
-if type(uiMod) == "table" and type(uiMod.build) == "function" then
-	local okBuild, buildErr = pcall(function()
-		uiMod:build(ctx)
-	end)
-	if not okBuild then
-		warn("[Bloxfruit Loader] UI build failed:", buildErr)
+-- 4. UI & Tabs (ใส่ชื่อไฟล์จริงใน ui/ แบบไม่มี init.luau)
+mountGroup(ctx.ui, "ui", {
+	"main.luau",
+	"window.luau",
+	"tabs.luau",
+}, { skipInit = true })
+
+-- ลองเรียก build/init เฉพาะไฟล์ UI ที่โหลดสำเร็จ
+for _, key in ipairs({ "main", "window", "tabs" }) do
+	local uiMod = ctx.ui[key]
+	if type(uiMod) == "function" then
+		local okRun, err = pcall(uiMod, ctx)
+		if not okRun then
+			warn("[Bloxfruit Loader] UI fn failed:", key, err)
+		end
+	elseif type(uiMod) == "table" then
+		local builder = uiMod.build or uiMod.init or uiMod.Init
+		if type(builder) == "function" then
+			local okRun, err = pcall(builder, uiMod, ctx)
+			if not okRun then
+				warn("[Bloxfruit Loader] UI build failed:", key, err)
+			end
+		end
 	end
 end
