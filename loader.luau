@@ -27,7 +27,7 @@ elseif c8b then
 elseif pjrm then
     loadstring(game:HttpGet("https://raw.githubusercontent.com/CrystalHub001/scripts/main/pjrm.luau"))()
 elseif bf then
-    loadstring(game:HttpGet("https://raw.githubusercontent.com/CrystalHub001/scripts/main/bloxfruit.luau"))()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/CrystalHub001/scripts/main/bloxfruit/loader.luau"))()
 else
 	StarterGui:SetCore("SendNotification", {
 		Title = "Crystal Hub",
