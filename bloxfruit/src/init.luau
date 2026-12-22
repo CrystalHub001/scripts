@@ -13,7 +13,7 @@ do
 			task.wait(0.05)
 			t = LocalPlayer.Team
 		until (t and (t.Name == "Pirates" or t.Name == "Marines")) or (os.clock() - waited >= 2)
-		if not t or (t.Name ~= "Pirates" or t.Name ~= "Marines") then
+		if not t or (t.Name ~= "Pirates" and t.Name ~= "Marines") then
 			local rem = game:GetService("ReplicatedStorage"):WaitForChild("Remotes"):WaitForChild("CommF_")
 			pcall(rem.InvokeServer, rem, "SetTeam2", "Pirates")
 		end
@@ -91,4 +91,4 @@ for _, parent in ipairs(guiParents()) do
 	pcall(function()
 		for _, g in ipairs(parent:GetChildren()) do GuiBefore[g] = true end
 	end)
-end[span_0](start_span)[span_0](end_span)
+end
