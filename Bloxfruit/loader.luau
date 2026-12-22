@@ -4,7 +4,7 @@ end
 
 local BASE = "https://raw.githubusercontent.com/CrystalHub001/scripts/main/Bloxfruit/"
 local UI_URL = "https://raw.githubusercontent.com/CrystalHub001/scripts/main/CrystalUI.luau"
-local CACHE_BUSTER = false
+local CACHE_BUSTER = true -- เปิดชั่วคราวตอนเทสให้ชัวร์ว่าไม่ติดแคช GitHub Raw
 
 local ctx = {
 	base = BASE,
@@ -90,6 +90,10 @@ local function mountGroup(targetTable, prefix, files, opts)
 	end
 end
 
+local function isValidWindow(w)
+	return type(w) == "table" and type(w.Tab) == "function"
+end
+
 local function syncContextAliases()
 	ctx.State = ctx.State or ctx.state
 	ctx.state = ctx.State
@@ -99,16 +103,25 @@ local function syncContextAliases()
 	ctx.Shop = ctx.Shop or ctx.core.shop or ctx.systems.stats_shop
 	ctx.Boss = ctx.Boss or ctx.core.boss or ctx.systems.boss
 	ctx.Server = ctx.Server or ctx.core.server or ctx.systems.server
-	ctx.Window = ctx.Window or ctx.window or (ctx.ui and (ctx.ui.Window or ctx.ui.window))
+
+	local candidate = ctx.Window
+		or ctx.window
+		or (ctx.ui and (ctx.ui.Window or ctx.ui.window))
+		or (type(ctx.modules["ui.init"]) == "table" and (ctx.modules["ui.init"].Window or ctx.modules["ui.init"].window))
+	if candidate then
+		ctx.Window = candidate
+		ctx.window = candidate
+	end
 end
 
 local function ensureCrystalWindow()
-	if ctx.Window and type(ctx.Window.Tab) == "function" then
+	syncContextAliases()
+	if isValidWindow(ctx.Window) then
 		return ctx.Window
 	end
 
+	local url = UI_URL .. (CACHE_BUSTER and ("?t=" .. tostring(os.clock())) or "")
 	local okFetch, source = pcall(function()
-		local url = UI_URL .. (CACHE_BUSTER and ("?t=" .. tostring(os.clock())) or "")
 		return game:HttpGet(url)
 	end)
 	if not okFetch or type(source) ~= "string" or source == "" then
@@ -149,8 +162,8 @@ local function ensureCrystalWindow()
 			ToggleKey = Enum.KeyCode.RightShift,
 			InfoKey = Enum.KeyCode.RightControl,
 			KeepPill = true,
-			Loading = true,
-			Sound = true,
+			Loading = false, -- ปิด Loading ตอนเทสกันค้าง/คืนค่าช้า
+			Sound = false,   -- กันเสียง rbxassetid ที่ติด permission
 			ConfirmClose = true,
 		})
 	end)
@@ -160,8 +173,13 @@ local function ensureCrystalWindow()
 		return nil
 	end
 
+	if type(Window) == "table" and not isValidWindow(Window) and isValidWindow(Window.Window) then
+		Window = Window.Window
+	end
+
 	ctx.Window = Window
 	ctx.window = Window
+	warn("[Bloxfruit Loader] Window type:", type(Window), "has Tab:", type(Window) == "table" and type(Window.Tab))
 	return Window
 end
 
@@ -189,10 +207,9 @@ syncContextAliases()
 
 -- 4. UI & Window
 mountModule("ui.init", "ui/init.luau")
-syncContextAliases()
 ensureCrystalWindow()
 
-if ctx.Window and not ctx.env.TabsBuilt then
+if isValidWindow(ctx.Window) and not ctx.env.TabsBuilt then
 	local tabsMod = mountModule("ui.tabs", "ui/tabs.luau", { skipInit = true })
 	ctx.ui.tabs = tabsMod
 	if type(tabsMod) == "function" then
@@ -213,6 +230,6 @@ if ctx.Window and not ctx.env.TabsBuilt then
 			end
 		end
 	end
-elseif not ctx.Window then
-	warn("[Bloxfruit Loader] Window is nil after CrystalUI init")
+elseif not isValidWindow(ctx.Window) then
+	warn("[Bloxfruit Loader] Window invalid/nil after CrystalUI init:", typeof(ctx.Window))
 end
