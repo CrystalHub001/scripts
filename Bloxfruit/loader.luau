@@ -4,7 +4,12 @@ end
 
 local BASE = "https://raw.githubusercontent.com/CrystalHub001/scripts/main/Bloxfruit/"
 local UI_URL = "https://raw.githubusercontent.com/CrystalHub001/scripts/main/CrystalUI.luau"
-local CACHE_BUSTER = true -- เปิดชั่วคราวตอนเทสให้ชัวร์ว่าไม่ติดแคช GitHub Raw
+local CACHE_BUSTER = true
+
+if getgenv().CrystalBloxfruitLoading then
+	return
+end
+getgenv().CrystalBloxfruitLoading = true
 
 local ctx = {
 	base = BASE,
@@ -19,6 +24,7 @@ local ctx = {
 	tabs = {},
 	state = {},
 }
+getgenv().CrystalCtx = ctx
 
 local function buildUrl(relPath)
 	local url = BASE .. relPath
@@ -55,6 +61,10 @@ end
 
 local function mountModule(name, relPath, opts)
 	opts = opts or {}
+	if ctx.modules[name] ~= nil and not opts.force then
+		return ctx.modules[name]
+	end
+
 	local mod = fetchModule(relPath)
 	if mod == nil then
 		return nil
@@ -86,23 +96,71 @@ local function mountGroup(targetTable, prefix, files, opts)
 	for _, fileName in ipairs(files) do
 		local key = fileName:gsub("%.luau$", "")
 		local relPath = prefix .. "/" .. fileName
-		targetTable[key] = mountModule(prefix .. "." .. key, relPath, opts)
+		local mod = mountModule(prefix .. "." .. key, relPath, opts)
+		if mod ~= nil then
+			targetTable[key] = mod
+		end
 	end
 end
 
-local function isValidWindow(w)
-	return type(w) == "table" and type(w.Tab) == "function"
+local function ensureStateBridge()
+	local State = ctx.State or ctx.state
+	if type(State) ~= "table" then
+		State = {}
+	end
+	State.Cfg = State.Cfg or {
+		SelectedToolTip = "Melee",
+		TweenSpeed = 200,
+		NearSpeed = 200,
+		FarmHeightOffset = 10,
+		FarmOffsetX = 0,
+		FarmOffsetZ = 0,
+		AttackRange = 60,
+		FastAttack = false,
+		AttackPlayers = false,
+		FarmMode = "Level",
+		DelayMs = 100,
+		MultiAttack = { Burst = 1 },
+	}
+	State.Flags = State.Flags or {}
+	State.Target = State.Target or {}
+	State.Quest = State.Quest or {}
+
+	if type(State.fire) ~= "function" then
+		State.fire = function(eventName, value)
+			local F = State.Flags
+			if eventName == "FarmToggle" then
+				F.Farm = not not value
+			elseif eventName == "BossFarm" then
+				F.Boss = not not value
+			elseif eventName == "AutoSecondSea" then
+				F.SecondSea = not not value
+			elseif eventName == "AutoStats" then
+				F.AutoStats = not not value
+			elseif eventName == "AutoHaki" then
+				F.AutoHaki = not not value
+			end
+			if ctx.env and type(ctx.env.OnStateFire) == "function" then
+				pcall(ctx.env.OnStateFire, eventName, value)
+			end
+		end
+	end
+
+	ctx.State = State
+	ctx.state = State
 end
 
 local function syncContextAliases()
-	ctx.State = ctx.State or ctx.state
-	ctx.state = ctx.State
+	ensureStateBridge()
 	ctx.Remote = ctx.Remote or ctx.core.remote or ctx.systems.remote
 	ctx.Visual = ctx.Visual or ctx.core.visual or ctx.systems.visual
 	ctx.Pull = ctx.Pull or ctx.core.pull or ctx.systems.pull
 	ctx.Shop = ctx.Shop or ctx.core.shop or ctx.systems.stats_shop
 	ctx.Boss = ctx.Boss or ctx.core.boss or ctx.systems.boss
 	ctx.Server = ctx.Server or ctx.core.server or ctx.systems.server
+	ctx.Combat = ctx.Combat or ctx.systems.combat
+	ctx.Movement = ctx.Movement or ctx.systems.movement
+	ctx.QuestSys = ctx.QuestSys or ctx.systems.quest
 
 	local candidate = ctx.Window
 		or ctx.window
@@ -112,6 +170,10 @@ local function syncContextAliases()
 		ctx.Window = candidate
 		ctx.window = candidate
 	end
+end
+
+local function isValidWindow(w)
+	return type(w) == "table" and type(w.Tab) == "function"
 end
 
 local function ensureCrystalWindow()
@@ -162,8 +224,8 @@ local function ensureCrystalWindow()
 			ToggleKey = Enum.KeyCode.RightShift,
 			InfoKey = Enum.KeyCode.RightControl,
 			KeepPill = true,
-			Loading = false, -- ปิด Loading ตอนเทสกันค้าง/คืนค่าช้า
-			Sound = false,   -- กันเสียง rbxassetid ที่ติด permission
+			Loading = false,
+			Sound = false,
 			ConfirmClose = true,
 		})
 	end)
@@ -179,7 +241,6 @@ local function ensureCrystalWindow()
 
 	ctx.Window = Window
 	ctx.window = Window
-	warn("[Bloxfruit Loader] Window type:", type(Window), "has Tab:", type(Window) == "table" and type(Window.Tab))
 	return Window
 end
 
@@ -198,9 +259,15 @@ mountGroup(ctx.core, "core", {
 })
 syncContextAliases()
 
--- 3. Gameplay systems
+-- 3. Gameplay systems (โหลดให้ครบตามไฟล์ที่มีใน repo)
 mountGroup(ctx.systems, "systems", {
 	"init.luau",
+	"movement.luau",
+	"pull.luau",
+	"quest.luau",
+	"boss.luau",
+	"stats_shop.luau",
+	"server.luau",
 	"combat.luau",
 })
 syncContextAliases()
@@ -230,6 +297,6 @@ if isValidWindow(ctx.Window) and not ctx.env.TabsBuilt then
 			end
 		end
 	end
-elseif not isValidWindow(ctx.Window) then
-	warn("[Bloxfruit Loader] Window invalid/nil after CrystalUI init:", typeof(ctx.Window))
 end
+
+getgenv().CrystalBloxfruitLoading = false
