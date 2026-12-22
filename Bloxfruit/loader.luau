@@ -6,12 +6,13 @@ local BASE = "https://raw.githubusercontent.com/CrystalHub001/scripts/main/Bloxf
 local UI_URL = "https://raw.githubusercontent.com/CrystalHub001/scripts/main/CrystalUI.luau"
 local CACHE_BUSTER = true
 
-if getgenv().CrystalBloxfruitLoading then
+local g = (type(getgenv) == "function" and getgenv()) or _G
+if g.CrystalBloxfruitLoading then
 	return
 end
-getgenv().CrystalBloxfruitLoading = true
+g.CrystalBloxfruitLoading = true
 
-local ctx = {
+local ctx = g.CrystalCtx or {
 	base = BASE,
 	placeId = game.PlaceId,
 	gameId = game.GameId,
@@ -24,7 +25,15 @@ local ctx = {
 	tabs = {},
 	state = {},
 }
-getgenv().CrystalCtx = ctx
+ctx.env = ctx.env or {}
+ctx.modules = ctx.modules or {}
+ctx.config = ctx.config or {}
+ctx.core = ctx.core or {}
+ctx.systems = ctx.systems or {}
+ctx.ui = ctx.ui or {}
+ctx.tabs = ctx.tabs or {}
+ctx.state = ctx.state or {}
+g.CrystalCtx = ctx
 
 local function buildUrl(relPath)
 	local url = BASE .. relPath
@@ -43,19 +52,16 @@ local function fetchModule(relPath)
 		warn("[Bloxfruit Loader] HttpGet failed:", relPath, source)
 		return nil
 	end
-
 	local fn, compileErr = loadstring(source, "@" .. relPath)
 	if not fn then
 		warn("[Bloxfruit Loader] loadstring failed:", relPath, compileErr)
 		return nil
 	end
-
 	local okRun, result = pcall(fn)
 	if not okRun then
 		warn("[Bloxfruit Loader] runtime error in:", relPath, result)
 		return nil
 	end
-
 	return result
 end
 
@@ -64,18 +70,19 @@ local function mountModule(name, relPath, opts)
 	if ctx.modules[name] ~= nil and not opts.force then
 		return ctx.modules[name]
 	end
-
 	local mod = fetchModule(relPath)
 	if mod == nil then
 		return nil
 	end
-
 	ctx.modules[name] = mod
-
 	if not opts.skipInit then
 		local okInit, initErr = pcall(function()
 			if type(mod) == "function" then
-				mod(ctx)
+				local ret = mod(ctx)
+				if type(ret) == "table" then
+					ctx.modules[name] = ret
+					mod = ret
+				end
 			elseif type(mod) == "table" then
 				if type(mod.init) == "function" then
 					mod:init(ctx)
@@ -88,7 +95,6 @@ local function mountModule(name, relPath, opts)
 			warn("[Bloxfruit Loader] init failed:", name, initErr)
 		end
 	end
-
 	return mod
 end
 
@@ -103,11 +109,15 @@ local function mountGroup(targetTable, prefix, files, opts)
 	end
 end
 
+local function pickTable(first, second, third)
+	if type(first) == "table" then return first end
+	if type(second) == "table" then return second end
+	if type(third) == "table" then return third end
+	return nil
+end
+
 local function ensureStateBridge()
-	local State = ctx.State or ctx.state
-	if type(State) ~= "table" then
-		State = {}
-	end
+	local State = pickTable(ctx.State, ctx.state) or {}
 	State.Cfg = State.Cfg or {
 		SelectedToolTip = "Melee",
 		TweenSpeed = 200,
@@ -152,36 +162,34 @@ end
 
 local function syncContextAliases()
 	ensureStateBridge()
-	ctx.Remote = ctx.Remote or ctx.core.remote or ctx.systems.remote
-	ctx.Visual = ctx.Visual or ctx.core.visual or ctx.systems.visual
-	ctx.Pull = ctx.Pull or ctx.core.pull or ctx.systems.pull
-	ctx.Shop = ctx.Shop or ctx.core.shop or ctx.systems.stats_shop
-	ctx.Boss = ctx.Boss or ctx.core.boss or ctx.systems.boss
-	ctx.Server = ctx.Server or ctx.core.server or ctx.systems.server
-	ctx.Combat = ctx.Combat or ctx.systems.combat
-	ctx.Movement = ctx.Movement or ctx.systems.movement
-	ctx.QuestSys = ctx.QuestSys or ctx.systems.quest
+	ctx.Config = ctx.Config or ctx.config
+	ctx.Seas = pickTable(ctx.Seas, ctx.config.seas) or {}
+	ctx.Quests = pickTable(ctx.Quests, ctx.config.quests) or {}
+	ctx.Remote = pickTable(ctx.Remote, ctx.core.remote, ctx.systems.remote)
+	ctx.Visual = pickTable(ctx.Visual, ctx.core.visual, ctx.systems.visual)
+	ctx.Pull = pickTable(ctx.Pull, ctx.core.pull, ctx.systems.pull)
+	ctx.Shop = pickTable(ctx.Shop, ctx.core.shop, ctx.systems.stats_shop)
+	ctx.Boss = pickTable(ctx.Boss, ctx.core.boss, ctx.systems.boss) or { BossSeaId = 1, BossNames = {}, setSelection = function() end }
+	ctx.Server = pickTable(ctx.Server, ctx.core.server, ctx.systems.server)
+	ctx.Combat = pickTable(ctx.Combat, ctx.systems.combat)
+	ctx.Movement = pickTable(ctx.Movement, ctx.systems.movement)
+	ctx.QuestSys = pickTable(ctx.QuestSys, ctx.systems.quest)
 
 	local candidate = ctx.Window
 		or ctx.window
 		or (ctx.ui and (ctx.ui.Window or ctx.ui.window))
 		or (type(ctx.modules["ui.init"]) == "table" and (ctx.modules["ui.init"].Window or ctx.modules["ui.init"].window))
-	if candidate then
+	if type(candidate) == "table" and type(candidate.Tab) == "function" then
 		ctx.Window = candidate
 		ctx.window = candidate
 	end
 end
 
-local function isValidWindow(w)
-	return type(w) == "table" and type(w.Tab) == "function"
-end
-
 local function ensureCrystalWindow()
 	syncContextAliases()
-	if isValidWindow(ctx.Window) then
+	if type(ctx.Window) == "table" and type(ctx.Window.Tab) == "function" then
 		return ctx.Window
 	end
-
 	local url = UI_URL .. (CACHE_BUSTER and ("?t=" .. tostring(os.clock())) or "")
 	local okFetch, source = pcall(function()
 		return game:HttpGet(url)
@@ -190,26 +198,22 @@ local function ensureCrystalWindow()
 		warn("[Bloxfruit Loader] CrystalUI HttpGet failed:", source)
 		return nil
 	end
-
 	local fn, compileErr = loadstring(source, "@CrystalUI.luau")
 	if not fn then
 		warn("[Bloxfruit Loader] CrystalUI loadstring failed:", compileErr)
 		return nil
 	end
-
 	local okLib, CrystalUI = pcall(fn)
 	if not okLib or type(CrystalUI) ~= "table" then
 		warn("[Bloxfruit Loader] CrystalUI runtime error:", CrystalUI)
 		return nil
 	end
-
 	ctx.CrystalUI = CrystalUI
 	pcall(function()
 		if type(CrystalUI.SetFont) == "function" then
 			CrystalUI:SetFont("Fredoka")
 		end
 	end)
-
 	local okWin, Window = pcall(function()
 		return CrystalUI:CreateWindow({
 			Title = "Crystal Hub",
@@ -229,37 +233,24 @@ local function ensureCrystalWindow()
 			ConfirmClose = true,
 		})
 	end)
-
 	if not okWin or not Window then
 		warn("[Bloxfruit Loader] CreateWindow failed:", Window)
 		return nil
 	end
-
-	if type(Window) == "table" and not isValidWindow(Window) and isValidWindow(Window.Window) then
+	if type(Window) == "table" and type(Window.Tab) ~= "function" and type(Window.Window) == "table" then
 		Window = Window.Window
 	end
-
 	ctx.Window = Window
 	ctx.window = Window
 	return Window
 end
 
--- 1. Configs
-mountGroup(ctx.config, "config", {
-	"quests.luau",
-	"seas.luau",
-})
+mountGroup(ctx.config, "config", { "quests.luau", "seas.luau" })
 syncContextAliases()
 
--- 2. Core systems
-mountGroup(ctx.core, "core", {
-	"remote.luau",
-	"state.luau",
-	"visual.luau",
-})
+mountGroup(ctx.core, "core", { "remote.luau", "state.luau", "visual.luau" })
 syncContextAliases()
 
--- 3. Gameplay systems (โหลดให้ครบตามไฟล์ที่มีใน repo)
 mountGroup(ctx.systems, "systems", {
 	"init.luau",
 	"movement.luau",
@@ -272,11 +263,10 @@ mountGroup(ctx.systems, "systems", {
 })
 syncContextAliases()
 
--- 4. UI & Window
 mountModule("ui.init", "ui/init.luau")
 ensureCrystalWindow()
 
-if isValidWindow(ctx.Window) and not ctx.env.TabsBuilt then
+if type(ctx.Window) == "table" and type(ctx.Window.Tab) == "function" and not ctx.env.TabsBuilt then
 	local tabsMod = mountModule("ui.tabs", "ui/tabs.luau", { skipInit = true })
 	ctx.ui.tabs = tabsMod
 	if type(tabsMod) == "function" then
@@ -299,4 +289,4 @@ if isValidWindow(ctx.Window) and not ctx.env.TabsBuilt then
 	end
 end
 
-getgenv().CrystalBloxfruitLoading = false
+g.CrystalBloxfruitLoading = false
