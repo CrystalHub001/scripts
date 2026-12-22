@@ -4,6 +4,7 @@ end
 
 local StarterGui = game:GetService("StarterGui")
 local placeid = game.PlaceId
+local gameid = game.GameId
 
 local ars = placeid == 286090429
 local untitled = placeid == 13621938427
@@ -11,7 +12,7 @@ local rdsc = placeid == 106931373443671
 local ctl2 = placeid == 4503309821
 local c8b = placeid == 107430170196919
 local pjrm = placeid == 75616037906915
-local bf = placeid == 2753915549 or placeid == 4442272183 or placeid == 7449423635
+local bf = gameid == 994732206
 
 if ars then
 	loadstring(game:HttpGet("https://raw.githubusercontent.com/CrystalHub001/scripts/main/arsenal.luau"))()
