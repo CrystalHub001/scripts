@@ -88,37 +88,31 @@ local function mountGroup(targetTable, prefix, files, opts)
 	end
 end
 
--- 1. Configs (แก้รายชื่อไฟล์ให้ตรงกับโฟลเดอร์ config/)
+-- 1. Configs
 mountGroup(ctx.config, "config", {
 	"quests.luau",
 	"seas.luau",
 })
 
--- 2. Core systems (ตรงกับไฟล์ที่เห็นใน core/)
+-- 2. Core systems
 mountGroup(ctx.core, "core", {
 	"remote.luau",
 	"state.luau",
 	"visual.luau",
 })
 
--- 3. Gameplay systems (ใส่ชื่อไฟล์จริงใน systems/ แบบไม่มี init.luau)
+-- 3. Gameplay systems (เก็บเฉพาะไฟล์ที่มีจริงเพื่อตัด 404)
 mountGroup(ctx.systems, "systems", {
-	"autofarm.luau",
 	"combat.luau",
-	"teleport.luau",
-	"stats.luau",
-	"fruits.luau",
 })
 
--- 4. UI & Tabs (ใส่ชื่อไฟล์จริงใน ui/ แบบไม่มี init.luau)
+-- 4. UI & Tabs (เก็บเฉพาะไฟล์ที่มีจริงเพื่อตัด 404)
 mountGroup(ctx.ui, "ui", {
-	"main.luau",
-	"window.luau",
 	"tabs.luau",
 }, { skipInit = true })
 
--- ลองเรียก build/init เฉพาะไฟล์ UI ที่โหลดสำเร็จ
-for _, key in ipairs({ "main", "window", "tabs" }) do
+-- เรียก UI ที่โหลดสำเร็จ
+for _, key in ipairs({ "tabs" }) do
 	local uiMod = ctx.ui[key]
 	if type(uiMod) == "function" then
 		local okRun, err = pcall(uiMod, ctx)
