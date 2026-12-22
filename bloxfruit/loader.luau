@@ -23,6 +23,6 @@ for i, name in ipairs(FILES) do
 	parts[i] = body
 end
 
-local fn, err = loadstring(table.concat(parts))
+local fn, err = loadstring(table.concat(parts, "\n"))
 if not fn then error(err) end
 fn()
