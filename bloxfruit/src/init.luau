@@ -30,7 +30,7 @@ end
 if sethiddenproperty then
 local simPlayer = game:GetService("Players").LocalPlayer
 local function claimSimRadius()
-pcall(sethiddenproperty, simPlayer, "SimulationRadius", math.huge)
+pcall(sethiddenproperty, simPlayer, "SimulationRadius", 5000)
 end
 claimSimRadius()
 env.CrystalSimConn = game:GetService("RunService").Heartbeat:Connect(claimSimRadius)

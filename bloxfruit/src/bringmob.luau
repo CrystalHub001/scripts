@@ -105,9 +105,13 @@ return first, false
 end
 function BringMob(Pos)
 if not Pos or not NameM then return end
+-- ล็อกตัวเราแล้ว (มี Pos) ให้ดึงตัวแรกด้วยเสมอ ไม่ข้ามเพราะเช็กสิทธิ์
+if FirstMob and isEnemyMob(FirstMob) then
+Gathered[FirstMob] = Gathered[FirstMob] or os.clock()
+end
 for mob in pairs(Gathered) do
 if isEnemyMob(mob) and sameMobName(mob.Name, NameM) then
-if not canPull(mob) then
+if mob ~= FirstMob and not canPull(mob) then
 if os.clock() - Gathered[mob] > 5 then Gathered[mob] = nil end
 continue
 end
@@ -137,3 +141,73 @@ if mob == FirstMob then
 FirstMob = nil -- เลือกตัวใหม่โดยยังล็อกตัวอยู่
 end
 end
+-- ดูแลสิทธิ์คุมมอน: Roblox รีเซ็ต SimulationRadius เป็นระยะ จึงตั้งซ้ำทุกเฟรมตอนฟาร์ม
+local ownLoopId = (env.CrystalOwnLoop or 0) + 1
+env.CrystalOwnLoop = ownLoopId
+task.spawn(function()
+local lastBlind = 0
+while env.CrystalOwnLoop == ownLoopId do
+if FarmEnabled and BringMobEnabled then
+if sethiddenproperty then
+pcall(sethiddenproperty, LocalPlayer, "SimulationRadius", 5000)
+pcall(sethiddenproperty, LocalPlayer, "MaximumSimulationRadius", 5000)
+pcall(sethiddenproperty, LocalPlayer, "MaxSimulationRadius", 5000)
+end
+if setsimulationradius then
+pcall(setsimulationradius, 5000, 5000)
+end
+if not isnetworkowner and not sethiddenproperty and os.clock() - lastBlind > 30 then
+lastBlind = os.clock()
+task.spawn(warn, "[Crystal] ตัวรันนี้ไม่มี isnetworkowner/sethiddenproperty ขอสิทธิ์คุมมอนไม่ได้")
+end
+RunService.Heartbeat:Wait()
+else
+task.wait(0.2)
+end
+end
+end)
+-- แย่งสิทธิ์: เซิร์ฟเวอร์ให้สิทธิ์ผู้เล่นที่อยู่ใกล้มอนที่สุด จึงวาร์ปไปแนบมอนที่ไม่ใช่ของเรา
+-- ชั่วครู่ แล้วกลับมาจุดล็อก (ทำเฉพาะตอนล็อกตัวแล้ว และเช็กสิทธิ์ได้เท่านั้น)
+ContestOwnership = true
+local ContestEvery = 3
+local ContestHold = 0.6
+local ContestRange = 150
+local contestedAt = setmetatable({}, { __mode = "k" })
+local contestLoopId = (env.CrystalContestLoop or 0) + 1
+env.CrystalContestLoop = contestLoopId
+task.spawn(function()
+while env.CrystalContestLoop == contestLoopId do
+task.wait(0.25)
+if ContestOwnership and FarmEnabled and BringMobEnabled and NameM and LockCF and not IsTweening
+and isnetworkowner then
+local root = getCharacterRoot()
+if root then
+local target, best = nil, math.huge
+for _, mob in ipairs(getAliveMobs(NameM)) do
+local hrp = mob:FindFirstChild("HumanoidRootPart")
+if hrp and ownsMob(mob) == false and os.clock() - (contestedAt[mob] or 0) > ContestEvery then
+local d = (hrp.Position - root.Position).Magnitude
+if d <= ContestRange and d < best then target, best = mob, d end
+end
+end
+if target then
+contestedAt[target] = os.clock()
+local home = root.CFrame
+local hrp = target.HumanoidRootPart
+local t0 = os.clock()
+while os.clock() - t0 < ContestHold and FarmEnabled and LockCF and isEnemyMob(target)
+and not (ownsMob(target) == true) do
+root.CFrame = CFrame.new(hrp.Position + Vector3.new(0, 3, 0))
+root.AssemblyLinearVelocity = Vector3.zero
+RunService.Heartbeat:Wait()
+end
+root = getCharacterRoot()
+if root then
+root.CFrame = LockCF or home
+root.AssemblyLinearVelocity = Vector3.zero
+end
+end
+end
+end
+end
+end)

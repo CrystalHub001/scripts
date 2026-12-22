@@ -147,7 +147,8 @@ local part = getHitPart(mob)
 if part then
 local d = (part.Position - origin).Magnitude
 if d <= AttackRange then
-found[#found + 1] = { mob = mob, part = part, dist = d }
+local hum = mob:FindFirstChildOfClass("Humanoid")
+found[#found + 1] = { mob = mob, part = part, dist = d, hp = hum and hum.Health or math.huge }
 end
 end
 end
@@ -168,7 +169,10 @@ end
 end
 end
 if #found == 0 then return nil end
-table.sort(found, function(a, b) return a.dist < b.dist end)
+table.sort(found, function(a, b)
+if (a.hp or math.huge) ~= (b.hp or math.huge) then return (a.hp or math.huge) < (b.hp or math.huge) end
+return a.dist < b.dist
+end)
 return found
 end
 local ComboIndex = 0
@@ -205,12 +209,12 @@ local char = LocalPlayer.Character
 local root = getCharacterRoot()
 if not char or not root then return false end
 if not char:FindFirstChildOfClass("Tool") then return false end
-local okNet, enemiesFolder = pcall(function()
-local netMod = ReplicatedStorage:WaitForChild("Modules", 2):WaitForChild("Net", 2)
-if netMod ~= Net then return nil end
-return workspace:FindFirstChild("Enemies")
-end)
-if not okNet or not enemiesFolder then return false end
+if os.clock() - (NetCheckedAt or -math.huge) > 5 then
+NetCheckedAt = os.clock()
+local modules = ReplicatedStorage:FindFirstChild("Modules")
+NetOk = modules ~= nil and modules:FindFirstChild("Net") == Net
+end
+if not NetOk or not workspace:FindFirstChild("Enemies") then return false end
 local t = AttackTarget
 local hasTarget = t ~= nil and t.Parent ~= nil and isAlive(t)
 local targets = collectTargets(hasTarget and t.Name or nil, hasTarget)
@@ -253,6 +257,8 @@ if not ok and os.clock() - lastWarn > 5 then
 lastWarn = os.clock()
 warn("[Crystal] attack loop error:", err)
 end
-task.wait(AttackCfg.Fast and (AttackCfg.DelayMs / 1000) or 0.5)
+local delay = AttackCfg.Fast and math.max(AttackCfg.DelayMs / 1000, 0.03) or 0.5
+local t0 = os.clock()
+repeat RunService.Heartbeat:Wait() until os.clock() - t0 >= delay
 end
 end)
