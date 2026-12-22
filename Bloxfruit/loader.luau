@@ -10,6 +10,8 @@ local ctx = {
 	gameId = game.GameId,
 	modules = {},
 	core = {},
+	systems = {},
+	ui = {},
 	tabs = {},
 	state = {},
 }
@@ -66,22 +68,44 @@ local function mountModule(name, relPath)
 	return mod
 end
 
+local function mountFirstAvailable(name, candidates)
+	for _, relPath in ipairs(candidates) do
+		local mod = mountModule(name, relPath)
+		if mod ~= nil then
+			return mod
+		end
+	end
+	warn("[Bloxfruit Loader] No module found for:", name)
+	return nil
+end
+
 -- 1. Configs
 mountModule("quests", "config/quests.luau")
 mountModule("seas", "config/seas.luau")
 
--- 2. Core systems
+-- 2. Core systems (ตรงกับไฟล์ที่เห็นใน core/)
 ctx.core = {
 	remote = mountModule("remote", "core/remote.luau"),
 	state = mountModule("state", "core/state.luau"),
 	visual = mountModule("visual", "core/visual.luau"),
 }
 
--- 3. Gameplay systems
-mountModule("systems", "systems/init.luau")
+-- 3. Gameplay systems (แก้ชื่อไฟล์ตามจริงใน Bloxfruit/systems/)
+ctx.systems.main = mountFirstAvailable("systems", {
+	"systems/init.luau",
+	"systems/main.luau",
+	"systems/combat.luau",
+	"systems/farm.luau",
+})
 
--- 4. UI & Tabs
-local uiMod = mountModule("ui", "ui/init.luau")
+-- 4. UI & Tabs (แก้ชื่อไฟล์ตามจริงใน Bloxfruit/ui/)
+local uiMod = mountFirstAvailable("ui", {
+	"ui/init.luau",
+	"ui/main.luau",
+	"ui/window.luau",
+	"ui/tabs.luau",
+})
+
 if type(uiMod) == "table" and type(uiMod.build) == "function" then
 	local okBuild, buildErr = pcall(function()
 		uiMod:build(ctx)
