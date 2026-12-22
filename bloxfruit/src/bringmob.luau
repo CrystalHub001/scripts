@@ -27,7 +27,9 @@ setAnchorRoot(nil)
 table.clear(Gathered)
 FirstMob = nil
 FirstMobPos = nil
-HoldCF = nil
+LockCF = nil -- ปลดล็อกตัวเรา
+LockMissSince = nil
+DropCF = nil -- จุดใต้เท้าเรา
 end
 function ownsMob(mob)
 local hrp = mob:FindFirstChild("HumanoidRootPart")
@@ -56,7 +58,7 @@ local root = getCharacterRoot()
 if not root then return nil, false end
 local mobs = getAliveMobs(mobName)
 local first = FirstMob
-if first and isEnemyMob(first) and getHitPart(first) then
+if not LockCF and first and isEnemyMob(first) and getHitPart(first) then
 local firstDist = (getHitPart(first).Position - root.Position).Magnitude
 local limit = (firstDist <= 100) and (firstDist - 30) or -math.huge
 for _, mob in ipairs(mobs) do
@@ -88,12 +90,6 @@ end
 if not first then return nil, false end
 FirstMob = first
 FirstMobPos = FirstMobPos or getHitPart(first).Position
-local hrp = first:FindFirstChild("HumanoidRootPart")
-if hrp then
-OrigCF[first] = OrigCF[first] or hrp.CFrame
-if HoldCF then hrp.CFrame = HoldCF else HoldCF = hrp.CFrame end
-setAnchorRoot(hrp)
-end
 end
 Gathered[first] = Gathered[first] or os.clock()
 for _, mob in ipairs(mobs) do
@@ -109,11 +105,8 @@ return first, false
 end
 function BringMob(Pos)
 if not Pos or not NameM then return end
-if FirstMob and Gathered[FirstMob] and isEnemyMob(FirstMob) then
-setAnchorRoot(FirstMob:FindFirstChild("HumanoidRootPart"))
-end
 for mob in pairs(Gathered) do
-if mob ~= FirstMob and isEnemyMob(mob) and sameMobName(mob.Name, NameM) then
+if isEnemyMob(mob) and sameMobName(mob.Name, NameM) then
 if not canPull(mob) then
 if os.clock() - Gathered[mob] > 5 then Gathered[mob] = nil end
 continue
@@ -123,6 +116,7 @@ if hrp and FirstMobPos and (hrp.Position - FirstMobPos).Magnitude <= BringRange 
 hrp.CanCollide = false
 OrigCF[mob] = OrigCF[mob] or hrp.CFrame
 hrp.CFrame = Pos
+hrp.AssemblyLinearVelocity = Vector3.zero
 end
 end
 end
@@ -140,6 +134,6 @@ HitWatch[mob] = nil
 Gathered[mob] = nil
 Blacklist[mob] = os.clock() + BlacklistTime
 if mob == FirstMob then
-clearPullState()
+FirstMob = nil -- เลือกตัวใหม่โดยยังล็อกตัวอยู่
 end
 end

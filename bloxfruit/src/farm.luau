@@ -97,6 +97,7 @@ end
 if not active then
 AttackTarget = nil
 PosMon = nil
+clearPullState()
 ActiveQuestKey = nil
 local remoteOk = tryRemoteStartQuest(myRun, quest, questKey)
 local goal = nil
@@ -171,16 +172,32 @@ local mobRoot = mob and getHitPart(mob)
 if mob and mobRoot then
 root = getCharacterRoot()
 if root then
-local hoverPos = mobRoot.Position + Vector3.new(FarmOffsetX, FarmHeightOffset, FarmOffsetZ)
+-- ปลดล็อกถ้าตัวเราหลุดไปไกล หรือเป้าไม่ถูกดึงมาใต้เท้าเกิน 1.5 วิ
+if LockCF then
+if (mobRoot.Position - DropCF.Position).Magnitude > 15 then
+LockMissSince = LockMissSince or os.clock()
+else
+LockMissSince = nil
+end
+if (root.Position - LockCF.Position).Magnitude > 60
+or (LockMissSince and os.clock() - LockMissSince > 1.5) then
+clearPullState()
+end
+end
+local hoverPos = LockCF and LockCF.Position
+or mobRoot.Position + Vector3.new(FarmOffsetX, FarmHeightOffset, FarmOffsetZ)
 local _, yaw, _ = root.CFrame:ToEulerAnglesYXZ()
 local hoverCF = CFrame.new(hoverPos) * CFrame.Angles(0, yaw, 0)
 local dist = (root.Position - hoverPos).Magnitude
 AttackTarget = mob
 LastMobSeen = LastMobSeen or {}
 LastMobSeen[quest.MobName] = { pos = mobRoot.Position, t = os.clock() }
-local holder = FirstMob and Gathered[FirstMob] and isEnemyMob(FirstMob)
-and FirstMob:FindFirstChild("HumanoidRootPart")
-PosMon = holder and holder.CFrame or nil
+-- ถึงเหนือมอนแล้ว ล็อกตัวเรา
+if not LockCF and dist <= 4 then
+LockCF = hoverCF
+DropCF = CFrame.new(hoverCF.Position - Vector3.new(0, FarmHeightOffset, 0))
+end
+PosMon = DropCF
 equipWeapon(mob)
 if dist > 4 then
 travelTo(myRun, hoverCF, function()

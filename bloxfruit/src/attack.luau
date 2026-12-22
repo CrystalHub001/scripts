@@ -115,9 +115,7 @@ if now - (LastGatherAt or 0) >= 0 then
 LastGatherAt = now
 pcall(function()
 pickTarget(NameM)
-local holder = FirstMob and Gathered[FirstMob] and isEnemyMob(FirstMob)
-and FirstMob:FindFirstChild("HumanoidRootPart")
-PosMon = holder and holder.CFrame or nil
+PosMon = DropCF
 end)
 end
 pcall(checkNoHit)
