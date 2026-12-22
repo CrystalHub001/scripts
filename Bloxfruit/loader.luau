@@ -3,6 +3,7 @@ if not game:IsLoaded() then
 end
 
 local BASE = "https://raw.githubusercontent.com/CrystalHub001/scripts/main/Bloxfruit/"
+local UI_URL = "https://raw.githubusercontent.com/CrystalHub001/scripts/main/CrystalUI.luau"
 local CACHE_BUSTER = false
 
 local ctx = {
@@ -101,30 +102,67 @@ local function syncContextAliases()
 	ctx.Window = ctx.Window or ctx.window or (ctx.ui and (ctx.ui.Window or ctx.ui.window))
 end
 
-local function ensureFallbackWindow()
+local function ensureCrystalWindow()
 	if ctx.Window and type(ctx.Window.Tab) == "function" then
 		return ctx.Window
 	end
 
-	-- Fallback เฉพาะกรณีที่ ui/init.luau หรือไฟล์ UI หลักไม่ได้สร้าง Window ลง ctx.Window
-	local okLib, lib = pcall(function()
-		return loadstring(game:HttpGet("https://raw.githubusercontent.com/GmuletHub/Script/main/CrystalUI.lua"))()
+	local okFetch, source = pcall(function()
+		local url = UI_URL .. (CACHE_BUSTER and ("?t=" .. tostring(os.clock())) or "")
+		return game:HttpGet(url)
 	end)
-	if okLib and type(lib) == "table" then
-		local okWin, win = pcall(function()
-			if type(lib.CreateWindow) == "function" then
-				return lib:CreateWindow({ Title = "Bloxfruit Premium" })
-			elseif type(lib.Window) == "function" then
-				return lib:Window({ Title = "Bloxfruit Premium" })
-			end
-		end)
-		if okWin and win then
-			ctx.Window = win
-			return win
-		end
+	if not okFetch or type(source) ~= "string" or source == "" then
+		warn("[Bloxfruit Loader] CrystalUI HttpGet failed:", source)
+		return nil
 	end
 
-	return nil
+	local fn, compileErr = loadstring(source, "@CrystalUI.luau")
+	if not fn then
+		warn("[Bloxfruit Loader] CrystalUI loadstring failed:", compileErr)
+		return nil
+	end
+
+	local okLib, CrystalUI = pcall(fn)
+	if not okLib or type(CrystalUI) ~= "table" then
+		warn("[Bloxfruit Loader] CrystalUI runtime error:", CrystalUI)
+		return nil
+	end
+
+	ctx.CrystalUI = CrystalUI
+	pcall(function()
+		if type(CrystalUI.SetFont) == "function" then
+			CrystalUI:SetFont("Fredoka")
+		end
+	end)
+
+	local okWin, Window = pcall(function()
+		return CrystalUI:CreateWindow({
+			Title = "Crystal Hub",
+			Author = "Premium",
+			Icon = "129839496275500",
+			Folder = "CrystalHub",
+			ConfigName = "MyConfig",
+			AutoSaveLoad = false,
+			Theme = "Purple",
+			Size = UDim2.fromOffset(560, 340),
+			Columns = 1,
+			ToggleKey = Enum.KeyCode.RightShift,
+			InfoKey = Enum.KeyCode.RightControl,
+			KeepPill = true,
+			Loading = true,
+			Sound = true,
+			ConfirmClose = true,
+		})
+	end)
+
+	if not okWin or not Window then
+		warn("[Bloxfruit Loader] CreateWindow failed:", Window)
+		return nil
+	end
+
+	ctx.Window = Window
+	ctx.window = Window
+	return Window
 end
 
 -- 1. Configs
@@ -149,12 +187,12 @@ mountGroup(ctx.systems, "systems", {
 })
 syncContextAliases()
 
--- 4. UI & Window (โหลด ui/init.luau ก่อนเพื่อให้สร้าง ctx.Window เสร็จก่อน tabs.luau)
+-- 4. UI & Window
 mountModule("ui.init", "ui/init.luau")
 syncContextAliases()
-ensureFallbackWindow()
+ensureCrystalWindow()
 
-if not ctx.env.TabsBuilt then
+if ctx.Window and not ctx.env.TabsBuilt then
 	local tabsMod = mountModule("ui.tabs", "ui/tabs.luau", { skipInit = true })
 	ctx.ui.tabs = tabsMod
 	if type(tabsMod) == "function" then
@@ -175,4 +213,6 @@ if not ctx.env.TabsBuilt then
 			end
 		end
 	end
+elseif not ctx.Window then
+	warn("[Bloxfruit Loader] Window is nil after CrystalUI init")
 end
