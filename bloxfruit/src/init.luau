@@ -22,6 +22,21 @@ pcall(env.CrystalHubCleanup)
 env.CrystalHubCleanup = nil
 task.wait(0.3)
 end
+-- ขยายสิทธิ์ควบคุมมอน (SimulationRadius) ตั้งแต่สคริปต์เริ่ม
+if env.CrystalSimConn then
+env.CrystalSimConn:Disconnect()
+env.CrystalSimConn = nil
+end
+if sethiddenproperty then
+local simPlayer = game:GetService("Players").LocalPlayer
+local function claimSimRadius()
+pcall(sethiddenproperty, simPlayer, "SimulationRadius", math.huge)
+end
+claimSimRadius()
+env.CrystalSimConn = game:GetService("RunService").Heartbeat:Connect(claimSimRadius)
+else
+warn("[Crystal] ตัวรันนี้ไม่มี sethiddenproperty ขยาย SimulationRadius ไม่ได้")
+end
 function guiParents()
 local list = {}
 pcall(function() if gethui then list[#list + 1] = gethui() end end)

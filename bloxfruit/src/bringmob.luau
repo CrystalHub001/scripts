@@ -29,12 +29,7 @@ FirstMob = nil
 FirstMobPos = nil
 HoldCF = nil
 end
-lastSimRadiusAt = 0
 function ownsMob(mob)
-if sethiddenproperty and os.clock() - lastSimRadiusAt >= 0 then
-lastSimRadiusAt = os.clock()
-pcall(sethiddenproperty, LocalPlayer, "SimulationRadius", math.huge)
-end
 local hrp = mob:FindFirstChild("HumanoidRootPart")
 if not hrp or not isnetworkowner then return nil end -- nil = ตัวรันเช็กไม่ได้
 local ok, owned = pcall(isnetworkowner, hrp)

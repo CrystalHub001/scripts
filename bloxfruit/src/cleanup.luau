@@ -83,6 +83,7 @@ pcall(stopTween)
 pcall(setNoclip, false)
 pcall(setDisableFx, false)
 if CharAddedConn then CharAddedConn:Disconnect() end
+if env.CrystalSimConn then env.CrystalSimConn:Disconnect() env.CrystalSimConn = nil end
 if PartAddedConn then
 PartAddedConn:Disconnect()
 PartAddedConn = nil
