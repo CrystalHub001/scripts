@@ -81,21 +81,6 @@ local FarmHeightOffset = 30
 local FarmOffsetX = 0
 local FarmOffsetZ = 0
 local BringMobEnabled = true
-local Dodge = {
-Enabled = false,
-Until = 0,
-Cooldown = 0,
-Duration = 0.5,
-Lift = 30,
-Side = 18,
-Dir = 1,
-Radius = 45,
-SkillMinLength = 0.9,
-SkillWindow = 0.8,
-Facing = 0,
-Seen = setmetatable({}, { __mode = "k" }),
-Debug = env.CrystalDodgeDebug == true,
-}
 local AutoSecondSeaEnabled = false
 local AutoSecondSeaRun = 0
 local FarmCfg = {
@@ -257,14 +242,6 @@ Default = false,
 Flag = "AutoAuraHaki",
 Callback = function(v) fire("AutoHaki", v) end,
 })
-FarmSettings:Section({ Title = "Defense" })
-FarmSettings:Toggle({
-Title = "Auto Dodge Mob Attacks",
-Desc = "หลบสกิลของมอน (ยกตัว/ขยับข้าง ชั่วคราว) ขณะฟาร์ม ตีธรรมดาไม่หลบ",
-Default = false,
-Flag = "AutoDodge",
-Callback = function(v) fire("AutoDodge", v) end,
-})
 FarmSettings:Section({ Title = "Visual" })
 FarmSettings:Toggle({
 Title = "Disable Fx",
@@ -323,6 +300,28 @@ ShopTab:Button({
 Title = "Buy Aura Haki",
 Callback = function() fire("BuyHaki", "Aura Haki", "Buso") end,
 })
+ShopTab:Section({ Title = "Fighting Style" })
+for _, style in ipairs({
+{ "Dark Step", "150,000 Beli", { "BuyBlackLeg" } },
+{ "Electro", "500,000 Beli", { "BuyElectro" } },
+{ "Water Kung Fu", "750,000 Beli", { "BuyFishmanKarate" } },
+{ "Dragon Breath", "1,500 Frag", { "BlackbeardReward", "DragonClaw", "2" }, { "BlackbeardReward", "DragonClaw", "1" } },
+{ "Superhuman", "3,000,000 Beli", { "BuySuperhuman" } },
+{ "Death Step", "2,500,000 Beli + 5,000 Frag", { "BuyDeathStep" } },
+{ "Sharkman Karate", "2,500,000 Beli + 5,000 Frag", { "BuySharkmanKarate" }, { "BuySharkmanKarate", true } },
+{ "Electric Claw", "3,000,000 Beli + 5,000 Frag", { "BuyElectricClaw" } },
+{ "Dragon Talon", "3,000,000 Beli + 5,000 Frag", { "BuyDragonTalon" } },
+{ "Godhuman", "5,000,000 Beli + 5,000 Frag", { "BuyGodhuman" } },
+{ "Sanguine Art", "5,000,000 Beli + 5,000 Frag", { "BuySanguineArt" } },
+}) do
+local name, price, buy, check = style[1], style[2], style[3], style[4]
+ShopTab:Button({
+Title = "Buy " .. name .. " (" .. price .. ")",
+Callback = function()
+task.spawn(function() Logic.BuyStyle(name, buy, check) end)
+end,
+})
+end
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -412,7 +411,7 @@ local FarmEnabled = false
 local BossFarmEnabled = false
 local BossRun = 0
 local FarmRun = 0
-local AttackRange = 60
+local AttackRange = 100
 local AutoStatsEnabled = false
 local AutoStatsRun = 0
 local AutoHakiEnabled = false
@@ -497,59 +496,59 @@ or model:FindFirstChild("UpperTorso")
 or model:FindFirstChild("Head")
 end
 local Sea1Quests = {
-BanditQuest1        = { lvl = { 1, 9 }, Npc = "Bandit Quest Giver",          Pos = Vector3.new(1059.37, 15.45, 1550.42) },
-JungleQuest         = { lvl = { 10, 29 }, Npc = "Adventurer",                  Pos = Vector3.new(-1679.76, 48.74, 175.64) },
-BuggyQuest1         = { lvl = { 30, 59 }, Npc = "Pirate Adventurer",           Pos = Vector3.new(-1151.59, 13.62, 3863.12) },
-DesertQuest         = { lvl = { 60, 89 }, Npc = "Desert Adventurer",           Pos = Vector3.new(894.48, 5.45, 4390.38) },
-SnowQuest           = { lvl = { 90, 119 }, Npc = "Villager",                    Pos = Vector3.new(1389.74, 88.15, -1298.90) },
-MarineQuest2        = { lvl = { 120, 149 }, Npc = "Marine Quest Giver",          Pos = Vector3.new(-5039.58, 27.35, 4324.68) },
-SkyQuest            = { lvl = { 150, 189 }, Npc = "Sky Adventurer",              Pos = Vector3.new(-5406.29, 410.11, -694.04) },
-ImpelQuest          = { lvl = { 220, 249 }, Npc = "Head Jailer" },
-PrisonerQuest       = { lvl = { 190, 249 }, Npc = "Jailor",                      Alt = { "Jail Keeper" }, Pos = Vector3.new(5308.93, 1.65, 474.99) },
-ColosseumQuest      = { lvl = { 250, 299 }, Npc = "Colosseum Quest Giver",       Pos = Vector3.new(-1580.04, 6.35, -2986.47) },
-MagmaQuest          = { lvl = { 300, 374 }, Npc = "The Mayor",                   Alt = { "Magma Quest Giver" }, Pos = Vector3.new(-5313.37, 10.95, 8515.29) },
-FishmanQuest        = { lvl = { 375, 449 }, Npc = "King Neptune",                Pos = Vector3.new(61122.65, 18.49, 1569.39) },
-SkyExp1Quest        = { lvl = { 450, 524 }, Npc = "Mole",                        Alt = { "Wysper" }, Pos = Vector3.new(-4309.37, 1086.10, -555.56), Main = true },
-SkyExp2Quest        = { lvl = { 525, 624 }, Npc = "Sky Quest Giver 2",           Pos = Vector3.new(-7906.81, 5635.98, -1411.98) },
-FountainQuest       = { lvl = { 625, 699 }, Npc = "Freezeburg",                  Alt = { "Freezeburg Quest Giver" }, Pos = Vector3.new(5258.27, 38.52, 4050.03) },
-MarineQuest         = { lvl = { 1, 9 }, Npc = "Marine Leader" },
+    BanditQuest1        = { lvl = { 1, 9 }, Npc = "Bandit Quest Giver" },
+    JungleQuest         = { lvl = { 10, 29 }, Npc = "Adventurer" },
+    BuggyQuest1         = { lvl = { 30, 59 }, Npc = "Pirate Adventurer" },
+    DesertQuest         = { lvl = { 60, 89 }, Npc = "Desert Adventurer" },
+    SnowQuest           = { lvl = { 90, 119 }, Npc = "Villager" },
+    MarineQuest2        = { lvl = { 120, 149 }, Npc = "Marine Quest Giver" },
+    SkyQuest            = { lvl = { 150, 189 }, Npc = "Sky Adventurer" },
+    ImpelQuest          = { lvl = { 220, 249 }, Npc = "Head Jailer" },
+    PrisonerQuest       = { lvl = { 190, 249 }, Npc = "Jailor", Alt = { "Jail Keeper" } },
+    ColosseumQuest      = { lvl = { 250, 299 }, Npc = "Colosseum Quest Giver" },
+    MagmaQuest          = { lvl = { 300, 374 }, Npc = "The Mayor", Alt = { "Magma Quest Giver" } },
+    FishmanQuest        = { lvl = { 375, 449 }, Npc = "King Neptune" },
+    SkyExp1Quest        = { lvl = { 450, 524 }, Npc = "Mole", Alt = { "Wysper" }, Main = true },
+    SkyExp2Quest        = { lvl = { 525, 624 }, Npc = "Sky Quest Giver 2" },
+    FountainQuest       = { lvl = { 625, 699 }, Npc = "Freezeburg", Alt = { "Freezeburg Quest Giver" } },
+    MarineQuest         = { lvl = { 1, 9 }, Npc = "Marine Leader" },
 }
 local Sea2Quests = {
-Area1Quest          = { lvl = { 700, 774 }, Npc = "Area 1 Quest Giver",          Pos = Vector3.new(-429.54, 71.77, 1836.18) },
-Area2Quest          = { lvl = { 775, 874 }, Npc = "Area 2 Quest Giver", Pos = Vector3.new(638.45, 71.77, 918.24) },
-MarineQuest3        = { lvl = { 875, 949 }, Npc = "Marine Quest Giver",          Pos = Vector3.new(-2440.80, 71.71, -3216.07) },
-ZombieQuest         = { lvl = { 950, 999 }, Npc = "Graveyard Quest Giver", Pos = Vector3.new(-5497.06, 47.59, -795.24) },
-SnowMountainQuest   = { lvl = { 1000, 1099 }, Npc = "Snow Quest Giver", Pos = Vector3.new(609.86, 400.12, -5372.26) },
-IceSideQuest        = { lvl = { 1100, 1174 }, Npc = "Ice Quest Giver", Pos = Vector3.new(-6231.27, 80.93, -4851.32) },
-FireSideQuest       = { lvl = { 1175, 1249 }, Npc = "Fire Quest Giver", Pos = Vector3.new(-5403.37, 28.28, -5371.70) },
-ShipQuest1          = { lvl = { 1250, 1299 }, Npc = "Rear Crew Quest Giver" },
-ShipQuest2          = { lvl = { 1300, 1349 }, Npc = "Front Crew Quest Giver" },
-FrostQuest          = { lvl = { 1350, 1424 }, Npc = "Frost Quest Giver" },
-ForgottenQuest      = { lvl = { 1425, 1499 }, Npc = "Forgotten Quest Giver" },
-PiratePortQuest     = { lvl = { 1500, 1574 }, Npc = "Pirate Port Quest Giver" },
+    Area1Quest          = { lvl = { 700, 774 }, Npc = "Area 1 Quest Giver" },
+    Area2Quest          = { lvl = { 775, 874 }, Npc = "Area 2 Quest Giver" },
+    MarineQuest3        = { lvl = { 875, 949 }, Npc = "Marine Quest Giver" },
+    ZombieQuest         = { lvl = { 950, 999 }, Npc = "Graveyard Quest Giver" },
+    SnowMountainQuest   = { lvl = { 1000, 1099 }, Npc = "Snow Quest Giver" },
+    IceSideQuest        = { lvl = { 1100, 1174 }, Npc = "Ice Quest Giver" },
+    FireSideQuest       = { lvl = { 1175, 1249 }, Npc = "Fire Quest Giver" },
+    ShipQuest1          = { lvl = { 1250, 1299 }, Npc = "Rear Crew Quest Giver" },
+    ShipQuest2          = { lvl = { 1300, 1349 }, Npc = "Front Crew Quest Giver" },
+    FrostQuest          = { lvl = { 1350, 1424 }, Npc = "Frost Quest Giver" },
+    ForgottenQuest      = { lvl = { 1425, 1499 }, Npc = "Forgotten Quest Giver" },
+    PiratePortQuest     = { lvl = { 1500, 1574 }, Npc = "Pirate Port Quest Giver" },
 }
 local Sea3Quests = {
-DragonCrewQuest     = { lvl = { 1575, 1624 }, Npc = "Dragon Crew Quest Giver" },
-VenomCrewQuest      = { lvl = { 1625, 1699 }, Npc = "Hydra Town Quest Giver" },
-MarineTreeIsland    = { lvl = { 1700, 1774 }, Npc = "Marine Tree Quest Giver" },
-DeepForestIsland    = { lvl = { 1825, 1899 }, Npc = "Deep Forest Quest Giver" },
-DeepForestIsland2   = { lvl = { 1900, 1974 }, Npc = "Deep Forest Area 2 Quest Giver" },
-DeepForestIsland3   = { lvl = { 1775, 1824 }, Npc = "Turtle Adventure Quest Giver" },
-HauntedQuest1       = { lvl = { 1975, 2024 }, Npc = "Haunted Castle Quest Giver 1" },
-HauntedQuest2       = { lvl = { 2025, 2074 }, Npc = "Haunted Castle Quest Giver 2" },
-NutsIslandQuest     = { lvl = { 2075, 2124 }, Npc = "Peanut Quest Giver" },
-IceCreamIslandQuest = { lvl = { 2125, 2199 }, Npc = "Ice Cream Quest Giver" },
-CakeQuest1          = { lvl = { 2200, 2249 }, Npc = "Cake Quest Giver 1" },
-CakeQuest2          = { lvl = { 2250, 2299 }, Npc = "Cake Quest Giver 2" },
-ChocQuest1          = { lvl = { 2300, 2349 }, Npc = "Chocolate Quest Giver 1" },
-ChocQuest2          = { lvl = { 2350, 2399 }, Npc = "Chocolate Quest Giver 2" },
-CandyQuest1         = { lvl = { 2400, 2449 }, Npc = "Candy Cane Quest Giver" },
-TikiQuest1          = { lvl = { 2450, 2499 }, Npc = "Tiki Quest Giver 1" },
-TikiQuest2          = { lvl = { 2500, 2549 }, Npc = "Tiki Quest Giver 2" },
-TikiQuest3          = { lvl = { 2550, 2599 }, Npc = "Tiki Quest Giver 3" },
-SubmergedQuest1     = { lvl = { 2600, 2649 }, Npc = "Submerged Quest Giver 1" },
-SubmergedQuest2     = { lvl = { 2650, 2699 }, Npc = "Submerged Quest Giver 2" },
-SubmergedQuest3     = { lvl = { 2700, 2800 }, Npc = "Submerged Quest Giver 3" },
+    DragonCrewQuest     = { lvl = { 1575, 1624 }, Npc = "Dragon Crew Quest Giver" },
+    VenomCrewQuest      = { lvl = { 1625, 1699 }, Npc = "Hydra Town Quest Giver" },
+    MarineTreeIsland    = { lvl = { 1700, 1774 }, Npc = "Marine Tree Quest Giver" },
+    DeepForestIsland    = { lvl = { 1825, 1899 }, Npc = "Deep Forest Quest Giver" },
+    DeepForestIsland2   = { lvl = { 1900, 1974 }, Npc = "Deep Forest Area 2 Quest Giver" },
+    DeepForestIsland3   = { lvl = { 1775, 1824 }, Npc = "Turtle Adventure Quest Giver" },
+    HauntedQuest1       = { lvl = { 1975, 2024 }, Npc = "Haunted Castle Quest Giver 1" },
+    HauntedQuest2       = { lvl = { 2025, 2074 }, Npc = "Haunted Castle Quest Giver 2" },
+    NutsIslandQuest     = { lvl = { 2075, 2124 }, Npc = "Peanut Quest Giver" },
+    IceCreamIslandQuest = { lvl = { 2125, 2199 }, Npc = "Ice Cream Quest Giver" },
+    CakeQuest1          = { lvl = { 2200, 2249 }, Npc = "Cake Quest Giver 1" },
+    CakeQuest2          = { lvl = { 2250, 2299 }, Npc = "Cake Quest Giver 2" },
+    ChocQuest1          = { lvl = { 2300, 2349 }, Npc = "Chocolate Quest Giver 1" },
+    ChocQuest2          = { lvl = { 2350, 2399 }, Npc = "Chocolate Quest Giver 2" },
+    CandyQuest1         = { lvl = { 2400, 2449 }, Npc = "Candy Cane Quest Giver" },
+    TikiQuest1          = { lvl = { 2450, 2499 }, Npc = "Tiki Quest Giver 1" },
+    TikiQuest2          = { lvl = { 2500, 2549 }, Npc = "Tiki Quest Giver 2" },
+    TikiQuest3          = { lvl = { 2550, 2599 }, Npc = "Tiki Quest Giver 3" },
+    SubmergedQuest1     = { lvl = { 2600, 2649 }, Npc = "Submerged Quest Giver 1" },
+    SubmergedQuest2     = { lvl = { 2650, 2699 }, Npc = "Submerged Quest Giver 2" },
+    SubmergedQuest3     = { lvl = { 2700, 2800 }, Npc = "Submerged Quest Giver 3" },
 }
 local QuestBySea = {
 [1] = Sea1Quests,
@@ -1086,6 +1085,10 @@ end
 end
 function ensureHoverVelocity(root)
 if not root then return end
+-- ไฮไลท์สีม่วงตอนบิน/ลอยตัว
+if not FlyHighlight or FlyHighlight.Parent ~= LocalPlayer.Character then
+setFlyHighlight(true)
+end
 local hum = getHumanoid()
 if hum then
 hum.PlatformStand = false
@@ -1113,10 +1116,19 @@ ActiveTween:Cancel()
 ActiveTween = nil
 end
 clearHoverVelocity()
+setFlyHighlight(false)
 setNoclip(false)
 end
 function isAnyAutomationActive()
 return FarmEnabled or AutoSecondSeaEnabled or BossFarmEnabled or TeleportActive == true
+end
+-- ความสูงต่ำสุดตอนบิน: เหนือผิวน้ำ 20 studs (เฉพาะบนผิวน้ำ)
+function getMinFlyY(pos)
+if pos.X > 30000 or pos.Z > 30000 then return nil end
+local map = workspace:FindFirstChild("Map")
+local water = map and map:FindFirstChild("WaterBase-Plane")
+if not water or not water:IsA("BasePart") then return nil end
+return water.Position.Y + water.Size.Y / 2 + 20
 end
 function tweenTo(runId, targetCFrame, abortFn, speedOverride)
 if not isAnyAutomationActive() then return false end
@@ -1135,24 +1147,42 @@ local startT = os.clock()
 local moveSpeed = speedOverride or TweenSpeed
 local timeout = (root.Position - goal).Magnitude / math.max(moveSpeed, 1) * 2 + 5
 local startChar = LocalPlayer.Character
+local lastPos = root.Position
 while isAnyAutomationActive() do
 if LocalPlayer.Character ~= startChar then break end
 root = getCharacterRoot()
 if not root then break end
+if (root.Position - lastPos).Magnitude > 1000 then break end -- ถูกวาป: เลิกบินไปเป้าหมายเดิม
+lastPos = root.Position
 local tweenHum = getHumanoid()
 if not tweenHum or tweenHum.Health <= 0 then break end
 if abortFn and abortFn() then break end
 ensureHoverVelocity(root)
 lockAnim(true)
 local dist = (goal - root.Position).Magnitude
-if dist <= 3 then
+local spd = speedOverride or (dist <= NearDist and NearSpeed or TweenSpeed)
+-- ระยะเหลือไม่ถึง 2 เฟรม: เข้าจุดหมายแล้วหยุดทันที
+if dist <= math.max(3, spd / 30) then
+root.CFrame = root.CFrame + (goal - root.Position)
+if HoverBV then HoverBV.Velocity = Vector3.zero end
+root.AssemblyLinearVelocity = Vector3.zero
 finished = true
 break
 end
 if os.clock() - startT > timeout then break end
 if HoverBV then
-local spd = speedOverride or (dist <= NearDist and NearSpeed or TweenSpeed)
-HoverBV.Velocity = (goal - root.Position).Unit * math.min(spd, dist * 60)
+local aim = goal
+local minY = getMinFlyY(root.Position)
+local pos = root.Position
+local flat = Vector3.new(goal.X - pos.X, 0, goal.Z - pos.Z).Magnitude
+if minY and flat > math.max(5, spd / 30) then
+if pos.Y < minY - 1 then
+aim = Vector3.new(pos.X, minY, pos.Z) -- ต่ำไป: ขึ้นก่อน
+else
+aim = Vector3.new(goal.X, math.max(goal.Y, minY), goal.Z)
+end
+end
+HoverBV.Velocity = (aim - pos).Unit * spd
 end
 RunService.Heartbeat:Wait()
 end
@@ -1167,256 +1197,209 @@ if r and isAnyAutomationActive() then ensureHoverVelocity(r) end
 return finished
 end
 rebuildCharParts(LocalPlayer.Character)
-local UnderwaterX = 30000
-function isUnderwaterPos(pos)
-return pos.X > UnderwaterX
+-- ระบบเข้า-ออกโซน (ใต้น้ำ / เรือผีสิง)
+local Zone = { cooldown = 0 }
+Zone.portals = {
+underwater = {
+enter = { door = "Entrance" },
+leave = { door = "Exit" },
+},
+ship = {
+enter = { at = Vector3.new(-6508.56, 89.03, -132.84), dest = Vector3.new(923.21, 126.98, 32852.83) },
+leave = { at = Vector3.new(923.21, 126.98, 32852.83), dest = Vector3.new(-6508.56, 89.03, -132.84) },
+},
+}
+
+function Zone.of(pos)
+if pos.X > 30000 then return "underwater" end
+if pos.Z > 30000 and math.abs(pos.X) < 5000 then return "ship" end
+return "surface"
 end
-local EntranceMaxTries = 4
-local EntranceTouchWindow = 6
-local EntranceFailUntil = 0
-local LastEntrancePos = nil
-function getEntrance()
+
+function Zone.doorParts(name)
 local map = workspace:FindFirstChild("Map")
-local ts = map and map:FindFirstChild("TeleportSpawn")
-local e = ts and ts:FindFirstChild("Entrance")
-if not e then return nil, nil end
-local parts = {}
-if e:IsA("BasePart") then parts[#parts + 1] = e end
-for _, d in ipairs(e:GetDescendants()) do
-if d:IsA("BasePart") then parts[#parts + 1] = d end
+local spawns = map and map:FindFirstChild("TeleportSpawn")
+local door = spawns and spawns:FindFirstChild(name)
+if not door then return {} end
+local parts = door:GetDescendants()
+table.insert(parts, door)
+for i = #parts, 1, -1 do
+if not parts[i]:IsA("BasePart") then table.remove(parts, i) end
 end
-if #parts == 0 then return nil, nil end
-local main = parts[1]
-for _, p in ipairs(parts) do
-if p:FindFirstChild("TouchInterest") then
-main = p
-break
+return parts
 end
-end
-return main, parts
-end
-function waitForEntrance(runId, timeout)
+
+function Zone.waitArrive(zone, seconds, char)
 local t0 = os.clock()
-local lastStream = 0
-while isAnyAutomationActive() and os.clock() - t0 < timeout do
-local main, parts = getEntrance()
-if main then
-LastEntrancePos = main.Position
-return main, parts
+while os.clock() - t0 < seconds do
+local r = getCharacterRoot()
+if not r or LocalPlayer.Character ~= char then return false end
+if Zone.of(r.Position) == zone then
+r.AssemblyLinearVelocity = Vector3.zero
+task.wait(0.15)
+return true
 end
-if LastEntrancePos and os.clock() - lastStream > 3 then
-lastStream = os.clock()
-task.spawn(function()
-pcall(function() LocalPlayer:RequestStreamAroundAsync(LastEntrancePos, 1) end)
-end)
-end
-task.wait(0.3)
-end
-return nil, nil
-end
-function touchEntrance(root, parts)
-if not firetouchinterest then return end
-pcall(function()
-for _, p in ipairs(parts) do firetouchinterest(root, p, 0) end
 task.wait()
-for _, p in ipairs(parts) do firetouchinterest(root, p, 1) end
-end)
 end
-function enterUnderwater(runId, abortFn)
-if os.clock() < EntranceFailUntil then
-task.wait(0.2)
 return false
 end
-local entrance, parts = waitForEntrance(runId, 8)
-if not entrance then
-EntranceFailUntil = os.clock() + 2
-return false
+
+-- ใต้น้ำ: ใช้ประตูในเกมอย่างเดียว ไม่ใช้พิกัดตายตัว
+function Zone.useDoor(runId, name, zone, abortFn)
+local char = LocalPlayer.Character
+local function cancelled()
+return not isAnyAutomationActive() or LocalPlayer.Character ~= char or (abortFn and abortFn())
 end
-for attempt = 1, EntranceMaxTries do
-if not isAnyAutomationActive() then return false end
-if abortFn and abortFn() then return false end
-if not entrance.Parent then
-entrance, parts = waitForEntrance(runId, 5)
-if not entrance then
-EntranceFailUntil = os.clock() + 2
-return false
+if cancelled() then return false end
+-- ขาออก: เรียก requestEntrance ก่อนเลย ไม่ต้องรอประตูโหลดและไม่ต้องบิน
+local exitDest = Vector3.new(3864.69, 6.74, -1926.21) -- จุดออกจากใต้น้ำบนผิวน้ำ
+if name == "Exit" then
+task.spawn(invoke, 4, "requestEntrance", exitDest)
+if Zone.waitArrive(zone, 1.5, char) then return true end
+if cancelled() then return false end
 end
-end
-local r0 = getCharacterRoot()
-local hum0 = getHumanoid()
-if not r0 or not hum0 or hum0.Health <= 0 then return false end
-local startChar = LocalPlayer.Character
-local entrancePos = entrance.Position
-if (r0.Position - entrancePos).Magnitude > 4 then
-if not tweenTo(runId, CFrame.new(entrancePos), abortFn) then
-if not isAnyAutomationActive() then return false end
-task.wait(0.3)
-continue
-end
-end
-local t0 = os.clock()
-local lastTouch = 0
-local prevPos = (getCharacterRoot() or r0).Position
-local requested = false
-while isAnyAutomationActive() and os.clock() - t0 < EntranceTouchWindow do
-if LocalPlayer.Character ~= startChar then return false end
-local r = getCharacterRoot()
-if not r then return false end
-if isUnderwaterPos(r.Position) or (r.Position - prevPos).Magnitude > 1000 then
-task.wait(0.5)
-return getCharacterRoot() ~= nil
-end
-prevPos = r.Position
-if os.clock() - t0 > 0.5 and os.clock() - lastTouch > 0.5 then
-lastTouch = os.clock()
-if (r.Position - entrance.Position).Magnitude > 8 then
-tweenTo(runId, CFrame.new(entrance.Position), abortFn)
-r = getCharacterRoot()
-if not r then return false end
-end
-touchEntrance(r, parts)
-if attempt >= 2 and not requested and os.clock() - t0 > 2 then
-requested = true
-task.spawn(invoke, 3, "requestEntrance", entrance.Position)
-end
-end
-task.wait(0.15)
-end
-end
-EntranceFailUntil = os.clock() + 1.5
-return false
-end
-local ExitPortalPos = Vector3.new(61163.85, 11.68, 1819.78)
-local ExitFailUntil = 0
-function getExitParts()
 local map = workspace:FindFirstChild("Map")
-local ts = map and map:FindFirstChild("TeleportSpawn")
-local e = ts and ts:FindFirstChild("Exit")
-if not e then return nil, nil end
-local parts = {}
-if e:IsA("BasePart") then parts[#parts + 1] = e end
-for _, d in ipairs(e:GetDescendants()) do
-if d:IsA("BasePart") then parts[#parts + 1] = d end
+local spawns = map and map:FindFirstChild("TeleportSpawn")
+local door = spawns and spawns:FindFirstChild(name)
+if not door then
+warn("[Crystal] ยังไม่พบประตู " .. name)
+return false
 end
-if #parts == 0 then return nil, nil end
-local main = parts[1]
+local parts = Zone.doorParts(name)
+local target = parts[1]
 for _, p in ipairs(parts) do
-if p:FindFirstChild("TouchInterest") then main = p break end
+if p:FindFirstChild("TouchInterest") then target = p break end
 end
-return main, parts
+local doorPos
+if target then
+doorPos = target.Position
+elseif door:IsA("Model") then
+doorPos = door:GetPivot().Position
 end
-function flyOutViaExit(runId, abortFn)
-local startChar = LocalPlayer.Character
-for _ = 1, 3 do
-if not isAnyAutomationActive() then return false end
-local r = getCharacterRoot()
-if not r or LocalPlayer.Character ~= startChar then return false end
-if not isUnderwaterPos(r.Position) then return true end
-local exitPart, parts = getExitParts()
-local t0 = os.clock()
-while not exitPart and os.clock() - t0 < 4 and isAnyAutomationActive() do
-task.wait(0.3)
-exitPart, parts = getExitParts()
-end
-if not exitPart then return false end
-if (r.Position - exitPart.Position).Magnitude > 4 then
-if not tweenTo(runId, CFrame.new(exitPart.Position), abortFn) then
-if not isAnyAutomationActive() or LocalPlayer.Character ~= startChar then return false end
-task.wait(0.3)
-continue
-end
-end
-local t1 = os.clock()
-local lastTouch = 0
-while isAnyAutomationActive() and os.clock() - t1 < 4 do
-if LocalPlayer.Character ~= startChar then return false end
-local r2 = getCharacterRoot()
-if not r2 then return false end
-if not isUnderwaterPos(r2.Position) then
-task.wait(0.5)
-return true
-end
-if os.clock() - lastTouch > 0.5 then
-lastTouch = os.clock()
-if (r2.Position - exitPart.Position).Magnitude > 8 then
-tweenTo(runId, CFrame.new(exitPart.Position), abortFn)
-r2 = getCharacterRoot()
-if not r2 then return false end
-end
-touchEntrance(r2, parts)
-end
-task.wait(0.15)
-end
-end
+if not doorPos or doorPos.Magnitude < 1 then
+warn("[Crystal] ประตู " .. name .. " ยังไม่โหลด")
 return false
 end
-function exitUnderwater(runId, abortFn)
-if flyOutViaExit(runId, abortFn) then
-return true
-end
-for attempt = 1, 2 do
-if not isAnyAutomationActive() then return false end
+local function arrived()
 local r = getCharacterRoot()
-if not r then return false end
-if not isUnderwaterPos(r.Position) then return true end
-if (r.Position - ExitPortalPos).Magnitude > 15 then
-tweenTo(runId, CFrame.new(ExitPortalPos), abortFn)
+return r ~= nil and LocalPlayer.Character == char and Zone.of(r.Position) == zone
 end
-local startChar = LocalPlayer.Character
-invoke(4, "requestEntrance", ExitPortalPos)
-local t0 = os.clock()
-while isAnyAutomationActive() and os.clock() - t0 < 3 do
-if LocalPlayer.Character ~= startChar then return false end
-local r2 = getCharacterRoot()
-if not r2 then return false end
-if not isUnderwaterPos(r2.Position) then
-task.wait(0.5)
-return true
+local dest = name == "Entrance" and Vector3.new(61163.85, 5.02, 1819.79) or exitDest
+-- บินไปเหนือประตู Y +5 (ถ้าชนประตูแล้ววาปกลางทาง ถือว่าสำเร็จ)
+local reached = tweenTo(runId, CFrame.new(doorPos + Vector3.new(0, 5, 0)), abortFn)
+if arrived() then return Zone.waitArrive(zone, 1, char) end
+if not reached or cancelled() then return false end
+task.spawn(invoke, 4, "requestEntrance", dest)
+return Zone.waitArrive(zone, 4, char)
 end
-task.wait(0.15)
+
+function Zone.use(runId, portal, zone, abortFn)
+if portal.door then return Zone.useDoor(runId, portal.door, zone, abortFn) end
+local char = LocalPlayer.Character
+local function cancelled()
+return not isAnyAutomationActive() or LocalPlayer.Character ~= char or (abortFn and abortFn())
 end
+if cancelled() then return false end
+task.spawn(invoke, 2, "requestEntrance", portal.dest)
+if Zone.waitArrive(zone, 0.8, char) then return true end
+if cancelled() then return false end
+pcall(function() LocalPlayer:RequestStreamAroundAsync(portal.at, 2) end)
+if not tweenTo(runId, CFrame.new(portal.at), abortFn) or cancelled() then return false end
+task.spawn(invoke, 4, "requestEntrance", portal.dest)
+return Zone.waitArrive(zone, 4, char)
 end
-if not isAnyAutomationActive() then return false end
+
+-- ล็อกตัวไว้ตรงจุดที่เข้ามาใต้น้ำ
+function Zone.hold()
+local r = getCharacterRoot()
+if not r then return end
+r.CFrame = CFrame.new(61163.85, 5.02, 1819.79)
+Zone.lock, Zone.lockChar = r.CFrame, LocalPlayer.Character
+end
+
+RunService.Heartbeat:Connect(function()
+local r = getCharacterRoot()
+local char = LocalPlayer.Character
+local now = r and Zone.of(r.Position)
+-- วาปเข้าใต้น้ำด้วยวิธีไหนก็ล็อกทันที
+if not Zone.lock and now == "underwater" and Zone.last == "surface" and Zone.lastChar == char and isAnyAutomationActive() then
+Zone.hold()
+end
+Zone.last, Zone.lastChar = now, char
+if not Zone.lock then return end
+if not r or not isAnyAutomationActive() or LocalPlayer.Character ~= Zone.lockChar or Zone.of(r.Position) ~= "underwater" then
+Zone.lock = nil
+return
+end
+r.CFrame = Zone.lock
+r.AssemblyLinearVelocity = Vector3.zero
+if HoverBV then HoverBV.Velocity = Vector3.zero end
+end)
+
+-- ทางออกสุดท้ายเมื่อออกจากใต้น้ำไม่ได้
+function Zone.reset()
+local old = LocalPlayer.Character
 local hum = getHumanoid()
-if hum and hum.Health > 0 then
-warn("[Crystal] ออกจากใต้น้ำด้วย requestEntrance ไม่ได้ -> รีเซ็ตตัวละคร")
+if not hum or hum.Health <= 0 then return false end
+warn("[Crystal] ออกจากใต้น้ำไม่ได้ -> รีเซ็ตตัวละคร")
 hum.Health = 0
-end
-local t1 = os.clock()
-while isAnyAutomationActive() and os.clock() - t1 < 15 do
+local t0 = os.clock()
+while isAnyAutomationActive() and os.clock() - t0 < 15 do
 local r = getCharacterRoot()
-local h = getHumanoid()
-if r and h and h.Health > 0 and not isUnderwaterPos(r.Position) then
-task.wait(0.5)
-return true
-end
+if LocalPlayer.Character ~= old and r and Zone.of(r.Position) ~= "underwater" then return true end
 task.wait(0.3)
 end
 return false
 end
+
 function travelTo(runId, goalCF, abortFn, speedOverride)
 local root = getCharacterRoot()
 if not root then return false end
-local goalUnderwater = isUnderwaterPos(goalCF.Position)
-if not goalUnderwater and isUnderwaterPos(root.Position) then
-if os.clock() < ExitFailUntil then
+local from, to = Zone.of(root.Position), Zone.of(goalCF.Position)
+if Zone.lock then
+if to == "underwater" then
 task.wait(0.2)
 return false
 end
-if not exitUnderwater(runId, abortFn) then
-ExitFailUntil = os.clock() + 2
+Zone.lock = nil -- ปลดล็อกเพื่อออกจากใต้น้ำ
+end
+if from ~= to then
+if os.clock() < Zone.cooldown then
+task.wait(0.2)
 return false
 end
-root = getCharacterRoot()
-if not root then return false end
+if from ~= "surface" then
+local ok = Zone.use(runId, Zone.portals[from].leave, "surface", abortFn)
+if not ok and from == "underwater" and isAnyAutomationActive() and not (abortFn and abortFn()) then
+ok = Zone.reset()
 end
-if goalUnderwater and not isUnderwaterPos(root.Position) then
-if not enterUnderwater(runId, abortFn) then return false end
+if not ok then
+Zone.cooldown = os.clock() + 2
+return false
 end
-if goalUnderwater then
-task.spawn(function()
-pcall(function() LocalPlayer:RequestStreamAroundAsync(goalCF.Position, 2) end)
-end)
+end
+if to ~= "surface" then
+if not Zone.use(runId, Zone.portals[to].enter, to, abortFn) then
+Zone.cooldown = os.clock() + 2
+return false
+end
+if to == "underwater" then
+Zone.hold()
+-- Teleport ไปเกาะใต้น้ำ: จบงานตรงจุดที่เข้ามา
+if TeleportActive and TeleportMode == "island" and not (FarmEnabled or BossFarmEnabled or AutoSecondSeaEnabled) then
+TeleportActive = false
+stopTween()
+return true
+end
+return false
+end
+end
+end
+-- Teleport ไปเกาะใต้น้ำตอนอยู่ใต้น้ำแล้ว: จบเลย ไม่บินตรงไปที่เกาะ
+if to == "underwater" and TeleportActive and TeleportMode == "island" and not (FarmEnabled or BossFarmEnabled or AutoSecondSeaEnabled) then
+TeleportActive = false
+stopTween()
+return true
 end
 return tweenTo(runId, goalCF, abortFn, speedOverride)
 end
@@ -1746,7 +1729,7 @@ table.sort(found, function(a, b) return a.dist < b.dist end)
 return found
 end
 local ComboIndex = 0
-MaxHitsPerCall = 8
+MaxHitsPerCall = math.huge
 function swing(targets)
 if not targets then return false end
 local valid = {}
@@ -1774,6 +1757,23 @@ ok = ok or sent
 end
 return ok
 end
+-- ตีเฉพาะตัวที่เลือดเยอะก่อน ให้เลือดเท่ากันแล้วตายพร้อมกัน
+function evenOutTargets(list)
+if not list then return nil end
+local top = 0
+for _, t in ipairs(list) do
+local hum = t.mob:FindFirstChildOfClass("Humanoid")
+if hum and not (Blacklist[t.mob] and Blacklist[t.mob] > os.clock()) then
+top = math.max(top, hum.Health / hum.MaxHealth)
+end
+end
+local out = {}
+for _, t in ipairs(list) do
+local hum = t.mob:FindFirstChildOfClass("Humanoid")
+if hum and hum.Health / hum.MaxHealth >= top - 0.005 then out[#out + 1] = t end
+end
+return out
+end
 function FastAttack()
 local char = LocalPlayer.Character
 local root = getCharacterRoot()
@@ -1787,7 +1787,7 @@ end)
 if not okNet or not enemiesFolder then return false end
 local t = AttackTarget
 local hasTarget = t ~= nil and t.Parent ~= nil and isAlive(t)
-local targets = collectTargets(nil, hasTarget)
+local targets = evenOutTargets(collectTargets(hasTarget and t.Name or nil, hasTarget))
 if not targets then return false end
 local burst = AttackCfg.Fast and MultiAttack.Burst or 1
 for _ = 1, burst do
@@ -1813,7 +1813,6 @@ if (FarmEnabled or BossFarmEnabled) and t and t.Parent then
 local myRoot, part = getCharacterRoot(), getHitPart(t)
 if myRoot and part then
 local reach = Vector3.new(FarmOffsetX, FarmHeightOffset, FarmOffsetZ).Magnitude + 10
-+ ((Dodge.Enabled and (Dodge.Lift + Dodge.Side)) or 0)
 arrived = (myRoot.Position - part.Position).Magnitude <= reach
 end
 end
@@ -1864,75 +1863,6 @@ task.wait(0.5)
 end
 return true
 end
-function dodgeOffset()
-if not Dodge.Enabled or os.clock() >= Dodge.Until then return Vector3.zero end
-return Vector3.new(Dodge.Side * Dodge.Dir, Dodge.Lift, Dodge.Side * -Dodge.Dir)
-end
-function triggerDodge()
-local now = os.clock()
-if now < Dodge.Cooldown then return end
-Dodge.Dir = -Dodge.Dir
-Dodge.Until = now + Dodge.Duration
-Dodge.Cooldown = Dodge.Until + 0.15
-end
-local ActionPriorities = {
-[Enum.AnimationPriority.Action] = true,
-[Enum.AnimationPriority.Action2] = true,
-[Enum.AnimationPriority.Action3] = true,
-[Enum.AnimationPriority.Action4] = true,
-}
-function mobIsAttacking(mob, rootPos)
-local part = getHitPart(mob)
-if not part then return false end
-local toMe = rootPos - part.Position
-if toMe.Magnitude > Dodge.Radius then return false end
-if toMe.Magnitude > 3 then
-local flat = Vector3.new(toMe.X, 0, toMe.Z)
-local look = Vector3.new(part.CFrame.LookVector.X, 0, part.CFrame.LookVector.Z)
-if flat.Magnitude > 0.1 and look.Magnitude > 0.1 and look.Unit:Dot(flat.Unit) < Dodge.Facing then
-return false
-end
-end
-local hum = mob:FindFirstChildOfClass("Humanoid")
-local animator = hum and hum:FindFirstChildOfClass("Animator")
-if not animator then return false end
-local ok, tracks = pcall(function() return animator:GetPlayingAnimationTracks() end)
-if not ok then return false end
-for _, tr in ipairs(tracks) do
-if tr.IsPlaying and not tr.Looped and ActionPriorities[tr.Priority] then
-if Dodge.Debug then
-local anim = tr.Animation
-print(("[Dodge] %s | %s | len %.2f | %s | t %.2f"):format(
-mob.Name, anim and anim.AnimationId or "?", tr.Length, tostring(tr.Priority), tr.TimePosition))
-end
-if tr.Length >= Dodge.SkillMinLength and tr.TimePosition <= Dodge.SkillWindow and not Dodge.Seen[tr] then
-Dodge.Seen[tr] = true
-return true
-end
-end
-end
-return false
-end
-local dodgeLoopId = (env.CrystalDodgeLoop or 0) + 1
-env.CrystalDodgeLoop = dodgeLoopId
-task.spawn(function()
-while env.CrystalDodgeLoop == dodgeLoopId do
-task.wait(0.1)
-pcall(function()
-if not (Dodge.Enabled and (FarmEnabled or BossFarmEnabled)) then return end
-local hum, root = getHumanoid(), getCharacterRoot()
-if not hum or not root or hum.Health <= 0 then return end
-local enemies = workspace:FindFirstChild("Enemies")
-if not enemies then return end
-for _, mob in ipairs(enemies:GetChildren()) do
-if mob:IsA("Model") and isAlive(mob) and mobIsAttacking(mob, root.Position) then
-triggerDodge()
-break
-end
-end
-end)
-end
-end)
 function farmLoopInner(myRun)
 while FarmEnabled and myRun == FarmRun do
 if tryTravelToExpectedSea(myRun) then
@@ -2029,7 +1959,7 @@ local mobRoot = mob and getHitPart(mob)
 if mob and mobRoot then
 root = getCharacterRoot()
 if root then
-local hoverPos = mobRoot.Position + Vector3.new(FarmOffsetX, FarmHeightOffset, FarmOffsetZ) + dodgeOffset()
+local hoverPos = mobRoot.Position + Vector3.new(FarmOffsetX, FarmHeightOffset, FarmOffsetZ)
 local _, yaw, _ = root.CFrame:ToEulerAnglesYXZ()
 local hoverCF = CFrame.new(hoverPos) * CFrame.Angles(0, yaw, 0)
 local dist = (root.Position - hoverPos).Magnitude
@@ -2354,11 +2284,6 @@ task.wait(1)
 end
 end)
 end
-Logic.AutoDodge = function(v)
-Dodge.Enabled = v
-Dodge.Until = 0
-Dodge.Cooldown = 0
-end
 Logic.FarmToggle = function(v)
 FarmEnabled = v
 FarmRun += 1
@@ -2477,6 +2402,83 @@ end
 task.wait(0.5)
 end
 end)
+end
+-- ซื้อหมัด: {ชื่อ Tool ในกระเป๋า, ชื่อครูสอนที่เป็นไปได้}
+local StyleInfo = {
+["Dark Step"] = { "Black Leg", { "Dark Step Teacher" } },
+["Electro"] = { "Electro", { "Mad Scientist" } },
+["Water Kung Fu"] = { "Fishman Karate", { "Water Kung Fu Teacher", "Water Kung-fu Teacher" } },
+["Dragon Breath"] = { "Dragon Claw", { "Sabi" } },
+["Superhuman"] = { "Superhuman", { "Martial Arts Master" } },
+["Death Step"] = { "Death Step", { "Phoeyu, the Reformed", "Phoeyu the Reformed" } },
+["Sharkman Karate"] = { "Sharkman Karate", { "Sharkman Teacher", "Daigrock, the Sharkman" } },
+["Electric Claw"] = { "Electric Claw", { "Previous Hero" } },
+["Dragon Talon"] = { "Dragon Talon", { "Uzoth" } },
+["Godhuman"] = { "Godhuman", { "Ancient Monk" } },
+["Sanguine Art"] = { "Sanguine Art", { "Shafi" } },
+}
+local BuyingStyle = false
+Logic.BuyStyle = function(title, buy, check)
+local function notify(text, kind)
+pcall(function()
+CrystalUI:Notify({ Title = title, Content = text, Duration = 5, Type = kind or "info" })
+end)
+end
+if BuyingStyle then return notify("กำลังซื้ออยู่ รอสักครู่") end
+BuyingStyle = true
+local ok, err = pcall(function()
+local tool, teachers = StyleInfo[title][1], StyleInfo[title][2]
+local function owned()
+local bag = LocalPlayer:FindFirstChildOfClass("Backpack")
+local char = LocalPlayer.Character
+return (bag and bag:FindFirstChild(tool)) or (char and char:FindFirstChild(tool))
+end
+local lastReply = "ไม่มีคำตอบ"
+local function tryBuy()
+if check then invoke(5, table.unpack(check)) end
+local finished, result = invoke(5, table.unpack(buy))
+if finished then lastReply = tostring(result) end
+local t0 = os.clock()
+while not owned() and os.clock() - t0 < 2 do task.wait(0.1) end
+return owned() ~= nil
+end
+if owned() then return notify("มีหมัดนี้อยู่แล้ว") end
+local npc, pos
+for _, n in ipairs(teachers) do
+pos = getNpcPosByName(n)
+if pos then npc = n break end
+end
+if not npc then
+return notify("ไม่พบครูสอนในทะเลนี้: " .. table.concat(teachers, " / "), "error")
+end
+if FarmEnabled or BossFarmEnabled or AutoSecondSeaEnabled then
+return notify("ปิดออโต้ฟาร์มก่อน แล้วกดซื้ออีกครั้ง", "error")
+end
+notify("กำลังบินไปหา " .. npc)
+SelectedNpc = npc
+Logic.TeleportGo("npc", true)
+local run, arrived = TeleportRun, false
+local t0 = os.clock()
+while TeleportActive and TeleportRun == run and os.clock() - t0 < 180 do
+local root = getCharacterRoot()
+pos = getNpcPosByName(npc) or pos
+if root and (root.Position - pos).Magnitude <= 10 then arrived = true break end
+if Zone.lock and Zone.of(pos) == "underwater" then Zone.lock = nil end -- ปล่อยให้บินต่อไปหาครู
+task.wait(0.2)
+end
+if TeleportRun ~= run then return end
+local bought = arrived and tryBuy()
+Logic.TeleportGo("npc", false)
+if bought then
+notify("ซื้อสำเร็จ", "success")
+elseif not arrived then
+notify("บินไปไม่ถึงครูสอน", "error")
+else
+notify("ซื้อไม่ได้: เช็กเงิน / Frag / Mastery / เควส (เกมตอบ: " .. lastReply .. ")", "error")
+end
+end)
+BuyingStyle = false
+if not ok then warn("[Crystal] BuyStyle: " .. tostring(err)) end
 end
 Logic.BuyHaki = function(title, arg)
 task.spawn(function()
@@ -2660,7 +2662,7 @@ return
 end
 AttackTarget = boss
 NameM, PosMon = nil, nil
-local hoverPos = part.Position + Vector3.new(FarmOffsetX, FarmHeightOffset, FarmOffsetZ) + dodgeOffset()
+local hoverPos = part.Position + Vector3.new(FarmOffsetX, FarmHeightOffset, FarmOffsetZ)
 local _, yaw, _ = root.CFrame:ToEulerAnglesYXZ()
 local hoverCF = CFrame.new(hoverPos) * CFrame.Angles(0, yaw, 0)
 if (root.Position - hoverPos).Magnitude > 4 then
@@ -3123,6 +3125,10 @@ Callback = function(v) Logic.TeleportGo("island", v) end,
 })
 end)
 local okServerUi, errServerUi = pcall(function()
+TeleportTab:Section({ Title = "Sea" })
+TeleportTab:Button({ Title = "Sea 1", Callback = function() task.spawn(invoke, 5, "TravelMain") end })
+TeleportTab:Button({ Title = "Sea 2", Callback = function() task.spawn(invoke, 5, "TravelDressrosa") end })
+TeleportTab:Button({ Title = "Sea 3", Callback = function() task.spawn(invoke, 5, "TravelZou") end })
 TeleportTab:Section({ Title = "Server" })
 TeleportTab:Button({ Title = "Rejoin", Callback = function() task.spawn(rejoinServer) end })
 TeleportTab:Button({ Title = "Hop Server", Callback = function() task.spawn(hopServer) end })
@@ -3157,9 +3163,7 @@ PosMon = nil
 clearPullState()
 env.CrystalAttackLoop = (env.CrystalAttackLoop or 0) + 1
 env.CrystalBringLoop = (env.CrystalBringLoop or 0) + 1
-env.CrystalDodgeLoop = (env.CrystalDodgeLoop or 0) + 1
 env.CrystalStatusLoop = (env.CrystalStatusLoop or 0) + 1
-Dodge.Enabled = false
 if AntiAfkConn then AntiAfkConn:Disconnect() AntiAfkConn = nil end
 pcall(setFlyHighlight, false)
 pcall(stopTween)
