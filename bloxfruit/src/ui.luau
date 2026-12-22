@@ -40,7 +40,7 @@ ShopTab:Section({ Title = "Haki" })
 local TeleportTab = Window:Tab({ Title = "Teleport", Icon = "map-pin" })
 local SelectedToolTip = "Melee"
 local LastEquip = 0
-local FarmHeightOffset = 30
+local FarmHeightOffset = 15
 local FarmOffsetX = 0
 local FarmOffsetZ = 0
 local BringMobEnabled = true
