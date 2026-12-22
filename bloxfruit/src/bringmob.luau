@@ -6,8 +6,6 @@ local env = getgenv()
 local _setHidden = type(sethiddenproperty) == "function" and sethiddenproperty or nil
 local _setSim = type(setsimulationradius) == "function" and setsimulationradius or nil
 local _isOwner = type(isnetworkowner) == "function" and isnetworkowner or nil
-local _claimFn = type(env.CrystalClaimSimRadius) == "function" and env.CrystalClaimSimRadius or nil
-local _claimBatchFn = type(env.CrystalClaimMobBatch) == "function" and env.CrystalClaimMobBatch or nil
 
 local PosMon = nil
 local NameM = nil
@@ -57,6 +55,14 @@ function clearPullState()
 	DropCF = nil
 end
 
+local lastSimRadiusAt = 0
+local function claimSimRadius()
+	if _setHidden and os.clock() - lastSimRadiusAt >= 0 then
+		lastSimRadiusAt = os.clock()
+		pcall(_setHidden, LocalPlayer, "SimulationRadius", math.huge)
+	end
+end
+
 local OwnerFrameCache = setmetatable({}, { __mode = "k" })
 local OwnerFrameStamp = 0
 
@@ -76,12 +82,14 @@ local function checkOwnerCached(hrp, stamp)
 end
 
 function ownsMob(mob)
+	claimSimRadius()
 	local hrp = mob and mob:FindFirstChild("HumanoidRootPart")
 	if not hrp or not _isOwner then return nil end
 	return checkOwnerCached(hrp, os.clock())
 end
 
 local function isOwnedStrict(mob, stamp)
+	claimSimRadius()
 	if not _isOwner then return true end
 	local hrp = mob and mob:FindFirstChild("HumanoidRootPart")
 	if not hrp then return false end
@@ -90,26 +98,6 @@ end
 
 function canPull(mob)
 	return isOwnedStrict(mob)
-end
-
-local function claimMobsBatch(mobs)
-	if _claimBatchFn then
-		_claimBatchFn(mobs)
-		return
-	end
-	if _claimFn then
-		_claimFn()
-	elseif _setSim or _setHidden then
-		if _setSim then pcall(_setSim, math.huge, math.huge) end
-		if _setHidden then pcall(_setHidden, LocalPlayer, "SimulationRadius", math.huge) end
-	end
-	if not _setHidden or not mobs then return end
-	for i = 1, #mobs do
-		local hrp = mobs[i] and mobs[i]:FindFirstChild("HumanoidRootPart")
-		if hrp then
-			pcall(_setHidden, hrp, "NetworkIsSleeping", false)
-		end
-	end
 end
 
 function getAliveMobs(mobName)
@@ -254,38 +242,6 @@ function restoreMob(mob)
 	if mob == FirstMob then
 		FirstMob = nil
 	end
-end
-
--- ลูปขอสิทธิ์คุมมอนทุกเฟรม (ใช้รายชื่อที่แคชไว้ อัปเดตตามอีเวนต์ ไม่สแกนทุกเฟรม)
-do
-	local RunService = game:GetService("RunService")
-	if env.CrystalMobClaimConns then
-		for _, c in ipairs(env.CrystalMobClaimConns) do pcall(c.Disconnect, c) end
-	end
-	local list, listName, dirty = {}, nil, true
-	local lastRebuild = 0
-	local function markDirty() dirty = true end
-	local enemies = getEnemies()
-	local evConns = {}
-	if enemies then
-		evConns[#evConns + 1] = enemies.ChildAdded:Connect(markDirty)
-		evConns[#evConns + 1] = enemies.ChildRemoved:Connect(markDirty)
-	end
-	local function tick()
-		if not CLAIM_UNLIMITED_RANGE or not NameM then return end
-		local t = os.clock()
-		if dirty or listName ~= NameM or t - lastRebuild > 0.1 then
-			dirty, listName, lastRebuild = false, NameM, t
-			list = getAliveMobs(NameM)
-		end
-		claimMobsBatch(list)
-	end
-	local conns = { table.unpack(evConns) }
-	for _, name in ipairs({ "PreSimulation", "PostSimulation", "Heartbeat", "Stepped", "PreAnimation", "PreRender" }) do
-		local sig = select(2, pcall(function() return RunService[name] end))
-		if typeof(sig) == "RBXScriptSignal" then conns[#conns + 1] = sig:Connect(function() pcall(tick) end) end
-	end
-	env.CrystalMobClaimConns = conns
 end
 
 if not _isOwner and not _setHidden and not _setSim then
