@@ -7,13 +7,16 @@ local env = getgenv()
 
 do
 	local t = LocalPlayer.Team
-	if not t or (t.Name ~= "Pirates" and t.Name ~= "Marines") then
+	local function isValidTeam(team)
+		return team ~= nil and (team.Name == "Pirates" or team.Name == "Marines")
+	end
+	if not isValidTeam(t) then
 		local waited = os.clock()
 		repeat
 			task.wait(0.05)
 			t = LocalPlayer.Team
-		until (t and (t.Name == "Pirates" or t.Name == "Marines")) or (os.clock() - waited >= 2)
-		if not t or (t.Name ~= "Pirates" and t.Name ~= "Marines") then
+		until isValidTeam(t) or (os.clock() - waited >= 2)
+		if not isValidTeam(t) then
 			local rem = game:GetService("ReplicatedStorage"):WaitForChild("Remotes"):WaitForChild("CommF_")
 			pcall(rem.InvokeServer, rem, "SetTeam2", "Pirates")
 		end
