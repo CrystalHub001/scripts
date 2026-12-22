@@ -49,7 +49,7 @@ ActiveQuestKey = questKey
 warn("[Crystal] รับเควสจากระยะไกลสำเร็จ:", quest.QuestName)
 return true
 end
-task.wait(0.1)
+task.wait()
 end
 RemoteQuestFailAt[questKey] = os.clock()
 warn("[Crystal] รับเควสจากระยะไกลไม่ติด จะบินไปรับแทน:", quest.QuestName)

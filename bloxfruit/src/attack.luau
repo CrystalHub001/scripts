@@ -100,7 +100,7 @@ clearPullState()
 rebuildCharParts(char)
 LastEquip = 0
 char:WaitForChild("HumanoidRootPart", 10)
-task.wait(0.5)
+task.wait()
 if FarmEnabled or AutoSecondSeaEnabled or BossFarmEnabled then
 setFlyHighlight(true)
 end

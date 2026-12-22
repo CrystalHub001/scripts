@@ -162,52 +162,7 @@ task.spawn(warn, "[Crystal] ตัวรันนี้ไม่มี isnetwork
 end
 RunService.Heartbeat:Wait()
 else
-task.wait(0.2)
-end
-end
-end)
--- แย่งสิทธิ์: เซิร์ฟเวอร์ให้สิทธิ์ผู้เล่นที่อยู่ใกล้มอนที่สุด จึงวาร์ปไปแนบมอนที่ไม่ใช่ของเรา
--- ชั่วครู่ แล้วกลับมาจุดล็อก (ทำเฉพาะตอนล็อกตัวแล้ว และเช็กสิทธิ์ได้เท่านั้น)
-ContestOwnership = true
-local ContestEvery = 3
-local ContestHold = 0.6
-local ContestRange = 150
-local contestedAt = setmetatable({}, { __mode = "k" })
-local contestLoopId = (env.CrystalContestLoop or 0) + 1
-env.CrystalContestLoop = contestLoopId
-task.spawn(function()
-while env.CrystalContestLoop == contestLoopId do
-task.wait(0.25)
-if ContestOwnership and FarmEnabled and BringMobEnabled and NameM and LockCF and not IsTweening
-and isnetworkowner then
-local root = getCharacterRoot()
-if root then
-local target, best = nil, math.huge
-for _, mob in ipairs(getAliveMobs(NameM)) do
-local hrp = mob:FindFirstChild("HumanoidRootPart")
-if hrp and ownsMob(mob) == false and os.clock() - (contestedAt[mob] or 0) > ContestEvery then
-local d = (hrp.Position - root.Position).Magnitude
-if d <= ContestRange and d < best then target, best = mob, d end
-end
-end
-if target then
-contestedAt[target] = os.clock()
-local home = root.CFrame
-local hrp = target.HumanoidRootPart
-local t0 = os.clock()
-while os.clock() - t0 < ContestHold and FarmEnabled and LockCF and isEnemyMob(target)
-and not (ownsMob(target) == true) do
-root.CFrame = CFrame.new(hrp.Position + Vector3.new(0, 3, 0))
-root.AssemblyLinearVelocity = Vector3.zero
-RunService.Heartbeat:Wait()
-end
-root = getCharacterRoot()
-if root then
-root.CFrame = LockCF or home
-root.AssemblyLinearVelocity = Vector3.zero
-end
-end
-end
+task.wait()
 end
 end
 end)
