@@ -31,6 +31,30 @@ task.wait(0.5)
 end
 return true
 end
+-- NPC ยังไม่โหลด: ลองรับเควสจากจุดที่ยืนอยู่ ถ้าไม่ติดค่อยบินไป
+local RemoteQuestFailAt = {}
+function tryRemoteStartQuest(myRun, quest, questKey)
+local info = getQuestEntry(quest.QuestName)
+if findNpcPos(info) then return false end -- NPC โหลดแล้ว ใช้วิธีปกติ
+local failedAt = RemoteQuestFailAt[questKey]
+if failedAt and os.clock() - failedAt < 30 then return false end
+if os.clock() - LastQuestAttempt <= QuestRetryDelay then return false end
+LastQuestAttempt = os.clock()
+invoke(3, "StartQuest", quest.QuestName, quest.QuestId)
+local t0 = os.clock()
+while FarmEnabled and myRun == FarmRun and os.clock() - t0 < 1.5 do
+invalidateQuestCache()
+if hasActiveQuest(true) then
+ActiveQuestKey = questKey
+warn("[Crystal] รับเควสจากระยะไกลสำเร็จ:", quest.QuestName)
+return true
+end
+task.wait(0.1)
+end
+RemoteQuestFailAt[questKey] = os.clock()
+warn("[Crystal] รับเควสจากระยะไกลไม่ติด จะบินไปรับแทน:", quest.QuestName)
+return false
+end
 function farmLoopInner(myRun)
 while FarmEnabled and myRun == FarmRun do
 if tryTravelToExpectedSea(myRun) then
@@ -74,7 +98,9 @@ if not active then
 AttackTarget = nil
 PosMon = nil
 ActiveQuestKey = nil
-local goal = getQuestNpcDirectGoal(quest)
+local remoteOk = tryRemoteStartQuest(myRun, quest, questKey)
+local goal = nil
+if not remoteOk then goal = getQuestNpcDirectGoal(quest) end
 if goal then
 while FarmEnabled and myRun == FarmRun and not hasActiveQuest() do
 local rNow = getCharacterRoot()
@@ -112,7 +138,7 @@ warn("[Crystal] ตรวจสถานะเควสจาก UI ไม่ไ
 end
 task.wait(0.15)
 end
-else
+elseif not remoteOk then
 -- อยู่ไกลจน NPC ยังไม่โหลด: บินไปเกาะเควสก่อน แล้วรอบหน้าค่อยรับเควส
 local approach = getWaitPos(quest)
 local rNow = getCharacterRoot()
