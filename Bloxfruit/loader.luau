@@ -9,6 +9,7 @@ local ctx = {
 	placeId = game.PlaceId,
 	gameId = game.GameId,
 	modules = {},
+	core = {},
 	tabs = {},
 	state = {},
 }
@@ -70,7 +71,11 @@ mountModule("quests", "config/quests.luau")
 mountModule("seas", "config/seas.luau")
 
 -- 2. Core systems
-mountModule("core", "core/init.luau")
+ctx.core = {
+	remote = mountModule("remote", "core/remote.luau"),
+	state = mountModule("state", "core/state.luau"),
+	visual = mountModule("visual", "core/visual.luau"),
+}
 
 -- 3. Gameplay systems
 mountModule("systems", "systems/init.luau")
