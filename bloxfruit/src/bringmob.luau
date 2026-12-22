@@ -192,7 +192,7 @@ function BringMob(Pos)
 		Gathered[first] = Gathered[first] or now
 	end
 
-	local maxDist = BringRange -- math.huge (ไม่จำกัดระยะ)
+	local maxDist = BringRange
 	for mob, t0 in pairs(Gathered) do
 		if isEnemyMob(mob) and sameMobName(mob.Name, NameM) then
 			local hrp = mob:FindFirstChild("HumanoidRootPart")
@@ -234,4 +234,4 @@ end
 
 if not _isOwner and not _setHidden and not _setSim then
 	task.spawn(warn, "[Crystal] ตัวรันนี้ไม่มี API ขอสิทธิ์คุมมอน")
-end[span_1](start_span)[span_1](end_span)
+end
