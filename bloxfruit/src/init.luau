@@ -25,6 +25,11 @@ end
 
 local function stopSimLoop()
 	env.CrystalOwnLoop = (env.CrystalOwnLoop or 0) + 1
+	local old = env.CrystalSimConns
+	env.CrystalSimConns = nil
+	if old then
+		for _, c in ipairs(old) do pcall(c.Disconnect, c) end
+	end
 	local c1 = env.CrystalSimConn
 	env.CrystalSimConn = nil
 	if c1 then c1:Disconnect() end
@@ -72,11 +77,17 @@ if _setSim or _setHidden then
 	rawClaim()
 
 	local loopId = env.CrystalOwnLoop
-	local signal = RunService.PreSimulation or RunService.Heartbeat
-	env.CrystalSimConn = signal:Connect(function()
+	-- ขอรัศมีทุกจังหวะของเฟรม: ก่อนฟิสิกส์, หลังฟิสิกส์ และก่อนเรนเดอร์
+	local conns = {}
+	local function tick()
 		if env.CrystalOwnLoop ~= loopId then return stopSimLoop() end
 		rawClaim()
-	end)
+	end
+	for _, name in ipairs({ "PreSimulation", "PostSimulation", "Heartbeat", "Stepped", "PreAnimation", "PreRender" }) do
+		local sig = select(2, pcall(function() return RunService[name] end))
+		if typeof(sig) == "RBXScriptSignal" then conns[#conns + 1] = sig:Connect(tick) end
+	end
+	env.CrystalSimConns = conns
 elseif not _hasOwner then
 	warn("[Crystal] ตัวรันนี้ไม่มี API ขยาย SimulationRadius")
 end

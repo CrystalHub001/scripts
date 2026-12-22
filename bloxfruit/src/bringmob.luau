@@ -21,6 +21,8 @@ Blacklist = setmetatable({}, { __mode = "k" })
 HitWatch = setmetatable({}, { __mode = "k" })
 NoHitTimeout = 4
 BlacklistTime = 10
+LostOwnerTimeout = 2.5
+FirstLostSince = nil
 
 local function getEnemies()
 	if not Enemies or not Enemies.Parent then
@@ -41,7 +43,7 @@ local AnchoredRoot = nil
 function setAnchorRoot(hrp)
 	if AnchoredRoot and AnchoredRoot ~= hrp then AnchoredRoot.Anchored = false end
 	AnchoredRoot = hrp
-	if hrp then hrp.Anchored = true end
+	if hrp then hrp.Anchored = false end
 end
 
 function clearPullState()
@@ -49,6 +51,7 @@ function clearPullState()
 	table.clear(Gathered)
 	FirstMob = nil
 	FirstMobPos = nil
+	FirstLostSince = nil
 	LockCF = nil
 	LockMissSince = nil
 	DropCF = nil
@@ -127,8 +130,30 @@ function pickTarget(mobName)
 	local root = getCharacterRoot()
 	if not root then return nil, false end
 	local mobs = getAliveMobs(mobName)
-	if CLAIM_UNLIMITED_RANGE and #mobs > 0 then
-		claimMobsBatch(mobs)
+
+	-- มอนที่เครื่องเราคุมอยู่จริง (ตัวที่คนอื่นแย่งไปจะไม่ถูกเลือกก่อน)
+	local stamp = os.clock()
+	local owned = {}
+	for _, mob in ipairs(mobs) do
+		if isOwnedStrict(mob, stamp) then owned[#owned + 1] = mob end
+	end
+
+	-- ตัวแรกถูกแย่งสิทธิ์นานเกินไป และยังมีตัวอื่นที่คุมอยู่ -> ทิ้งตัวนี้ชั่วคราว
+	local firstNow = FirstMob
+	if firstNow and #owned > 0 and isEnemyMob(firstNow) and not isOwnedStrict(firstNow, stamp) then
+		FirstLostSince = FirstLostSince or stamp
+		if stamp - FirstLostSince > LostOwnerTimeout then
+			Blacklist[firstNow] = stamp + 6
+			clearPullState()
+			FirstLostSince = nil
+			mobs = getAliveMobs(mobName)
+			owned = {}
+			for _, mob in ipairs(mobs) do
+				if isOwnedStrict(mob, stamp) then owned[#owned + 1] = mob end
+			end
+		end
+	else
+		FirstLostSince = nil
 	end
 
 	local first = FirstMob
@@ -152,7 +177,7 @@ function pickTarget(mobName)
 		end
 		if #pool == 0 then
 			clearPullState()
-			pool = mobs
+			pool = (#owned > 0) and owned or mobs
 		end
 		local nearestDist = math.huge
 		for _, mob in ipairs(pool) do
@@ -182,14 +207,15 @@ end
 function BringMob(Pos)
 	if not Pos or not NameM then return end
 	local candidates = getAliveMobs(NameM)
-	if CLAIM_UNLIMITED_RANGE and #candidates > 0 then
-		claimMobsBatch(candidates)
-	end
 
 	local first = FirstMob
 	local now = os.clock()
 	if first and isEnemyMob(first) then
 		Gathered[first] = Gathered[first] or now
+	end
+
+	if first and isEnemyMob(first) and not isOwnedStrict(first, now) then
+		return -- ยังไม่ได้สิทธิ์ตัวแรก: ลอยเกาะไว้ก่อน ยังไม่ดึงตัวอื่น
 	end
 
 	local maxDist = BringRange
@@ -230,6 +256,38 @@ function restoreMob(mob)
 	if mob == FirstMob then
 		FirstMob = nil
 	end
+end
+
+-- ลูปขอสิทธิ์คุมมอนทุกเฟรม (ใช้รายชื่อที่แคชไว้ อัปเดตตามอีเวนต์ ไม่สแกนทุกเฟรม)
+do
+	local RunService = game:GetService("RunService")
+	if env.CrystalMobClaimConns then
+		for _, c in ipairs(env.CrystalMobClaimConns) do pcall(c.Disconnect, c) end
+	end
+	local list, listName, dirty = {}, nil, true
+	local lastRebuild = 0
+	local function markDirty() dirty = true end
+	local enemies = getEnemies()
+	local evConns = {}
+	if enemies then
+		evConns[#evConns + 1] = enemies.ChildAdded:Connect(markDirty)
+		evConns[#evConns + 1] = enemies.ChildRemoved:Connect(markDirty)
+	end
+	local function tick()
+		if not CLAIM_UNLIMITED_RANGE or not NameM then return end
+		local t = os.clock()
+		if dirty or listName ~= NameM or t - lastRebuild > 0.1 then
+			dirty, listName, lastRebuild = false, NameM, t
+			list = getAliveMobs(NameM)
+		end
+		claimMobsBatch(list)
+	end
+	local conns = { table.unpack(evConns) }
+	for _, name in ipairs({ "PreSimulation", "PostSimulation", "Heartbeat", "Stepped", "PreAnimation", "PreRender" }) do
+		local sig = select(2, pcall(function() return RunService[name] end))
+		if typeof(sig) == "RBXScriptSignal" then conns[#conns + 1] = sig:Connect(function() pcall(tick) end) end
+	end
+	env.CrystalMobClaimConns = conns
 end
 
 if not _isOwner and not _setHidden and not _setSim then
