@@ -222,20 +222,18 @@ function BringMob(Pos)
 	for mob, t0 in pairs(Gathered) do
 		if isEnemyMob(mob) and sameMobName(mob.Name, NameM) then
 			local hrp = mob:FindFirstChild("HumanoidRootPart")
-			if not hrp then continue end
-
-			local owned = isOwnedStrict(mob, now)
-			if not owned then
-				if mob ~= first and (now - t0) > 5 then Gathered[mob] = nil end
-				continue
-			end
-
-			local origin = FirstMobPos or hrp.Position
-			if (hrp.Position - origin).Magnitude <= maxDist then
-				hrp.CanCollide = false
-				if not OrigCF[mob] then OrigCF[mob] = hrp.CFrame end
-				hrp.CFrame = Pos
-				hrp.AssemblyLinearVelocity = Vector3.zero
+			if hrp then
+				if isOwnedStrict(mob, now) then
+					local origin = FirstMobPos or hrp.Position
+					if (hrp.Position - origin).Magnitude <= maxDist then
+						hrp.CanCollide = false
+						if not OrigCF[mob] then OrigCF[mob] = hrp.CFrame end
+						hrp.CFrame = Pos
+						hrp.AssemblyLinearVelocity = Vector3.zero
+					end
+				elseif mob ~= first and (now - t0) > 5 then
+					Gathered[mob] = nil
+				end
 			end
 		end
 	end
