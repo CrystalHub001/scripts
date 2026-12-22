@@ -1,4 +1,4 @@
-local BASE = "https://raw.githubusercontent.com/CrystalHub001/scripts/main/bloxfruit/loader.luau"
+local BASE = "https://raw.githubusercontent.com/CrystalHub001/scripts/main/bloxfruit/src/"
 local FILES = {
 	"init.luau",
 	"ui.luau",
