@@ -112,6 +112,24 @@ warn("[Crystal] ตรวจสถานะเควสจาก UI ไม่ไ
 end
 task.wait(0.15)
 end
+else
+-- อยู่ไกลจน NPC ยังไม่โหลด: บินไปเกาะเควสก่อน แล้วรอบหน้าค่อยรับเควส
+local approach = getWaitPos(quest)
+local rNow = getCharacterRoot()
+if approach and rNow and (rNow.Position - approach).Magnitude > 8 then
+local lastCheck = 0
+travelTo(myRun, CFrame.new(approach), function()
+if not FarmEnabled or myRun ~= FarmRun then return true end
+local t = os.clock()
+if t - lastCheck < 0.2 then return false end
+lastCheck = t
+return getQuestNpcDirectGoal(quest) ~= nil
+end)
+else
+if rNow then ensureHoverVelocity(rNow) end
+warn("[Crystal] หา NPC เควสไม่เจอ:", quest.QuestName, "approach =", tostring(approach))
+task.wait(1)
+end
 end
 active = hasActiveQuest(true)
 else
