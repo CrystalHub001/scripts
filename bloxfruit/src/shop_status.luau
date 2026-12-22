@@ -96,7 +96,7 @@ StatusTab:Section({ Title = "Server Stats" })
 for _, t in ipairs({ "Place Id", "Session Time", "Server Age" }) do makeCard(t) end
 StatusTab:Section({ Title = "Local Stats" })
 for _, t in ipairs({ "Elite Progress", "Ken Level", "Cake Prince", "Mystic Island", "Moon Status",
-"Prehistoric Island", "Spy Status", "Awakened Bosses", "Race Tier", "Pull Lever" }) do makeCard(t) end
+"Prehistoric Island", "Spy Status", "Awakened Bosses", "Race Tier", "Pull Lever", "Mob Control" }) do makeCard(t) end
 function fmtSession(sec)
 return ("%d Minute(s), %d Second(s)"):format(sec // 60, sec % 60)
 end
@@ -128,6 +128,19 @@ for _, n in ipairs(names) do
 if map and map:FindFirstChild(n) then return "Spawned" end
 end
 return "Not spawned"
+end
+function statusMobControl()
+if not sethiddenproperty then return "ตัวรันไม่รองรับการขอสิทธิ์" end
+if not isnetworkowner then return "ขอสิทธิ์อยู่ (ตัวรันเช็กผลไม่ได้)" end
+local enemies = workspace:FindFirstChild("Enemies")
+local owned, total = 0, 0
+for _, mob in ipairs(enemies and enemies:GetChildren() or {}) do
+if isEnemyMob(mob) and mob:FindFirstChild("HumanoidRootPart") then
+total += 1
+if ownsMob(mob) == true then owned += 1 end
+end
+end
+return ("คุมได้ %d / %d ตัว"):format(owned, total)
 end
 function pollStatusRemotes()
 if Sea ~= 3 then
@@ -164,6 +177,7 @@ setCard("Spy Status", "N/A")
 setCard("Awakened Bosses", "Not supported")
 setCard("Race Tier", statusRace())
 setCard("Pull Lever", StatusRemote.PullLever and "✓" or "✗")
+setCard("Mob Control", statusMobControl())
 end)
 task.wait(1)
 end
