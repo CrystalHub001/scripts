@@ -89,17 +89,42 @@ local function mountGroup(targetTable, prefix, files, opts)
 	end
 end
 
--- Sync common aliases so submodules find both ctx.State and ctx.state, etc.
 local function syncContextAliases()
 	ctx.State = ctx.State or ctx.state
 	ctx.state = ctx.State
-	ctx.Remote = ctx.Remote or ctx.core.remote
-	ctx.Visual = ctx.Visual or ctx.core.visual
-	ctx.Pull = ctx.Pull or ctx.core.pull
-	ctx.Shop = ctx.Shop or ctx.core.shop
-	ctx.Boss = ctx.Boss or ctx.core.boss
-	ctx.Server = ctx.Server or ctx.core.server
-	ctx.Window = ctx.Window or ctx.window
+	ctx.Remote = ctx.Remote or ctx.core.remote or ctx.systems.remote
+	ctx.Visual = ctx.Visual or ctx.core.visual or ctx.systems.visual
+	ctx.Pull = ctx.Pull or ctx.core.pull or ctx.systems.pull
+	ctx.Shop = ctx.Shop or ctx.core.shop or ctx.systems.stats_shop
+	ctx.Boss = ctx.Boss or ctx.core.boss or ctx.systems.boss
+	ctx.Server = ctx.Server or ctx.core.server or ctx.systems.server
+	ctx.Window = ctx.Window or ctx.window or (ctx.ui and (ctx.ui.Window or ctx.ui.window))
+end
+
+local function ensureFallbackWindow()
+	if ctx.Window and type(ctx.Window.Tab) == "function" then
+		return ctx.Window
+	end
+
+	-- Fallback เฉพาะกรณีที่ ui/init.luau หรือไฟล์ UI หลักไม่ได้สร้าง Window ลง ctx.Window
+	local okLib, lib = pcall(function()
+		return loadstring(game:HttpGet("https://raw.githubusercontent.com/GmuletHub/Script/main/CrystalUI.lua"))()
+	end)
+	if okLib and type(lib) == "table" then
+		local okWin, win = pcall(function()
+			if type(lib.CreateWindow) == "function" then
+				return lib:CreateWindow({ Title = "Bloxfruit Premium" })
+			elseif type(lib.Window) == "function" then
+				return lib:Window({ Title = "Bloxfruit Premium" })
+			end
+		end)
+		if okWin and win then
+			ctx.Window = win
+			return win
+		end
+	end
+
+	return nil
 end
 
 -- 1. Configs
@@ -119,29 +144,34 @@ syncContextAliases()
 
 -- 3. Gameplay systems
 mountGroup(ctx.systems, "systems", {
+	"init.luau",
 	"combat.luau",
 })
 syncContextAliases()
 
--- 4. UI & Tabs
-mountGroup(ctx.ui, "ui", {
-	"tabs.luau",
-}, { skipInit = true })
+-- 4. UI & Window (โหลด ui/init.luau ก่อนเพื่อให้สร้าง ctx.Window เสร็จก่อน tabs.luau)
+mountModule("ui.init", "ui/init.luau")
 syncContextAliases()
+ensureFallbackWindow()
 
-for _, key in ipairs({ "tabs" }) do
-	local uiMod = ctx.ui[key]
-	if type(uiMod) == "function" then
-		local okRun, err = pcall(uiMod, ctx)
-		if not okRun then
-			warn("[Bloxfruit Loader] UI fn failed:", key, err)
+if not ctx.env.TabsBuilt then
+	local tabsMod = mountModule("ui.tabs", "ui/tabs.luau", { skipInit = true })
+	ctx.ui.tabs = tabsMod
+	if type(tabsMod) == "function" then
+		local okRun, err = pcall(tabsMod, ctx)
+		if okRun then
+			ctx.env.TabsBuilt = true
+		else
+			warn("[Bloxfruit Loader] UI fn failed: tabs", err)
 		end
-	elseif type(uiMod) == "table" then
-		local builder = uiMod.build or uiMod.init or uiMod.Init
+	elseif type(tabsMod) == "table" then
+		local builder = tabsMod.build or tabsMod.init or tabsMod.Init
 		if type(builder) == "function" then
-			local okRun, err = pcall(builder, uiMod, ctx)
-			if not okRun then
-				warn("[Bloxfruit Loader] UI build failed:", key, err)
+			local okRun, err = pcall(builder, tabsMod, ctx)
+			if okRun then
+				ctx.env.TabsBuilt = true
+			else
+				warn("[Bloxfruit Loader] UI build failed: tabs", err)
 			end
 		end
 	end
