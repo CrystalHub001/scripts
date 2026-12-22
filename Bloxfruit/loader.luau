@@ -3,12 +3,13 @@ if not game:IsLoaded() then
 end
 
 local BASE = "https://raw.githubusercontent.com/CrystalHub001/scripts/main/Bloxfruit/"
-local CACHE_BUSTER = false -- เปลี่ยนเป็น true ชั่วคราวตอนแก้ไฟล์บน GitHub แล้วค่อยปิด
+local CACHE_BUSTER = false
 
 local ctx = {
 	base = BASE,
 	placeId = game.PlaceId,
 	gameId = game.GameId,
+	env = {},
 	modules = {},
 	config = {},
 	core = {},
@@ -88,11 +89,25 @@ local function mountGroup(targetTable, prefix, files, opts)
 	end
 end
 
+-- Sync common aliases so submodules find both ctx.State and ctx.state, etc.
+local function syncContextAliases()
+	ctx.State = ctx.State or ctx.state
+	ctx.state = ctx.State
+	ctx.Remote = ctx.Remote or ctx.core.remote
+	ctx.Visual = ctx.Visual or ctx.core.visual
+	ctx.Pull = ctx.Pull or ctx.core.pull
+	ctx.Shop = ctx.Shop or ctx.core.shop
+	ctx.Boss = ctx.Boss or ctx.core.boss
+	ctx.Server = ctx.Server or ctx.core.server
+	ctx.Window = ctx.Window or ctx.window
+end
+
 -- 1. Configs
 mountGroup(ctx.config, "config", {
 	"quests.luau",
 	"seas.luau",
 })
+syncContextAliases()
 
 -- 2. Core systems
 mountGroup(ctx.core, "core", {
@@ -100,18 +115,20 @@ mountGroup(ctx.core, "core", {
 	"state.luau",
 	"visual.luau",
 })
+syncContextAliases()
 
--- 3. Gameplay systems (เก็บเฉพาะไฟล์ที่มีจริงเพื่อตัด 404)
+-- 3. Gameplay systems
 mountGroup(ctx.systems, "systems", {
 	"combat.luau",
 })
+syncContextAliases()
 
--- 4. UI & Tabs (เก็บเฉพาะไฟล์ที่มีจริงเพื่อตัด 404)
+-- 4. UI & Tabs
 mountGroup(ctx.ui, "ui", {
 	"tabs.luau",
 }, { skipInit = true })
+syncContextAliases()
 
--- เรียก UI ที่โหลดสำเร็จ
 for _, key in ipairs({ "tabs" }) do
 	local uiMod = ctx.ui[key]
 	if type(uiMod) == "function" then
