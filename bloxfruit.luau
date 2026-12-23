@@ -3254,12 +3254,70 @@ end
 end
 return list
 end
+FruitFallback={
+{"Rocket",5000},
+{"Spin",7500},
+{"Blade",30000},
+{"Spring",60000},
+{"Bomb",80000},
+{"Smoke",100000},
+{"Spike",180000},
+{"Flame",250000},
+{"Ice",350000},
+{"Sand",420000},
+{"Dark",500000},
+{"Eagle",550000},
+{"Diamond",600000},
+{"Light",650000},
+{"Rubber",750000},
+{"Ghost",940000},
+{"Magma",960000},
+{"Quake",1000000},
+{"Buddha",1200000},
+{"Love",1300000},
+{"Creation",1400000},
+{"Spider",1500000},
+{"Sound",1700000},
+{"Phoenix",1800000},
+{"Portal",1900000},
+{"Lightning",2100000},
+{"Pain",2300000},
+{"Blizzard",2400000},
+{"Gravity",2500000},
+{"Mammoth",2700000},
+{"T-Rex",2700000},
+{"Dough",2800000},
+{"Shadow",2900000},
+{"Venom",3000000},
+{"Gas",3200000},
+{"Control",3200000},
+{"Spirit",3400000},
+{"Tiger",5000000},
+{"Yeti",5000000},
+{"Kitsune",8000000},
+{"Dragon",15000000},
+}
+-- ชื่อเก่า/ชื่อภายในที่เกมอาจใช้
+FruitAlias={Blade={"Chop"},Eagle={"Falcon"},Creation={"Barrier"},Spider={"String"},Portal={"Door"},Lightning={"Rumble"},Pain={"Paw"},Tiger={"Leopard"}}
+function getFruitList()
+local ok,res=invoke(5,"GetFruits",false)
+if ok and type(res)=="table" and next(res)~=nil then return res end
+ok,res=invoke(5,"GetFruits")
+if ok and type(res)=="table" and next(res)~=nil then return res end
+if not FruitListWarned then
+FruitListWarned=true
+warn("[Crystal] GetFruits ไม่ตอบข้อมูล:",ok,res)
+end
+return nil
+end
 function fruitPrices()
-local ok,res=invoke(5,"GetFruits")
-if not ok or type(res)~="table" then return nil end
 local prices={}
-for _,f in pairs(res)do
-if type(f)=="table" and f.Name then prices[f.Name]=tonumber(f.Price)end
+for _,f in ipairs(FruitFallback)do
+prices[f[1].."-"..f[1]]=f[2]
+for _,a in ipairs(FruitAlias[f[1]]or {})do prices[a.."-"..a]=f[2]end
+end
+for _,f in pairs(getFruitList()or {})do
+if type(f)=="table" and f.Name and tonumber(f.Price)then prices[f.Name]=tonumber(f.Price)end
 end
 return prices
 end
@@ -3563,14 +3621,19 @@ SnipeSelected={}
 AutoSnipeEnabled=false
 AutoSnipeRun=0
 function snipeFruitNames()
-local prices=fruitPrices()
 local list={}
-for name in pairs(prices or {})do list[#list+1]=name end
-table.sort(list,function(a,b)
-if prices[a]~=prices[b]then return (prices[a]or 0)<(prices[b]or 0)end
-return a<b
-end)
+for _,f in ipairs(FruitFallback)do list[#list+1]=f[1] end
 return list
+end
+function isSnipeTarget(name)
+for display in pairs(SnipeSelected)do
+local keys={display}
+for _,a in ipairs(FruitAlias[display]or {})do keys[#keys+1]=a end
+for _,k in ipairs(keys)do
+if string.sub(name,1,#k+1)==k.."-" or string.find(name,": "..k,1,true)then return true end
+end
+end
+return false
 end
 Logic.AutoSnipe=function(v)
 AutoSnipeEnabled=v
@@ -3582,10 +3645,10 @@ local function active()return AutoSnipeEnabled and run==AutoSnipeRun end
 while active()do
 local bought=false
 local ok,err=pcall(function()
-local done,stock=invoke(5,"GetFruits")
-if not done or type(stock)~="table" or not active()then return end
+local stock=getFruitList()
+if not stock or not active()then return end
 for _,f in pairs(stock)do
-if type(f)=="table" and f.OnSale and SnipeSelected[f.Name]then
+if type(f)=="table" and f.OnSale and f.Name and isSnipeTarget(f.Name)then
 local replied,res=invoke(5,"PurchaseRawFruit",f.Name)
 warn("[Crystal] PurchaseRawFruit",f.Name,"->",replied,res)
 -- ซื้อได้ครั้งเดียวต่อการเปิด กันซื้อทับผลเดิมซ้ำ
@@ -3598,7 +3661,10 @@ end
 end
 end)
 if not ok then warn("[Crystal] auto snipe error:",err)end
-if bought then break end
+if bought then
+AutoSnipeEnabled=false
+break
+end
 local t0=os.clock()
 while active()and os.clock()-t0<30 do task.wait(0.5)end
 end
@@ -3607,7 +3673,7 @@ end
 FruitTab:Section({Title="Snipe"})
 FruitTab:Dropdown({
 Title="Select Snipe",
-Values=safeValues(snipeFruitNames()),
+Values=snipeFruitNames(),
 Value={},
 Multi=true,
 Flag="SnipeFruit",
@@ -3623,6 +3689,35 @@ Default=false,
 Flag="AutoSnipeFruit",
 Callback=function(v)Logic.AutoSnipe(v)end,
 })
+-- การ์ดสรุป toggle ที่เปิดอยู่
+StatusTab:Section({Title="Active Toggles"})
+makeCard("Toggles")
+local toggleLoopId=env.CrystalStatusLoop
+task.spawn(function()
+while env.CrystalStatusLoop==toggleLoopId do
+pcall(function()
+local on={}
+local function add(state,name)if state then on[#on+1]="✓ "..name end end
+add(FarmEnabled,"auto farm ("..FarmCfg.Mode..")")
+add(BossFarmEnabled,"Auto Farm Boss")
+add(BringMobEnabled,"Bring Mob")
+add(AttackCfg.Fast,"Fast Attack")
+add(AttackCfg.Players,"Attack Players")
+add(AutoHakiEnabled,"Auto Use Aura Haki")
+add(FxConn~=nil,"Disable Fx")
+add(AutoSecondSeaEnabled,"Auto Second Sea")
+add(AutoThirdSeaEnabled,"Auto Third Sea")
+add(AutoStatsEnabled,"Auto Stats")
+add(TeleportActive and TeleportMode=="npc","Go To NPC")
+add(TeleportActive and TeleportMode=="island","Go To Island")
+add(AutoFruitEnabled,"Auto Collect Fruit")
+add(AutoStoreEnabled,"Auto Store")
+add(AutoSnipeEnabled,"Auto Snipe")
+setCard("Toggles",#on>0 and table.concat(on,"\n")or "ยังไม่ได้เปิดอะไร")
+end)
+task.wait(0.5)
+end
+end)
 for name,a in pairs(Pending)do
 local fn=Logic[name]
 if fn then pcall(fn,table.unpack(a,1,a.n))end
