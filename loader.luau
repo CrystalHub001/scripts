@@ -6,7 +6,7 @@ local Players = game:GetService("Players")
 local StarterGui = game:GetService("StarterGui")
 local HttpService = game:GetService("HttpService")
 
-local WORKER_URL = "https://broad-tooth-4b95.crystalhub-carzy.workers.dev/"
+local WORKER_URL = "https://broad-tooth-4b95.crystalhub-carzy.workers.dev"
 local BASE_RAW = "https://raw.githubusercontent.com/CrystalHub001/scripts/main"
 
 local function notify(title, text)
@@ -22,54 +22,93 @@ end
 local function getDeviceHwid()
     local candidates = {
         function() return gethwid and gethwid() end,
-        function() return identifyexecutor and tostring(identifyexecutor()) .. ":" .. tostring(Players.LocalPlayer.UserId) end,
-        function() return tostring(Players.LocalPlayer.UserId) end,
+        function() return get_hwid and get_hwid() end,
+        function()
+            local exec = identifyexecutor and tostring(identifyexecutor()) or "exec"
+            local uid = Players.LocalPlayer and tostring(Players.LocalPlayer.UserId) or "0"
+            return exec .. ":" .. uid
+        end,
     }
+
     for _, fn in ipairs(candidates) do
         local ok, val = pcall(fn)
-        if ok and val and tostring(val) ~= "" then
+        if ok and val and tostring(val) ~= "" and tostring(val) ~= "unknown" then
             return tostring(val)
         end
     end
-    return "unknown"
+
+    return tostring(Players.LocalPlayer and Players.LocalPlayer.UserId or "unknown")
 end
 
-local function verifyKey(key, hwid)
-    local req = (syn and syn.request) or (http and http.request) or request or http_request
-    if not req or not key or key == "" then
-        return false, "missing_key_or_request"
+local function httpPostJson(url, payloadTable)
+    local req = (syn and syn.request)
+        or (http and http.request)
+        or (fluxus and fluxus.request)
+        or request
+        or http_request
+
+    if not req then
+        return false, "no_http_request"
     end
 
     local ok, res = pcall(function()
         return req({
-            Url = WORKER_URL .. "/api/verify",
+            Url = url,
             Method = "POST",
-            Headers = { ["Content-Type"] = "application/json" },
-            Body = HttpService:JSONEncode({ key = key, hwid = hwid }),
+            Headers = {
+                ["Content-Type"] = "application/json",
+            },
+            Body = HttpService:JSONEncode(payloadTable),
         })
     end)
 
-    if not ok or not res or not res.Body then
+    if not ok or not res then
         return false, "network_error"
     end
 
+    local body = res.Body or res.body
+    if not body then
+        return false, "empty_response"
+    end
+
     local decodedOk, data = pcall(function()
-        return HttpService:JSONDecode(res.Body)
+        return HttpService:JSONDecode(body)
     end)
 
     if not decodedOk or type(data) ~= "table" then
-        return false, "invalid_response"
+        return false, "invalid_json"
     end
 
-    return data.ok == true, data.reason or data.status
+    return true, data
 end
 
-local key = getgenv().Key
+local function verifyKey(key, hwid)
+    if type(key) ~= "string" or key == "" then
+        return false, "missing_key"
+    end
+
+    local ok, data = httpPostJson(WORKER_URL .. "/api/verify", {
+        key = key,
+        hwid = hwid,
+    })
+
+    if not ok then
+        return false, data
+    end
+
+    if data.ok == true then
+        return true, data.status or "verified"
+    end
+
+    return false, data.reason or data.status or "invalid_key"
+end
+
+local key = getgenv and getgenv().Key
 local hwid = getDeviceHwid()
 local valid, status = verifyKey(key, hwid)
 
 if not valid then
-    notify("Crystal Hub", "Key ไม่ผ่าน: " .. tostring(status))
+    notify("Crystal Hub", "❌ Key ไม่ผ่าน (" .. tostring(status) .. ")")
     return
 end
 
@@ -92,19 +131,22 @@ if not scriptPath then
     return
 end
 
-local srcOk, src = pcall(function()
+local fetchOk, source = pcall(function()
     return game:HttpGet(BASE_RAW .. scriptPath)
 end)
 
-if not srcOk or not src then
-    notify("Crystal Hub", "โหลดสคริปต์ไม่สำเร็จ")
+if not fetchOk or type(source) ~= "string" or source == "" then
+    notify("Crystal Hub", "❌ โหลดสคริปต์ไม่สำเร็จ")
     return
 end
 
-local fn, loadErr = loadstring(src)
+local fn, compileErr = loadstring(source)
 if not fn then
-    notify("Crystal Hub", "Compile error: " .. tostring(loadErr))
+    notify("Crystal Hub", "❌ Compile Error: " .. tostring(compileErr))
     return
 end
 
-fn()
+local runOk, runErr = pcall(fn)
+if not runOk then
+    notify("Crystal Hub", "❌ Runtime Error: " .. tostring(runErr))
+end
