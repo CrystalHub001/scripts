@@ -3558,6 +3558,71 @@ Default=false,
 Flag="AutoStoreFruit",
 Callback=function(v)Logic.AutoStore(v)end,
 })
+-- ซื้อผลจากร้านเมื่อมีผลที่เลือกเข้าสต็อก
+SnipeSelected={}
+AutoSnipeEnabled=false
+AutoSnipeRun=0
+function snipeFruitNames()
+local prices=fruitPrices()
+local list={}
+for name in pairs(prices or {})do list[#list+1]=name end
+table.sort(list,function(a,b)
+if prices[a]~=prices[b]then return (prices[a]or 0)<(prices[b]or 0)end
+return a<b
+end)
+return list
+end
+Logic.AutoSnipe=function(v)
+AutoSnipeEnabled=v
+AutoSnipeRun+=1
+local run=AutoSnipeRun
+if not v then return end
+task.spawn(function()
+local function active()return AutoSnipeEnabled and run==AutoSnipeRun end
+while active()do
+local bought=false
+local ok,err=pcall(function()
+local done,stock=invoke(5,"GetFruits")
+if not done or type(stock)~="table" or not active()then return end
+for _,f in pairs(stock)do
+if type(f)=="table" and f.OnSale and SnipeSelected[f.Name]then
+local replied,res=invoke(5,"PurchaseRawFruit",f.Name)
+warn("[Crystal] PurchaseRawFruit",f.Name,"->",replied,res)
+-- ซื้อได้ครั้งเดียวต่อการเปิด กันซื้อทับผลเดิมซ้ำ
+if replied and res~=false and res~=nil then
+bought=true
+CrystalUI:Notify({Title="Auto Snipe",Content="ส่งคำสั่งซื้อ "..f.Name.." แล้ว หยุด snipe (ปิดแล้วเปิดใหม่ถ้าจะซื้ออีก)",Duration=8})
+return
+end
+end
+end
+end)
+if not ok then warn("[Crystal] auto snipe error:",err)end
+if bought then break end
+local t0=os.clock()
+while active()and os.clock()-t0<30 do task.wait(0.5)end
+end
+end)
+end
+FruitTab:Section({Title="Snipe"})
+FruitTab:Dropdown({
+Title="Select Snipe",
+Values=safeValues(snipeFruitNames()),
+Value={},
+Multi=true,
+Flag="SnipeFruit",
+Callback=function(v)
+SnipeSelected={}
+for _,name in ipairs(normalizeMultiSelection(v))do SnipeSelected[name]=true end
+end,
+})
+FruitTab:Toggle({
+Title="Auto Snipe",
+Desc="ซื้อเมื่อผลที่เลือกเข้าสต็อก (ผลที่ซื้ออาจแทนผลที่ใช้อยู่)",
+Default=false,
+Flag="AutoSnipeFruit",
+Callback=function(v)Logic.AutoSnipe(v)end,
+})
 for name,a in pairs(Pending)do
 local fn=Logic[name]
 if fn then pcall(fn,table.unpack(a,1,a.n))end
@@ -3569,6 +3634,7 @@ if Stopped then return end
 Stopped=true
 AutoFruitEnabled=false
 AutoStoreEnabled=false
+AutoSnipeEnabled=false
 FarmEnabled=false
 FarmRun+=1
 BossFarmEnabled=false
