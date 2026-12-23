@@ -1173,7 +1173,7 @@ setFlyHighlight(false)
 setNoclip(false)
 end
 function isAnyAutomationActive()
-return FarmEnabled or AutoSecondSeaEnabled or AutoThirdSeaEnabled or BossFarmEnabled or TeleportActive==true
+return FarmEnabled or AutoSecondSeaEnabled or AutoThirdSeaEnabled or BossFarmEnabled or AutoFruitEnabled==true or TeleportActive==true
 end
 function getMinFlyY(pos)
 if pos.X>30000 or pos.Z>30000 then return nil end
@@ -3212,7 +3212,7 @@ if not folder then return thirdNotify("ไม่พบ BartiloPlates")end
 for i=1,8 do
 local plate=folder:FindFirstChild("Plate"..i)
 if not plate then return thirdNotify("ไม่พบ Plate"..i)end
-local pos=plate:GetPivot().Position+Vector3.new(0,2,0)
+local pos=plate:GetPivot().Position+Vector3.new(0,6,0)
 thirdNotify("บินไป Plate"..i)
 travelTo(run,CFrame.new(pos),function()return not AutoThirdSeaEnabled end)
 local root=getCharacterRoot()
@@ -3220,12 +3220,11 @@ if not AutoThirdSeaEnabled or run~=AutoThirdSeaRun or not root or(root.Position-
 local touch=plate:FindFirstChild("TouchInterest",true)
 local part=touch and touch.Parent or plate
 if not part:IsA("BasePart")then return thirdNotify("Plate"..i.." ไม่มีชิ้นให้แตะ")end
-stopTween()
+ensureHoverVelocity(root)
+task.wait(0.5) -- ค้างให้นิ่งก่อนค่อยยิง
+if not firetouchinterest then return thirdNotify("ตัวรันไม่มี firetouchinterest")end
 for _=1,3 do
-root.CFrame=part.CFrame+Vector3.new(0,3,0)
-task.wait(0.2)
-root.CFrame=part.CFrame
-if firetouchinterest then
+if not AutoThirdSeaEnabled or run~=AutoThirdSeaRun then return end
 for _,limb in ipairs(LocalPlayer.Character:GetChildren())do
 if limb:IsA("BasePart")then
 firetouchinterest(limb,part,0)
@@ -3233,11 +3232,117 @@ task.wait()
 firetouchinterest(limb,part,1)
 end
 end
-else
-thirdNotify("ตัวรันไม่มี firetouchinterest")
-end
 task.wait(0.3)
 end
+end
+end
+-- ผลสำหรับ Trevor: ราคา 1M ขึ้นไป แต่ห้ามใช้ระดับ Mythical (สีแดง)
+local MythicFruits={"T-Rex","Mammoth","Dough","Shadow","Venom","Gas","Control","Spirit","Tiger","Leopard","Yeti","Kitsune","Dragon","Gravity"}
+function isMythicFruit(name,rarity)
+if (tonumber(rarity)or 0)>=4 then return true end
+for _,m in ipairs(MythicFruits)do
+if string.find(name,m,1,true)then return true end
+end
+return false
+end
+function backpackFruits()
+local list={}
+for _,c in ipairs({LocalPlayer.Character,LocalPlayer:FindFirstChild("Backpack")})do
+for _,t in ipairs(c and c:GetChildren() or {})do
+if t:IsA("Tool")and string.sub(t.Name,-6)==" Fruit" then list[#list+1]=t end
+end
+end
+return list
+end
+function fruitPrices()
+local ok,res=invoke(5,"GetFruits")
+if not ok or type(res)~="table" then return nil end
+local prices={}
+for _,f in pairs(res)do
+if type(f)=="table" and f.Name then prices[f.Name]=tonumber(f.Price)end
+end
+return prices
+end
+function findTrevorTool(prices)
+for _,t in ipairs(backpackFruits())do
+local name=t:GetAttribute("OriginalName")
+local price=name and prices[name]
+if price and price>=1000000 and not isMythicFruit(name)then return t,name end
+end
+return nil
+end
+function rollFruit()
+if os.clock()-(GachaAt or -math.huge)<600 then return false end
+GachaAt=os.clock()
+local rf=Net:FindFirstChild("RF/GachaNetworkRF")
+if not rf then
+thirdNotify("ไม่พบ GachaNetworkRF")
+return false
+end
+thirdNotify("ไม่มีผล 1M+ กำลังสุ่มผล")
+local ok,res=callTimeout(8,function()return rf:InvokeServer({Context="Purchase",BoxName="ZiolesGacha"})end)
+warn("[Crystal] Gacha ->",ok,res)
+task.wait(2)
+return true
+end
+StoreTried=setmetatable({},{__mode="k"})
+function storeFruits(prices,shouldStore)
+for _,t in ipairs(backpackFruits())do
+local name=t:GetAttribute("OriginalName")
+if name and shouldStore(name,prices[name]or 0)and os.clock()-(StoreTried[t]or -math.huge)>30 then
+StoreTried[t]=os.clock()
+local ok,res=invoke(5,"StoreFruit",name,t)
+warn("[Crystal] StoreFruit",name,"->",ok,res)
+end
+end
+end
+function giveTrevor(run)
+local prices=fruitPrices()
+if not prices then return thirdNotify("อ่านราคาผลไม่ได้")end
+-- ผลที่ให้ Trevor ไม่ได้ (ถูกเกินไป/Mythical) เก็บเข้าคลังก่อน
+storeFruits(prices,function(name,price)return price<1000000 or isMythicFruit(name)end)
+for _,t in ipairs(backpackFruits())do
+if isMythicFruit(t:GetAttribute("OriginalName")or t.Name)then
+return thirdNotify("มีผล Mythical ในกระเป๋า เก็บเข้าคลังก่อน กันเสียผิดลูก")
+end
+end
+local tool,name=findTrevorTool(prices)
+if not tool then
+local ok,inv=invoke(5,"getInventory")
+if not ok or type(inv)~="table" then return thirdNotify("อ่านคลังผลไม่ได้")end
+local pick,best=nil,math.huge
+for _,item in pairs(inv)do
+if type(item)=="table" and item.Type=="Blox Fruit" and item.Name then
+local price=prices[item.Name]or tonumber(item.Value)
+if price and price>=1000000 and price<best and not isMythicFruit(item.Name,item.Rarity)then
+pick,best=item.Name,price
+end
+end
+end
+if not pick then
+-- ไม่มีในกระเป๋า: สุ่มก่อน ถ้ายังสุ่มไม่ได้ค่อยบินเก็บ
+if rollFruit()then return end
+thirdNotify("บินหาผลในแมพ")
+collectWorldFruit(prices,run,function()return not AutoThirdSeaEnabled or run~=AutoThirdSeaRun end,1000000)
+return
+end
+if not AutoThirdSeaEnabled or run~=AutoThirdSeaRun then return end
+thirdNotify("หยิบผล "..pick.." จากคลัง")
+invoke(5,"LoadFruit",pick)
+task.wait(1.5)
+tool,name=findTrevorTool(prices)
+if not tool then return thirdNotify("หยิบผลออกมาไม่สำเร็จ")end
+end
+local hum=getHumanoid()
+if not hum or not AutoThirdSeaEnabled or run~=AutoThirdSeaRun then return end
+hum:EquipTool(tool)
+task.wait(0.5)
+thirdNotify("ให้ผล "..name.." แก่ Trevor")
+for _,step in ipairs({"1","2","3"})do
+if not AutoThirdSeaEnabled or run~=AutoThirdSeaRun then return end
+local _,res=invoke(5,"TalkTrevor",step)
+warn("[Crystal] TalkTrevor",step,"->",res)
+task.wait(0.5)
 end
 end
 function thirdStep(run)
@@ -3245,6 +3350,7 @@ if FarmEnabled or BossFarmEnabled or AutoSecondSeaEnabled then return thirdNotif
 if Sea==3 then return thirdNotify("อยู่ Sea 3 แล้ว")end
 if Sea~=2 then return thirdNotify("ต้องอยู่ Sea 2")end
 if getPlayerLevel()<1500 then return thirdNotify("ต้องเลเวล 1500 ขึ้นไป")end
+if thirdFight(run,"rip_indra")then return end
 local _,z=invoke(5,"ZQuestProgress","Check")
 if z==1 then
 thirdNotify("กำลังไป Sea 3")
@@ -3298,15 +3404,28 @@ if root and(root.Position-goal).Magnitude>8 then
 travelTo(run,CFrame.new(goal),function()return not AutoThirdSeaEnabled end)
 else
 touchPlates(run)
+if not AutoThirdSeaEnabled or run~=AutoThirdSeaRun then return end
+task.wait(2)
+local _,after=invoke(5,"BartiloQuestProgress","Bartilo")
+if after==2 then
+thirdNotify("ช่วยนักโทษแล้ว กลับไปส่งเควส")
+visitBartilo(run)
+end
 end
 elseif b==3 then
-if not thirdFight(run,"Don Swan")then
 local _,u=invoke(5,"GetUnlockables")
 if type(u)=="table" and not u.FlamingoAccess then
-thirdNotify("ต้องให้ผลปีศาจราคา 1M+ แก่ Trevor ก่อน")
-else
-thirdNotify("รอบอส Don Swan เกิด")
+return giveTrevor(run)
 end
+if os.clock()-(IndraAt or 0)>20 then
+IndraAt=os.clock()
+local _,res=invoke(5,"ZQuestProgress","Begin")
+warn("[Crystal] ZQuestProgress Begin ->",res,"| Check ->",z)
+task.wait(3)
+if findThirdMob("rip_indra")then return end
+end
+if not thirdFight(run,"Don Swan")then
+thirdNotify("รอบอส Don Swan เกิด")
 end
 else
 thirdNotify("เช็กสถานะ Bartilo ไม่ได้")
@@ -3315,7 +3434,7 @@ end
 Logic.AutoThirdSea=function(v)
 AutoThirdSeaEnabled=v
 AutoThirdSeaRun+=1
-BartiloSeen,BartiloAt=nil,nil
+BartiloSeen,BartiloAt,IndraAt=nil,nil,nil
 local run=AutoThirdSeaRun
 if not v then
 AttackTarget=nil
@@ -3331,6 +3450,114 @@ task.wait(1)
 end
 end)
 end
+-- บินเก็บผลในแมพ
+AutoFruitEnabled=false
+local AutoFruitRun=0
+local FruitSkip=setmetatable({},{__mode="k"})
+local function fruitPriceByName(prices,name)
+local base=string.match(name,"^(.-) Fruit$")
+if not base or base=="" then return nil end
+for key,price in pairs(prices)do
+if string.sub(key,1,#base+1)==base.."-" then return price end
+end
+return nil
+end
+local function findWorldFruit(prices,minPrice)
+local root=getCharacterRoot()
+if not root then return nil end
+local best,bestDist=nil,math.huge
+for _,obj in ipairs(workspace:GetChildren())do
+if (obj:IsA("Tool")or obj:IsA("Model"))and string.find(obj.Name,"Fruit",1,true)
+and not(FruitSkip[obj]and FruitSkip[obj]>os.clock())then
+local handle=obj:FindFirstChild("Handle")
+if handle and handle:IsA("BasePart")then
+local price=fruitPriceByName(prices,obj.Name)
+if not price or price>=minPrice then
+local d=(handle.Position-root.Position).Magnitude
+if d<bestDist then best,bestDist=obj,d end
+end
+end
+end
+end
+return best
+end
+function collectWorldFruit(prices,runId,stopFn,minPrice)
+local fruit=findWorldFruit(prices,minPrice)
+local handle=fruit and fruit:FindFirstChild("Handle")
+if not handle then return false end
+local function gone()
+return stopFn()or fruit.Parent~=workspace
+end
+travelTo(runId,CFrame.new(handle.Position),gone)
+local root=getCharacterRoot()
+if gone()or not root or(root.Position-handle.Position).Magnitude>10 then return false end
+root.CFrame=handle.CFrame
+if firetouchinterest then
+firetouchinterest(root,handle,0)
+task.wait()
+firetouchinterest(root,handle,1)
+end
+task.wait(1)
+if fruit.Parent==workspace then FruitSkip[fruit]=os.clock()+30 end
+return true
+end
+Logic.AutoFruit=function(v)
+AutoFruitEnabled=v
+AutoFruitRun+=1
+local run=AutoFruitRun
+if not v then
+if not isAnyAutomationActive()then stopTween()end
+return
+end
+task.spawn(function()
+local prices
+local function stopped()return not AutoFruitEnabled or run~=AutoFruitRun end
+while not stopped()do
+local ok,err=pcall(function()
+if FarmEnabled or BossFarmEnabled or AutoSecondSeaEnabled or AutoThirdSeaEnabled then return end
+prices=prices or fruitPrices()
+if not prices then return end
+collectWorldFruit(prices,run,stopped,0)
+end)
+if not ok then warn("[Crystal] auto fruit error:",err)end
+task.wait(1)
+end
+end)
+end
+local FruitTab=Window:Tab({Title="Fruit",Icon="shopping-cart"})
+FruitTab:Section({Title="Fruit"})
+FruitTab:Toggle({
+Title="Auto Collect Fruit",
+Desc="บินเก็บทุกผลในแมพ",
+Default=false,
+Flag="AutoCollectFruit",
+Callback=function(v)Logic.AutoFruit(v)end,
+})
+AutoStoreEnabled=false
+AutoStoreRun=0
+Logic.AutoStore=function(v)
+AutoStoreEnabled=v
+AutoStoreRun+=1
+local run=AutoStoreRun
+if not v then return end
+task.spawn(function()
+while AutoStoreEnabled and run==AutoStoreRun do
+local ok,err=pcall(function()
+-- ระหว่าง Auto Third Sea ไม่เก็บ กันแย่งผลที่กำลังจะให้ Trevor
+if not AutoThirdSeaEnabled then storeFruits({},function()return true end)end
+end)
+if not ok then warn("[Crystal] auto store error:",err)end
+task.wait(1)
+end
+end)
+end
+FruitTab:Toggle({
+Title="Auto Store",
+Desc="เก็บผลในกระเป๋าเข้าคลังอัตโนมัติ",
+Default=false,
+Flag="AutoStoreFruit",
+Callback=function(v)Logic.AutoStore(v)end,
+})
 for name,a in pairs(Pending)do
 local fn=Logic[name]
 if fn then pcall(fn,table.unpack(a,1,a.n))end
@@ -3340,6 +3567,8 @@ local Stopped=false
 function StopAll()
 if Stopped then return end
 Stopped=true
+AutoFruitEnabled=false
+AutoStoreEnabled=false
 FarmEnabled=false
 FarmRun+=1
 BossFarmEnabled=false
