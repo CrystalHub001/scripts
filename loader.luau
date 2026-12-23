@@ -6,7 +6,7 @@ local Players = game:GetService("Players")
 local StarterGui = game:GetService("StarterGui")
 local HttpService = game:GetService("HttpService")
 
-local WORKER_URL = "https://broad-tooth-4b95.crystalhub-carzy.workers.dev"
+local WORKER_URL = "https://crystalkey.crystalhub-carzy.workers.dev"
 local BASE_RAW = "https://raw.githubusercontent.com/CrystalHub001/scripts/main"
 
 local function notify(title, text)
