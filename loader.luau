@@ -1,3 +1,18 @@
+const AUTH_VERIFY_URL = "https://crystalkey.crystalhub-carzy.workers.dev/api/verify";
+const BASE_RAW = "https://raw.githubusercontent.com/CrystalHub001/scripts/main";
+
+export default {
+  async fetch(request) {
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        headers: {
+          "access-control-allow-origin": "*",
+          "access-control-allow-methods": "GET, OPTIONS",
+        },
+      });
+    }
+
+    const loader = `
 if not game:IsLoaded() then
     game.Loaded:Wait()
 end
@@ -6,17 +21,25 @@ local Players = game:GetService("Players")
 local StarterGui = game:GetService("StarterGui")
 local HttpService = game:GetService("HttpService")
 
-local WORKER_URL = "https://crystalkey.crystalhub-carzy.workers.dev"
-local BASE_RAW = "https://raw.githubusercontent.com/CrystalHub001/scripts/main"
+local AUTH_URL = "${AUTH_VERIFY_URL}"
+local BASE_RAW = "${BASE_RAW}"
+local KICK_NO_KEY = "ไปซื้อคีย์มาก่อนนะจ๊ะะ"
 
-local function notify(title, text)
+local function kickPlayer(msg)
+    local lp = Players.LocalPlayer
     pcall(function()
         StarterGui:SetCore("SendNotification", {
-            Title = title,
-            Text = text,
-            Duration = 5,
+            Title = "Crystal Hub",
+            Text = msg,
+            Duration = 4,
         })
     end)
+    task.wait(0.2)
+    if lp then
+        pcall(function()
+            lp:Kick(msg)
+        end)
+    end
 end
 
 local function getDeviceHwid()
@@ -29,18 +52,20 @@ local function getDeviceHwid()
             return exec .. ":" .. uid
         end,
     }
-
     for _, fn in ipairs(candidates) do
         local ok, val = pcall(fn)
         if ok and val and tostring(val) ~= "" and tostring(val) ~= "unknown" then
             return tostring(val)
         end
     end
-
     return tostring(Players.LocalPlayer and Players.LocalPlayer.UserId or "unknown")
 end
 
-local function httpPostJson(url, payloadTable)
+local function verifyKey(key, hwid)
+    if type(key) ~= "string" or key:gsub("%s+", "") == "" then
+        return false, "missing_key"
+    end
+
     local req = (syn and syn.request)
         or (http and http.request)
         or (fluxus and fluxus.request)
@@ -53,12 +78,10 @@ local function httpPostJson(url, payloadTable)
 
     local ok, res = pcall(function()
         return req({
-            Url = url,
+            Url = AUTH_URL,
             Method = "POST",
-            Headers = {
-                ["Content-Type"] = "application/json",
-            },
-            Body = HttpService:JSONEncode(payloadTable),
+            Headers = { ["Content-Type"] = "application/json" },
+            Body = HttpService:JSONEncode({ key = key, hwid = hwid }),
         })
     end)
 
@@ -79,27 +102,9 @@ local function httpPostJson(url, payloadTable)
         return false, "invalid_json"
     end
 
-    return true, data
-end
-
-local function verifyKey(key, hwid)
-    if type(key) ~= "string" or key == "" then
-        return false, "missing_key"
-    end
-
-    local ok, data = httpPostJson(WORKER_URL .. "/api/verify", {
-        key = key,
-        hwid = hwid,
-    })
-
-    if not ok then
-        return false, data
-    end
-
     if data.ok == true then
         return true, data.status or "verified"
     end
-
     return false, data.reason or data.status or "invalid_key"
 end
 
@@ -108,7 +113,11 @@ local hwid = getDeviceHwid()
 local valid, status = verifyKey(key, hwid)
 
 if not valid then
-    notify("Crystal Hub", "❌ Key ไม่ผ่าน (" .. tostring(status) .. ")")
+    if status == "missing_key" then
+        kickPlayer(KICK_NO_KEY)
+    else
+        kickPlayer("Key ไม่ผ่าน (" .. tostring(status) .. ") — " .. KICK_NO_KEY)
+    end
     return
 end
 
@@ -127,7 +136,13 @@ local gameScripts = {
 
 local scriptPath = placeScripts[game.PlaceId] or gameScripts[game.GameId]
 if not scriptPath then
-    notify("Crystal Hub", "❌ Not Supported ❌")
+    pcall(function()
+        StarterGui:SetCore("SendNotification", {
+            Title = "Crystal Hub",
+            Text = "❌ Not Supported ❌",
+            Duration = 5,
+        })
+    end)
     return
 end
 
@@ -136,17 +151,46 @@ local fetchOk, source = pcall(function()
 end)
 
 if not fetchOk or type(source) ~= "string" or source == "" then
-    notify("Crystal Hub", "❌ โหลดสคริปต์ไม่สำเร็จ")
+    pcall(function()
+        StarterGui:SetCore("SendNotification", {
+            Title = "Crystal Hub",
+            Text = "❌ โหลดสคริปต์ไม่สำเร็จ",
+            Duration = 5,
+        })
+    end)
     return
 end
 
 local fn, compileErr = loadstring(source)
 if not fn then
-    notify("Crystal Hub", "❌ Compile Error: " .. tostring(compileErr))
+    pcall(function()
+        StarterGui:SetCore("SendNotification", {
+            Title = "Crystal Hub",
+            Text = "❌ Compile Error: " .. tostring(compileErr),
+            Duration = 5,
+        })
+    end)
     return
 end
 
 local runOk, runErr = pcall(fn)
 if not runOk then
-    notify("Crystal Hub", "❌ Runtime Error: " .. tostring(runErr))
+    pcall(function()
+        StarterGui:SetCore("SendNotification", {
+            Title = "Crystal Hub",
+            Text = "❌ Runtime Error: " .. tostring(runErr),
+            Duration = 5,
+        })
+    end)
 end
+`;
+
+    return new Response(loader.trim(), {
+      headers: {
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "no-store",
+        "access-control-allow-origin": "*",
+      },
+    });
+  },
+};
