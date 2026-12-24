@@ -1765,7 +1765,8 @@ function Zone.hold()
 	r.CFrame=CFrame.new(61163.85,5.02,1819.79)
 	Zone.lock,Zone.lockChar=r.CFrame,LocalPlayer.Character
 end
-RunService.Heartbeat:Connect(function()
+if env.CrystalZoneConn then env.CrystalZoneConn:Disconnect()end
+env.CrystalZoneConn=RunService.Heartbeat:Connect(function()
 	local r=getCharacterRoot()
 	local char=LocalPlayer.Character
 	local now=r and Zone.of(r.Position)
@@ -1989,7 +1990,7 @@ env.CrystalMobHold=game:GetService("RunService").Heartbeat:Connect(function()
 		end
 	end
 	for mob in pairs(Gathered)do
-		hold(mob)
+		pcall(hold,mob) -- ตัวหนึ่ง error ตัวอื่นยังทำงานต่อ
 	end
 end)
 if env.CrystalMobNoclip then env.CrystalMobNoclip:Disconnect()end
@@ -2351,6 +2352,7 @@ task.spawn(function()
 		end)
 		if not ok and os.clock()- lastWarn>5 then
 			lastWarn=os.clock()
+			warn("[Crystal] attack error:",err)
 		end
 		task.wait(0.05) -- ประมาณ 20 รอบต่อวินาที ลดแพ็กเก็ตล้น
 	end
@@ -2808,10 +2810,12 @@ Logic.AutoHaki=function(v)
 	if not v then return end
 	task.spawn(function()
 		while AutoHakiEnabled and myRun==AutoHakiRun do
+			pcall(function() -- error รอบเดียวไม่ทำให้ลูปตาย
 			local char=LocalPlayer.Character
 			if char and char:FindFirstChild("HumanoidRootPart")and not char:FindFirstChild("HasBuso")then
 				invoke(3,"Buso")
 			end
+			end)
 			task.wait(1)
 		end
 	end)
@@ -4246,6 +4250,7 @@ Logic.AutoStats=function(v)
 	if not v then return end
 	task.spawn(function()
 		while AutoStatsEnabled and myRun==AutoStatsRun do
+			pcall(function() -- error รอบเดียวไม่ทำให้ลูปตาย
 			local points=getStatPoints()
 			if points>0 then
 				local list={}
@@ -4287,6 +4292,7 @@ Logic.AutoStats=function(v)
 					end
 				end
 			end
+			end)
 			task.wait(0.5)
 		end
 	end)
@@ -6649,6 +6655,10 @@ function StopAll()
 	env.CrystalBringLoop=(env.CrystalBringLoop or 0)+1
 	env.CrystalStatusLoop=(env.CrystalStatusLoop or 0)+1
 	env.CrystalSimLoop=(env.CrystalSimLoop or 0)+1
+	for _,key in ipairs({"CrystalMobHold","CrystalMobNoclip","CrystalOwnConn","CrystalSitConn","CrystalFollowConn","CrystalZoneConn"})do
+		if env[key]then env[key]:Disconnect()env[key]=nil end
+	end
+	for _,c in ipairs(env.CrystalSpawnConns or{})do pcall(function()c:Disconnect()end)end
 	if env.CrystalSimConn then env.CrystalSimConn:Disconnect()end
 	if AntiAfkConn then AntiAfkConn:Disconnect()AntiAfkConn=nil end
 	if env.CrystalFlyUiConn then env.CrystalFlyUiConn:Disconnect()env.CrystalFlyUiConn=nil end
