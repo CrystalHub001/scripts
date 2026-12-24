@@ -7121,6 +7121,7 @@ if Kaitun then
 		local current,since=nil,0
 		local saberRetry,thirdRetry,fruitAt,invAt,swordRetry,guitarAt=0,0,0,-math.huge,0,0
 		local inventory={}
+		local warpAt,warpTries=0,0
 
 		local function switch(name)
 			if current==name then return end
@@ -7273,6 +7274,19 @@ if Kaitun then
 				if cfg.Godhuman and level>=1500 and not StyleWant["Godhuman"]then
 					StyleWant["Godhuman"]=true
 					StyleKick=(StyleKick or 0)+1
+				end
+
+				-- เลเวลถึงแล้วแต่อยู่โลกต่ำกว่า: วาปตรงไปโลกนั้นก่อน (ได้เฉพาะโลกที่ปลดแล้ว)
+				local want=getExpectedSeaForLevel(level)
+				local saberJob=(not cfg.MainIsFarmLevel or level>=(cfg.MaxLevel or 2800))and cfg.Saber and not owned("Saber")and now>=saberRetry
+				if Sea<want and warpTries<3 and not saberJob then
+					switch(nil)
+					if now>=warpAt then
+						warpAt=now+20
+						warpTries+=1
+						travelToSea(want)
+					end
+					return
 				end
 
 				if Sea==1 and level>=200 and level<700 and not owned("Saber")and now>=saberRetry then
