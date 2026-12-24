@@ -2121,11 +2121,9 @@ function pickTarget(mobName)
 		end
 	end
 	Gathered[first]=Gathered[first] or os.clock()
-	-- ไก่ตัน: รวมมอน 3 วิแรก แล้วล็อกชุดจนกว่าจะตายหมด
-	local locked=Kaitun and os.clock()-(BatchStart or 0)>3
 	for _,mob in ipairs(mobs)do
 		if mob ~=first then
-			if canPull(mob)and(Gathered[mob]or(not locked and(getHitPart(mob).Position-getHitPart(first).Position).Magnitude<=BringRange))then
+			if canPull(mob)and(Gathered[mob]or(getHitPart(mob).Position-getHitPart(first).Position).Magnitude<=BringRange)then
 				Gathered[mob]=Gathered[mob] or os.clock()
 			else
 			end
@@ -2215,7 +2213,7 @@ task.spawn(function()
 	while env.CrystalBringLoop==bringLoopId do
 		if FarmEnabled and BringMobEnabled and NameM then
 			local now=os.clock()
-			if now -(LastGatherAt or 0)>=0 then
+			if now -(LastGatherAt or 0)>=0.1 then
 				LastGatherAt=now
 				pcall(function()
 					pickTarget(NameM)
@@ -2224,24 +2222,6 @@ task.spawn(function()
 					PosMon=holder and holder.CFrame or nil
 				end)
 			end
-			local okBring,errBring=pcall(function()
-				if PosMon and NameM then BringMobs(FirstMob,{NameM},BringRange)end
-			end)
-			if not okBring and now-lastBringErr>=5 then
-				lastBringErr=now
-				warn("[Crystal] bring mob error:",errBring)
-			end
-			pcall(function()
-				local root=getCharacterRoot()
-				if not root or not NameM then return end
-				for _,mob in ipairs(getAliveMobs(NameM))do
-					local hum=mob:FindFirstChildOfClass("Humanoid")
-					local part=getHitPart(mob)
-					if hum and part and hum.Health>0 then
-						hum:MoveTo(Vector3.new(root.Position.X,part.Position.Y,root.Position.Z))
-					end
-				end
-			end)
 			RunService.Heartbeat:Wait()
 		else
 			task.wait(0.1)
@@ -2402,7 +2382,7 @@ task.spawn(function()
 		if not ok and os.clock()- lastWarn>5 then
 			lastWarn=os.clock()
 		end
-		task.wait() -- ไม่หน่วง: ตีทุกเฟรม
+		task.wait(0.05) -- ประมาณ 20 รอบต่อวินาที ลดแพ็กเก็ตล้น
 	end
 end)
 local SeaLockedUntil={}
@@ -2416,7 +2396,11 @@ function nearestFarmStep(myRun)
 	FarmMobName=nil
 	NameM=nil
 	PosMon=nil
-	local mob=findNearestMob(nil)
+	local mob=AttackTarget -- ตีตัวเดิมจนตาย ไม่สลับเป้าไปมา
+	if not(mob and mob.Parent and isEnemyMob(mob)and getHitPart(mob))
+		or(Blacklist[mob] and Blacklist[mob]>os.clock())then
+		mob=findNearestMob(nil)
+	end
 	local part=mob and getHitPart(mob)
 	if not part or(Blacklist[mob] and Blacklist[mob]>os.clock())then
 		AttackTarget=nil
