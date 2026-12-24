@@ -7258,12 +7258,16 @@ if Kaitun then
 
 		task.wait(3)
 		if cfg.blackscreen then game:GetService("RunService"):Set3dRenderingEnabled(false)end
-		SelectedStats={"Melee","Defense"}
+		SelectedStats={"Melee"}
 		fire("AutoStats",true)
 
 		while env.CrystalKaitunLoop==id and not Stopped do
 			pcall(function()
 				local level,now=getPlayerLevel(),os.clock()
+				-- อัพหมัดให้ตันก่อน แล้วค่อยอัพป้องกัน
+				local melee=getStatLevel("Melee")
+				local meleeFull=(melee and melee>=MaxStat)or os.clock()<(StatBlock.Melee or 0)
+				SelectedStats={meleeFull and "Defense" or "Melee"}
 				refresh()
 				fruits()
 				if cfg.Godhuman and level>=1500 and not StyleWant["Godhuman"]then
