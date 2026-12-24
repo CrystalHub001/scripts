@@ -2144,6 +2144,36 @@ function CrystalUI:CreateWindow(opts)
                 function obj:Destroy() frame:Destroy() end
                 return obj
             end
+            -- ===== ข้อความยาวจะย่อขนาดตัวอักษรให้พอดีช่อง (ไม่ตัดข้อความ) =====
+            local NARROW = 260 -- ความกว้างด้านในการ์ดที่ต่ำกว่านี้ จะย้ายช่องควบคุมลงบรรทัดล่าง
+            local function Shrink(lbl)
+                local maxSize = lbl.TextSize
+                lbl.TextTruncate = Enum.TextTruncate.None
+                lbl.TextScaled = true
+                New("UITextSizeConstraint", {MaxTextSize = maxSize, MinTextSize = 6}, lbl)
+                return lbl
+            end
+            local function HeightOf(g) return g.AbsoluteSize.Y / Panes.GetScale() end
+            local function AutoFit(row, watch, layout, padX, padY)
+                padX, padY = padX or 20, padY or 12
+                local queued = false
+                local function run()
+                    if queued then return end
+                    queued = true
+                    task.defer(function()
+                        queued = false
+                        if not row.Parent then return end
+                        local w = row.AbsoluteSize.X / Panes.GetScale() - padX
+                        if w <= 0 then return end
+                        local size = UDim2.new(1, 0, 0, math.ceil(layout(w)) + padY)
+                        if row.Size ~= size then row.Size = size end
+                    end)
+                end
+                row:GetPropertyChangedSignal("AbsoluteSize"):Connect(run)
+                for _, g in ipairs(watch) do g:GetPropertyChangedSignal("AbsoluteSize"):Connect(run) end
+                run()
+            end
+
             local function Wrap(h) return New("Frame", {Size = UDim2.new(1, 0, 0, h), BackgroundTransparency = 1}, content) end
             local function Box(parent, y, h)
                 local b = New("TextButton", {Size = UDim2.new(1, 0, 0, h), Position = UDim2.fromOffset(0, y), BackgroundColor3 = Theme.InputBg, Text = "", AutoButtonColor = false}, parent)
@@ -2180,7 +2210,7 @@ function CrystalUI:CreateWindow(opts)
                 o = N(o)
                 local f = New("Frame", {Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1}, content)
                 New("UIListLayout", {Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder}, f)
-                local title = Txt({Size = UDim2.new(1, 0, 0, 18), Text = o.Title or "", Font = Fonts.Medium, TextSize = 13, LayoutOrder = 1}, f)
+                local title = Shrink(Txt({Size = UDim2.new(1, 0, 0, 18), Text = o.Title or "", Font = Fonts.Medium, TextSize = 13, LayoutOrder = 1}, f))
                 local body = Txt({
                     Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Text = o.Content or o.Desc or "", Font = Fonts.Regular,
                     TextSize = 11, TextColor3 = Theme.Muted, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, LayoutOrder = 2,
@@ -2219,7 +2249,7 @@ function CrystalUI:CreateWindow(opts)
                 Refresh()
                 SetFlag(flag, key and key.Name or "")
 
-                local kb = {}
+                local kb = {Chip = chip}
                 local function SetKey(k, fire)
                     if type(k) == "string" then k = (k ~= "" and Enum.KeyCode[k]) or nil end
                     if k ~= nil and typeof(k) ~= "EnumItem" then return end
@@ -2281,12 +2311,23 @@ function CrystalUI:CreateWindow(opts)
                     Size = UDim2.new(1, -40, 0, 18), Position = UDim2.fromOffset(10, hasDesc and 5 or 7), Text = o.Name or "Button",
                     Font = Fonts.Medium, TextSize = 13, TextTruncate = Enum.TextTruncate.AtEnd,
                 }, btn)
+                Shrink(lbl)
+                local desc
                 if hasDesc then
-                    Txt({
+                    desc = Shrink(Txt({
                         Size = UDim2.new(1, -40, 0, 14), Position = UDim2.fromOffset(10, 23), Text = tostring(o.Desc), Font = Fonts.Regular,
-                        TextSize = 11, TextColor3 = Theme.Muted, TextTruncate = Enum.TextTruncate.AtEnd,
-                    }, btn)
+                        TextSize = 11, TextColor3 = Theme.Muted,
+                    }, btn))
                 end
+                AutoFit(btn, {lbl, desc}, function()
+                    local th = HeightOf(lbl)
+                    local total = th + (desc and HeightOf(desc) or 0)
+                    local h = math.max(desc and 44 or 32, math.ceil(total) + 12)
+                    local y = math.floor((h - total) / 2)
+                    lbl.Position = UDim2.fromOffset(10, y)
+                    if desc then desc.Position = UDim2.fromOffset(10, y + math.ceil(th)) end
+                    return h
+                end, 0, 0)
                 MakeIcon(btn, o.Icon or "chevron-right", 14, Theme.Muted, {AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0)}, "›")
                 btn.MouseEnter:Connect(function() Tween(btn, {BackgroundColor3 = Theme.CardHover}, 0.12) end)
                 btn.MouseLeave:Connect(function() Tween(btn, {BackgroundColor3 = Theme.Card}, 0.12) end)
@@ -2303,9 +2344,10 @@ function CrystalUI:CreateWindow(opts)
                 local d = HasDesc(o.Desc)
                 local kbw = (o.Keybind ~= nil and o.Keybind ~= false) and (KeyChipW + 8) or 0
                 local row = New("TextButton", {Size = UDim2.new(1, 0, 0, d and 36 or 24), BackgroundTransparency = 1, Text = "", AutoButtonColor = false}, content)
-                Txt({Size = UDim2.new(1, -46 - kbw, 0, d and 18 or 24), Position = UDim2.fromOffset(0, d and 1 or 0), Text = o.Name or "Toggle", TextTruncate = Enum.TextTruncate.AtEnd}, row)
+                local title = Shrink(Txt({Size = UDim2.new(1, -46 - kbw, 0, 18), Text = o.Name or "Toggle"}, row))
+                local desc
                 if d then
-                    Txt({Size = UDim2.new(1, -46 - kbw, 0, 14), Position = UDim2.fromOffset(0, 20), Text = o.Desc, Font = Fonts.Regular, TextSize = 11, TextColor3 = Theme.Muted, TextTruncate = Enum.TextTruncate.AtEnd}, row)
+                    desc = Shrink(Txt({Size = UDim2.new(1, -46 - kbw, 0, 14), Position = UDim2.fromOffset(0, 20), Text = o.Desc, Font = Fonts.Regular, TextSize = 11, TextColor3 = Theme.Muted}, row))
                 end
                 local bg = New("Frame", {Size = UDim2.fromOffset(36, 20), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), BackgroundColor3 = Theme.InputBg}, row)
                 Corner(bg, 14)
@@ -2340,7 +2382,25 @@ function CrystalUI:CreateWindow(opts)
                 row.MouseButton1Click:Connect(function() Set(not state, true) end)
                 local kb = AttachKeybind(row, o, 44, function() Set(not state, true) end)
                 if kb then obj.SetKey, obj.GetKey = kb.Set, kb.Get end
-                return Finish(Carded(row), obj)
+                Carded(row)
+                AutoFit(row, {title, desc}, function(w)
+                    local stack = kb ~= nil and w < NARROW
+                    local reserve = 46 + (stack and 0 or kbw)
+                    title.Size = UDim2.new(1, -reserve, 0, 18)
+                    if desc then desc.Size = UDim2.new(1, -reserve, 0, 14) end
+                    local th = math.ceil(HeightOf(title))
+                    local total = th + (desc and math.ceil(HeightOf(desc)) + 1 or 0)
+                    local h = stack and (total + 22) or math.max(d and 36 or 24, total)
+                    local y = stack and 0 or math.floor((h - total) / 2)
+                    title.Position = UDim2.fromOffset(0, y)
+                    if desc then desc.Position = UDim2.fromOffset(0, y + th + 1) end
+                    if kb then
+                        kb.Chip.AnchorPoint = stack and Vector2.new(0, 0) or Vector2.new(1, 0.5)
+                        kb.Chip.Position = stack and UDim2.fromOffset(0, total + 4) or UDim2.new(1, -44, 0.5, 0)
+                    end
+                    return h
+                end)
+                return Finish(row, obj)
             end
 
             function E:CreateSlider(o)
@@ -2360,7 +2420,7 @@ function CrystalUI:CreateWindow(opts)
                 local val = Snap(o.Default or V.Default or (type(o.Value) == "number" and o.Value) or minV)
 
                 local row = Wrap(20)
-                Txt({Size = UDim2.new(0.38, 0, 1, 0), Text = o.Name or "Slider", TextTruncate = Enum.TextTruncate.AtEnd}, row)
+                local title = Shrink(Txt({Size = UDim2.new(0.38, 0, 0, 20), Text = o.Name or "Slider"}, row))
                 local valBox = New("TextBox", {
                     Size = UDim2.new(0.14, 0, 1, 0), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(0.55, -14, 0, 0), BackgroundTransparency = 1,
                     Font = Fonts.Medium, TextSize = 12, TextColor3 = Theme.Muted, TextXAlignment = Enum.TextXAlignment.Right, ClearTextOnFocus = false, Text = "",
@@ -2486,13 +2546,33 @@ function CrystalUI:CreateWindow(opts)
                         Stop()
                     end
                 end)
-                return Finish(Carded(row), obj)
+                Carded(row)
+                AutoFit(row, {title}, function(w)
+                    local narrow = w < NARROW
+                    title.Size = narrow and UDim2.new(1, 0, 0, 18) or UDim2.new(0.38, 0, 0, 20)
+                    local th = math.ceil(HeightOf(title))
+                    if narrow then
+                        -- ชื่ออยู่บน, แถบเลื่อน + ตัวเลขอยู่ล่าง
+                        local mid = th + 14
+                        title.AnchorPoint, title.Position = Vector2.new(0, 0), UDim2.fromOffset(0, 0)
+                        valBox.Size, valBox.Position = UDim2.fromOffset(64, 20), UDim2.new(1, 0, 0, th + 4)
+                        barBg.Size, barBg.Position = UDim2.new(1, -84, 0, 6), UDim2.new(1, -76, 0, mid)
+                        hit.Size, hit.Position = UDim2.new(1, -68, 0, 28), UDim2.new(1, -68, 0, mid)
+                        return th + 24
+                    end
+                    title.AnchorPoint, title.Position = Vector2.new(0, 0.5), UDim2.fromScale(0, 0.5)
+                    valBox.Size, valBox.Position = UDim2.new(0.14, 0, 1, 0), UDim2.new(0.55, -14, 0, 0)
+                    barBg.Size, barBg.Position = UDim2.new(0.45, -8, 0, 6), UDim2.new(1, -8, 0.5, 0)
+                    hit.Size, hit.Position = UDim2.new(0.45, 0, 0, 28), UDim2.new(1, 0, 0.5, 0)
+                    return math.max(20, th)
+                end)
+                return Finish(row, obj)
             end
 
             function E:CreateInput(o)
                 o = N(o)
                 local wrap = Wrap(26)
-                Txt({Size = UDim2.new(0.5, 0, 1, 0), Text = o.Name or "Input", TextTruncate = Enum.TextTruncate.AtEnd}, wrap)
+                local title = Shrink(Txt({Size = UDim2.new(0.5, 0, 0, 18), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Text = o.Name or "Input"}, wrap))
                 local frame, bStroke = Box(wrap, 0, 26)
                 frame:Destroy()
                 local box = New("TextBox", {
@@ -2532,7 +2612,19 @@ function CrystalUI:CreateWindow(opts)
                     Tween(bStroke, {Color = Theme.Stroke, Transparency = 0.1}, 0.16)
                     if not o.RealTime then Safe(o.Callback, box.Text, enter) end
                 end)
-                return Finish(Carded(wrap), obj)
+                Carded(wrap)
+                AutoFit(wrap, {title}, function(w)
+                    local narrow = w < NARROW
+                    title.Size = UDim2.new(narrow and 1 or 0.5, 0, 0, 18)
+                    local th = math.ceil(HeightOf(title))
+                    title.AnchorPoint = Vector2.new(0, narrow and 0 or 0.5)
+                    title.Position = UDim2.fromScale(0, narrow and 0 or 0.5)
+                    box.AnchorPoint = narrow and Vector2.new(0, 0) or Vector2.new(1, 0.5)
+                    box.Position = narrow and UDim2.fromOffset(0, th + 4) or UDim2.new(1, 0, 0.5, 0)
+                    box.Size = UDim2.new(narrow and 1 or 0.45, 0, 0, 26)
+                    return narrow and (th + 30) or math.max(26, th)
+                end)
+                return Finish(wrap, obj)
             end
 
             function E:CreateDropdown(o)
@@ -2542,12 +2634,12 @@ function CrystalUI:CreateWindow(opts)
                 local chosen, open = {}, false
                 local MAXLIST = 180
                 local wrap = Wrap(26)
-                Txt({Size = UDim2.new(0.5, 0, 1, 0), Text = o.Name or "Dropdown", TextTruncate = Enum.TextTruncate.AtEnd}, wrap)
+                local title = Shrink(Txt({Size = UDim2.new(0.5, 0, 0, 18), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Text = o.Name or "Dropdown"}, wrap))
                 local header, hStroke = Box(wrap, 0, 26)
                 header.AnchorPoint, header.Position, header.Size = Vector2.new(1, 0.5), UDim2.new(1, 0, 0.5, 0), UDim2.new(0.45, 0, 0, 26)
                 -- (slant removed)
                 local chev = MakeIcon(header, "chevron-down", 14, Theme.Muted, {AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 8, 0.5, 0)}, "▾")
-                local cur = Txt({Size = UDim2.new(1, -34, 1, 0), Position = UDim2.fromOffset(26, 0), Font = Fonts.Medium, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Center, TextTruncate = Enum.TextTruncate.AtEnd}, header)
+                local cur = Shrink(Txt({Size = UDim2.new(1, -34, 0, 18), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 26, 0.5, 0), Font = Fonts.Medium, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Center}, header))
                 local Pop = New("Frame", {Size = UDim2.fromOffset(100, 100), BackgroundColor3 = Theme.Card, BorderSizePixel = 0, Active = true, Visible = false, ZIndex = 200}, RootGui)
                 Corner(Pop, 12)
                 local popStroke = Stroke(Pop, Theme.Purple, 1)
@@ -2564,7 +2656,7 @@ function CrystalUI:CreateWindow(opts)
                     ScrollBarThickness = 2, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(),
                 }, Pop)
                 Accent(list, "ScrollBarImageColor3", "Purple")
-                New("UIListLayout", {Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder}, list)
+                local listLay = New("UIListLayout", {Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder}, list)
                 AutoOrder(list)
                 local buttons, obj = {}, {}
                 local function Value()
@@ -2604,8 +2696,12 @@ function CrystalUI:CreateWindow(opts)
                     local n = 0
                     for _, b in pairs(buttons) do if b.Visible then n += 1 end end
                     local GAP, EDGE = 4, 8
-                    local want = math.min(math.max(n, 1) * 30 + 48, MAXLIST + 48)
-                    local w = math.min(math.max(hs.X, 150), math.max(150, ms.X - EDGE * 2))
+                    local want = math.min(math.max(listLay.AbsoluteContentSize.Y, n * 30, 30) + 48, MAXLIST + 48)
+                    local longest = 0
+                    for _, opt in ipairs(options) do
+                        longest = math.max(longest, TextService:GetTextSize(tostring(opt), 12, Fonts.Regular, Vector2.new(1000, 100)).X)
+                    end
+                    local w = math.min(math.max(hs.X, 150, longest + 40), math.max(150, ms.X - EDGE * 2))
                     local anchorX = hp.X
                     local x = math.clamp(anchorX, mp.X + EDGE, math.max(mp.X + EDGE, mp.X + ms.X - w - EDGE))
                     local below = (mp.Y + ms.Y) - (hp.Y + hs.Y) - GAP - EDGE
@@ -2638,6 +2734,7 @@ function CrystalUI:CreateWindow(opts)
                     Place()
                 end
                 sBox:GetPropertyChangedSignal("Text"):Connect(Filter)
+                listLay:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(Place)
                 local function Pick(item)
                     if multi then
                         chosen[item] = (not chosen[item]) or nil
@@ -2659,6 +2756,8 @@ function CrystalUI:CreateWindow(opts)
                             Size = UDim2.new(1, 0, 0, 26), BackgroundColor3 = Theme.InputBg, Text = tostring(item),
                             Font = Fonts.Regular, TextSize = 12, TextColor3 = Theme.Text, AutoButtonColor = false,
                         }, list)
+                        New("UIPadding", {PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8), PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 6)}, b)
+                        Shrink(b)
                         Corner(b, 14)
                         buttons[item] = b
                         b.MouseEnter:Connect(function() Tween(b, {BackgroundColor3 = Theme.CardHover}, 0.12) end)
@@ -2722,7 +2821,20 @@ function CrystalUI:CreateWindow(opts)
                 Main:GetPropertyChangedSignal("Visible"):Connect(function() if open and not Main.Visible then open = false Layout() end end)
                 ScrollL:GetPropertyChangedSignal("Visible"):Connect(function() if open and not ScrollL.Visible then open = false Layout() end end)
                 wrap.Destroying:Connect(function() Pop:Destroy() end)
-                return Finish(Carded(wrap), obj)
+                Carded(wrap)
+                AutoFit(wrap, {title, cur}, function(w)
+                    local narrow = w < NARROW
+                    title.Size = UDim2.new(narrow and 1 or 0.5, 0, 0, 18)
+                    local th = math.ceil(HeightOf(title))
+                    local hh = math.max(26, math.ceil(HeightOf(cur)) + 8)
+                    title.AnchorPoint = Vector2.new(0, narrow and 0 or 0.5)
+                    title.Position = UDim2.fromScale(0, narrow and 0 or 0.5)
+                    header.AnchorPoint = narrow and Vector2.new(0, 0) or Vector2.new(1, 0.5)
+                    header.Position = narrow and UDim2.fromOffset(0, th + 4) or UDim2.new(1, 0, 0.5, 0)
+                    header.Size = UDim2.new(narrow and 1 or 0.45, 0, 0, hh)
+                    return narrow and (th + 4 + hh) or math.max(hh, th)
+                end)
+                return Finish(wrap, obj)
             end
 
             function E:CreateKeybind(o)
@@ -2731,7 +2843,7 @@ function CrystalUI:CreateWindow(opts)
                 if type(key) == "string" then key = Enum.KeyCode[key] or Enum.KeyCode.F end
                 local listening = false
                 local row = Wrap(26)
-                Txt({Size = UDim2.new(1, -70, 1, 0), Text = o.Name or "Keybind", TextTruncate = Enum.TextTruncate.AtEnd}, row)
+                local title = Shrink(Txt({Size = UDim2.new(1, -70, 0, 18), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Text = o.Name or "Keybind"}, row))
                 local bindBtn = New("TextButton", {
                     Size = UDim2.fromOffset(60, 20), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0),
                     BackgroundColor3 = Theme.InputBg, Text = key.Name, Font = Fonts.Medium, TextSize = 12,
@@ -2784,7 +2896,9 @@ function CrystalUI:CreateWindow(opts)
                         Safe(o.Callback, key)
                     end
                 end)
-                return Finish(Carded(row), obj)
+                Carded(row)
+                AutoFit(row, {title}, function() return math.max(26, HeightOf(title)) end)
+                return Finish(row, obj)
             end
 
             function E:CreateColorpicker(o)
@@ -2801,7 +2915,7 @@ function CrystalUI:CreateWindow(opts)
                 local PADV = 12 -- Carded adds 6 + 6 vertical padding
                 local wrap = New("Frame", {Size = UDim2.new(1, 0, 0, 26 + PADV), BackgroundTransparency = 1, ClipsDescendants = true}, content)
                 local header = New("TextButton", {Size = UDim2.new(1, 0, 0, 26), BackgroundTransparency = 1, Text = "", AutoButtonColor = false}, wrap)
-                Txt({Size = UDim2.new(1, -40, 1, 0), Text = o.Name or "Color", TextTruncate = Enum.TextTruncate.AtEnd}, header)
+                local title = Shrink(Txt({Size = UDim2.new(1, -44, 0, 26), Text = o.Name or "Color"}, header))
                 local swatch = New("Frame", {Size = UDim2.fromOffset(36, 18), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), BackgroundColor3 = color}, header)
                 Corner(swatch, 12)
                 Stroke(swatch, Theme.Text, 1, 0.6)
@@ -2918,7 +3032,7 @@ function CrystalUI:CreateWindow(opts)
                 o = N(o)
                 local pct = math.clamp(o.Default or o.Value or 0, 0, 100)
                 local row = Wrap(30)
-                Txt({Size = UDim2.new(0.7, 0, 0, 18), Text = o.Name or "Progress", TextSize = 13}, row)
+                local title = Shrink(Txt({Size = UDim2.new(0.7, 0, 0, 18), Text = o.Name or "Progress", TextSize = 13}, row))
                 local pLbl = Txt({Size = UDim2.new(0.3, 0, 0, 18), Position = UDim2.fromScale(0.7, 0), Text = math.floor(pct + 0.5) .. "%", Font = Fonts.Medium, TextSize = 12, TextColor3 = Theme.Muted, TextXAlignment = Enum.TextXAlignment.Right}, row)
                 local bg = New("Frame", {Size = UDim2.new(1, 0, 0, 6), Position = UDim2.fromOffset(0, 24), BackgroundColor3 = Theme.InputBg}, row)
                 Corner(bg, 8)
@@ -2935,7 +3049,13 @@ function CrystalUI:CreateWindow(opts)
                     Tween(numVal, {Value = pct}, 0.3)
                 end
                 function obj:Get() return pct end
-                return Finish(Carded(row), obj)
+                Carded(row)
+                AutoFit(row, {title}, function()
+                    local th = math.max(18, math.ceil(HeightOf(title)))
+                    bg.Position = UDim2.fromOffset(0, th + 6)
+                    return th + 12
+                end)
+                return Finish(row, obj)
             end
 
             for _, base in ipairs({"Toggle", "Slider", "Input", "Dropdown", "Keybind", "Colorpicker", "ProgressBar", "Button", "Paragraph", "Divider", "Space", "Label"}) do E[base] = E["Create" .. base] end
@@ -2955,7 +3075,8 @@ function CrystalUI:CreateWindow(opts)
             if hasTitle then
                 table.insert(entry.Keywords, string.lower(tostring(title)))
                 head = New("TextButton", {Size = UDim2.new(1, 0, 0, 28), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, LayoutOrder = 1}, box)
-                Txt({Size = UDim2.fromScale(1, 1), Position = UDim2.fromOffset(2, 0), Text = tostring(title), Font = Fonts.Bold, TextSize = 16, TextTruncate = Enum.TextTruncate.AtEnd}, head)
+                local secTitle = Txt({Size = UDim2.new(1, -2, 1, 0), Position = UDim2.fromOffset(2, 0), Text = tostring(title), Font = Fonts.Bold, TextSize = 16, TextScaled = true}, head)
+                New("UITextSizeConstraint", {MaxTextSize = 16, MinTextSize = 8}, secTitle)
             end
             local content = New("Frame", {Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = 2}, box)
             content:SetAttribute("SecContent", true)
