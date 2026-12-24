@@ -95,7 +95,7 @@ end
 local Window=CrystalUI:CreateWindow({
 	Title="Crystal Hub",
 	Author="Premium",
-	Icon="129839496275500",
+	Icon="103653520682670",
 	Folder="CrystalHub",
 	ConfigName="bloxfruit",
 	AutoSaveLoad=true,
@@ -109,7 +109,7 @@ local Window=CrystalUI:CreateWindow({
 	Sound=true,
 	ConfirmClose=true,
 })
-local FlySpeed=250
+local FlySpeed=200
 local StatusTab=Window:Tab({Title="Status",Icon="chart-bar"})
 local FarmSettings=Window:Tab({Title="Farm Settings",Icon="settings"})
 FarmSettings:Section({Title="Weapon"})
@@ -414,13 +414,6 @@ DungeonTab:Dropdown({
 PvpTab:Section({Title="Team"})
 PvpTab:Button({Title="Join Marines",Callback=function()fire("JoinTeam","Marines")end})
 PvpTab:Button({Title="Join Pirates",Callback=function()fire("JoinTeam","Pirates")end})
-PvpTab:Section({Title="Safe Mode (ตอนฟาร์ม)"})
-SafeEnabled,SafeRetreatAt,SafeResumeAt=true,30,70
-PvpTab:Toggle({Title="Retreat On Low Health",Default=true,Flag="SafeMode",Callback=function(v)SafeEnabled=v end})
-PvpTab:Slider({Title="Retreat At Health (%)",Min=1,Max=90,Default=30,Increment=1,Flag="SafeRetreatAt",
-	Callback=function(v)SafeRetreatAt=tonumber(v)or 30 end})
-PvpTab:Slider({Title="Resume At Health (%)",Min=10,Max=100,Default=70,Increment=1,Flag="SafeResumeAt",
-	Callback=function(v)SafeResumeAt=tonumber(v)or 70 end})
 BountyWeapons={"Melee"}
 BountyWeaponIndex,BountyWeaponAt=1,0
 PvpTab:Dropdown({
@@ -3271,31 +3264,6 @@ end
 Logic.JoinTeam=function(team)
 	task.spawn(function()invoke(5,"SetTeam",team)end)
 end
-do
-	local env=getgenv and getgenv()or _G
-	if env.CrystalSafeConn then env.CrystalSafeConn:Disconnect()end
-	local holdPos,holdChar=nil,nil
-	env.CrystalSafeConn=game:GetService("RunService").Heartbeat:Connect(function()
-		local char=LocalPlayer.Character
-		local root=getCharacterRoot()
-		local hum=getHumanoid()
-		local farming=FarmEnabled or BossFarmEnabled or RaidEnabled
-		if not SafeEnabled or not farming or not root or not hum or hum.Health<=0 or(holdPos and holdChar~=char)then
-			holdPos=nil
-			return
-		end
-		local hp=hum.Health/hum.MaxHealth*100
-		if not holdPos and hp<=SafeRetreatAt then
-			holdPos,holdChar=root.Position+Vector3.new(0,300,0),char
-		elseif holdPos and hp>=math.max(SafeResumeAt,SafeRetreatAt+1)then
-			holdPos=nil
-		end
-		if holdPos then
-			root.AssemblyLinearVelocity=Vector3.zero
-			root.CFrame=CFrame.new(holdPos)
-		end
-	end)
-end
 FactoryPos=Vector3.new(448.47,199.36,-441.39)
 function findFactoryCore()
 	for _,folder in ipairs({workspace:FindFirstChild("Enemies"),ReplicatedStorage})do
@@ -4807,7 +4775,7 @@ end
 				IsFlying=true
 				setNoclip(true)
 				ensureHoverVelocity(root)
-				HoverBV.Velocity=gap.Unit*300
+				HoverBV.Velocity=gap.Unit*200
 				if os.clock()-started>25 then break end
 				t0=os.clock() -- เวลาตีเริ่มนับตอนไปถึงเมฆ
 				RunService.Heartbeat:Wait()
@@ -6718,6 +6686,10 @@ function StopAll()
 	pcall(stopFly)
 	pcall(setNoclip,false)
 	pcall(setDisableFx,false)
+	pcall(function()
+		local g=guiParents()[1]:FindFirstChild("CrystalKaitunSplash")
+		if g then g:Destroy()end
+	end)
 	if CharAddedConn then CharAddedConn:Disconnect()end
 	if PartAddedConn then
 		PartAddedConn:Disconnect()
@@ -7110,6 +7082,37 @@ end
 end)()
 
 if Kaitun then
+	-- ไอคอนและชื่อ Crystal Hub กลางจอ
+	pcall(function()
+		local parent=guiParents()[1]
+		local old=parent:FindFirstChild("CrystalKaitunSplash")
+		if old then old:Destroy()end
+		local gui=Instance.new("ScreenGui")
+		gui.Name="CrystalKaitunSplash"
+		gui.ResetOnSpawn=false
+		gui.IgnoreGuiInset=true
+		gui.DisplayOrder=999
+		GuiBefore[gui]=true
+		local icon=Instance.new("ImageLabel")
+		icon.AnchorPoint=Vector2.new(0.5,0.5)
+		icon.Position=UDim2.new(0.5,0,0.5,-30)
+		icon.Size=UDim2.fromOffset(120,120)
+		icon.BackgroundTransparency=1
+		icon.Image="rbxthumb://type=Asset&id=103653520682670&w=420&h=420"
+		icon.Parent=gui
+		local title=Instance.new("TextLabel")
+		title.AnchorPoint=Vector2.new(0.5,0.5)
+		title.Position=UDim2.new(0.5,0,0.5,55)
+		title.Size=UDim2.fromOffset(300,40)
+		title.BackgroundTransparency=1
+		title.Font=Enum.Font.FredokaOne
+		title.Text="Crystal Hub"
+		title.TextSize=32
+		title.TextColor3=Color3.new(1,1,1)
+		title.TextStrokeTransparency=0.3
+		title.Parent=gui
+		gui.Parent=parent
+	end)
 	task.spawn(function()
 		local id=(env.CrystalKaitunLoop or 0)+1
 		env.CrystalKaitunLoop=id
