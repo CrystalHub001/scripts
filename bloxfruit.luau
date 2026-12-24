@@ -1927,7 +1927,7 @@ end
 local PosMon=nil
 local NameM=nil
 local lastBringErr=0
-local BringRange=5000 -- ดึงเฉพาะมอนที่ห่างจุดรวมไม่เกินนี้ (studs)
+local BringRange=math.huge -- ดึงเฉพาะมอนที่ห่างจุดรวมไม่เกินนี้ (studs)
 SimRadius=5000
 EverOwned=setmetatable({},{__mode="k"}) -- จำตัวที่เคยได้สิทธิ์ ไว้นับตัวที่หลุด
 if env.CrystalSimConn then env.CrystalSimConn:Disconnect()end -- ปิดลูปเก่าที่ค้างจากการรันครั้งก่อน
@@ -2009,6 +2009,15 @@ env.CrystalMobHold=game:GetService("RunService").Heartbeat:Connect(function()
 			a.ap.Position=holdCF.Position -- AlignPosition ตรึงไว้
 		end
 	end
+	-- ตัวที่ออกจากกลุ่ม (ถูกคืน/ตาย) ต้องถอดแรงล็อก ไม่งั้นโดนดึงกลับมาอีก
+	for mob,a in pairs(aligns)do
+		local hum=mob.Parent and mob:FindFirstChildOfClass("Humanoid")
+		if not Gathered[mob]or not hum or hum.Health<=0 then
+			a.ap:Destroy()
+			a.att:Destroy()
+			aligns[mob]=nil
+		end
+	end
 	for mob in pairs(Gathered)do
 		hold(mob)
 	end
@@ -2046,8 +2055,8 @@ function ownsMob(mob)
 		if owned then
 			EverOwned[mob]=true
 			SimAsked[mob]=nil
-		elseif EverOwned[mob]and not SimAsked[mob]then -- มอนหลุดสิทธิ์ ขอคืนครั้งเดียว
-			SimAsked[mob]=true
+		elseif EverOwned[mob]and os.clock()-(SimAsked[mob]or 0)>=1 then -- มอนหลุดสิทธิ์ ขอคืนทุก 1 วิ
+			SimAsked[mob]=os.clock()
 			requestSim()
 		end
 		return owned
@@ -2086,6 +2095,7 @@ function pickTarget(mobName)
 		end
 		if #pool==0 then
 			clearPullState()
+			BatchStart=os.clock()
 			pool=mobs
 		end
 		local owned={} -- เลือกตัวหลักใหม่จากตัวที่ยังมีสิทธิ์ก่อน
@@ -2111,9 +2121,11 @@ function pickTarget(mobName)
 		end
 	end
 	Gathered[first]=Gathered[first] or os.clock()
+	-- ไก่ตัน: รวมมอน 3 วิแรก แล้วล็อกชุดจนกว่าจะตายหมด
+	local locked=Kaitun and os.clock()-(BatchStart or 0)>3
 	for _,mob in ipairs(mobs)do
 		if mob ~=first then
-			if canPull(mob)and(Gathered[mob]or(getHitPart(mob).Position-getHitPart(first).Position).Magnitude<=BringRange)then
+			if canPull(mob)and(Gathered[mob]or(not locked and(getHitPart(mob).Position-getHitPart(first).Position).Magnitude<=BringRange))then
 				Gathered[mob]=Gathered[mob] or os.clock()
 			else
 			end
@@ -2127,7 +2139,7 @@ function BringMobs(target,names,range)
 	setAnchorRoot(anchor)
 	for _,mob in ipairs(workspace.Enemies:GetChildren())do
 		local hrp=mob~=target and isEnemyMob(mob)and mob:FindFirstChild("HumanoidRootPart")
-		if hrp and not(Blacklist[mob] and Blacklist[mob]>os.clock())
+		if hrp and(not Kaitun or Gathered[mob])and not(Blacklist[mob] and Blacklist[mob]>os.clock())
 		and(hrp.Position-anchor.Position).Magnitude<=(range or math.huge)then
 			for _,name in ipairs(names)do
 				if sameMobName(mob.Name,name)then
@@ -2215,6 +2227,10 @@ task.spawn(function()
 			local okBring,errBring=pcall(function()
 				if PosMon and NameM then BringMobs(FirstMob,{NameM},BringRange)end
 			end)
+			if not okBring and now-lastBringErr>=5 then
+				lastBringErr=now
+				warn("[Crystal] bring mob error:",errBring)
+			end
 			pcall(function()
 				local root=getCharacterRoot()
 				if not root or not NameM then return end
