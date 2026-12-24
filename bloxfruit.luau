@@ -1966,17 +1966,10 @@ function setAnchorRoot(hrp)
 end
 if env.CrystalMobHold then env.CrystalMobHold:Disconnect()end
 local holdCF=nil
-local aligns={} -- AlignPosition ของมอนแต่ละตัว
-local function releaseAligns()
-	for mob,a in pairs(aligns)do
-		a.ap:Destroy()
-		a.att:Destroy()
-		aligns[mob]=nil
-	end
-end
+local velCleared=setmetatable({},{__mode="k"})
 env.CrystalMobHold=game:GetService("RunService").Heartbeat:Connect(function()
-	if HoldReset then holdCF,HoldReset=nil,false releaseAligns()end
-	if not(FarmEnabled and BringMobEnabled)or next(Gathered)==nil then holdCF=nil releaseAligns()return end
+	if HoldReset then holdCF,HoldReset=nil,false table.clear(velCleared)end
+	if not(FarmEnabled and BringMobEnabled)or next(Gathered)==nil then holdCF=nil return end
 	local first=FirstMob
 	local root=first and first.Parent and first:FindFirstChild("HumanoidRootPart")
 	if not holdCF then -- จุดรวมจำครั้งเดียว ตัวหลักตายก็ยังใช้จุดเดิม
@@ -1987,35 +1980,12 @@ env.CrystalMobHold=game:GetService("RunService").Heartbeat:Connect(function()
 		local hrp=mob.Parent and mob:FindFirstChild("HumanoidRootPart")
 		local hum=hrp and mob:FindFirstChildOfClass("Humanoid")
 		if hum and hum.Health>0 and canPull(mob)then
-			local a=aligns[mob]
-			if not a or not a.ap.Parent then
-				local att=Instance.new("Attachment")
-				att.Name="CrystalHold"
-				att.Parent=hrp
-				local ap=Instance.new("AlignPosition")
-				ap.Name="CrystalHold"
-				ap.Mode=Enum.PositionAlignmentMode.OneAttachment
-				ap.Attachment0=att
-				ap.RigidityEnabled=true
-				ap.Parent=hrp
-				a={att=att,ap=ap}
-				aligns[mob]=a
-				hrp.CFrame=holdCF -- CFrame ดึงมาก่อน
+			hrp.CFrame=holdCF
+			if not velCleared[mob]then -- ล้างความเร็วรอบเดียว
+				velCleared[mob]=true
 				hrp.AssemblyLinearVelocity=Vector3.zero
 				hrp.AssemblyAngularVelocity=Vector3.zero
-			elseif(hrp.Position-holdCF.Position).Magnitude>15 then
-				hrp.CFrame=holdCF -- หลุดไปไกล ดึงกลับ
 			end
-			a.ap.Position=holdCF.Position -- AlignPosition ตรึงไว้
-		end
-	end
-	-- ตัวที่ออกจากกลุ่ม (ถูกคืน/ตาย) ต้องถอดแรงล็อก ไม่งั้นโดนดึงกลับมาอีก
-	for mob,a in pairs(aligns)do
-		local hum=mob.Parent and mob:FindFirstChildOfClass("Humanoid")
-		if not Gathered[mob]or not hum or hum.Health<=0 then
-			a.ap:Destroy()
-			a.att:Destroy()
-			aligns[mob]=nil
 		end
 	end
 	for mob in pairs(Gathered)do
