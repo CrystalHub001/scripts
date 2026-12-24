@@ -1985,42 +1985,11 @@ function trySetNetworkOwner(part)
 	end
 	return false
 end
-function claimMob(mob, reason)
-	if not isEnemyMob(mob) or isMobBlacklisted(mob) then return false end
-	local part = getMobRoot(mob)
-	if not part then return false end
-
-	-- ได้สิทธิ์อยู่แล้ว ไม่ต้องขอซ้ำ
-	if isnetworkowner then
-		local ok, owned = pcall(isnetworkowner, part)
-		if ok and owned then
-			EverOwned[mob] = true
-			ClaimedOnce[mob] = true
-			SimAsked[mob] = nil
-			return true
-		end
-	end
-
-	local now = os.clock()
-	local last = ClaimCooldown[mob] or 0
-	if reason ~= "init" and (now - last) < SimConfig.ReclaimCooldown then
-		return false
-	end
-	ClaimCooldown[mob] = now
-
-	requestSim(reason == "spawn" or reason == "lost")
+function claimMob(mob)
+	local part=getMobRoot(mob)
+	if not part then return end
+	requestSim(true)
 	trySetNetworkOwner(part)
-
-	pcall(function()
-		part.CanCollide = false
-		part.AssemblyLinearVelocity = Vector3.zero
-		part.AssemblyAngularVelocity = Vector3.zero
-		setMobCollision(mob, false)
-	end)
-
-	ClaimedOnce[mob] = true
-	OwnedCache[mob] = nil
-	return true
 end
 env.CrystalSimLoop=(env.CrystalSimLoop or 0)+1
 local simLoopId=env.CrystalSimLoop
@@ -2030,17 +1999,12 @@ task.spawn(function()
 	env.CrystalSimConn=enemies.ChildAdded:Connect(function(mob)
 		if env.CrystalSimLoop~=simLoopId or not mob:IsA("Model")then return end
 		task.defer(function()
-			if mob.Parent and not ClaimedOnce[mob]then
-				claimMob(mob,"spawn")
-			else
-				requestSim(false)
-			end
+			if mob.Parent then ownsMob(mob)end
 		end)
 	end)
 	for _,mob in ipairs(enemies:GetChildren())do
-		if mob:IsA("Model")then claimMob(mob,"init")end
+		if mob:IsA("Model")and ownsMob then ownsMob(mob)end
 	end
-	requestSim(true)
 end)
 local FirstMobPos=nil
 local Gathered=setmetatable({},{__mode="k"})
@@ -2066,73 +2030,50 @@ function clearPullState()
 end
 OwnFrame,OwnLastFrame=0,-1
 if env.CrystalOwnConn then env.CrystalOwnConn:Disconnect()end
--- ลูปรักษาสิทธิ์: ขยาย sim ตลอด + ถ้าตัวในกองหลุดสิทธิ์ให้ขอคืนทันที
+-- เฝ้าตัวในกอง: ถ้าหลุดสิทธิ์ ownsMob จะขอคืน 1 ครั้ง
 env.CrystalOwnConn=game:GetService("RunService").Heartbeat:Connect(function()
 	OwnFrame+=1
-	if not(FarmEnabled or BossFarmEnabled)then return end
-	-- คง SimulationRadius ทุกเฟรม ลดโอกาสหลุด
-	if OwnFrame%3==0 then requestSim(false)end
-	-- ตรวจมอนในกอง / เป้า ว่าหลุดสิทธิ์ไหม
-	if OwnFrame%6~=0 then return end
-	local watch={}
-	for mob in pairs(Gathered)do watch[mob]=true end
-	if AttackTarget then watch[AttackTarget]=true end
-	if FirstMob then watch[FirstMob]=nil end -- เป้าหลักไม่ต้องขอสิทธิ์
-	for mob in pairs(watch)do
-		if isEnemyMob(mob)then
-			local part=mob:FindFirstChild("HumanoidRootPart")
-			if part and isnetworkowner then
-				local ok,owned=pcall(isnetworkowner,part)
-				if ok then
-					if owned then
-						EverOwned[mob]=true
-						SimAsked[mob]=nil
-					else
-						-- หลุดสิทธิ์ → ขอคืน (cooldown สั้นต่อตัว)
-						local last=SimAsked[mob]or 0
-						if os.clock()-last>=0.35 then
-							SimAsked[mob]=os.clock()
-							claimMob(mob,"lost")
-						end
-					end
-				end
-			elseif not ClaimedOnce[mob]then
-				claimMob(mob,"first")
-			end
-		end
+	if not(FarmEnabled or BossFarmEnabled)or OwnFrame%6~=0 then return end
+	for mob in pairs(Gathered)do
+		if mob~=FirstMob and mob.Parent then ownsMob(mob)end -- ตัวแรกแองเคอร์อยู่ ไม่ต้องเช็ก
 	end
 end)
 function ownsMob(mob)
-	local hum = mob:FindFirstChildOfClass("Humanoid")
-	local part = mob:FindFirstChild("HumanoidRootPart")
-	if not part or not isnetworkowner or (hum and hum.Health <= 0) then return nil end
-
-	local ok, owned = pcall(isnetworkowner, part)
-	if ok then
-		if owned then
-			EverOwned[mob] = true
-			SimAsked[mob] = nil
-			ClaimedOnce[mob] = true
-			return true
-		end
-		-- เฉพาะตัวที่ยังไม่ได้สิทธิ์เท่านั้นค่อยขอ
-		local last = SimAsked[mob] or 0
-		if os.clock() - last >= SimConfig.ReclaimCooldown then
-			SimAsked[mob] = os.clock()
-			claimMob(mob, "lost-check")
-		end
-		return false
+	local hum=mob:FindFirstChildOfClass("Humanoid")
+	local part=mob:FindFirstChild("HumanoidRootPart")
+	if not part or(hum and hum.Health<=0)then return nil end
+	local ok,owned
+	if isnetworkowner then ok,owned=pcall(isnetworkowner,part)end
+	if ok and owned then
+		EverOwned[mob]=true
+		ClaimedOnce[mob]=true
+		SimAsked[mob]=nil -- ได้คืนแล้ว หลุดรอบหน้าขอใหม่ได้อีก 1 ครั้ง
+		return true
 	end
-
-	-- กรณีไม่มี isnetworkowner: ขอเฉพาะตัวที่ยังไม่เคย claim
-	if not ClaimedOnce[mob] then
-		claimMob(mob, "first-see")
+	if not ClaimedOnce[mob]then -- เจอครั้งแรก
+		ClaimedOnce[mob]=true
+		claimMob(mob)
+	elseif EverOwned[mob]and not SimAsked[mob]then -- สิทธิ์หลุด
+		SimAsked[mob]=true
+		claimMob(mob)
 	end
+	if ok then return false end
 	return nil
 end
+-- ขอสิทธิ์มอนทุกตัวที่มีอยู่ทันทีตอนรันสคริปต์
+requestSim(true)
+task.defer(function()
+	local enemies=workspace:WaitForChild("Enemies",60)
+	if not enemies then return end
+	for _,mob in ipairs(enemies:GetChildren())do
+		if mob:IsA("Model")then pcall(ownsMob,mob)end
+	end
+end)
 local AnchoredRoot=nil
 function setAnchorRoot(hrp)
-	AnchoredRoot=hrp -- ไม่แองเคอร์ แค่จำตัวหลักไว้
+	if AnchoredRoot and AnchoredRoot~=hrp then AnchoredRoot.Anchored=false end
+	AnchoredRoot=hrp -- แองเคอร์มอนตัวแรก
+	if hrp then hrp.Anchored=true end
 end
 if env.CrystalMobHold then env.CrystalMobHold:Disconnect()end
 local holdCF=nil
@@ -2314,25 +2255,42 @@ local CharAddedConn=LocalPlayer.CharacterAdded:Connect(function(char)
 		setFlyHighlight(true)
 	end
 end)
+-- ขยับตามมอนตัวแรกจนกว่าจะตาย
+if env.CrystalFollowFirst then env.CrystalFollowFirst:Disconnect()end
+env.CrystalFollowFirst=game:GetService("RunService").Heartbeat:Connect(function()
+	if not(FarmEnabled and BringMobEnabled)then return end
+	if not(FarmCfg.Mode=="Nearest" or hasActiveQuest())then return end -- ยังไม่มีเควส ปล่อยให้บินไปรับ
+	local first=FirstMob
+	if not(first and isEnemyMob(first))then return end -- ตายแล้วเลิกตาม
+	local root,part=getCharacterRoot(),getHitPart(first)
+	if not root or not part then return end
+	local goal=part.Position+Vector3.new(FarmOffsetX,FarmHeightOffset,FarmOffsetZ)
+	if(root.Position-goal).Magnitude>100 then return end -- ยังไกล ให้ระบบบินพามาก่อน
+	AttackTarget=first
+	root.CFrame=root.CFrame.Rotation+goal
+	root.AssemblyLinearVelocity=Vector3.zero
+end)
 local bringLoopId=(env.CrystalBringLoop or 0)+1
 env.CrystalBringLoop=bringLoopId
 task.spawn(function()
+	local lastErr=0
 	while env.CrystalBringLoop==bringLoopId do
 		if FarmEnabled and BringMobEnabled and NameM then
-			local now=os.clock()
-			if now -(LastGatherAt or 0)>=0.1 then
-				LastGatherAt=now
-				pcall(function()
-					pickTarget(NameM)
-					local holder=FirstMob and Gathered[FirstMob] and isEnemyMob(FirstMob)
-					and FirstMob:FindFirstChild("HumanoidRootPart")
-					PosMon=holder and holder.CFrame or nil
-				end)
+			local ok,err=pcall(function()
+				pickTarget(NameM)
+				local holder=FirstMob and Gathered[FirstMob] and isEnemyMob(FirstMob)
+				and FirstMob:FindFirstChild("HumanoidRootPart")
+				PosMon=holder and holder.CFrame or nil
+				if holder then BringMobs(FirstMob,{NameM},BringRange)end -- ดึงมาที่ตัวแรก
+			end)
+			if not ok and os.clock()-lastErr>=5 then
+				lastErr=os.clock()
+				warn("[Crystal] bring mob error:",err)
 			end
-			RunService.Heartbeat:Wait()
 		else
-			task.wait(0.1)
+			setAnchorRoot(nil)
 		end
+		task.wait()
 	end
 end)
 function hasToolEquipped()
@@ -2407,31 +2365,27 @@ function toExtra(list,skip)
 end
 function swing(targets)
 	if not targets then return false end
-	local mobs,players={},{}
+	local valid={}
 	for _,t in ipairs(targets)do
-		if t.part and t.part:IsDescendantOf(workspace)and isAlive(t.mob)then
-			local list=Players:GetPlayerFromCharacter(t.mob)and players or mobs
-			list[#list+1]=t
-		end
+		if t.part and t.part:IsDescendantOf(workspace)and isAlive(t.mob)then valid[#valid+1]=t end
 	end
-	if #mobs==0 and #players==0 then return false end
-	return(pcall(function()
-		if #mobs>0 then
-			ComboIndex=ComboIndex%3+1
-			PrimaryIndex=PrimaryIndex%#mobs+1
-			local primary=mobs[PrimaryIndex].part
-			local extra=toExtra(mobs,PrimaryIndex)
-			RegisterAttack:FireServer(0.5,ComboIndex)
-			local sender=getHitSender()
-			if not(sender and pcall(sender,primary,extra))then
-				RegisterHit:FireServer(primary,extra,nil,HitToken)
+	if #valid==0 then return false end
+	if SwingBusy then return true end -- รอบก่อนยังตีไม่ครบ ไม่ส่งซ้อน
+	SwingBusy=true
+	task.spawn(function()
+		-- ทีละตัว ตัวละ 0.4 วิ ไม่ส่งพร้อมกัน
+		for _,t in ipairs(valid)do
+			if t.part:IsDescendantOf(workspace)and isAlive(t.mob)then
+				pcall(function()
+					RegisterAttack:FireServer(0,1)
+					RegisterHit:FireServer(t.part,{},nil,HitToken)
+				end)
+				task.wait(0.3)
 			end
 		end
-		if #players>0 then
-			RegisterAttack:FireServer(0,1)
-			RegisterHit:FireServer(players[1].part,toExtra(players,1),nil,HitToken)
-		end
-	end))
+		SwingBusy=false
+	end)
+	return true
 end
 function FastAttack()
 	local char=LocalPlayer.Character
