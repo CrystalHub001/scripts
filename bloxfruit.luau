@@ -895,7 +895,7 @@ SeenPoints={}
 SeenMobs=setmetatable({},{__mode="k"})
 BackupSpawns={["Water Fighter"]={Vector3.new(-3352.9,285,-10534.8)}}
 function learnSpawn(mobName,mob)
-	if SeenMobs[mob] or OrigCF[mob] then return end
+	if SeenMobs[mob] or (OrigCF and OrigCF[mob]) then return end
 	SeenMobs[mob]=true
 	local pos=getHitPart(mob).Position
 	local list=SeenPoints[mobName] or{}
@@ -974,7 +974,7 @@ function findNpcPos(info)
 		local folder=root:FindFirstChild("NPCs")
 		for _,name in ipairs(names)do
 			local npc=folder and folder:FindFirstChild(name)
-			if npc and npc:IsA("Model")then return npc:GetPivot().Position end
+			if npc and npc:IsA("Model")and npc:GetPivot().Position.Y>-10000 then return npc:GetPivot().Position end
 		end
 	end
 	return nil
@@ -996,7 +996,7 @@ function findQuestNpcNear(anchor)
 			if npc:IsA("Model")and string.find(string.lower(npc.Name),"quest",1,true)then
 				local pos=npc:GetPivot().Position
 				local d=(pos-anchor).Magnitude
-				if d<bestDist then best,bestDist,bestName=pos,d,npc.Name end
+				if pos.Y>-10000 and d<bestDist then best,bestDist,bestName=pos,d,npc.Name end
 			end
 		end
 	end
@@ -1013,7 +1013,7 @@ function findLiveNpc(info)
 		for _,d in ipairs(list)do
 			if d:IsA("Model")and names[string.lower(cleanMobName(d.Name))]then
 				local part=d:FindFirstChild("HumanoidRootPart")or d.PrimaryPart or d:FindFirstChildWhichIsA("BasePart",true)
-				if part and part.Position.Magnitude>5 then return part.Position end
+				if part and part.Position.Magnitude>5 and part.Position.Y>-10000 then return part.Position end
 			end
 		end
 		return nil
@@ -1929,23 +1929,118 @@ local PosMon=nil
 local NameM=nil
 local lastBringErr=0
 local BringRange=math.huge -- ดึงเฉพาะมอนที่ห่างจุดรวมไม่เกินนี้ (studs)
-SimRadius=5000
-EverOwned=setmetatable({},{__mode="k"}) -- จำตัวที่เคยได้สิทธิ์ ไว้นับตัวที่หลุด
-if env.CrystalSimConn then env.CrystalSimConn:Disconnect()end -- ปิดลูปเก่าที่ค้างจากการรันครั้งก่อน
-function requestSim()
-	local me=game:GetService("Players").LocalPlayer
-	if sethiddenproperty then pcall(sethiddenproperty,me,"SimulationRadius",SimRadius)
-	else pcall(function()me.SimulationRadius=SimRadius end)end
+SimRadius=12000 -- รัศมีใหญ่ช่วยลดการหลุดสิทธิ์
+EverOwned=setmetatable({},{__mode="k"})
+ClaimedOnce=setmetatable({},{__mode="k"}) -- เคยขอสิทธิ์ครั้งแรกแล้ว
+SimAsked=setmetatable({},{__mode="k"}) -- เวลาที่ขอคืนล่าสุดต่อตัว
+LastSimRequest=0
+SimConfig={
+	Radius=12000,
+	RequestCooldown=0.12,
+	ReclaimCooldown=0.45,
+	MaxBringPerTick=12,
+	BringSnapDist=2.5,
+}
+OwnedCache=setmetatable({},{__mode="k"})
+ClaimCooldown=setmetatable({},{__mode="k"})
+if env.CrystalSimConn then env.CrystalSimConn:Disconnect()end
+function getMobRoot(mob)
+	if not mob or not mob.Parent then return nil end
+	return mob:FindFirstChild("HumanoidRootPart")or getHitPart(mob)
 end
-env.CrystalSimLoop=(env.CrystalSimLoop or 0)+1 -- หยุดลูปเก่าจากการรันครั้งก่อน
+function isMobBlacklisted(mob)
+	local untilT=Blacklist and Blacklist[mob]
+	return untilT~=nil and untilT>os.clock()
+end
+function setMobCollision(mob,enabled)
+	for _,p in ipairs(mob:GetDescendants())do
+		if p:IsA("BasePart")and p.Name~="HumanoidRootPart"then
+			p.CanCollide=enabled
+		end
+	end
+end
+function requestSim(force)
+	local now=os.clock()
+	if not force and(now-LastSimRequest)<SimConfig.RequestCooldown then return end
+	LastSimRequest=now
+	local me=LocalPlayer
+	if not me then return end
+	if sethiddenproperty then
+		pcall(sethiddenproperty,me,"SimulationRadius",SimConfig.Radius)
+		pcall(sethiddenproperty,me,"MaxSimulationRadius",SimConfig.Radius)
+	end
+	pcall(function()
+		me.SimulationRadius=SimConfig.Radius
+		me.MaxSimulationRadius=SimConfig.Radius
+	end)
+end
+function trySetNetworkOwner(part)
+	if not part or not part.Parent then return false end
+	if setnetworkowner then
+		if pcall(setnetworkowner,part,LocalPlayer)then return true end
+		if pcall(setnetworkowner,part,true)then return true end
+	end
+	if sethiddenproperty then
+		pcall(sethiddenproperty,part,"NetworkIsSleeping",false)
+	end
+	return false
+end
+function claimMob(mob, reason)
+	if not isEnemyMob(mob) or isMobBlacklisted(mob) then return false end
+	local part = getMobRoot(mob)
+	if not part then return false end
+
+	-- ได้สิทธิ์อยู่แล้ว ไม่ต้องขอซ้ำ
+	if isnetworkowner then
+		local ok, owned = pcall(isnetworkowner, part)
+		if ok and owned then
+			EverOwned[mob] = true
+			ClaimedOnce[mob] = true
+			SimAsked[mob] = nil
+			return true
+		end
+	end
+
+	local now = os.clock()
+	local last = ClaimCooldown[mob] or 0
+	if reason ~= "init" and (now - last) < SimConfig.ReclaimCooldown then
+		return false
+	end
+	ClaimCooldown[mob] = now
+
+	requestSim(reason == "spawn" or reason == "lost")
+	trySetNetworkOwner(part)
+
+	pcall(function()
+		part.CanCollide = false
+		part.AssemblyLinearVelocity = Vector3.zero
+		part.AssemblyAngularVelocity = Vector3.zero
+		setMobCollision(mob, false)
+	end)
+
+	ClaimedOnce[mob] = true
+	OwnedCache[mob] = nil
+	return true
+end
+env.CrystalSimLoop=(env.CrystalSimLoop or 0)+1
 local simLoopId=env.CrystalSimLoop
-task.spawn(function() -- ขอสิทธิ์ตอนเจอมอนใหม่ (ตอนหลุดสิทธิ์ดูที่ ownsMob)
+task.spawn(function()
 	local enemies=workspace:WaitForChild("Enemies",60)
 	if not enemies or env.CrystalSimLoop~=simLoopId then return end
 	env.CrystalSimConn=enemies.ChildAdded:Connect(function(mob)
-		if env.CrystalSimLoop==simLoopId and mob:IsA("Model")then requestSim()end
+		if env.CrystalSimLoop~=simLoopId or not mob:IsA("Model")then return end
+		task.defer(function()
+			if mob.Parent and not ClaimedOnce[mob]then
+				claimMob(mob,"spawn")
+			else
+				requestSim(false)
+			end
+		end)
 	end)
-	if #enemies:GetChildren()>0 then requestSim()end -- มอนที่มีอยู่แล้วตอนรันสคริปต์
+	for _,mob in ipairs(enemies:GetChildren())do
+		if mob:IsA("Model")then claimMob(mob,"init")end
+	end
+	requestSim(true)
 end)
 local FirstMobPos=nil
 local Gathered=setmetatable({},{__mode="k"})
@@ -1960,6 +2055,80 @@ function isEnemyMob(model)
 	if not enemies or model.Parent ~=enemies then return false end
 	if Players:GetPlayerFromCharacter(model)then return false end
 	return isAlive(model)
+end
+function clearPullState()
+	HoldReset=true
+	setAnchorRoot(nil)
+	table.clear(Gathered)
+	FirstMob=nil
+	FirstMobPos=nil
+	HoldCF=nil
+end
+OwnFrame,OwnLastFrame=0,-1
+if env.CrystalOwnConn then env.CrystalOwnConn:Disconnect()end
+-- ลูปรักษาสิทธิ์: ขยาย sim ตลอด + ถ้าตัวในกองหลุดสิทธิ์ให้ขอคืนทันที
+env.CrystalOwnConn=game:GetService("RunService").Heartbeat:Connect(function()
+	OwnFrame+=1
+	if not(FarmEnabled or BossFarmEnabled)then return end
+	-- คง SimulationRadius ทุกเฟรม ลดโอกาสหลุด
+	if OwnFrame%3==0 then requestSim(false)end
+	-- ตรวจมอนในกอง / เป้า ว่าหลุดสิทธิ์ไหม
+	if OwnFrame%6~=0 then return end
+	local watch={}
+	for mob in pairs(Gathered)do watch[mob]=true end
+	if AttackTarget then watch[AttackTarget]=true end
+	if FirstMob then watch[FirstMob]=nil end -- เป้าหลักไม่ต้องขอสิทธิ์
+	for mob in pairs(watch)do
+		if isEnemyMob(mob)then
+			local part=mob:FindFirstChild("HumanoidRootPart")
+			if part and isnetworkowner then
+				local ok,owned=pcall(isnetworkowner,part)
+				if ok then
+					if owned then
+						EverOwned[mob]=true
+						SimAsked[mob]=nil
+					else
+						-- หลุดสิทธิ์ → ขอคืน (cooldown สั้นต่อตัว)
+						local last=SimAsked[mob]or 0
+						if os.clock()-last>=0.35 then
+							SimAsked[mob]=os.clock()
+							claimMob(mob,"lost")
+						end
+					end
+				end
+			elseif not ClaimedOnce[mob]then
+				claimMob(mob,"first")
+			end
+		end
+	end
+end)
+function ownsMob(mob)
+	local hum = mob:FindFirstChildOfClass("Humanoid")
+	local part = mob:FindFirstChild("HumanoidRootPart")
+	if not part or not isnetworkowner or (hum and hum.Health <= 0) then return nil end
+
+	local ok, owned = pcall(isnetworkowner, part)
+	if ok then
+		if owned then
+			EverOwned[mob] = true
+			SimAsked[mob] = nil
+			ClaimedOnce[mob] = true
+			return true
+		end
+		-- เฉพาะตัวที่ยังไม่ได้สิทธิ์เท่านั้นค่อยขอ
+		local last = SimAsked[mob] or 0
+		if os.clock() - last >= SimConfig.ReclaimCooldown then
+			SimAsked[mob] = os.clock()
+			claimMob(mob, "lost-check")
+		end
+		return false
+	end
+
+	-- กรณีไม่มี isnetworkowner: ขอเฉพาะตัวที่ยังไม่เคย claim
+	if not ClaimedOnce[mob] then
+		claimMob(mob, "first-see")
+	end
+	return nil
 end
 local AnchoredRoot=nil
 function setAnchorRoot(hrp)
@@ -1977,6 +2146,9 @@ env.CrystalMobHold=game:GetService("RunService").Heartbeat:Connect(function()
 		if not root then return end
 		holdCF=root.CFrame
 	end
+	if root and(root.Position-holdCF.Position).Magnitude>3 then
+		holdCF=root.CFrame -- จุดรวมอยู่ที่ตัวเป้าหลักเสมอ
+	end
 	local function hold(mob)
 		local hrp=mob.Parent and mob:FindFirstChild("HumanoidRootPart")
 		local hum=hrp and mob:FindFirstChildOfClass("Humanoid")
@@ -1990,7 +2162,7 @@ env.CrystalMobHold=game:GetService("RunService").Heartbeat:Connect(function()
 		end
 	end
 	for mob in pairs(Gathered)do
-		pcall(hold,mob) -- ตัวหนึ่ง error ตัวอื่นยังทำงานต่อ
+		if mob~=first then pcall(hold,mob)end -- ตัวหนึ่ง error ตัวอื่นยังทำงานต่อ
 	end
 end)
 if env.CrystalMobNoclip then env.CrystalMobNoclip:Disconnect()end
@@ -2003,37 +2175,6 @@ env.CrystalMobNoclip=game:GetService("RunService").Stepped:Connect(function()
 		end
 	end
 end)
-function clearPullState()
-	HoldReset=true
-	setAnchorRoot(nil)
-	table.clear(Gathered)
-	FirstMob=nil
-	FirstMobPos=nil
-	HoldCF=nil
-end
-OwnFrame,OwnLastFrame=0,-1
-if env.CrystalOwnConn then env.CrystalOwnConn:Disconnect()end -- กันสะสมเมื่อรันซ้ำ
-env.CrystalOwnConn=game:GetService("RunService").Heartbeat:Connect(function()
-	OwnFrame+=1
-end)
-SimAsked=setmetatable({},{__mode="k"}) -- ตัวที่หลุดสิทธิ์และขอคืนไปแล้ว
-function ownsMob(mob)
-	local hum=mob:FindFirstChildOfClass("Humanoid")
-	local part=mob:FindFirstChild("HumanoidRootPart")
-	if not part or not isnetworkowner or(hum and hum.Health<=0)then return nil end
-	local ok,owned=pcall(isnetworkowner,part)
-	if ok then
-		if owned then
-			EverOwned[mob]=true
-			SimAsked[mob]=nil
-		elseif EverOwned[mob]and os.clock()-(SimAsked[mob]or 0)>=1 then -- มอนหลุดสิทธิ์ ขอคืนทุก 1 วิ
-			SimAsked[mob]=os.clock()
-			requestSim()
-		end
-		return owned
-	end
-	return nil
-end
 function canPull(mob)
 	return ownsMob(mob)==true
 end
@@ -2069,11 +2210,6 @@ function pickTarget(mobName)
 			BatchStart=os.clock()
 			pool=mobs
 		end
-		local owned={} -- เลือกตัวหลักใหม่จากตัวที่ยังมีสิทธิ์ก่อน
-		for _,mob in ipairs(pool)do
-			if canPull(mob)then owned[#owned+1]=mob end
-		end
-		if #owned>0 then pool=owned end
 		local nearestDist=math.huge
 		for _,mob in ipairs(pool)do
 			local d=(getHitPart(mob).Position - root.Position).Magnitude
@@ -2501,7 +2637,15 @@ function farmLoopInner(myRun)
 				if mob and mobRoot then
 					root=getCharacterRoot()
 					if root then
-						local hoverPos=mobRoot.Position+Vector3.new(FarmOffsetX,FarmHeightOffset,FarmOffsetZ)
+						-- กันบินไปกลับ: เป้าเดิมเด้งออกไปชั่วครู่ ไม่ต้องบินตาม
+						local aim,now=mobRoot.Position,os.clock()
+						if HoverMob==mob and(aim-HoverAim).Magnitude>15 then
+							AwaySince=AwaySince or now
+							if now-AwaySince<1.5 then aim=HoverAim else HoverAim,AwaySince=aim,nil end
+						else
+							HoverMob,HoverAim,AwaySince=mob,aim,nil
+						end
+						local hoverPos=aim+Vector3.new(FarmOffsetX,FarmHeightOffset,FarmOffsetZ)
 						local _,yaw,_=root.CFrame:ToEulerAnglesYXZ()
 						local hoverCF=CFrame.new(hoverPos)*CFrame.Angles(0,yaw,0)
 						local dist=(root.Position - hoverPos).Magnitude
@@ -5346,7 +5490,7 @@ function getNpcPosByName(name)
 	for _,root in ipairs({workspace,ReplicatedStorage})do
 		local folder=root:FindFirstChild("NPCs")
 		local npc=folder and folder:FindFirstChild(name)
-		if npc and npc:IsA("Model")then return npc:GetPivot().Position end
+		if npc and npc:IsA("Model")and npc:GetPivot().Position.Y>-10000 then return npc:GetPivot().Position end
 		if npc and npc:IsA("BasePart")then return npc.Position end
 	end
 	return nil
