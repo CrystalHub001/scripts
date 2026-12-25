@@ -5641,34 +5641,33 @@ function tryJob(browser,id)
 	return false
 end
 function browserHop()
-	local candidates,seen={},{}
-	local function addAll(ids)
-		for i=#ids,2,-1 do
-			local j=math.random(1,i)
-			ids[i],ids[j]=ids[j],ids[i]
-		end
-		for _,id in ipairs(ids)do
-			if not seen[id] then
-				seen[id]=true
-				candidates[#candidates+1]=id
-			end
-		end
-	end
-	local pa,apiList=pcall(fetchApiServers)
-	if pa and type(apiList)=="table" then addAll(apiList)end
 	local browser=findServerBrowser()
+	local list={}
 	if browser then
-		local pb,gameList=pcall(function()
-			local l=collectHopServers(browser,true)
-			if #l==0 then l=collectHopServers(browser,false)end
-			return l
+		local ok,l=pcall(function()
+			local r=collectHopServers(browser,true)
+			if #r==0 then r=collectHopServers(browser,false)end
+			return r
 		end)
-		if pb and type(gameList)=="table" then addAll(gameList)end
+		if ok and type(l)=="table" then list=l end
 	end
-	if #candidates==0 then return false end
-	for i=1,math.min(#candidates,6)do
-		if tryJob(browser,candidates[i])then return true end
+	-- ไม่มีรายชื่อจาก __ServerBrowser ให้ใช้ API แทน
+	if #list==0 then
+		local ok,l=pcall(fetchApiServers)
+		if ok and type(l)=="table" then list=l end
 	end
+	if #list==0 then
+		Notify("Hop Server","ไม่ได้รายชื่อเซิร์ฟ: "..HopDiag.." / "..HopApiDiag,8)
+		return false
+	end
+	for i=#list,2,-1 do
+		local j=math.random(1,i)
+		list[i],list[j]=list[j],list[i]
+	end
+	for i=1,math.min(#list,6)do
+		if tryJob(browser,list[i])then return true end
+	end
+	Notify("Hop Server","ย้ายเซิร์ฟไม่สำเร็จ",6)
 	return false
 end
 -- พักฟาร์มและหยุดตีระหว่างย้ายเซิร์ฟ ถ้าย้ายไม่สำเร็จค่อยเปิดฟาร์มกลับ
@@ -5697,8 +5696,7 @@ function rejoinCurrent()
 	local id=game.JobId
 	if type(id)~="string" or id=="" then return false end
 	local browser=findServerBrowser()
-	if browser and tryBrowserTeleport(browser,id)then return true end
-	return tryDirectTeleport(id)
+	return tryJob(browser,id)
 end
 function rejoinServer()
 	return pauseForTeleport(function()
