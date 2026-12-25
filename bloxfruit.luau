@@ -145,7 +145,7 @@ local FarmCfg={
 }
 local AttackCfg={
 	Fast=true,
-	DelayMs=120,
+	DelayMs=30,
 	Players=false,
 }
 local SelectedStats={"Melee"}
@@ -241,7 +241,7 @@ SwordList={
 	{"Gravity Blade",2,{"Fajita","Orbitus"},"โลก 2 · ตี Orbitus"},
 }
 for _,sw in ipairs(SwordList)do
-	ItemsTab:Toggle({Title="Auto Get "..sw[1],Desc=sw[4],Default=false,
+	ItemsTab:Toggle({Title="Auto Get "..sw[1],Default=false,
 		Flag="AutoSword"..(sw[1]:gsub(" ","")),
 		Callback=function(v)SwordWant[sw[1]]=v or nil end})
 end
@@ -367,12 +367,6 @@ FarmSettings:Toggle({
 	Callback=function(v)AttackCfg.Fast=v end,
 })
 FarmSettings:Toggle({
-	Title="Attack Players",
-	Default=AttackCfg.Players,
-	Flag="AttackPlayers",
-	Callback=function(v)AttackCfg.Players=v end,
-})
-FarmSettings:Toggle({
 	Title="Auto Use Aura Haki",
 	Default=true,
 	Flag="AutoAuraHaki",
@@ -416,31 +410,6 @@ PvpTab:Button({Title="Join Marines",Callback=function()fire("JoinTeam","Marines"
 PvpTab:Button({Title="Join Pirates",Callback=function()fire("JoinTeam","Pirates")end})
 BountyWeapons={"Melee"}
 BountyWeaponIndex,BountyWeaponAt=1,0
-PvpTab:Dropdown({
-	Title="Select Weapon",
-	Values={"Melee","Sword","Blox Fruit","Gun"},
-	Value={"Melee"},
-	Multi=true,
-	Flag="BountyWeapons",
-	Callback=function(v)
-		BountyWeapons=normalizeMultiSelection(v)
-		BountyWeaponIndex,BountySkillIndex=1,0
-	end,
-})
-PvpTab:Dropdown({
-	Title="Select Skill",
-	Values={"Z","X","C","V"},
-	Value={"Z"},
-	Multi=true,
-	Flag="BountySkills",
-	Callback=function(v)BountySkills=normalizeMultiSelection(v)end,
-})
-PvpTab:Toggle({
-	Title="Auto Bounty Player",
-	Default=false,
-	Flag="AutoBountyPlayer",
-	Callback=function(v)fire("AutoBounty",v)end,
-})
 ChipRarity={"Common"}
 DungeonTab:Dropdown({Title="Fruit Rarity For Chip",Values={"Common","Uncommon","Rare","Legendary","Mythical"},Value={"Common"},Multi=true,Flag="ChipRarity",
 	Callback=function(v)ChipRarity=normalizeMultiSelection(v)end})
@@ -474,19 +443,17 @@ ItemsTab:Toggle({
 })
 QuestTab:Toggle({
 	Title="Auto Second Sea",
-	Desc="ทำเควสไปโลก 2 อัตโนมัติ (Lv. 700+)",
 	Default=false,
 	Flag="AutoSecondSea",
 	Callback=function(v)fire("AutoSecondSea",v)end,
 })
 QuestTab:Toggle({
 	Title="Auto Third Sea",
-	Desc="ทำเควสไปโลก 3 (Lv. 1500+)",
 	Default=false,
 	Flag="AutoThirdSea",
 	Callback=function(v)fire("AutoThirdSea",v)end,
 })
-QuestTab:Toggle({Title="Auto Saber",Desc="(Lv. 200+)",Default=false,Flag="AutoSaber",
+QuestTab:Toggle({Title="Auto Saber",Default=false,Flag="AutoSaber",
 	Callback=function(v)fire("AutoSaber",v)end})
 ShopTab:Button({
 	Title="Buy Geppo (10,000 Beli)",
@@ -507,7 +474,7 @@ ShopTab:Button({
 ItemsTab:Section({Title="Ken Haki"})
 ItemsTab:Toggle({Title="Auto Farm Ken",Default=false,Flag="AutoFarmKen",
 	Callback=function(v)fire("AutoKen",v)end})
-ItemsTab:Toggle({Title="Hop Ken",Desc="โดนตีเข้า (หลบหมด) แล้วย้ายเซิร์ฟ ใช้คู่กับ Auto Farm Ken",Default=false,Flag="HopKen",
+ItemsTab:Toggle({Title="Hop Ken",Default=false,Flag="HopKen",
 	Callback=function(v)HopKenEnabled=v end})
 ShopTab:Section({Title="Fighting Style"})
 for _,style in ipairs({
@@ -592,7 +559,7 @@ function needModule(inst)
 end
 local RegisterAttack=waitFor(Net,"RE/RegisterAttack")
 local RegisterHit=waitFor(Net,"RE/RegisterHit")
-local HitToken="211c7f7a"
+local HitToken="21193a3f"
 local CommF=waitFor(waitFor(ReplicatedStorage,"Remotes"),"CommF_")
 local AntiAfkConn=LocalPlayer.Idled:Connect(function()
 	pcall(function()
@@ -608,7 +575,7 @@ local FarmEnabled=false
 local BossFarmEnabled=false
 local BossRun=0
 local FarmRun=0
-local AttackRange=100
+local AttackRange=60
 local AutoStatsEnabled=false
 local AutoStatsRun=0
 local AutoHakiEnabled=false
@@ -631,7 +598,8 @@ local LastProgressCheck=0
 local CachedProgress=nil
 local MultiAttack={
 	Interval=0.12,
-	Burst=10,
+	Burst=3,
+	BatchSize=10,
 }
 function getBurstCount()
 	if not AttackCfg.Fast then return 1 end
@@ -923,6 +891,10 @@ function getPatrolPos(mobName,hold)
 		for _,p in ipairs(SeenPoints[mobName] or{})do points[#points+1]=p end
 		for _,p in ipairs(BackupSpawns[mobName] or{})do points[#points+1]=p end
 	end
+	-- ตัดจุดที่อยู่นอกเขตเควสออก กันบินไปไกลผิดที่
+	for i=#points,1,-1 do
+		if mobName==NameM and not inQuestArea(points[i])then table.remove(points,i)end
+	end
 	if SpawnPatrol.logged ~=mobName then
 		SpawnPatrol.logged=mobName
 	end
@@ -1059,6 +1031,34 @@ function getQuestNpcDirectGoal(quest)
 		return pos,true
 	end
 	return nil,false
+end
+-- จุดเกิดที่ชื่อมอนตรงกันเป๊ะ และใกล้ NPC เควสที่สุด (ไม่เจอ = nil ให้ลอยอยู่กับที่)
+function getExactSpawnPos(quest)
+	local origin=workspace:FindFirstChild("_WorldOrigin")
+	local spawns=origin and origin:FindFirstChild("EnemySpawns")
+	if not spawns then return nil end
+	local info=getQuestEntry(quest.QuestName)
+	local root=getCharacterRoot()
+	local anchor=(info and info.Pos)or(root and root.Position)
+	if not anchor then return nil end
+	local want=string.lower(quest.MobName)
+	local best,bestDist=nil,math.huge
+	for _,sp in ipairs(spawns:GetDescendants())do
+		if sp:IsA("BasePart")and string.lower(cleanMobName(sp.Name))==want then
+			local d=(sp.Position-anchor).Magnitude
+			if d<bestDist then best,bestDist=sp.Position,d end
+		end
+	end
+	return best and best+Vector3.new(0,20,0)
+end
+-- พิมพ์ปลายทางเมื่อเปลี่ยน ใช้หาสาเหตุบินผิดที่ (ดูใน F9)
+function logDest(why,pos)
+	local root=getCharacterRoot()
+	local key=why..tostring(pos and Vector3.new(pos.X//50,pos.Y//50,pos.Z//50))
+	if key==LastDestKey then return end
+	LastDestKey=key
+	print(("[Crystal] fly: %s | ไป %s | ห่าง %s"):format(why,tostring(pos),
+		tostring(pos and root and math.floor((pos-root.Position).Magnitude))))
 end
 function getWaitPos(quest)
 	local info=getQuestEntry(quest.QuestName)
@@ -1277,7 +1277,7 @@ function hasActiveQuest(force)
 		QuestDetectBroken=false
 		local v=qd ~=nil
 		local shown=questWindowState()
-		if shown~=nil then
+		if shown~=nil and not(not v and QuestWin.hiddenAt)then -- ข้อมูล+หน้าต่างบอกว่าจบแล้ว ไม่ต้องหน่วง
 			if shown~=v and os.clock()-QuestWin.logAt>15 then
 				QuestWin.logAt=os.clock()
 				warn("[Crystal] Quest: ข้อมูลเควส="..tostring(v).." แต่หน้าต่างเควส="..tostring(shown).." (ใช้หน้าต่าง)")
@@ -1421,6 +1421,9 @@ function clearHoverVelocity()
 		hum.AutoRotate=true
 	end
 end
+function farmOffset()
+	return Vector3.new(FarmOffsetX,FarmHeightOffset,FarmOffsetZ)
+end
 function getHoverOffset(target)
 	if target and game:GetService("Players"):GetPlayerFromCharacter(target)then
 		local part=getHitPart(target)
@@ -1429,7 +1432,7 @@ function getHoverOffset(target)
 		end
 		return Vector3.new(0,0,3)
 	end
-	return Vector3.new(FarmOffsetX,FarmHeightOffset,FarmOffsetZ)
+	return farmOffset()
 end
 function updateHoverPosition(root)
 	local bg=root:FindFirstChild("CrystalHoverBG")
@@ -2020,9 +2023,14 @@ function isEnemyMob(model)
 	if Players:GetPlayerFromCharacter(model)then return false end
 	return isAlive(model)
 end
+function anchorFirst(hrp)
+	if AnchoredFirst and AnchoredFirst~=hrp then AnchoredFirst.Anchored=false end
+	AnchoredFirst=hrp
+	if hrp then hrp.Anchored=true end
+end
 function clearPullState()
-	HoldReset=true
-	setAnchorRoot(nil)
+	anchorFirst(nil)
+	
 	table.clear(Gathered)
 	FirstMob=nil
 	FirstMobPos=nil
@@ -2035,7 +2043,7 @@ env.CrystalOwnConn=game:GetService("RunService").Heartbeat:Connect(function()
 	OwnFrame+=1
 	if not(FarmEnabled or BossFarmEnabled)or OwnFrame%6~=0 then return end
 	for mob in pairs(Gathered)do
-		if mob~=FirstMob and mob.Parent then ownsMob(mob)end -- ตัวแรกแองเคอร์อยู่ ไม่ต้องเช็ก
+		if mob~=FirstMob and mob.Parent then ownsMob(mob)end -- ตัวแรกเป็นจุดรวม ไม่ต้องเช็ก
 	end
 end)
 function ownsMob(mob)
@@ -2069,55 +2077,13 @@ task.defer(function()
 		if mob:IsA("Model")then pcall(ownsMob,mob)end
 	end
 end)
-local AnchoredRoot=nil
-function setAnchorRoot(hrp)
-	if AnchoredRoot and AnchoredRoot~=hrp then AnchoredRoot.Anchored=false end
-	AnchoredRoot=hrp -- แองเคอร์มอนตัวแรก
-	if hrp then hrp.Anchored=true end
-end
-if env.CrystalMobHold then env.CrystalMobHold:Disconnect()end
-local holdCF=nil
-local velCleared=setmetatable({},{__mode="k"})
-env.CrystalMobHold=game:GetService("RunService").Heartbeat:Connect(function()
-	if HoldReset then holdCF,HoldReset=nil,false table.clear(velCleared)end
-	if not(FarmEnabled and BringMobEnabled)or next(Gathered)==nil then holdCF=nil return end
-	local first=FirstMob
-	local root=first and first.Parent and first:FindFirstChild("HumanoidRootPart")
-	if not holdCF then -- จุดรวมจำครั้งเดียว ตัวหลักตายก็ยังใช้จุดเดิม
-		if not root then return end
-		holdCF=root.CFrame
-	end
-	if root and(root.Position-holdCF.Position).Magnitude>3 then
-		holdCF=root.CFrame -- จุดรวมอยู่ที่ตัวเป้าหลักเสมอ
-	end
-	local function hold(mob)
-		local hrp=mob.Parent and mob:FindFirstChild("HumanoidRootPart")
-		local hum=hrp and mob:FindFirstChildOfClass("Humanoid")
-		if hum and hum.Health>0 and canPull(mob)then
-			hrp.CFrame=holdCF
-			if not velCleared[mob]then -- ล้างความเร็วรอบเดียว
-				velCleared[mob]=true
-				hrp.AssemblyLinearVelocity=Vector3.zero
-				hrp.AssemblyAngularVelocity=Vector3.zero
-			end
-		end
-	end
-	for mob in pairs(Gathered)do
-		if mob~=first then pcall(hold,mob)end -- ตัวหนึ่ง error ตัวอื่นยังทำงานต่อ
-	end
-end)
-if env.CrystalMobNoclip then env.CrystalMobNoclip:Disconnect()end
-env.CrystalMobNoclip=game:GetService("RunService").Stepped:Connect(function()
-	for mob in pairs(Gathered or{})do
-		if mob.Parent then
-			for _,part in ipairs(mob:GetDescendants())do
-				if part:IsA("BasePart")and part.CanCollide then part.CanCollide=false end
-			end
-		end
-	end
-end)
 function canPull(mob)
 	return ownsMob(mob)==true
+end
+-- ฟาร์มเควส: ข้ามมอนที่พิกัดอยู่ไกลจาก NPC เควสผิดปกติ
+function inQuestArea(pos)
+	if not(FarmEnabled and FarmCfg.Mode~="Nearest" and FarmAnchor)then return true end
+	return(pos-FarmAnchor).Magnitude<=3000
 end
 function getAliveMobs(mobName)
 	local list={}
@@ -2125,6 +2091,7 @@ function getAliveMobs(mobName)
 	if not enemies then return list end
 	for _,mob in ipairs(enemies:GetChildren())do
 		if isEnemyMob(mob)and sameMobName(mob.Name,mobName)and getHitPart(mob)
+		and(mobName~=NameM or inQuestArea(getHitPart(mob).Position))
 		and not(Blacklist[mob] and Blacklist[mob]>os.clock())then
 			list[#list+1]=mob
 			learnSpawn(mobName,mob)
@@ -2138,8 +2105,9 @@ function pickTarget(mobName)
 	local mobs=getAliveMobs(mobName)
 	local first=FirstMob
 	if not(first and isEnemyMob(first)and sameMobName(first.Name,mobName)and getHitPart(first)
+		and inQuestArea(getHitPart(first).Position)
 		and not(Blacklist[first] and Blacklist[first]>os.clock()))then
-		setAnchorRoot(nil)
+		
 		FirstMob=nil
 		first=nil
 		local pool={}
@@ -2151,6 +2119,11 @@ function pickTarget(mobName)
 			BatchStart=os.clock()
 			pool=mobs
 		end
+		local owned={}
+		for _,mob in ipairs(pool)do
+			if canPull(mob)then owned[#owned+1]=mob end
+		end
+		if #owned>0 then pool=owned end
 		local nearestDist=math.huge
 		for _,mob in ipairs(pool)do
 			local d=(getHitPart(mob).Position - root.Position).Magnitude
@@ -2165,7 +2138,7 @@ function pickTarget(mobName)
 		if hrp then
 			OrigCF[first]=OrigCF[first] or hrp.CFrame
 			HoldCF=hrp.CFrame
-			setAnchorRoot(hrp)
+			
 		end
 	end
 	Gathered[first]=Gathered[first] or os.clock()
@@ -2180,19 +2153,22 @@ function pickTarget(mobName)
 	return first,false
 end
 function BringMobs(target,names,range)
-	local anchor=target and isEnemyMob(target)and target:FindFirstChild("HumanoidRootPart")
-	if not anchor then return end
-	setAnchorRoot(anchor)
-	for _,mob in ipairs(workspace.Enemies:GetChildren())do
-		local hrp=mob~=target and isEnemyMob(mob)and mob:FindFirstChild("HumanoidRootPart")
-		if hrp and(not Kaitun or Gathered[mob])and not(Blacklist[mob] and Blacklist[mob]>os.clock())
-		and(hrp.Position-anchor.Position).Magnitude<=(range or math.huge)then
+	local main=target and isEnemyMob(target)and target:FindFirstChild("HumanoidRootPart")
+	if not main then return end
+	anchorFirst(main) -- แองเคอร์ตัวแรก (จุดรวม)
+	local PosMon=main.CFrame
+	for _,v in pairs(workspace.Enemies:GetChildren())do
+		local hum=v~=target and v:FindFirstChildOfClass("Humanoid")
+		local hrp=hum and v:FindFirstChild("HumanoidRootPart")
+		if hrp and hum.Health>0 and not(Blacklist[v] and Blacklist[v]>os.clock())
+		and(hrp.Position-PosMon.Position).Magnitude<=(range or math.huge)then
 			for _,name in ipairs(names)do
-				if sameMobName(mob.Name,name)then
-					if canPull(mob)then
-						OrigCF[mob]=OrigCF[mob] or hrp.CFrame
+				if sameMobName(v.Name,name)then
+					if canPull(v)then -- เช็คสิทธิ์ก่อนดึง
+						OrigCF[v]=OrigCF[v] or hrp.CFrame
+						Gathered[v]=Gathered[v] or os.clock()
 						hrp.CanCollide=false
-						hrp.CFrame=anchor.CFrame
+						hrp.CFrame=PosMon
 					end
 					break
 				end
@@ -2202,13 +2178,6 @@ function BringMobs(target,names,range)
 end
 function restoreMob(mob)
 	local hrp=mob:FindFirstChild("HumanoidRootPart")
-	if hrp then
-		if hrp==AnchoredRoot then setAnchorRoot(nil)end
-		hrp.Anchored=false
-		local cf=OrigCF[mob]
-		if cf then hrp.CFrame=cf end
-	end
-	OrigCF[mob]=nil
 	HitWatch[mob]=nil
 	Gathered[mob]=nil
 	Blacklist[mob]=os.clock()+BlacklistTime
@@ -2227,7 +2196,7 @@ function checkNoHit()
 	for mob in pairs(watch)do
 		local hum=isEnemyMob(mob)and mob:FindFirstChildOfClass("Humanoid")
 		local part=hum and getHitPart(mob)
-		if not part or(part.Position - root.Position).Magnitude>AttackRange then
+		if not part or mob==SkipMob or(part.Position - root.Position).Magnitude>AttackRange then -- ตัวที่ตั้งใจข้าม ไม่นับว่าตีไม่โดน
 			HitWatch[mob]=nil
 		else
 			local w=HitWatch[mob]
@@ -2260,13 +2229,14 @@ if env.CrystalFollowFirst then env.CrystalFollowFirst:Disconnect()end
 env.CrystalFollowFirst=game:GetService("RunService").Heartbeat:Connect(function()
 	if not(FarmEnabled and BringMobEnabled)then return end
 	if not(FarmCfg.Mode=="Nearest" or hasActiveQuest())then return end -- ยังไม่มีเควส ปล่อยให้บินไปรับ
+	if not(FirstMob and isEnemyMob(FirstMob))and NameM then pickTarget(NameM)end -- ตายแล้วเอาตัวใกล้สุดในกลุ่ม
 	local first=FirstMob
-	if not(first and isEnemyMob(first))then return end -- ตายแล้วเลิกตาม
+	if not(first and isEnemyMob(first))then return end
 	local root,part=getCharacterRoot(),getHitPart(first)
 	if not root or not part then return end
-	local goal=part.Position+Vector3.new(FarmOffsetX,FarmHeightOffset,FarmOffsetZ)
+	AttackTarget=first -- ล็อกตัวแรกแม้ยังไกล
+	local goal=part.Position+farmOffset()
 	if(root.Position-goal).Magnitude>100 then return end -- ยังไกล ให้ระบบบินพามาก่อน
-	AttackTarget=first
 	root.CFrame=root.CFrame.Rotation+goal
 	root.AssemblyLinearVelocity=Vector3.zero
 end)
@@ -2275,20 +2245,32 @@ env.CrystalBringLoop=bringLoopId
 task.spawn(function()
 	local lastErr=0
 	while env.CrystalBringLoop==bringLoopId do
-		if FarmEnabled and BringMobEnabled and NameM then
+		if FarmEnabled and BringMobEnabled then
 			local ok,err=pcall(function()
-				pickTarget(NameM)
+				local name,names=NameM,{NameM}
+				if FarmCfg.Mode=="Nearest" then -- โหมดใกล้สุด: รวมทุกชนิดที่มีสิทธิ์
+					local lead=(FirstMob and isEnemyMob(FirstMob)and FirstMob)
+					or(AttackTarget and isEnemyMob(AttackTarget)and AttackTarget)
+					or findNearestMob(nil)
+					name,names=lead and lead.Name,{}
+					local enemies=workspace:FindFirstChild("Enemies")
+					for _,mob in ipairs(enemies and enemies:GetChildren()or{})do
+						names[#names+1]=mob.Name
+					end
+				end
+				if not name then return end
+				pickTarget(name)
 				local holder=FirstMob and Gathered[FirstMob] and isEnemyMob(FirstMob)
 				and FirstMob:FindFirstChild("HumanoidRootPart")
 				PosMon=holder and holder.CFrame or nil
-				if holder then BringMobs(FirstMob,{NameM},BringRange)end -- ดึงมาที่ตัวแรก
+				if holder then BringMobs(FirstMob,names,BringRange)end -- ดึงมาที่ตัวแรก
 			end)
 			if not ok and os.clock()-lastErr>=5 then
 				lastErr=os.clock()
 				warn("[Crystal] bring mob error:",err)
 			end
 		else
-			setAnchorRoot(nil)
+			anchorFirst(nil) -- ปิดฟาร์ม/Bring Mob แล้วปลดแองเคอร์
 		end
 		task.wait()
 	end
@@ -2297,42 +2279,35 @@ function hasToolEquipped()
 	local char=LocalPlayer.Character
 	return char ~=nil and char:FindFirstChildOfClass("Tool")~=nil
 end
-function collectTargets(mobName,includeMobs)
-	local root=getCharacterRoot()
-	local enemies=workspace:FindFirstChild("Enemies")
-	if not root then return nil end
-	local origin=root.Position
-	local found={}
-	if enemies and includeMobs ~=false then
-		for _,mob in ipairs(enemies:GetChildren())do
-			if mob:IsA("Model")and(not mobName or sameMobName(mob.Name,mobName))and isAlive(mob)then
-				local part=getHitPart(mob)
-				if part then
-					local d=(part.Position - origin).Magnitude
-					if d<=AttackRange then
-						found[#found+1]={mob=mob,part=part,dist=d}
-					end
-				end
-			end
-		end
-	end
-	if(FarmEnabled and AttackCfg.Players)or BountyEnabled then
-		for _,plr in ipairs(Players:GetPlayers())do
-			local char=plr ~=LocalPlayer and plr.Character
-			if char and isAlive(char)and not char:FindFirstChildOfClass("ForceField")then
-				local part=getHitPart(char)
-				if part then
-					local d=(part.Position - origin).Magnitude
-					if d<=AttackRange then
-						found[#found+1]={mob=char,part=part,dist=d}
-					end
-				end
-			end
-		end
-	end
-	if #found==0 then return nil end
-	table.sort(found,function(a,b)return a.dist<b.dist end)
-	return found
+function collectTargets(mobName, includeMobs)
+local root = getCharacterRoot()
+local enemies = workspace:FindFirstChild("Enemies")
+if not root then return nil end
+local origin = root.Position
+local found = {}
+if enemies and includeMobs ~= false then
+for _, mob in ipairs(enemies:GetChildren()) do
+if mob:IsA("Model") and (not mobName or sameMobName(mob.Name, mobName)) and isAlive(mob) then
+local part = getHitPart(mob)
+if part then
+local d = (part.Position - origin).Magnitude
+if d <= AttackRange then
+local hum = mob:FindFirstChildOfClass("Humanoid")
+found[#found + 1] = { mob = mob, part = part, dist = d, hp = hum and hum.Health or math.huge }
+end
+end
+end
+end
+end
+if #found == 0 then return nil end
+table.sort(found, function(a, b) return a.dist < b.dist end)
+-- หมุนเวียนตัวหลัก (primary) ไปทีละตัวทุกรอบ
+TargetRound = (TargetRound or 0) + 1
+local rotated = {}
+for i = 1, #found do
+rotated[i] = found[(TargetRound + i - 2) % #found + 1]
+end
+return rotated
 end
 local ComboIndex=0
 GunLastShot=0
@@ -2345,7 +2320,7 @@ function gunAttackRemotes(part,force)
 	GunLastShot=os.clock()
 	return(pcall(function()shoot:FireServer(part.Position,{part})end))
 end
-MaxHitsPerCall=math.huge -- จำนวนเป้าสูงสุดต่อแพ็กเก็ต RegisterHit (ตัวหลัก + อีก 9) เป้ารวมไม่จำกัด
+MaxHitsPerCall=10 -- จำนวนเป้าสูงสุดต่อแพ็กเก็ต RegisterHit (ตัวหลัก + อีก 9) เป้ารวมไม่จำกัด
 HitSender,HitSenderTriedAt=nil,-math.huge
 ComboIndex,PrimaryIndex=0,0
 function getHitSender()
@@ -2353,7 +2328,12 @@ function getHitSender()
 	HitSenderTriedAt=os.clock()
 	local inst=ReplicatedStorage:FindFirstChild("Global")
 	local mod=inst and needModule(inst)
-	if type(mod)=="table" then HitSender=mod.SendHitsToServer end
+	if type(mod)=="table" and type(mod.SendHitsToServer)=="function" then
+		HitSender=mod.SendHitsToServer
+	else
+		local ok,fn=pcall(function()return(getsenv or getmenv)(Net)._G.SendHitsToServer end)
+		if ok and type(fn)=="function" then HitSender=fn end
+	end
 	return HitSender
 end
 function toExtra(list,skip)
@@ -2363,88 +2343,105 @@ function toExtra(list,skip)
 	end
 	return extra
 end
+LastSwingAt,LastPlayerSwingAt=-math.huge,-math.huge
 function swing(targets)
-	if not targets then return false end
-	local valid={}
-	for _,t in ipairs(targets)do
-		if t.part and t.part:IsDescendantOf(workspace)and isAlive(t.mob)then valid[#valid+1]=t end
-	end
-	if #valid==0 then return false end
-	if SwingBusy then return true end -- รอบก่อนยังตีไม่ครบ ไม่ส่งซ้อน
-	SwingBusy=true
-	task.spawn(function()
-		-- ทีละตัว ตัวละ 0.4 วิ ไม่ส่งพร้อมกัน
-		for _,t in ipairs(valid)do
-			if t.part:IsDescendantOf(workspace)and isAlive(t.mob)then
-				pcall(function()
-					RegisterAttack:FireServer(0,1)
-					RegisterHit:FireServer(t.part,{},nil,HitToken)
-				end)
-				task.wait(0.3)
-			end
-		end
-		SwingBusy=false
-	end)
-	return true
+if not targets then return false end
+local valid = {}
+for _, t in ipairs(targets) do
+if t.part and t.part:IsDescendantOf(workspace) and isAlive(t.mob) then
+valid[#valid + 1] = t
+end
+end
+if #valid == 0 then return false end
+local sender = getHitSender()
+ComboIndex = ComboIndex % 3 + 1
+local ok = false
+for from = 1, #valid, MaxHitsPerCall do
+local primary = valid[from].part
+local extra = {}
+for j = from + 1, math.min(from + MaxHitsPerCall - 1, #valid) do
+extra[#extra + 1] = { valid[j].mob, valid[j].part }
+end
+local sent = pcall(function()
+RegisterAttack:FireServer(0.5, ComboIndex)
+if not (sender and pcall(sender, primary, extra)) then
+RegisterHit:FireServer(primary, extra, nil, HitToken)
+end
+end)
+ok = ok or sent
+end
+return ok
 end
 function FastAttack()
-	local char=LocalPlayer.Character
-	local root=getCharacterRoot()
-	if not char or not root then return false end
-	if not char:FindFirstChildOfClass("Tool")then return false end
-	if not workspace:FindFirstChild("Enemies")then return false end
-	local t=AttackTarget
-	local hasTarget=t ~=nil and t.Parent ~=nil and isAlive(t)
-	local tool=char:FindFirstChildOfClass("Tool")
-	if tool.ToolTip=="Gun" and hasTarget and not Players:GetPlayerFromCharacter(t)then
-		return gunAttackRemotes(getHitPart(t))
-	end
-	local targets=collectTargets(hasTarget and t.Name or nil,hasTarget)
-	if not targets then return false end
-	local burst=getBurstCount()
-	for _=1,burst do
-		swing(targets)
-	end
-	return true
+local char = LocalPlayer.Character
+local root = getCharacterRoot()
+if not char or not root then return false end
+if not char:FindFirstChildOfClass("Tool") then return false end
+if os.clock() - (NetCheckedAt or -math.huge) > 5 then
+NetCheckedAt = os.clock()
+local modules = ReplicatedStorage:FindFirstChild("Modules")
+NetOk = modules ~= nil and modules:FindFirstChild("Net") == Net
 end
-local attackLoopId=(env.CrystalAttackLoop or 0)+1
-env.CrystalAttackLoop=attackLoopId
+if not NetOk or not workspace:FindFirstChild("Enemies") then return false end
+local t = AttackTarget
+local hasTarget = t ~= nil and t.Parent ~= nil and isAlive(t)
+if hasTarget and char:FindFirstChildOfClass("Tool").ToolTip == "Gun" then
+return gunAttackRemotes(getHitPart(t))
+end
+local targets = collectTargets(nil, hasTarget)
+if not targets then return false end
+local burst = AttackCfg.Fast and MultiAttack.Burst or 1
+for _ = 1, burst do
+swing(targets)
+end
+return true
+end
+local attackLoopId = (env.CrystalAttackLoop or 0) + 1
+env.CrystalAttackLoop = attackLoopId
 task.spawn(function()
-	local lastWarn=0
-	while env.CrystalAttackLoop==attackLoopId do
-		local ok,err=pcall(function()
-			if FactoryBusy then return end
-			if FarmEnabled or BossFarmEnabled or AutoThirdSeaEnabled or AutoSaberEnabled or(AutoSecondSeaEnabled and not SecondSeaBusyKey)then
-				local char=LocalPlayer.Character
-				local holdingKey=SecondSeaBusyKey or(char and char:FindFirstChild("Key")~=nil)
-				if not holdingKey then
-					local t=AttackTarget
-					local hasMob=(t and t.Parent and isAlive(t))
-					or(AutoSecondSeaEnabled and findIceAdmiral())
-					local arrived=true
-					if(FarmEnabled or BossFarmEnabled)and t and t.Parent then
-						local myRoot,part=getCharacterRoot(),getHitPart(t)
-						if myRoot and part then
-							local reach=Vector3.new(FarmOffsetX,FarmHeightOffset,FarmOffsetZ).Magnitude+20
-							arrived=(myRoot.Position - part.Position).Magnitude<=reach
-						end
-					end
-					if hasMob and arrived and(not FarmEnabled or FarmCfg.Mode=="Nearest" or hasActiveQuest())then
-						if MasteryEnabled and FarmEnabled then
-							masteryAttack()
-						else
-							equipWeapon(AttackTarget)
-							FastAttack()
-						end
-					end
-				end
+	local lastWarn = 0
+	while env.CrystalAttackLoop == attackLoopId do
+		local ok, err = pcall(function()
+			if HopBusy then return end -- หยุดตอนย้ายเซิร์ฟ
+			-- ตีเมื่อเปิดปุ่มออโต้ฟาร์มอย่างใดอย่างหนึ่ง
+			if not(FarmEnabled or BossFarmEnabled or AutoSecondSeaEnabled or AutoThirdSeaEnabled
+				or AutoSaberEnabled or RaidEnabled or AutoRengokuEnabled or SwordActive or EventActive or FactoryActive)then return end
+			-- ตีเฉพาะตอนมาถึงมอนแล้ว ระหว่างบินไม่ตี
+			local myRoot = getCharacterRoot()
+			local part = hasValidCombatTarget(AttackTarget) and getHitPart(AttackTarget)
+			if not myRoot or not part then return end
+			local reach = Vector3.new(FarmOffsetX, FarmHeightOffset, FarmOffsetZ).Magnitude + 20
+			if (myRoot.Position - part.Position).Magnitude > reach then return end
+			if MasteryEnabled and FarmEnabled and hasValidCombatTarget(AttackTarget) then
+				masteryAttack()
+				return
+			end
+			if AttackTarget and not SecondSeaBusyKey then equipWeapon(AttackTarget) end
+			local char = LocalPlayer.Character
+			local tool = char and char:FindFirstChildOfClass("Tool")
+			if not tool then return end
+			-- ฟาร์มเควส: ตีเฉพาะมอนในเควส (โหมด Nearest บอส และอีเวนต์ ตีตามปกติ)
+			local only = nil
+			if FarmEnabled and FarmCfg.Mode ~= "Nearest" and not (BossFarmEnabled or AutoSecondSeaEnabled or AutoThirdSeaEnabled
+				or AutoSaberEnabled or RaidEnabled or AutoRengokuEnabled or SwordActive or EventActive or FactoryActive) then
+				if not NameM then return end
+				only = NameM
+			end
+			local targets = collectTargets(only, true)
+			if not targets then return end
+			if tool.ToolTip == "Gun" then
+				gunAttackRemotes(targets[1].part)
+			else
+				for _=1,getBurstCount() do swing(targets) end
 			end
 		end)
-		if not ok and os.clock()- lastWarn>5 then
-			lastWarn=os.clock()
-			warn("[Crystal] attack error:",err)
+		if not ok and os.clock() - lastWarn > 5 then
+			lastWarn = os.clock()
+			warn("[Crystal] attack loop error:", err)
 		end
-		task.wait(0.05) -- ประมาณ 20 รอบต่อวินาที ลดแพ็กเก็ตล้น
+		local delay = AttackCfg.Fast and math.max(AttackCfg.DelayMs / 1000, 0.03) or 0.5
+		local t0 = os.clock()
+		repeat RunService.Heartbeat:Wait() until os.clock() - t0 >= delay
 	end
 end)
 local SeaLockedUntil={}
@@ -2472,7 +2469,7 @@ function nearestFarmStep(myRun)
 	ensureHoverVelocity(root)
 	AttackTarget=mob
 	equipWeapon(mob)
-	local hoverCF=CFrame.new(part.Position+Vector3.new(FarmOffsetX,FarmHeightOffset,FarmOffsetZ))
+	local hoverCF=CFrame.new(part.Position+farmOffset())
 	if (root.Position-hoverCF.Position).Magnitude>4 then
 		travelTo(myRun,hoverCF,function()
 			return not FarmEnabled or myRun~=FarmRun or not isAlive(mob)or FarmCfg.Mode~="Nearest"
@@ -2505,6 +2502,8 @@ function farmLoopInner(myRun)
 		local quest=getQuestForLevel()
 		FarmMobName=quest and quest.MobName or nil
 		NameM=FarmMobName
+		local qInfo=quest and getQuestEntry(quest.QuestName)
+		FarmAnchor=quest and((qInfo and qInfo.Pos)or QuestGoalCache[quest.QuestName])or nil
 		if LastPullMobName ~=NameM then
 			LastPullMobName=NameM
 			clearPullState()
@@ -2540,6 +2539,7 @@ function farmLoopInner(myRun)
 				PosMon=nil
 				ActiveQuestKey=nil
 				local goal=getQuestNpcDirectGoal(quest)
+				logDest("รับเควส "..quest.QuestName,goal)
 				if goal then
 					while FarmEnabled and myRun==FarmRun and not hasActiveQuest()do
 						local rNow=getCharacterRoot()
@@ -2599,7 +2599,8 @@ function farmLoopInner(myRun)
 						else
 							HoverMob,HoverAim,AwaySince=mob,aim,nil
 						end
-						local hoverPos=aim+Vector3.new(FarmOffsetX,FarmHeightOffset,FarmOffsetZ)
+						local hoverPos=aim+farmOffset()
+						logDest("ตีมอน "..mob.Name,hoverPos)
 						local _,yaw,_=root.CFrame:ToEulerAnglesYXZ()
 						local hoverCF=CFrame.new(hoverPos)*CFrame.Angles(0,yaw,0)
 						local dist=(root.Position - hoverPos).Magnitude
@@ -2625,15 +2626,9 @@ function farmLoopInner(myRun)
 				else
 					AttackTarget=nil
 					PosMon=nil
-					local seen=LastMobSeen and LastMobSeen[quest.MobName]
-					local waitPos=getPatrolPos(quest.MobName,0) -- ถึงจุดแล้วบินไปจุดถัดไปทันที
-					if not waitPos then
-						if seen and os.clock()- seen.t<300 then
-							waitPos=seen.pos+Vector3.new(FarmOffsetX,FarmHeightOffset,FarmOffsetZ)
-						else
-							waitPos=getWaitPos(quest)
-						end
-					end
+					-- บินวนรอมอนตามจุดเกิดในเขตเควส (แวะจุดละ 1 วินาที)
+					local waitPos=getPatrolPos(quest.MobName,1)or getExactSpawnPos(quest)
+					logDest("รอมอน "..quest.MobName,waitPos)
 					root=getCharacterRoot()
 					if waitPos and root then
 						if(root.Position - waitPos).Magnitude>8 then
@@ -2642,7 +2637,7 @@ function farmLoopInner(myRun)
 								local t=os.clock()
 								if t - lastLook<0.2 then return false end
 								lastLook=t
-								return #getAliveMobs(quest.MobName)>0
+								return not hasActiveQuest()or #getAliveMobs(quest.MobName)>0
 							end)
 						else
 							ensureHoverVelocity(root)
@@ -2868,7 +2863,7 @@ function doSecondSeaQuest(runId)
 		else
 			local part=getHitPart(boss)
 			if part and root then
-				local hoverCF=CFrame.new(part.Position+Vector3.new(FarmOffsetX,FarmHeightOffset,FarmOffsetZ))
+				local hoverCF=CFrame.new(part.Position+farmOffset())
 				if(root.Position - hoverCF.Position).Magnitude>6 then
 					travelTo(runId,hoverCF,function()
 						return not AutoSecondSeaEnabled or runId ~=AutoSecondSeaRun or not isAlive(boss)
@@ -2919,6 +2914,7 @@ Logic.AutoHaki=function(v)
 	end)
 end
 Logic.FarmToggle=function(v)
+	PreGatherRun=nil
 	FarmEnabled=v
 	FarmRun+=1
 	local myRun=FarmRun
@@ -3085,7 +3081,7 @@ Logic.KillAura=function(v)
 	task.spawn(function()
 		while KillAuraEnabled and run==KillAuraRun do
 			local ok,err=pcall(function()
-				if FactoryBusy then return end
+				if FactoryBusy or HopBusy then return end
 				if not(FarmEnabled or BossFarmEnabled or AutoSecondSeaEnabled or AutoThirdSeaEnabled or RaidEnabled)then
 					auraAttack()
 				end
@@ -3198,141 +3194,6 @@ function isInSafeZone(char)
 	end
 	return false
 end
-Logic.AutoBounty=function(v)
-	BountyEnabled=v
-	BountyRun+=1
-	local run=BountyRun
-	if not v then
-		AttackTarget=nil
-		if not isAnyAutomationActive()then stopFly()end
-		return
-	end
-	task.spawn(function()
-		local skip={}
-		local lastChar=nil
-		local target,targetPlr,since,startHp=nil,nil,0,0
-		while BountyEnabled and run==BountyRun do
-			local ok,err=pcall(function()
-				if FactoryBusy then task.wait(0.5)return end
-				local root=getCharacterRoot()
-				if not root or not isAlive(LocalPlayer.Character)then
-					AttackTarget=nil
-					task.wait(1)
-					return
-				end
-				if LocalPlayer.Character ~=lastChar then
-					lastChar=LocalPlayer.Character
-					target,targetPlr=nil,nil
-					task.wait(2)
-					pcall(function()CommF:InvokeServer("EnablePvp")end)
-					return
-				end
-				local th=target and target:FindFirstChildOfClass("Humanoid")
-				if th and os.clock()-since>8 and th.Health>=startHp-0.01 and not hasKen(target)then
-					skip[targetPlr]=os.clock()+60
-					target=nil
-				end
-				if target and os.clock()-since>25 then
-					skip[targetPlr]=os.clock()+60
-					target=nil
-				end
-				if not(target and target.Parent and isAlive(target)and not target:FindFirstChildOfClass("ForceField")and not isBountyBlocked(targetPlr,target))then
-					target,targetPlr=nil,nil
-					local best=math.huge
-					for _,plr in ipairs(Players:GetPlayers())do
-						local ch=plr ~=LocalPlayer and plr.Character
-						local part=ch and isAlive(ch)and getHitPart(ch)
-						if part and not ch:FindFirstChildOfClass("ForceField")and not isBountyBlocked(plr,ch)and(skip[plr]or 0)<os.clock()then
-							local d=(part.Position - root.Position).Magnitude
-							if d<best then best,target,targetPlr=d,ch,plr end
-						end
-					end
-					since=os.clock()
-					local th=target and target:FindFirstChildOfClass("Humanoid")
-					startHp=th and th.Health or 0
-					if not target then
-						AttackTarget=nil
-						task.wait(1)
-						return
-					end
-				end
-				local part=getHitPart(target)
-				if not part then target=nil return end
-				AttackTarget=target
-				local hoverCF=CFrame.new(part.Position+getHoverOffset(target))
-				if(root.Position - hoverCF.Position).Magnitude>6 then
-					travelTo(run,hoverCF,function()
-						return not BountyEnabled or run ~=BountyRun or not target or not isAlive(target)
-					end)
-				else
-					ensureHoverVelocity(root)
-					flyHold(root,hoverCF.Position)
-					updateHoverPosition(root)
-				end
-				local weapons=#BountyWeapons>0 and BountyWeapons or{SelectedToolTip}
-				if BountyWeaponIndex>#weapons then BountyWeaponIndex=1 end
-				local wanted=weapons[BountyWeaponIndex]
-				local char=LocalPlayer.Character
-				local held=char:FindFirstChildOfClass("Tool")
-				if not held or held.ToolTip~=wanted then
-					local found
-					local bag=LocalPlayer:FindFirstChild("Backpack")
-					for _,t in ipairs(bag and bag:GetChildren()or{})do
-						if t:IsA("Tool")and t.ToolTip==wanted then found=t break end
-					end
-					local hum=getHumanoid()
-					if not found or not hum then
-						BountyWeaponIndex=BountyWeaponIndex % #weapons+1
-						return
-					end
-					hum:EquipTool(found)
-					held=found
-					BountyWeaponAt,BountySkillIndex=os.clock(),0
-					BountySkillAt=os.clock()-0.3 -- รอให้ถืออาวุธก่อนกดสกิล
-				end
-				local list=collectTargets(nil,false)
-				local mine={}
-				for _,t in ipairs(list or {})do
-					if t.mob==target then mine[#mine+1]=t end
-				end
-				local swingDelay=wanted=="Blox Fruit" and 0.25 or 0
-				if #mine>0 and os.clock()-BountySwingAt>=swingDelay then
-					BountySwingAt=os.clock()
-					if wanted=="Gun" then
-						gunAttackRemotes(part)
-					elseif wanted=="Blox Fruit" then
-						local click=held:FindFirstChild("LeftClickRemote")
-						if click then click:FireServer((part.Position-root.Position).Unit,1)end
-					else
-						swing(mine)
-					end
-				end
-				local keys=BountySkills
-				if #weapons>1 and os.clock()-BountySkillAt>0.6
-				and((#keys>0 and BountySkillIndex>=#keys)or((#keys==0 or hasKen(target))and os.clock()-BountyWeaponAt>2))then
-					BountyWeaponIndex=BountyWeaponIndex % #weapons+1
-					return
-				end
-				if #keys>0 and not hasKen(target)and os.clock()-BountySkillAt>0.6 then
-					BountySkillAt=os.clock()
-					BountySkillIndex=BountySkillIndex % #keys+1
-					local tool=LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Tool")
-					local aim=tool and tool:FindFirstChild("RemoteEvent")
-					if aim then aim:FireServer(part.Position)end
-					local key=Enum.KeyCode[keys[BountySkillIndex]]
-					if key then
-						local vim=game:GetService("VirtualInputManager")
-						vim:SendKeyEvent(true,key,false,game)
-						task.wait(0.1)
-						vim:SendKeyEvent(false,key,false,game)
-					end
-				end
-			end)
-			if not ok then task.wait(2)end
-			task.wait(0)
-		end
-	end)
-end
 Logic.JoinTeam=function(team)
 	task.spawn(function()invoke(5,"SetTeam",team)end)
 end
@@ -3389,7 +3250,7 @@ function factoryStep(run)
 	ensureHoverVelocity(root)
 	local part=core.Parent==workspace:FindFirstChild("Enemies")and(getHitPart(core)or core:FindFirstChildWhichIsA("BasePart",true))
 	AttackTarget=part and core or nil
-	local goal=part and part.Position+Vector3.new(FarmOffsetX,FarmHeightOffset,FarmOffsetZ)or FactoryPos
+	local goal=part and part.Position+farmOffset()or FactoryPos
 	if(root.Position-goal).Magnitude>6 then
 		travelTo(run,CFrame.new(goal),function()return stopped()or not isAlive(core)end)
 		return
@@ -3433,7 +3294,7 @@ local function isKeyMob(m)
 	return false
 end
 local function releaseTarget()
-	if rengokuTarget then setAnchorRoot(nil)end
+	if rengokuTarget then end
 	rengokuTarget=nil
 end
 local function rengokuStep(run,stopped)
@@ -3469,7 +3330,7 @@ local function rengokuStep(run,stopped)
 	end
 	AttackTarget=mob
 	equipWeapon(mob)
-	local goal=CFrame.new(getHitPart(mob).Position+Vector3.new(FarmOffsetX,FarmHeightOffset,FarmOffsetZ))
+	local goal=CFrame.new(getHitPart(mob).Position+farmOffset())
 	travelTo(run,goal,function()return stopped()or not isAlive(mob)end)
 	if stopped()or not isKeyMob(mob)then return end
 	local targets={}
@@ -3648,7 +3509,7 @@ local function fight(run,name,fallback)
 	while not stopped(run)and isAlive(mob)do
 		local root,part=getCharacterRoot(),getHitPart(mob)
 		if not root or not part then break end
-		local goal=part.Position+Vector3.new(FarmOffsetX,FarmHeightOffset,FarmOffsetZ)
+		local goal=part.Position+farmOffset()
 		if(root.Position-goal).Magnitude>6 then
 			AttackTarget=nil
 			travelTo(run,CFrame.new(goal),function()return stopped(run)or not isAlive(mob)end)
@@ -4227,7 +4088,7 @@ local function raidStep(run)
 	local island=raidIsland()
 	if not island then
 		AttackTarget=nil
-		setAnchorRoot(nil)
+		
 		stopFly()
 		if not hasRaidChip()or os.clock()-(RaidStartAt or -math.huge)<20 then return end
 		local map=workspace:FindFirstChild("Map")
@@ -4262,9 +4123,9 @@ local function raidStep(run)
 	end
 	AttackTarget=mob
 	local part=mob and getHitPart(mob)
-	local goal=part and part.Position+Vector3.new(FarmOffsetX,FarmHeightOffset,FarmOffsetZ)
+	local goal=part and part.Position+farmOffset()
 		or island.Position+Vector3.new(0,60,0)
-	setAnchorRoot(nil) -- Raid: ไม่รวมมอน
+	 -- Raid: ไม่รวมมอน
 	if(root.Position-goal).Magnitude>4 then
 		flyTo(run,CFrame.new(goal),function()
 			if useAura then killAuraMobs()end
@@ -4285,7 +4146,7 @@ Logic.AutoRaid=function(v)
 	local run=RaidRun
 	if not v then
 		AttackTarget=nil
-		setAnchorRoot(nil)
+		
 		if not isAnyAutomationActive()then stopFly()setNoclip(false)end
 		return
 	end
@@ -4685,7 +4546,7 @@ end
 			local loaded=boss.Parent==workspace:FindFirstChild("Enemies")
 			local part=loaded and getHitPart(boss)
 			AttackTarget=part and boss or nil
-			local goal=(part and part.Position or boss:GetPivot().Position)+Vector3.new(FarmOffsetX,FarmHeightOffset,FarmOffsetZ)
+			local goal=(part and part.Position or boss:GetPivot().Position)+farmOffset()
 			if(root.Position-goal).Magnitude>6 then
 				travelTo(0,CFrame.new(goal),function()return not wanted(current)or not isAlive(boss)end)
 			else
@@ -5327,7 +5188,7 @@ function bossLoop(myRun)
 			end
 			AttackTarget=boss
 			NameM,PosMon=nil,nil
-			local hoverPos=part.Position+Vector3.new(FarmOffsetX,FarmHeightOffset,FarmOffsetZ)
+			local hoverPos=part.Position+farmOffset()
 			local _,yaw,_=root.CFrame:ToEulerAnglesYXZ()
 			local hoverCF=CFrame.new(hoverPos)*CFrame.Angles(0,yaw,0)
 			if(root.Position - hoverPos).Magnitude>4 then
@@ -5687,7 +5548,7 @@ function tryBrowserTeleport(browser,id)
 	local state="failed"
 	if ok and res ~=false then state=waitWatch(w,10)end
 	w.stop()
-	return state ~="failed"
+	return state=="started"
 end
 function tryJob(browser,id)
 	if browser and tryBrowserTeleport(browser,id)then return true end
@@ -5726,12 +5587,27 @@ function browserHop()
 	end
 	return false
 end
-function hopServer()
+-- พักฟาร์มและหยุดตีระหว่างย้ายเซิร์ฟ ถ้าย้ายไม่สำเร็จค่อยเปิดฟาร์มกลับ
+function pauseForTeleport(fn)
 	if HopBusy then return false end
 	HopBusy=true
-	local pok,ok=pcall(browserHop)
+	local wasFarm=FarmEnabled
+	if wasFarm then pcall(Logic.FarmToggle,false)end
+	local run,done=FarmRun,false
+	for try=1,2 do
+		task.wait(try==1 and 3 or 12) -- รอให้พ้นสถานะต่อสู้
+		local pok,ok=pcall(fn)
+		done=pok and ok==true
+		if done then break end
+		warn("[Crystal] ย้ายเซิร์ฟไม่สำเร็จ รอบที่ "..try..(pok and "" or (": "..tostring(ok))))
+	end
 	HopBusy=false
-	return pok and ok==true
+	-- เปิดกลับเฉพาะถ้าระหว่างรอไม่มีใครกดเปิด/ปิดฟาร์มเอง
+	if wasFarm and not done and FarmRun==run then pcall(Logic.FarmToggle,true)end
+	return done
+end
+function hopServer()
+	return pauseForTeleport(browserHop)
 end
 function rejoinCurrent()
 	local id=game.JobId
@@ -5741,11 +5617,9 @@ function rejoinCurrent()
 	return tryDirectTeleport(id)
 end
 function rejoinServer()
-	if HopBusy then return end
-	HopBusy=true
-	local pok,ok=pcall(rejoinCurrent)
-	if not(pok and ok)then pcall(browserHop)end
-	HopBusy=false
+	return pauseForTeleport(function()
+		return rejoinCurrent()or browserHop()
+	end)
 end
 function safeValues(list)
 	if type(list)~="table" or #list==0 then return{"-"}end
@@ -5817,7 +5691,7 @@ function thirdFight(run,name)
 		local root,part=getCharacterRoot(),getHitPart(mob)
 		if not root or not part then break end
 		AttackTarget=mob
-		local goal=part.Position+Vector3.new(FarmOffsetX,FarmHeightOffset,FarmOffsetZ)
+		local goal=part.Position+farmOffset()
 		if(root.Position-goal).Magnitude>6 then
 			travelTo(run,CFrame.new(goal),function()return not AutoThirdSeaEnabled or not isAlive(mob)end)
 		else
@@ -6950,7 +6824,7 @@ do
 					if boss and root then
 						SwordActive=true
 						local part=getHitPart(boss)
-						local goal=part.Position+Vector3.new(FarmOffsetX,FarmHeightOffset,FarmOffsetZ)
+						local goal=part.Position+farmOffset()
 						AttackTarget=boss
 						if(root.Position-goal).Magnitude>6 then
 							travelTo(run,CFrame.new(goal),function()return stopped()or not isAlive(boss)end)
@@ -7025,7 +6899,7 @@ end
 		local root=getCharacterRoot()
 		if not root then return end
 		EventActive=true
-		local goal=getHitPart(boss).Position+Vector3.new(FarmOffsetX,FarmHeightOffset,FarmOffsetZ)
+		local goal=getHitPart(boss).Position+farmOffset()
 		AttackTarget=boss
 		if(root.Position-goal).Magnitude>6 then
 			travelTo(id,CFrame.new(goal),function()return off()or not isAlive(boss)end)
