@@ -2430,7 +2430,7 @@ task.spawn(function()
 			local targets = collectTargets(only, true)
 			if not targets then return end
 			if tool.ToolTip == "Gun" then
-				gunAttackRemotes(targets[1].part)
+				gunTap()
 			else
 				for _=1,getBurstCount() do swing(targets) end
 			end
@@ -2965,6 +2965,16 @@ function masteryWeapon()
 end
 local MasteryKeys={"Z","X","C"}
 local MasteryKeyIndex,MasteryLastSkill,MasteryLastLog=0,0,0
+-- ยิงปืนด้วยรีโมทอย่างเดียว
+function gunTap()
+	local part=AttackTarget and getHitPart(AttackTarget)
+	if not part then return end
+	local sent=gunAttackRemotes(part)
+	if sent and os.clock()-GunLastDebug>5 then
+		GunLastDebug=os.clock()
+		print("[Crystal] gun: ส่งรีโมทยิง "..AttackTarget.Name)
+	end
+end
 function masteryAttack()
 	local equipped=equipWeapon(AttackTarget)
 	if os.clock()-MasteryLastLog>5 then
@@ -2989,7 +2999,7 @@ function masteryAttack()
 	if not root or not tool or tool.ToolTip~=MasteryType or not part then return end
 	local ok,err=pcall(function()
 		if MasteryType=="Gun" then
-			gunAttackRemotes(part)
+			gunTap()
 		else
 			local click=tool:FindFirstChild("LeftClickRemote")
 			if click then click:FireServer((part.Position-root.Position).Unit,1)end
@@ -7131,33 +7141,23 @@ if Kaitun then
 			end
 		end
 
-		-- งานเก็บของหลังเลเวลพร้อม คืน true ถ้ารอบนี้มีงานทำ
-		local function extras(level,now)
-			if cfg.Saber and level>=200 and not owned("Saber")and now>=saberRetry then
-				if Sea~=1 then travelToSea(1)return true end
-				if current~="AutoSaber" then switch("AutoSaber")return true end
-				if now-since<600 then return true end
-				saberRetry=now+1200
-			end
-			local frags=tonumber(data("Fragments"))or 0
-			if Sea~=1 and level>=1100 and frags<(cfg.FragmentsCap or 0)then
-				if current~="AutoRaid" then
-					RaidChip,ChipRarity="Flame",{} -- ซื้อชิปด้วย Beli ไม่เอาผลไปแลก
-					switch(nil)
-					fire("AutoBuyChip",true)
-					current,since="AutoRaid",now
-					fire("AutoRaid",true)
-				end
-				return true
-			end
-			if current=="AutoRaid" then switch(nil)end
-			if cfg["Skull Guitar"]and Sea==3 and not owned("Skull Guitar")and now>=guitarAt then
-				guitarAt=now+300
-				fire("BuyGun","Skull Guitar") -- ได้เมื่อวัตถุดิบ/เควสครบแล้ว
-			end
+		-- งานเก็บของหลังเลเวลพร้อม แต่ละงานคืน true ถ้ารอบนี้มีงานทำ
+		local status="กำลังเตรียมระบบ"
+		local tasks={}
+		function tasks.Saber(level,now)
+			if not(cfg.Saber and level>=200 and not owned("Saber")and now>=saberRetry)then return false end
+			status="ทำเควส Saber"
+			if Sea~=1 then travelToSea(1)return true end
+			if current~="AutoSaber" then switch("AutoSaber")return true end
+			if now-since<600 then return true end
+			saberRetry=now+1200
+			return false
+		end
+		function tasks.BossSword()
 			for _,sw in ipairs({{"Cursed Dual Katana","Cursed Dual Katana"},{"Farm Shark Anchor","Shark Anchor"}})do
 				local name=sw[2]
-				if cfg[sw[1]]and Sea==3 and not owned(name)and now>=swordRetry then
+				if cfg[sw[1]]and Sea==3 and not owned(name)and os.clock()>=swordRetry then
+					status="หาดาบ "..name
 					switch(nil)
 					SwordWant[name]=true
 					task.wait(10)
@@ -7166,17 +7166,79 @@ if Kaitun then
 					swordRetry=os.clock()+300 -- บอสยังไม่เกิด
 				end
 			end
-			local sword=nextSword()
-			if sword then
-				if not(LocalPlayer.Backpack:FindFirstChild(sword)or LocalPlayer.Character and LocalPlayer.Character:FindFirstChild(sword))then
-					invoke(5,"LoadItem",sword)
-				end
-				MasteryType="Sword"
-				switch("AutoMastery")
-				return true
+			return false
+		end
+		function tasks.Guitar(level,now)
+			if cfg["Skull Guitar"]and Sea==3 and not owned("Skull Guitar")and now>=guitarAt then
+				guitarAt=now+300
+				fire("BuyGun","Skull Guitar") -- ได้เมื่อวัตถุดิบ/เควสครบแล้ว
 			end
 			return false
 		end
+		function tasks.Raid(level,now)
+			local frags=tonumber(data("Fragments"))or 0
+			if not(Sea~=1 and level>=1100 and frags<(cfg.FragmentsCap or 0))then return false end
+			status=("ลงเรด หา Fragments %d/%d"):format(frags,cfg.FragmentsCap or 0)
+			if current~="AutoRaid" then
+				RaidChip,ChipRarity="Flame",{} -- ซื้อชิปด้วย Beli ไม่เอาผลไปแลก
+				switch(nil)
+				fire("AutoBuyChip",true)
+				current,since="AutoRaid",now
+				fire("AutoRaid",true)
+			end
+			return true
+		end
+		function tasks.Mastery()
+			local sword=nextSword()
+			if not sword then return false end
+			status="ฟาร์มมาสดาบ "..sword
+			if not(LocalPlayer.Backpack:FindFirstChild(sword)or LocalPlayer.Character and LocalPlayer.Character:FindFirstChild(sword))then
+				invoke(5,"LoadItem",sword)
+			end
+			MasteryType="Sword"
+			switch("AutoMastery")
+			return true
+		end
+		local function extras(level,now)
+			-- เปลี่ยนลำดับได้ด้วย _G.OneClickSettings.TaskOrder
+			for _,key in ipairs(cfg.TaskOrder or{"Saber","BossSword","Guitar","Raid","Mastery"})do
+				if tasks[key]and tasks[key](level,now)then return true end
+			end
+			if current=="AutoRaid" then switch(nil)end
+			return false
+		end
+
+		-- หน้าจอบอกสถานะ
+		local gui=Instance.new("ScreenGui")
+		gui.Name="CrystalKaitunStatus"
+		gui.ResetOnSpawn=false
+		gui.DisplayOrder=999
+		local label=Instance.new("TextLabel")
+		label.AnchorPoint=Vector2.new(0.5,0)
+		label.Position=UDim2.new(0.5,0,0.16,0)
+		label.Size=UDim2.fromOffset(300,48)
+		label.BackgroundColor3=Color3.fromRGB(20,15,35)
+		label.BackgroundTransparency=0.25
+		label.TextColor3=Color3.new(1,1,1)
+		label.Font=Enum.Font.GothamBold
+		label.TextSize=14
+		label.TextWrapped=true
+		label.Parent=gui
+		Instance.new("UICorner",label).CornerRadius=UDim.new(0,8)
+		local parent=(gethui and gethui())or LocalPlayer:WaitForChild("PlayerGui")
+		local old=parent:FindFirstChild(gui.Name)
+		if old then old:Destroy()end
+		gui.Parent=parent
+		task.spawn(function()
+			local started=os.clock()
+			while env.CrystalKaitunLoop==id and not Stopped and gui.Parent do
+				local t=math.floor(os.clock()-started)
+				label.Text=("ไก่ตัน: %s\nLv.%s | โลก %s | %02d:%02d:%02d"):format(
+					status,tostring(getPlayerLevel()),tostring(Sea),t//3600,t//60%60,t%60)
+				task.wait(1)
+			end
+			gui:Destroy()
+		end)
 
 		-- โหมดลื่น: ตีเร็ว ปิดเอฟเฟกต์ ลดกราฟิก
 		local function lowGfx(o)
@@ -7233,6 +7295,7 @@ if Kaitun then
 				local saberJob=(not cfg.MainIsFarmLevel or level>=(cfg.MaxLevel or 2800))and cfg.Saber and not owned("Saber")and now>=saberRetry
 				if Sea<want and warpTries<3 and not saberJob then
 					switch(nil)
+					status="วาปไปโลก "..want
 					if now>=warpAt then
 						warpAt=now+20
 						warpTries+=1
@@ -7242,16 +7305,19 @@ if Kaitun then
 				end
 
 				if Sea==1 and level>=200 and level<700 and not owned("Saber")and now>=saberRetry then
+					status="ทำเควส Saber"
 					if current~="AutoSaber" then switch("AutoSaber")return end
 					if now-since<600 then return end
 					saberRetry=now+1200
 				end
 				if Sea==1 and level>=700 then
+					status="ปลดโลก 2"
 					switch("AutoSecondSea")
 					if not AutoSecondSeaEnabled then travelToSea(2)end
 					return
 				end
 				if Sea==2 and level>=1500 and now>=thirdRetry then
+					status="ปลดโลก 3"
 					if current~="AutoThirdSea" then switch("AutoThirdSea")return end
 					if now-since<600 then return end
 					thirdRetry=now+1200
@@ -7260,6 +7326,7 @@ if Kaitun then
 				-- MainIsFarmLevel = ฟาร์มเวลให้ถึง MaxLevel ก่อนค่อยเก็บของ
 				local ready=not cfg.MainIsFarmLevel or level>=(cfg.MaxLevel or 2800)
 				if ready and extras(level,now)then return end
+				status="ฟาร์มเวล"
 				switch("FarmToggle")
 			end)
 			task.wait(5)
