@@ -9,7 +9,7 @@ if bf then
 	loadstring(game:HttpGet("https://raw.githubusercontent.com/CrystalHub001/scripts/main/bloxfruit.luau"))()
 else
 pcall(function()
-		pcall:GetService("StarterGui"):SetCore("SendNotification", {
+		game:GetService("StarterGui"):SetCore("SendNotification", {
 			Title = "Crystal Hub",
 			Text = "Not Supported",
 			Duration = 5
