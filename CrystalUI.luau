@@ -499,25 +499,6 @@ local function MakeDraggable(handle, target, canDrag)
     return function() return moved end
 end
 
-local function EncodeValue(v)
-    if typeof(v) == "Color3" then
-        return {__color = {math.floor(v.R * 255 + 0.5), math.floor(v.G * 255 + 0.5), math.floor(v.B * 255 + 0.5)}}
-    end
-    return v
-end
-
-local function DecodeValue(v)
-    if type(v) == "table" and v.__color then
-        return Color3.fromRGB(v.__color[1], v.__color[2], v.__color[3])
-    end
-    return v
-end
-
-local function HasFS()
-    return type(writefile) == "function" and type(readfile) == "function" and type(isfile) == "function"
-        and type(isfolder) == "function" and type(makefolder) == "function" and type(listfiles) == "function"
-end
-
 local NotifHolder = New("Frame", {
     Name = "Notifications",
     Size = UDim2.new(0, 300, 1, -24),
@@ -714,17 +695,9 @@ for _, o in ipairs(RootGui:GetDescendants()) do Deco.ThaiFont(o) end
 Connect(RootGui.DescendantAdded, Deco.ThaiFont)
 
 local function BuildPanes(parent)
-    local P = {IsOpen = {Right = false}}
+    local P = {}
     local root = New("Frame", {Name = "Panes", BackgroundTransparency = 1, ClipsDescendants = true}, parent)
     P.Root = root
-    local function Body(name, right)
-        return New("Frame", {
-            Name = name, AnchorPoint = Vector2.new(right and 1 or 0, 0), Position = UDim2.fromScale(right and 1 or 0, 0),
-            Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ClipsDescendants = true,
-        }, root)
-    end
-    P.LeftBody, P.RightBody = Body("LeftColumn", false), Body("RightColumn", true)
-    P.RightBody.Visible = false
     -- product of every UIScale above the panes (the window may be scaled)
     function P.GetScale()
         local s, p = 1, root.Parent
@@ -735,14 +708,6 @@ local function BuildPanes(parent)
         end
         return math.max(s, 0.001)
     end
-    -- one column (Right closed) or two
-    function P.SetOpen(side, value)
-        if side ~= "Right" or P.IsOpen.Right == value then return end
-        P.IsOpen.Right = value
-        P.RightBody.Size = UDim2.new(0.5, -4, 1, 0)
-        P.RightBody.Visible = value
-        Tween(P.LeftBody, {Size = value and UDim2.new(0.5, -4, 1, 0) or UDim2.fromScale(1, 1)}, 0.2)
-    end
     return P
 end
 
@@ -750,7 +715,6 @@ function CrystalUI:CreateWindow(opts)
     opts = table.clone(opts or {})
     opts.Title = opts.Title or opts.Name
     if opts.SubTitle == nil then opts.SubTitle = opts.Author end
-    opts.ConfigFolder = opts.ConfigFolder or opts.Folder
     if type(opts.Theme) == "string" and Presets[opts.Theme] then
         CrystalUI:SetThemePreset(opts.Theme)
     end
@@ -759,27 +723,12 @@ function CrystalUI:CreateWindow(opts)
     ClickState.Enabled = opts.Sound ~= false
     ClickState.Id = opts.ClickSound
     ClickState.Volume = tonumber(opts.ClickVolume) or 0.5
-    local Setters, Tabs, MemoryConfigs = {}, {}, {}
+    local Tabs = {}
     local destroyed = false
     WindowCount += 1
 
-    local AutoSaveHook
-    local Loading = 0
-    local PendingCfg = {}
-    local function SetFlag(flag, v) if flag then Win.Flags[flag] = v if AutoSaveHook then AutoSaveHook() end end end
-    local function Register(flag, setter)
-        if not flag then return end
-        Setters[flag] = setter
-        local pv = PendingCfg[flag]
-        if pv ~= nil then
-            task.defer(function()
-                Loading += 1
-                pcall(setter, DecodeValue(pv))
-                PendingCfg[flag] = nil
-                Loading = math.max(0, Loading - 1)
-            end)
-        end
-    end
+    local function SetFlag(flag, v) if flag then Win.Flags[flag] = v end end
+    local function Register() end
 
     Win.UIMode = "float"
     local vp = ScreenSize()
@@ -966,7 +915,7 @@ function CrystalUI:CreateWindow(opts)
 
     if useLoading then
         local steps = opts.LoadingSteps or {
-            "Loading Crystal UI library...", "Creating window...", "Loading tabs and menus...", "Loading settings...", "Ready!",
+            "Loading Crystal UI library...", "Creating window...", "Loading tabs and menus...", "Ready!",
         }
         local total = math.max(0.5, tonumber(opts.LoadingTime) or 2.5)
         task.spawn(function()
@@ -2027,24 +1976,20 @@ function CrystalUI:CreateWindow(opts)
 
         local function MakeScroll(parent)
             local sf = New("ScrollingFrame", {
-                Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 0, ScrollBarImageTransparency = 1,
+                Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 3, ScrollBarImageTransparency = 0.4,
                 AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(),
                 ScrollingDirection = Enum.ScrollingDirection.Y, Visible = false,
             }, parent)
             Accent(sf, "ScrollBarImageColor3", "Purple")
             return sf
         end
-        local ScrollL, ScrollR = MakeScroll(Panes.LeftBody), MakeScroll(Panes.RightBody)
-        local Scrolls = {ScrollL, ScrollR}
+        -- ทั้งสองคอลัมน์อยู่ใน ScrollingFrame เดียวกัน จึงเลื่อนพร้อมกัน
+        local Scroll = MakeScroll(Panes.Root)
 
         local LastScroll = 0
-        for _, sf in ipairs(Scrolls) do
-            sf:GetPropertyChangedSignal("CanvasPosition"):Connect(function() LastScroll = os.clock() end)
-        end
+        Scroll:GetPropertyChangedSignal("CanvasPosition"):Connect(function() LastScroll = os.clock() end)
         local Page = setmetatable({}, {__newindex = function(_, k, v)
-            if k == "ScrollingEnabled" then
-                for _, sf in ipairs(Scrolls) do sf.ScrollingEnabled = v end
-            end
+            if k == "ScrollingEnabled" then Scroll.ScrollingEnabled = v end
         end})
 
         local function Column(order, parent)
@@ -2054,8 +1999,16 @@ function CrystalUI:CreateWindow(opts)
             AutoOrder(c)
             return c
         end
-        local Left, Right = Column(1, ScrollL), Column(2, ScrollR)
-        local entry = {Btn = TabBtn, Scrolls = Scrolls, Selected = false, Left = Left, Right = Right, Columns = colCount, Keywords = {}}
+        local Left, Right = Column(1, Scroll), Column(2, Scroll)
+        local function LayoutColumns(n)
+            local two = n ~= 1
+            Left.Size = two and UDim2.new(0.5, -7, 0, 0) or UDim2.new(1, -6, 0, 0)
+            Right.Position = UDim2.new(0.5, 3, 0, 0)
+            Right.Size = UDim2.new(0.5, -9, 0, 0)
+            Right.Visible = two
+        end
+        LayoutColumns(colCount)
+        local entry = {Btn = TabBtn, Scroll = Scroll, Selected = false, Left = Left, Right = Right, Columns = colCount, Keywords = {}}
         entry.Name = name
         local function Paint(anim)
             local sel = entry.Selected
@@ -2095,16 +2048,13 @@ function CrystalUI:CreateWindow(opts)
         local function Select()
             for _, t in ipairs(Tabs) do
                 t.Selected = false
-                for _, sf in ipairs(t.Scrolls) do sf.Visible = false end
+                t.Scroll.Visible = false
                 t.Paint(true)
             end
             entry.Selected = true
-            for _, sf in ipairs(Scrolls) do
-                sf.Position = UDim2.fromOffset(0, 16)
-                sf.Visible = true
-                Tween(sf, {Position = UDim2.new()}, 0.32, Enum.EasingStyle.Quint)
-            end
-            Panes.SetOpen("Right", entry.Columns ~= 1)
+            Scroll.Position = UDim2.fromOffset(0, 16)
+            Scroll.Visible = true
+            Tween(Scroll, {Position = UDim2.new()}, 0.32, Enum.EasingStyle.Quint)
             Paint(true)
         end
         local Select0 = Select
@@ -2819,7 +2769,7 @@ function CrystalUI:CreateWindow(opts)
                 Main:GetPropertyChangedSignal("AbsoluteSize"):Connect(Place)
                 content:GetAttributeChangedSignal("Collapsed"):Connect(function() if open then open = false Layout() end end)
                 Main:GetPropertyChangedSignal("Visible"):Connect(function() if open and not Main.Visible then open = false Layout() end end)
-                ScrollL:GetPropertyChangedSignal("Visible"):Connect(function() if open and not ScrollL.Visible then open = false Layout() end end)
+                Scroll:GetPropertyChangedSignal("Visible"):Connect(function() if open and not Scroll.Visible then open = false Layout() end end)
                 wrap.Destroying:Connect(function() Pop:Destroy() end)
                 Carded(wrap)
                 AutoFit(wrap, {title, cur}, function(w)
@@ -3014,7 +2964,7 @@ function CrystalUI:CreateWindow(opts)
                     end
                 end)
                 Connect(RunService.Heartbeat, function()
-                    if wrap.AbsoluteSize.Y < 4 or not Main.Visible or not ScrollL.Visible then return end
+                    if wrap.AbsoluteSize.Y < 4 or not Main.Visible or not Scroll.Visible then return end
                     local sc = Panes.GetScale()
                     if wrap.AbsoluteSize.Y <= (30 + PADV) * sc then return end
                     local row = RowAt(1 - v)
@@ -3132,7 +3082,7 @@ function CrystalUI:CreateWindow(opts)
         function Tab:SetColumns(n)
             entry.Columns = (n == 1) and 1 or 2
             colCount = entry.Columns
-            if entry.Selected then Panes.SetOpen("Right", entry.Columns ~= 1) end
+            LayoutColumns(entry.Columns)
         end
         for _, base in ipairs({"Toggle", "Slider", "Input", "Dropdown", "Keybind", "Colorpicker", "ProgressBar", "Button", "Paragraph", "Divider", "Space", "Label"}) do
             local fn = function(_, ...)
@@ -3166,97 +3116,6 @@ function CrystalUI:CreateWindow(opts)
         CrystalUI:SetTheme(t)
     end
 
-    local folderName = (tostring(opts.ConfigFolder or opts.Title or "Default"):gsub('[\\/:*?"<>|]', ""))
-    local ConfigDir = "CrystalUI/" .. folderName
-
-    local function CleanName(n)
-        n = tostring(n or ""):gsub('[\\/:*?"<>|]', "")
-        return n ~= "" and n or nil
-    end
-
-    local function Serialize()
-        local out = {}
-        for flag, value in pairs(Win.Flags) do out[flag] = EncodeValue(value) end
-        for flag, value in pairs(PendingCfg) do out[flag] = value end
-        return HttpService:JSONEncode(out)
-    end
-
-    function Win:SaveConfig(name)
-        name = CleanName(name)
-        if not name then return false, "Invalid name" end
-        local ok, json = pcall(Serialize)
-        if not ok then return false, tostring(json) end
-        if HasFS() then
-            local wok, err = pcall(function()
-                if not isfolder("CrystalUI") then makefolder("CrystalUI") end
-                if not isfolder(ConfigDir) then makefolder(ConfigDir) end
-                writefile(ConfigDir .. "/" .. name .. ".json", json)
-            end)
-            if not wok then return false, tostring(err) end
-        else
-            MemoryConfigs[name] = json
-        end
-        return true
-    end
-
-    function Win:LoadConfig(name)
-        name = CleanName(name)
-        if not name then return false, "Invalid name" end
-        local raw
-        if HasFS() then
-            local path = ConfigDir .. "/" .. name .. ".json"
-            local rok, res = pcall(function() return isfile(path) and readfile(path) or nil end)
-            raw = rok and res or nil
-        else
-            raw = MemoryConfigs[name]
-        end
-        if not raw then return false, "Config not found" end
-        local dok, decoded = pcall(function() return HttpService:JSONDecode(raw) end)
-        if not dok or type(decoded) ~= "table" then return false, "Corrupted config" end
-        Loading += 1
-        for flag, value in pairs(decoded) do
-            local setter = Setters[flag]
-            if setter then
-                pcall(setter, DecodeValue(value))
-            else
-                PendingCfg[flag] = value
-            end
-        end
-        task.delay(0.3, function() Loading = math.max(0, Loading - 1) end)
-        return true
-    end
-
-    function Win:DeleteConfig(name)
-        name = CleanName(name)
-        if not name then return false end
-        if HasFS() then
-            local path = ConfigDir .. "/" .. name .. ".json"
-            pcall(function() if isfile(path) and delfile then delfile(path) end end)
-        else
-            MemoryConfigs[name] = nil
-        end
-        return true
-    end
-
-    function Win:ListConfigs()
-        local names = {}
-        if HasFS() then
-            pcall(function()
-                if isfolder(ConfigDir) then
-                    for _, path in ipairs(listfiles(ConfigDir)) do
-                        local n = path:match("([^/\\]+)%.json$")
-                        if n then names[#names + 1] = n end
-                    end
-                end
-            end)
-        else
-            for n in pairs(MemoryConfigs) do names[#names + 1] = n end
-        end
-        table.sort(names)
-        return names
-    end
-
-    local settingsTab
     -- ===== Nametag: shows hub icon + hub name above other players using the same hub =====
     -- No chat, no remotes. Detection goes through the Animator: animation tracks played by a
     -- client on its OWN character replicate to every other client (a Folder/Attribute created
@@ -3463,137 +3322,6 @@ function CrystalUI:CreateWindow(opts)
         return true
     end
     function Win:GetPerformance() return table.clone(Perf) end
-
-    function Win:AddSettingsTab(name, tabOpts)
-        if settingsTab then return settingsTab end
-        local tab = Win:CreateTab(name or "Settings", "settings", tabOpts)
-        settingsTab = tab
-
-        tab:CreateSection("Config", "Left")
-        if not HasFS() then
-            tab:CreateParagraph({Title = "Memory mode", Content = "No file access here, so configs stay in memory until you leave the game."})
-        end
-        -- ชื่อไฟล์ที่ใช้ Auto Save & Load ตั้งในสคริปต์: CreateWindow({ConfigName = "MyConfig"})
-        -- (ช่อง Config name ด้านล่างใช้กับปุ่ม Save/Load/Delete แบบกดเองเท่านั้น)
-        local AutoName = CleanName(opts.ConfigName or opts.AutoConfig or opts.AutoSaveName) or "default"
-        function Win:SetAutoConfigName(n)
-            local c = CleanName(n)
-            if c then AutoName = c end
-            return AutoName
-        end
-        function Win:GetAutoConfigName() return AutoName end
-        local nameInput = tab:CreateInput({Name = "Config name", Default = AutoName, Placeholder = "my_config"})
-        local dd = tab:CreateDropdown({
-            Name = "Saved configs",
-            Options = Win:ListConfigs(),
-            Callback = function(item) if item then nameInput:Set(item) end end,
-        })
-        local function Refresh() dd:Refresh(Win:ListConfigs()) end
-
-        tab:CreateButton({Name = "Save Config", Icon = "save", Callback = function()
-            local ok, err = Win:SaveConfig(nameInput:Get())
-            Refresh()
-            CrystalUI:Notify({Title = ok and "Saved! ♡" or "Oops, save failed", Content = ok and (nameInput:Get()) or tostring(err), Type = ok and "success" or "error", Duration = 2.5})
-        end})
-        tab:CreateButton({Name = "Load Config", Secondary = true, Callback = function()
-            local ok, err = Win:LoadConfig(nameInput:Get())
-            CrystalUI:Notify({Title = ok and "Loaded ✿" or "Oops, load failed", Content = ok and nameInput:Get() or tostring(err), Type = ok and "success" or "error", Duration = 2.5})
-        end})
-        tab:CreateButton({Name = "Delete Config", Secondary = true, Icon = "trash-2", Callback = function()
-            CrystalUI:Dialog({
-                Title = "Delete config?",
-                Content = tostring(nameInput:Get()),
-                ConfirmText = "Delete", Danger = true,
-                OnConfirm = function()
-                    Win:DeleteConfig(nameInput:Get())
-                    Refresh()
-                    CrystalUI:Notify({Title = "Poof! Deleted", Content = nameInput:Get(), Type = "warning", Duration = 2.5})
-                end,
-            })
-        end})
-        tab:CreateButton({Name = "Refresh List", Secondary = true, Icon = "refresh-cw", Callback = Refresh})
-        local metaPath = "CrystalUI/" .. folderName .. "_auto.json"
-        local meta = {auto = opts.AutoSaveLoad ~= false} -- เปิดไว้เป็นค่าเริ่มต้น (ปิดค่าเริ่มต้นได้ด้วย AutoSaveLoad = false)
-        if HasFS() then
-            pcall(function()
-                if isfile(metaPath) then
-                    local d = HttpService:JSONDecode(readfile(metaPath))
-                    if type(d) == "table" then
-                        if d.auto ~= nil then
-                            meta.auto = d.auto and true or false
-                        elseif d.autoLoad ~= nil or d.autoSave ~= nil then -- ไฟล์รุ่นเก่า (แยกสองปุ่ม)
-                            meta.auto = (d.autoLoad or d.autoSave) and true or false
-                        end
-                    end
-                end
-            end)
-        end
-        local function SaveMeta()
-            if not HasFS() then return end
-            pcall(function()
-                if not isfolder("CrystalUI") then makefolder("CrystalUI") end
-                writefile(metaPath, HttpService:JSONEncode({auto = meta.auto}))
-            end)
-        end
-        local saveQueued = false
-        local function SetAuto(on, silent)
-            meta.auto = on and true or false
-            SaveMeta()
-            AutoSaveHook = on and function()
-                if Loading > 0 or saveQueued then return end
-                saveQueued = true
-                task.delay(0.1, function()
-                    saveQueued = false
-                    if destroyed or not meta.auto or Loading > 0 then return end
-                    Win:SaveConfig(AutoName)
-                end)
-            end or nil
-            if on and AutoSaveHook and not silent then AutoSaveHook() end
-        end
-        tab:CreateToggle({
-            Name = "Auto Save & Load",
-            Desc = "Loads your saved settings on start and saves every change automatically",
-            Default = meta.auto,
-            Callback = function(v) SetAuto(v) end,
-        })
-        if meta.auto then
-            Loading += 1
-            Win:Busy(true)
-            SetAuto(true, true) -- เปิดตัวเซฟอัตโนมัติไว้ก่อน (ถูกกั้นไว้ระหว่างโหลด ไม่เซฟทับ)
-            task.delay(0.8, function()
-                if destroyed then return end
-                local ok = Win:LoadConfig(AutoName)
-                task.delay(1, function()
-                    Loading = math.max(0, Loading - 1)
-                    Win:Busy(false)
-                    if meta.auto and AutoSaveHook then AutoSaveHook() end -- สร้างไฟล์ถ้ายังไม่มี
-                end)
-                if ok then CrystalUI:Notify({Title = "Welcome back ♡", Content = AutoName, Duration = 2.5}) end
-            end)
-        end
-
-        tab:CreateSection("Theme", "Right")
-        tab:CreateDropdown({
-            Name = "Theme",
-            Options = CrystalUI.ThemeNames,
-            Default = CrystalUI.CurrentTheme,
-            Callback = function(item)
-                if item and item ~= CrystalUI.CurrentTheme then
-                    CrystalUI:SetThemePreset(item)
-                    CrystalUI:Notify({Title = "New look ✿", Content = item, Duration = 2})
-                end
-            end,
-        })
-        tab:CreateSection("Nametag", "Right")
-        tab:CreateToggle({Name = "My Nametag", Desc = "Show or hide your own nametag (only you see it)", Default = NT.Self, Flag = "CrystalNametagSelf",
-            Callback = function(v) Win:SetNametag(nil, v) end})
-        tab:CreateToggle({Name = "Other Nametag", Desc = "See nametags above other users of this script", Default = NT.Show, Flag = "CrystalNametagShow",
-            Callback = function(v) Win:SetNametag(v) end})
-
-        return tab
-    end
-    Win.AddConfigsTab = Win.AddSettingsTab
-    Win.AddThemesTab = Win.AddSettingsTab
 
     return Win
 end
