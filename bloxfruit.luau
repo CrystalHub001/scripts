@@ -1,7635 +1,7897 @@
-local _0xED34 = {}
+local L = {}
 if not game:IsLoaded()then game.Loaded:Wait()end
 do
-local _0x1149=game:GetService(string.char(80,108,97,121,101,114,115)).LocalPlayer
-local function _0x6D5B()
-local _0x5F2B=_0x1149.Team
-return _0x5F2B ~=nil and(_0x5F2B.Name==string.char(80,105,114,97,116,101,115)or _0x5F2B.Name==string.char(77,97,114,105,110,101,115))
+	local plr=game:GetService("Players").LocalPlayer
+	local function hasTeam()
+		local t=plr.Team
+		return t ~=nil and(t.Name=="Pirates" or t.Name=="Marines")
+	end
+	local waited=os.clock()
+	while not hasTeam()and os.clock()- waited<3 do
+		task.wait(0.2)
+	end
+	if not hasTeam()then
+		local Event=game:GetService("ReplicatedStorage"):WaitForChild("Remotes"):WaitForChild("CommF_")
+		pcall(function()
+			Event:InvokeServer("SetTeam2","Pirates")
+		end)
+	end
 end
-local _0x445B=os.clock()
-while not _0x6D5B()and os.clock()- _0x445B<3 do
-task.wait(0.2)
+L.env=getgenv()
+if type(L.env.CrystalHubCleanup)=="function" then
+	pcall(L.env.CrystalHubCleanup)
+	L.env.CrystalHubCleanup=nil
+	task.wait(0.3)
 end
-if not _0x6D5B()then
-local _0x888A=game:GetService(string.char(82,101,112,108,105,99,97,116,101,100,83,116,111,114,97,103,101)):WaitForChild(string.char(82,101,109,111,116,101,115)):WaitForChild(string.char(67,111,109,109,70,95))
-pcall(function()
-_0x888A:InvokeServer(string.char(83,101,116,84,101,97,109,50),string.char(80,105,114,97,116,101,115))
-end)
-end
-end
-_0xED34.env=getgenv()
-if type(_0xED34.env.CrystalHubCleanup)==string.char(102,117,110,99,116,105,111,110)then
-pcall(_0xED34.env.CrystalHubCleanup)
-_0xED34.env.CrystalHubCleanup=nil
-task.wait(0.3)
-end
-function logOnly(_0xCC30)
+function logOnly(info)
 end
 function guiParents()
-local _0x9FF5={}
-pcall(function()if gethui then _0x9FF5[#_0x9FF5+1]=gethui()end end)
-pcall(function()_0x9FF5[#_0x9FF5+1]=game:GetService(string.char(67,111,114,101,71,117,105))end)
-pcall(function()_0x9FF5[#_0x9FF5+1]=game:GetService(string.char(80,108,97,121,101,114,115)).LocalPlayer:WaitForChild(string.char(80,108,97,121,101,114,71,117,105))end)
-return _0x9FF5
+	local list={}
+	pcall(function()if gethui then list[#list+1]=gethui()end end)
+	pcall(function()list[#list+1]=game:GetService("CoreGui")end)
+	pcall(function()list[#list+1]=game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")end)
+	return list
 end
-_0xED34.GuiBefore={}
-for _0x9A4D,_0xECBC in ipairs(guiParents())do
-pcall(function()
-for _0x9A4D,_0xE9F8 in ipairs(_0xECBC:GetChildren())do _0xED34.GuiBefore[_0xE9F8]=true end
+L.GuiBefore={}
+for _,parent in ipairs(guiParents())do
+	pcall(function()
+		for _,g in ipairs(parent:GetChildren())do L.GuiBefore[g]=true end
+	end)
+end
+L.Kaitun=L.env.Script_Mode=="Kaitun" or L.env.Mode=="Kaitun"
+L.okUI,L.CrystalUI=pcall(function()
+	if L.Kaitun then
+		-- UI จำลอง: ทุกเมธอดไม่สร้างอะไรบนหน้าจอ
+		local stub
+		stub=setmetatable({},{__index=function()return function()return stub end end})
+		return stub
+	end
+	return loadstring(game:HttpGet("https://raw.githubusercontent.com/CrystalHub001/scripts/main/CrystalUI.luau"))()
 end)
+if not L.okUI or type(L.CrystalUI)~="table" then
+	return
 end
-_0xED34.Kaitun=_0xED34.env.Script_Mode==string.char(75,97,105,116,117,110)or _0xED34.env.Mode==string.char(75,97,105,116,117,110)_0xED34.okUI,_0xED34.CrystalUI=pcall(function()
-if _0xED34.Kaitun thenlocal _0x7F3E
-_0x7F3E=setmetatable({},{__index=function()return function()return _0x7F3E end end})
-return _0x7F3E
-end
-return loadstring(game:HttpGet(string.char(104,116,116,112,115,58,47,47,114,97,119,46,103,105,116,104,117,98,117,115,101,114,99,111,110,116,101,110,116,46,99,111,109,47,67,114,121,115,116,97,108,72,117,98,48,48,49,47,115,99,114,105,112,116,115,47,109,97,105,110,47,67,114,121,115,116,97,108,85,73,46,108,117,97,117)))()
-end)
-if not _0xED34.okUI or type(_0xED34.CrystalUI)~=string.char(116,97,98,108,101)then
-return
-end
-pcall(function()_0xED34.CrystalUI:SetFont(string.char(70,114,101,100,111,107,97))end)
+pcall(function()L.CrystalUI:SetFont("Fredoka")end)
 ShopPrice={
-[string.char(71,101,112,112,111)]={10000,0},[string.char(83,111,114,117)]={100000,0},[string.char(65,117,114,97,32,72,97,107,105)]={25000,0},
-[string.char(68,97,114,107,32,83,116,101,112)]={150000,0},[string.char(69,108,101,99,116,114,111)]={500000,0},[string.char(87,97,116,101,114,32,75,117,110,103,32,70,117)]={750000,0},[string.char(68,114,97,103,111,110,32,66,114,101,97,116,104)]={0,1500},
-[string.char(83,117,112,101,114,104,117,109,97,110)]={3000000,0},[string.char(68,101,97,116,104,32,83,116,101,112)]={2500000,5000},[string.char(83,104,97,114,107,109,97,110,32,75,97,114,97,116,101)]={2500000,5000},
-[string.char(69,108,101,99,116,114,105,99,32,67,108,97,119)]={3000000,5000},[string.char(68,114,97,103,111,110,32,84,97,108,111,110)]={3000000,5000},[string.char(71,111,100,104,117,109,97,110)]={5000000,5000},[string.char(83,97,110,103,117,105,110,101,32,65,114,116)]={5000000,5000},
-[string.char(83,108,105,110,103,115,104,111,116)]={5000,0},[string.char(77,117,115,107,101,116)]={8000,0},[string.char(70,108,105,110,116,108,111,99,107)]={10500,0},[string.char(82,101,102,105,110,101,100,32,83,108,105,110,103,115,104,111,116)]={30000,0},
-[string.char(68,117,97,108,32,70,108,105,110,116,108,111,99,107)]={65000,0},[string.char(67,97,110,110,111,110)]={100000,0},[string.char(75,97,98,117,99,104,97)]={0,1500},
-[string.char(79,98,115,101,114,118,97,116,105,111,110,32,72,97,107,105)]={750000,0},[string.char(67,117,116,108,97,115,115)]={1000,0},[string.char(75,97,116,97,110,97)]={1000,0},[string.char(68,117,97,108,32,75,97,116,97,110,97)]={12000,0},
-[string.char(73,114,111,110,32,77,97,99,101)]={25000,0},[string.char(84,114,105,112,108,101,32,75,97,116,97,110,97)]={60000,0},[string.char(80,105,112,101)]={100000,0},[string.char(68,117,97,108,45,72,101,97,100,101,100,32,66,108,97,100,101)]={400000,0},
-[string.char(83,111,117,108,32,67,97,110,101)]={750000,0},[string.char(66,105,115,101,110,116,111)]={1200000,0},[string.char(76,101,103,101,110,100,97,114,121,32,83,119,111,114,100)]={2000000,0},
-[string.char(66,108,97,99,107,32,67,97,112,101)]={50000,0},[string.char(83,119,111,114,100,115,109,97,110,32,72,97,116)]={150000,0},[string.char(84,111,109,111,101,32,82,105,110,103)]={500000,0},
-[string.char(82,97,99,101,32,82,101,114,111,108,108)]={0,3000},[string.char(82,101,115,101,116,32,83,116,97,116,115)]={0,2500},[string.char(67,121,98,111,114,103,32,82,97,99,101)]={0,2500},
+	["Geppo"]={10000,0},["Soru"]={100000,0},["Aura Haki"]={25000,0},
+	["Dark Step"]={150000,0},["Electro"]={500000,0},["Water Kung Fu"]={750000,0},["Dragon Breath"]={0,1500},
+	["Superhuman"]={3000000,0},["Death Step"]={2500000,5000},["Sharkman Karate"]={2500000,5000},
+	["Electric Claw"]={3000000,5000},["Dragon Talon"]={3000000,5000},["Godhuman"]={5000000,5000},["Sanguine Art"]={5000000,5000},
+	["Slingshot"]={5000,0},["Musket"]={8000,0},["Flintlock"]={10500,0},["Refined Slingshot"]={30000,0},
+	["Dual Flintlock"]={65000,0},["Cannon"]={100000,0},["Kabucha"]={0,1500},
+	["Observation Haki"]={750000,0},["Cutlass"]={1000,0},["Katana"]={1000,0},["Dual Katana"]={12000,0},
+	["Iron Mace"]={25000,0},["Triple Katana"]={60000,0},["Pipe"]={100000,0},["Dual-Headed Blade"]={400000,0},
+	["Soul Cane"]={750000,0},["Bisento"]={1200000,0},["Legendary Sword"]={2000000,0},
+	["Black Cape"]={50000,0},["Swordsman Hat"]={150000,0},["Tomoe Ring"]={500000,0},
+	["Race Reroll"]={0,3000},["Reset Stats"]={0,2500},["Cyborg Race"]={0,2500},
 }
-_0xED34.shortAt={}
-function notEnoughMoney(_0x880E,auto)
-local _0xE560=ShopPrice[_0x880E]
-local _0x7A73=game:GetService(string.char(80,108,97,121,101,114,115)).LocalPlayer:FindFirstChild(string.char(68,97,116,97))
-if not _0xE560 or not _0x7A73 then return false end
-local _0x17F0={}
-for _0xD33D,_0x09D5 in ipairs({string.char(66,101,108,105),string.char(70,114,97,103,109,101,110,116,115)})do
-local _0xBE4C=_0x7A73:FindFirstChild(_0x09D5)
-local _0x2DBB=_0xBE4C and tonumber(_0xBE4C.Value)
-if _0x2DBB and _0x2DBB<_0xE560[_0xD33D]then _0x17F0[#_0x17F0+1]=_0x09D5..string.char(32,224,184,130,224,184,178,224,184,148,32)..(_0xE560[_0xD33D]-_0x2DBB)end
+L.shortAt={}
+function notEnoughMoney(name,auto)
+	local price=ShopPrice[name]
+	local data=game:GetService("Players").LocalPlayer:FindFirstChild("Data")
+	if not price or not data then return false end
+	local lack={}
+	for i,key in ipairs({"Beli","Fragments"})do
+		local v=data:FindFirstChild(key)
+		local have=v and tonumber(v.Value)
+		if have and have<price[i]then lack[#lack+1]=key.." ขาด "..(price[i]-have)end
+	end
+	if #lack==0 then return false end
+	if not auto or os.clock()-(L.shortAt[name]or -math.huge)>=60 then
+		L.shortAt[name]=os.clock()
+
+	end
+	return true
 end
-if #_0x17F0==0 then return false end
-if not auto or os.clock()-(_0xED34.shortAt[_0x880E]or -math.huge)>=60 then
-_0xED34.shortAt[_0x880E]=os.clock()
+function isLockedFruit(name)
+	local cfg=L.Kaitun and _G.OneClickSettings
+	if not cfg or type(name)~="string" then return false end
+	name=name:gsub(" Fruit$","")
+	for _,id in ipairs(cfg.LockFruits or{})do
+		local half=id:sub(1,(#id-1)/2)
+		if name==id or name==half then return true end
+	end
+	return false
 end
-return true
-end
-function isLockedFruit(_0x880E)
-local _0x9B6F=_0xED34.Kaitun and _G.OneClickSettings
-if not _0x9B6F or type(_0x880E)~=string.char(115,116,114,105,110,103)then return false end
-_0x880E=_0x880E:gsub(string.char(32,70,114,117,105,116,36),"")
-for _0x9A4D,_0xBD08 in ipairs(_0x9B6F.LockFruits or{})do
-local _0x9871=_0xBD08:sub(1,(#_0xBD08-1)/2)
-if _0x880E==_0xBD08 or _0x880E==_0x9871 then return true end
-end
-return false
-end
-_0xED34.Options={
-autoconfig=string.char(66,108,111,120,102,114,117,105,116),Title=string.char(67,114,121,115,116,97,108,32,72,117,98),
-Author=string.char(80,114,101,109,105,117,109),
-Icon=string.char(49,48,51,54,53,51,53,50,48,54,56,50,54,55,48),
-Folder=string.char(67,114,121,115,116,97,108,72,117,98),
-Theme=string.char(80,117,114,112,108,101),
-Size=UDim2.fromOffset(560,340),
-Columns=2,
-ToggleKey=Enum.KeyCode.RightShift,
-InfoKey=Enum.KeyCode.RightControl,
-KeepPill=true,
-Loading=true,
-Sound=true,
-ConfirmClose=true,
+L.Options={
+	autoconfig="Bloxfruit", -- ชื่อ config ที่ออโต้เซฟ&โหลด (เว้นว่าง = ปิด)
+	Title="Crystal Hub",
+	Author="Premium",
+	Icon="103653520682670",
+	Folder="CrystalHub",
+	Theme="Purple",
+	Size=UDim2.fromOffset(560,340),
+	Columns=2,
+	ToggleKey=Enum.KeyCode.RightShift,
+	InfoKey=Enum.KeyCode.RightControl,
+	KeepPill=true,
+	Loading=true,
+	Sound=true,
+	ConfirmClose=true,
 }
-_0xED34.Window=_0xED34.CrystalUI:CreateWindow(_0xED34.Options)CfgSaved={}
+L.Window=L.CrystalUI:CreateWindow(L.Options)
+-- Config: เก็บทุกปุ่ม/ค่าที่สร้างในแท็บ
+CfgSaved={}
 do
-local _0x37C5=_0xED34.Window.Tab
-_0xED34.Window.Tab=function(self,...)
-local _0x3E43=_0x37C5(self,...)
-for _0x9A4D,kind in ipairs({string.char(84,111,103,103,108,101),string.char(83,108,105,100,101,114),string.char(68,114,111,112,100,111,119,110),string.char(73,110,112,117,116),string.char(75,101,121,98,105,110,100),string.char(67,111,108,111,114,112,105,99,107,101,114),string.char(67,111,108,111,114,80,105,99,107,101,114)})do
-local _0x9A5B=_0x3E43[kind]
-if type(_0x9A5B)==string.char(102,117,110,99,116,105,111,110)then
-_0x3E43[kind]=function(_0x5F2B,opt,...)
-local _0x2F4C=_0x9A5B(_0x5F2B,opt,...)
-local _0x09D5=type(opt)==string.char(116,97,98,108,101)and(opt.Flag or opt.Title)
-if _0x09D5 and _0x2F4C then CfgSaved[_0x09D5]=_0x2F4C end
-return _0x2F4C
+	local makeTab=L.Window.Tab
+	L.Window.Tab=function(self,...)
+		local tab=makeTab(self,...)
+		for _,kind in ipairs({"Toggle","Slider","Dropdown","Input","Keybind","Colorpicker","ColorPicker"})do
+			local make=tab[kind]
+			if type(make)=="function"then
+				tab[kind]=function(t,opt,...)
+					local obj=make(t,opt,...)
+					local key=type(opt)=="table"and(opt.Flag or opt.Title)
+					if key and obj then CfgSaved[key]=obj end
+					return obj
+				end
+			end
+		end
+		return tab
+	end
 end
-end
-end
-return _0x3E43
-end
-end
-_0xED34.FlySpeed=200
-_0xED34.StatusTab=_0xED34.Window:Tab({Title=string.char(83,116,97,116,117,115),Icon=string.char(99,104,97,114,116,45,98,97,114)})
-_0xED34.FarmSettings=_0xED34.Window:Tab({Title=string.char(70,97,114,109,32,83,101,116,116,105,110,103,115),Icon=string.char(115,101,116,116,105,110,103,115)})
-_0xED34.FarmSettings:Section({Title=string.char(87,101,97,112,111,110)})
-_0xED34.Main=_0xED34.Window:Tab({Title=string.char(77,97,105,110),Icon=string.char(104,111,117,115,101)})
-_0xED34.Main:Section({Title=string.char(70,97,114,109,105,110,103)})
-MultiTab=_0xED34.Window:Tab({Title=string.char(77,117,108,116,105,32,70,97,114,109),Icon=string.char(115,119,111,114,100,115)})
-_0xED34.QuestTab=_0xED34.Window:Tab({Title=string.char(81,117,101,115,116),Icon=string.char(115,99,114,111,108,108)})
-_0xED34.QuestTab:Section({Title=string.char(83,101,97,32,80,114,111,103,114,101,115,115,105,111,110)})
-ItemsTab=_0xED34.Window:Tab({Title=string.char(73,116,101,109,115),Icon=string.char(112,97,99,107,97,103,101)})
-_0xED34.ShopTab=_0xED34.Window:Tab({Title=string.char(83,104,111,112),Icon=string.char(115,104,111,112,112,105,110,103,45,99,97,114,116)})
-_0xED34.ShopTab:Section({Title=string.char(65,98,105,108,105,116,121)})
-_0xED34.TeleportTab=_0xED34.Window:Tab({Title=string.char(84,101,108,101,112,111,114,116),Icon=string.char(109,97,112,45,112,105,110)})
-PvpTab=_0xED34.Window:Tab({Title=string.char(80,118,80),Icon=string.char(115,119,111,114,100,115)})
-PvpTab:Section({Title=string.char(66,111,117,110,116,121)})
+L.FlySpeed=200
+L.StatusTab=L.Window:Tab({Title="Status",Icon="chart-bar"})
+L.FarmSettings=L.Window:Tab({Title="Farm Settings",Icon="settings"})
+L.FarmSettings:Section({Title="Weapon"})
+L.Main=L.Window:Tab({Title="Main",Icon="house"})
+L.Main:Section({Title="Farming"})
+MultiTab=L.Window:Tab({Title="Multi Farm",Icon="swords"})
+L.QuestTab=L.Window:Tab({Title="Quest",Icon="scroll"})
+L.QuestTab:Section({Title="Sea Progression"})
+ItemsTab=L.Window:Tab({Title="Items",Icon="package"})
+L.ShopTab=L.Window:Tab({Title="Shop",Icon="shopping-cart"})
+L.ShopTab:Section({Title="Ability"})
+L.TeleportTab=L.Window:Tab({Title="Teleport",Icon="map-pin"})
+PvpTab=L.Window:Tab({Title="PvP",Icon="swords"})
+PvpTab:Section({Title="Bounty"})
 BountyEnabled,BountyRun=false,0
-BountySkills={string.char(90)}
+BountySkills={"Z"}
 BountySkillIndex,BountySkillAt,BountySwingAt=0,0,0
-DungeonTab=_0xED34.Window:Tab({Title=string.char(82,97,105,100),Icon=string.char(115,119,111,114,100,115)})
-DungeonTab:Section({Title=string.char(82,97,105,100)})
-RaidChip=string.char(70,108,97,109,101)RaidBuyEnabled,KillAuraEnabled,RaidEnabled=false,false,false
+DungeonTab=L.Window:Tab({Title="Raid",Icon="swords"})
+DungeonTab:Section({Title="Raid"})
+RaidChip="Flame"
+RaidBuyEnabled,KillAuraEnabled,RaidEnabled=false,false,false
 RaidBuyRun,KillAuraRun,RaidRun=0,0,0
-_0xED34.SelectedToolTip=string.char(77,101,108,101,101)_0xED34.LastEquip=0
-_0xED34.FarmHeightOffset=30
-_0xED34.FarmOffsetX=0
-_0xED34.FarmOffsetZ=0
-_0xED34.BringMobEnabled=true
-_0xED34.AutoSecondSeaEnabled=false
-_0xED34.AutoSecondSeaRun=0
-_0xED34.FarmCfg={
-Mode=string.char(76,101,118,101,108),
+L.SelectedToolTip="Melee"
+L.LastEquip=0
+L.FarmHeightOffset=30
+L.FarmOffsetX=0
+L.FarmOffsetZ=0
+L.BringMobEnabled=true
+L.AutoSecondSeaEnabled=false
+L.AutoSecondSeaRun=0
+L.FarmCfg={
+	Mode="Level",
 }
-_0xED34.AttackCfg={
-Fast=true,
-DelayMs=30,
-Players=false,
+L.AttackCfg={
+	Fast=true,
+	DelayMs=30,
+	Players=false,
 }
-_0xED34.SelectedStats={string.char(77,101,108,101,101)}
-_0xED34.Logic={}
-_0xED34.Pending={}
-function fire(_0x880E,...)
-local _0x3148=_0xED34.Logic[_0x880E]
-if _0x3148 then return _0x3148(...)end
-_0xED34.Pending[_0x880E]=table.pack(...)
+L.SelectedStats={"Melee"}
+L.Logic={}
+L.Pending={}
+function fire(name,...)
+	local fn=L.Logic[name]
+	if fn then return fn(...)end
+	L.Pending[name]=table.pack(...)
 end
-function normalizeMultiSelection(_0xBE4C)
-local _0x7B7B={}
-if type(_0xBE4C)==string.char(116,97,98,108,101)then
-if #_0xBE4C>0 then
-for _0x9A4D,_0x3025 in ipairs(_0xBE4C)do
-if type(_0x3025)==string.char(115,116,114,105,110,103)then
-table.insert(_0x7B7B,_0x3025)
-end
-end
-else
-for _0x09D5,enabled in pairs(_0xBE4C)do
-if enabled and type(_0x09D5)==string.char(115,116,114,105,110,103)then
-table.insert(_0x7B7B,_0x09D5)
-end
-end
-end
-elseif type(_0xBE4C)==string.char(115,116,114,105,110,103)and _0xBE4C ~=""then
-table.insert(_0x7B7B,_0xBE4C)
-end
-return _0x7B7B
+function normalizeMultiSelection(v)
+	local result={}
+	if type(v)=="table" then
+		if #v>0 then
+			for _,item in ipairs(v)do
+				if type(item)=="string" then
+					table.insert(result,item)
+				end
+			end
+		else
+			for key,enabled in pairs(v)do
+				if enabled and type(key)=="string" then
+					table.insert(result,key)
+				end
+			end
+		end
+	elseif type(v)=="string" and v ~="" then
+		table.insert(result,v)
+	end
+	return result
 end
 EventWant={}
-MultiTab:Section({Title=string.char(77,97,105,110,32,87,111,114,108,100,50)})
+MultiTab:Section({Title="Main World2"})
 AutoFactoryEnabled,AutoFactoryRun=false,0
 FactoryBusy,FactoryThread,FactoryActive=false,nil,false
 MultiTab:Toggle({
-Title=string.char(65,117,116,111,32,70,97,114,109,32,70,97,99,116,111,114,121),
-Default=false,
-Flag=string.char(65,117,116,111,70,97,99,116,111,114,121),
-Callback=function(_0xBE4C)if fire then fire(string.char(65,117,116,111,70,97,99,116,111,114,121),_0xBE4C)end end,
+	Title="Auto Farm Factory",
+	Default=false,
+	Flag="AutoFactory",
+	Callback=function(v)if fire then fire("AutoFactory",v)end end,
 })
-MultiTab:Section({Title=string.char(68,97,114,107,98,101,97,114,100)})
-MultiTab:Toggle({Title=string.char(65,117,116,111,32,70,97,114,109,32,68,97,114,107,98,101,97,114,100),Default=false,Flag=string.char(68,97,114,107,70,97,114,109),Callback=function(_0xBE4C)EventWant.DarkFarm=_0xBE4C or nil end})
-MultiTab:Toggle({Title=string.char(70,105,110,100,32,67,104,101,115,116,32,70,97,114,109,32,68,97,114,107,98,101,97,114,100),Default=false,Flag=string.char(68,97,114,107,67,104,101,115,116),Callback=function(_0xBE4C)EventWant.DarkChest=_0xBE4C or nil end})
-MultiTab:Toggle({Title=string.char(72,111,112,32,70,97,114,109,32,68,97,114,107,98,101,97,114,100),Default=false,Flag=string.char(68,97,114,107,72,111,112),Callback=function(_0xBE4C)EventWant.DarkHop=_0xBE4C or nil end})
-MultiTab:Section({Title=string.char(77,97,105,110,32,87,111,114,108,100,51)})
-MultiTab:Toggle({Title=string.char(65,117,116,111,32,67,97,115,116,108,101,32,82,97,105,100),Default=false,Flag=string.char(67,97,115,116,108,101,82,97,105,100),Callback=function(_0xBE4C)EventWant.CastleRaid=_0xBE4C or nil end})
-MultiTab:Section({Title=string.char(69,108,105,116,101,32,81,117,101,115,116)})
-MultiTab:Toggle({Title=string.char(65,117,116,111,32,70,97,114,109,32,69,108,105,116,101,32,72,117,110,116,101,114),Default=false,Flag=string.char(69,108,105,116,101,70,97,114,109),Callback=function(_0xBE4C)EventWant.EliteFarm=_0xBE4C or nil end})
-MultiTab:Toggle({Title=string.char(72,111,112,32,70,97,114,109,32,69,108,105,116,101,32,72,117,110,116,101,114),Default=false,Flag=string.char(69,108,105,116,101,72,111,112),Callback=function(_0xBE4C)EventWant.EliteHop=_0xBE4C or nil end})
-MultiTab:Toggle({Title=string.char(83,116,111,112,32,72,111,112,32,87,104,105,108,101,32,72,97,118,101,32,71,111,100,39,115,32,67,104,97,108,105,99,101),Default=false,Flag=string.char(83,116,111,112,67,104,97,108,105,99,101),Callback=function(_0xBE4C)EventWant.StopChalice=_0xBE4C or nil end})
-MultiTab:Section({Title=string.char(83,116,97,116,115)})
+MultiTab:Section({Title="Darkbeard"})
+MultiTab:Toggle({Title="Auto Farm Darkbeard",Default=false,Flag="DarkFarm",Callback=function(v)EventWant.DarkFarm=v or nil end})
+MultiTab:Toggle({Title="Find Chest Farm Darkbeard",Default=false,Flag="DarkChest",Callback=function(v)EventWant.DarkChest=v or nil end})
+MultiTab:Toggle({Title="Hop Farm Darkbeard",Default=false,Flag="DarkHop",Callback=function(v)EventWant.DarkHop=v or nil end})
+MultiTab:Section({Title="Main World3"})
+MultiTab:Toggle({Title="Auto Castle Raid",Default=false,Flag="CastleRaid",Callback=function(v)EventWant.CastleRaid=v or nil end})
+MultiTab:Section({Title="Elite Quest"})
+MultiTab:Toggle({Title="Auto Farm Elite Hunter",Default=false,Flag="EliteFarm",Callback=function(v)EventWant.EliteFarm=v or nil end})
+MultiTab:Toggle({Title="Hop Farm Elite Hunter",Default=false,Flag="EliteHop",Callback=function(v)EventWant.EliteHop=v or nil end})
+MultiTab:Toggle({Title="Stop Hop While Have God's Chalice",Default=false,Flag="StopChalice",Callback=function(v)EventWant.StopChalice=v or nil end})
+MultiTab:Section({Title="Stats"})
 MultiTab:Dropdown({
-Title=string.char(83,101,108,101,99,116,32,83,116,97,116,115),
-Values={string.char(77,101,108,101,101),string.char(68,101,102,101,110,115,101),string.char(83,119,111,114,100),string.char(71,117,110),string.char(66,108,111,120,32,70,114,117,105,116)},
-Value={string.char(77,101,108,101,101)},
-Multi=true,
-Flag=string.char(83,101,108,101,99,116,83,116,97,116),
-Callback=function(_0xBE4C)_0xED34.SelectedStats=normalizeMultiSelection(_0xBE4C)end,
+	Title="Select Stats",
+	Values={"Melee","Defense","Sword","Gun","Blox Fruit"},
+	Value={"Melee"},
+	Multi=true,
+	Flag="SelectStat",
+	Callback=function(v)L.SelectedStats=normalizeMultiSelection(v)end,
 })
 MultiTab:Toggle({
-Title=string.char(65,117,116,111,32,83,116,97,116,115),
-Default=false,
-Flag=string.char(65,117,116,111,83,116,97,116,115),
-Callback=function(_0xBE4C)fire(string.char(65,117,116,111,83,116,97,116,115),_0xBE4C)end,
+	Title="Auto Stats",
+	Default=false,
+	Flag="AutoStats",
+	Callback=function(v)fire("AutoStats",v)end,
 })
-MultiTab:Section({Title=string.char(83,111,117,108,32,82,101,97,112,101,114)})
-MultiTab:Toggle({Title=string.char(65,117,116,111,32,70,97,114,109,32,83,111,117,108,32,82,101,97,112,101,114),Default=false,Flag=string.char(82,101,97,112,101,114,70,97,114,109),Callback=function(_0xBE4C)EventWant.ReaperFarm=_0xBE4C or nil end})
-MultiTab:Toggle({Title=string.char(65,117,116,111,32,83,112,97,119,110,32,83,111,117,108,32,82,101,97,112,101,114),Default=false,Flag=string.char(82,101,97,112,101,114,83,112,97,119,110),Callback=function(_0xBE4C)EventWant.ReaperSpawn=_0xBE4C or nil end})
-MultiTab:Toggle({Title=string.char(72,111,112,32,70,97,114,109,32,83,111,117,108,32,82,101,97,112,101,114),Default=false,Flag=string.char(82,101,97,112,101,114,72,111,112),Callback=function(_0xBE4C)EventWant.ReaperHop=_0xBE4C or nil end})
-ItemsTab:Section({Title=string.char(65,117,116,111,32,71,101,116,32,83,119,111,114,100)})
+MultiTab:Section({Title="Soul Reaper"})
+MultiTab:Toggle({Title="Auto Farm Soul Reaper",Default=false,Flag="ReaperFarm",Callback=function(v)EventWant.ReaperFarm=v or nil end})
+MultiTab:Toggle({Title="Auto Spawn Soul Reaper",Default=false,Flag="ReaperSpawn",Callback=function(v)EventWant.ReaperSpawn=v or nil end})
+MultiTab:Toggle({Title="Hop Farm Soul Reaper",Default=false,Flag="ReaperHop",Callback=function(v)EventWant.ReaperHop=v or nil end})
+ItemsTab:Section({Title="Auto Get Sword"})
 SwordWant={}
 SwordList={
-{string.char(83,104,97,114,107,32,65,110,99,104,111,114),3,{string.char(65,110,99,104,111,114,101,100,32,84,101,114,114,111,114,115,104,97,114,107)},string.char(224,185,130,224,184,165,224,184,129,32,51,32,194,183,32,224,184,149,224,184,181,32,84,101,114,114,111,114,115,104,97,114,107)},
-{string.char(67,117,114,115,101,100,32,68,117,97,108,32,75,97,116,97,110,97),3,{string.char(67,117,114,115,101,100,32,83,107,101,108,101,116,111,110,32,66,111,115,115)},string.char(224,185,130,224,184,165,224,184,129,32,51,32,194,183,32,224,184,149,224,184,181,224,184,154,224,184,173,224,184,170,32,224,185,128,224,184,132,224,184,167,224,184,170,224,184,151,224,184,179,224,185,128,224,184,173,224,184,135)},
-{string.char(84,114,117,101,32,84,114,105,112,108,101,32,75,97,116,97,110,97),2,nil,string.char(224,185,130,224,184,165,224,184,129,32,50,32,194,183,32,224,184,139,224,184,183,224,185,137,224,184,173,224,184,136,224,184,178,224,184,129,224,184,132,224,184,153,224,184,130,224,184,178,224,184,162,224,184,148,224,184,178,224,184,154)},
-{string.char(72,97,108,108,111,119,32,83,99,121,116,104,101),3,{string.char(83,111,117,108,32,82,101,97,112,101,114)},string.char(224,185,130,224,184,165,224,184,129,32,51,32,194,183,32,224,184,149,224,184,181,32,83,111,117,108,32,82,101,97,112,101,114)},
-{string.char(83,112,105,107,101,121,32,84,114,105,100,101,110,116),3,{string.char(67,97,107,101,32,80,114,105,110,99,101),string.char(68,111,117,103,104,32,75,105,110,103)},string.char(224,185,130,224,184,165,224,184,129,32,51,32,194,183,32,224,184,149,224,184,181,32,67,97,107,101,32,80,114,105,110,99,101,32,47,32,68,111,117,103,104,32,75,105,110,103)},
-{string.char(84,117,115,104,105,116,97),3,{string.char(76,111,110,103,109,97)},string.char(224,185,130,224,184,165,224,184,129,32,51,32,194,183,32,224,184,149,224,184,181,32,76,111,110,103,109,97)},
-{string.char(89,97,109,97),3,nil,string.char(224,185,130,224,184,165,224,184,129,32,51,32,194,183,32,69,108,105,116,101,32,72,117,110,116,101,114,32,51,48,32,224,184,132,224,184,163,224,184,177,224,185,137,224,184,135)},
-{string.char(66,117,100,100,121,32,83,119,111,114,100),3,{string.char(67,97,107,101,32,81,117,101,101,110)},string.char(224,185,130,224,184,165,224,184,129,32,51,32,194,183,32,224,184,149,224,184,181,32,67,97,107,101,32,81,117,101,101,110)},
-{string.char(71,114,97,118,105,116,121,32,66,108,97,100,101),2,{string.char(70,97,106,105,116,97),string.char(79,114,98,105,116,117,115)},string.char(224,185,130,224,184,165,224,184,129,32,50,32,194,183,32,224,184,149,224,184,181,32,79,114,98,105,116,117,115)},
+	{"Shark Anchor",3,{"Anchored Terrorshark"},"โลก 3 · ตี Terrorshark"},
+	{"Cursed Dual Katana",3,{"Cursed Skeleton Boss"},"โลก 3 · ตีบอส เควสทำเอง"},
+	{"True Triple Katana",2,nil,"โลก 2 · ซื้อจากคนขายดาบ"},
+	{"Hallow Scythe",3,{"Soul Reaper"},"โลก 3 · ตี Soul Reaper"},
+	{"Spikey Trident",3,{"Cake Prince","Dough King"},"โลก 3 · ตี Cake Prince / Dough King"},
+	{"Tushita",3,{"Longma"},"โลก 3 · ตี Longma"},
+	{"Yama",3,nil,"โลก 3 · Elite Hunter 30 ครั้ง"},
+	{"Buddy Sword",3,{"Cake Queen"},"โลก 3 · ตี Cake Queen"},
+	{"Gravity Blade",2,{"Fajita","Orbitus"},"โลก 2 · ตี Orbitus"},
 }
-for _0x9A4D,sw in ipairs(SwordList)do
-ItemsTab:Toggle({Title=string.char(65,117,116,111,32,71,101,116,32)..sw[1],Default=false,
-Flag=string.char(65,117,116,111,83,119,111,114,100)..(sw[1]:gsub(string.char(32),"")),
-Callback=function(_0xBE4C)SwordWant[sw[1]]=_0xBE4C or nil end})
+for _,sw in ipairs(SwordList)do
+	ItemsTab:Toggle({Title="Auto Get "..sw[1],Default=false,
+		Flag="AutoSword"..(sw[1]:gsub(" ","")),
+		Callback=function(v)SwordWant[sw[1]]=v or nil end})
 end
-ItemsTab:Toggle({Title=string.char(72,111,112,32,70,105,110,100,32,83,119,111,114,100,32,66,111,115,115),Default=false,Flag=string.char(83,119,111,114,100,72,111,112),
-Callback=function(_0xBE4C)SwordHop=_0xBE4C end})
-ItemsTab:Section({Title=string.char(65,117,116,111,32,71,101,116,32,77,101,108,101,101)})
+ItemsTab:Toggle({Title="Hop Find Sword Boss",Default=false,Flag="SwordHop",
+	Callback=function(v)SwordHop=v end})
+ItemsTab:Section({Title="Auto Get Melee"})
 StyleWant={}
-StyleList={string.char(83,117,112,101,114,104,117,109,97,110),string.char(68,101,97,116,104,32,83,116,101,112),string.char(83,104,97,114,107,109,97,110,32,75,97,114,97,116,101),string.char(69,108,101,99,116,114,105,99,32,67,108,97,119),string.char(68,114,97,103,111,110,32,84,97,108,111,110),string.char(71,111,100,104,117,109,97,110),string.char(83,97,110,103,117,105,110,101,32,65,114,116)}
-for _0x9A4D,_0x880E in ipairs(StyleList)do
-ItemsTab:Toggle({
-Title=string.char(65,117,116,111,32,71,101,116,32)..name,
-Default=false,
-Flag=string.char(65,117,116,111,71,101,116)..(_0x880E:gsub(string.char(32),"")),
-Callback=function(_0xBE4C)StyleWant[_0x880E]=_0xBE4C StyleKick=(StyleKick or 0)+1 end,
-})
+StyleList={"Superhuman","Death Step","Sharkman Karate","Electric Claw","Dragon Talon","Godhuman","Sanguine Art"}
+for _,name in ipairs(StyleList)do
+	ItemsTab:Toggle({
+		Title="Auto Get "..name,
+		Default=false,
+		Flag="AutoGet"..(name:gsub(" ","")),
+		Callback=function(v)StyleWant[name]=v StyleKick=(StyleKick or 0)+1 end,
+	})
 end
-ItemsTab:Section({Title=string.char(82,101,110,103,111,107,117)})
+ItemsTab:Section({Title="Rengoku"})
 ItemsTab:Toggle({
-Title=string.char(65,117,116,111,32,82,101,110,103,111,107,117),
-Default=false,
-Flag=string.char(65,117,116,111,82,101,110,103,111,107,117),
-Callback=function(_0xBE4C)fire(string.char(65,117,116,111,82,101,110,103,111,107,117),_0xBE4C)end,
+	Title="Auto Rengoku",
+	Default=false,
+	Flag="AutoRengoku",
+	Callback=function(v)fire("AutoRengoku",v)end,
 })
-ItemsTab:Section({Title=string.char(77,97,115,116,101,114,121)})
-MasteryType=string.char(66,108,111,120,32,70,114,117,105,116)MasteryHealth=30
+ItemsTab:Section({Title="Mastery"})
+MasteryType="Blox Fruit"
+MasteryHealth=30
 MasteryEnabled=false
-_0xED34.FarmSettings:Dropdown({
-Title=string.char(83,101,108,101,99,116,32,87,101,97,112,111,110),
-Values={string.char(77,101,108,101,101),string.char(83,119,111,114,100),string.char(66,108,111,120,32,70,114,117,105,116),string.char(71,117,110)},
-Value=string.char(77,101,108,101,101),
-Flag=string.char(83,101,108,101,99,116,87,101,97,112,111,110),
-Callback=function(_0xBE4C)
-_0xED34.SelectedToolTip=_0xBE4C
-_0xED34.LastEquip=0
-end,
+L.FarmSettings:Dropdown({
+	Title="Select Weapon",
+	Values={"Melee","Sword","Blox Fruit","Gun"},
+	Value="Melee",
+	Flag="SelectWeapon",
+	Callback=function(v)
+		L.SelectedToolTip=v
+		L.LastEquip=0
+	end,
 })
-_0xED34.FarmSettings:Section({Title=string.char(77,111,118,101,109,101,110,116)})
-_0xED34.FarmSettings:Slider({
-Title=string.char(70,108,121,32,83,112,101,101,100),
-Min=50,
-Max=500,
-Default=_0xED34.FlySpeed,
-Increment=10,
-Flag=string.char(84,119,101,101,110,83,112,101,101,100),
-Callback=function(_0xBE4C)
-_0xED34.FlySpeed=tonumber(_0xBE4C)or 200
-end,
+L.FarmSettings:Section({Title="Movement"})
+L.FarmSettings:Slider({
+	Title="Fly Speed",
+	Min=50,
+	Max=500,
+	Default=L.FlySpeed,
+	Increment=10,
+	Flag="TweenSpeed",
+	Callback=function(v)
+		L.FlySpeed=tonumber(v)or 200
+	end,
 })
-_0xED34.FarmSettings:Section({Title=string.char(80,111,115,105,116,105,111,110,32,79,102,102,115,101,116)})
-_0xED34.FarmSettings:Slider({
-Title=string.char(79,102,102,115,101,116,32,88),
-Min=-100,
-Max=100,
-Default=0,
-Increment=1,
-Flag=string.char(70,97,114,109,79,102,102,115,101,116,88),
-Callback=function(_0xBE4C)_0xED34.FarmOffsetX=_0xBE4C end,
+L.FarmSettings:Section({Title="Position Offset"})
+L.FarmSettings:Slider({
+	Title="Offset X",
+	Min=-100,
+	Max=100,
+	Default=0,
+	Increment=1,
+	Flag="FarmOffsetX",
+	Callback=function(v)L.FarmOffsetX=v end,
 })
-_0xED34.FarmSettings:Slider({
-Title=string.char(79,102,102,115,101,116,32,89),
-Min=-50,
-Max=150,
-Default=_0xED34.FarmHeightOffset,
-Increment=1,
-Flag=string.char(70,97,114,109,79,102,102,115,101,116,89),
-Callback=function(_0xBE4C)_0xED34.FarmHeightOffset=_0xBE4C end,
+L.FarmSettings:Slider({
+	Title="Offset Y",
+	Min=-50,
+	Max=150,
+	Default=L.FarmHeightOffset,
+	Increment=1,
+	Flag="FarmOffsetY",
+	Callback=function(v)L.FarmHeightOffset=v end,
 })
-_0xED34.FarmSettings:Slider({
-Title=string.char(79,102,102,115,101,116,32,90),
-Min=-100,
-Max=100,
-Default=0,
-Increment=1,
-Flag=string.char(70,97,114,109,79,102,102,115,101,116,90),
-Callback=function(_0xBE4C)_0xED34.FarmOffsetZ=_0xBE4C end,
+L.FarmSettings:Slider({
+	Title="Offset Z",
+	Min=-100,
+	Max=100,
+	Default=0,
+	Increment=1,
+	Flag="FarmOffsetZ",
+	Callback=function(v)L.FarmOffsetZ=v end,
 })
-FxSaved=setmetatable({},{__mode=string.char(107)})
+FxSaved=setmetatable({},{__mode="k"})
 FxConn=nil
 FxRun=0
-FxProps={Trail=string.char(69,110,97,98,108,101,100),Beam=string.char(69,110,97,98,108,101,100),Fire=string.char(69,110,97,98,108,101,100),Smoke=string.char(69,110,97,98,108,101,100),
-Sparkles=string.char(69,110,97,98,108,101,100),Explosion=string.char(86,105,115,105,98,108,101)}
-function fxOff(_0x3953)
-if FxSaved[_0x3953] then return end
-if _0x3953:IsA(string.char(80,97,114,116,105,99,108,101,69,109,105,116,116,101,114))then
-FxSaved[_0x3953]={Enabled=_0x3953.Enabled,Lifetime=_0x3953.Lifetime}
-_0x3953.Enabled=false
-_0x3953.Lifetime=NumberRange.new(0)
-else
-local _0x5CE8=FxProps[_0x3953.ClassName]
-if _0x5CE8 and _0x3953[_0x5CE8] then
-FxSaved[_0x3953]={[_0x5CE8]=_0x3953[_0x5CE8]}
-_0x3953[_0x5CE8]=false
-end
-end
+FxProps={Trail="Enabled",Beam="Enabled",Fire="Enabled",Smoke="Enabled",
+	Sparkles="Enabled",Explosion="Visible"}
+function fxOff(inst)
+	if FxSaved[inst] then return end
+	if inst:IsA("ParticleEmitter")then
+		FxSaved[inst]={Enabled=inst.Enabled,Lifetime=inst.Lifetime}
+		inst.Enabled=false
+		inst.Lifetime=NumberRange.new(0)
+	else
+		local prop=FxProps[inst.ClassName]
+		if prop and inst[prop] then
+			FxSaved[inst]={[prop]=inst[prop]}
+			inst[prop]=false
+		end
+	end
 end
 function setDisableFx(on)
-FxRun+=1
-local _0xC252=FxRun
-if FxConn then FxConn:Disconnect()FxConn=nil end
-if on then
-FxConn=workspace.DescendantAdded:Connect(function(_0xA7B7)pcall(fxOff,_0xA7B7)end)
-task.spawn(function()
-local _0xD106=0
-for _0x9A4D,_0xA7B7 in ipairs(workspace:GetDescendants())do
-if FxRun ~=_0xC252 then return end
-pcall(fxOff,_0xA7B7)
-_0xD106+=1
-if _0xD106 % 500==0 then task.wait()end
+	FxRun+=1
+	local myRun=FxRun
+	if FxConn then FxConn:Disconnect()FxConn=nil end
+	if on then
+		FxConn=workspace.DescendantAdded:Connect(function(d)pcall(fxOff,d)end)
+		task.spawn(function()
+			local n=0
+			for _,d in ipairs(workspace:GetDescendants())do
+				if FxRun ~=myRun then return end
+				pcall(fxOff,d)
+				n+=1
+				if n % 500==0 then task.wait()end
+			end
+		end)
+	else
+		for inst,saved in pairs(FxSaved)do
+			pcall(function()
+				for prop,value in pairs(saved)do inst[prop]=value end
+			end)
+		end
+		table.clear(FxSaved)
+	end
 end
-end)
-else
-for _0x3953,saved in pairs(FxSaved)do
-pcall(function()
-for _0x5CE8,_0x59B4 in pairs(saved)do _0x3953[_0x5CE8]=_0x59B4 end
-end)
-end
-table.clear(FxSaved)
-end
-end
-_0xED34.FarmSettings:Section({Title=string.char(66,114,105,110,103,32,77,111,98)})
-_0xED34.FarmSettings:Toggle({
-Title=string.char(66,114,105,110,103,32,77,111,98),
-Default=true,
-Flag=string.char(66,114,105,110,103,77,111,98),
-Callback=function(_0xBE4C)_0xED34.BringMobEnabled=_0xBE4C end,
+L.FarmSettings:Section({Title="Bring Mob"})
+L.FarmSettings:Toggle({
+	Title="Bring Mob",
+	Default=true,
+	Flag="BringMob",
+	Callback=function(v)L.BringMobEnabled=v end,
 })
-_0xED34.FarmSettings:Section({Title=string.char(65,116,116,97,99,107)})
-_0xED34.FarmSettings:Toggle({
-Title=string.char(70,97,115,116,32,65,116,116,97,99,107),
-Default=_0xED34.AttackCfg.Fast,
-Flag=string.char(70,97,115,116,65,116,116,97,99,107),
-Callback=function(_0xBE4C)_0xED34.AttackCfg.Fast=_0xBE4C end,
+L.FarmSettings:Section({Title="Attack"})
+L.FarmSettings:Toggle({
+	Title="Fast Attack",
+	Default=L.AttackCfg.Fast,
+	Flag="FastAttack",
+	Callback=function(v)L.AttackCfg.Fast=v end,
 })
-_0xED34.FarmSettings:Toggle({
-Title=string.char(65,117,116,111,32,85,115,101,32,65,117,114,97,32,72,97,107,105),
-Default=true,
-Flag=string.char(65,117,116,111,65,117,114,97,72,97,107,105),
-Callback=function(_0xBE4C)HakiTouched=true fire(string.char(65,117,116,111,72,97,107,105),_0xBE4C)end,
+L.FarmSettings:Toggle({
+	Title="Auto Use Aura Haki",
+	Default=true,
+	Flag="AutoAuraHaki",
+	Callback=function(v)HakiTouched=true fire("AutoHaki",v)end,
 })
-_0xED34.FarmSettings:Section({Title=string.char(79,112,116,105,109,105,122,97,116,105,111,110)})
-_0xED34.FarmSettings:Toggle({
-Title=string.char(68,105,115,97,98,108,101,32,70,120),
-Default=false,
-Flag=string.char(68,105,115,97,98,108,101,70,120),
-Callback=function(_0xBE4C)setDisableFx(_0xBE4C)end,
+L.FarmSettings:Section({Title="Optimization"})
+L.FarmSettings:Toggle({
+	Title="Disable Fx",
+	Default=false,
+	Flag="DisableFx",
+	Callback=function(v)setDisableFx(v)end,
 })
-_0xED34.Main:Dropdown({
-Title=string.char(70,97,114,109,32,77,111,100,101),
-Values={string.char(76,101,118,101,108),string.char(66,111,110,101),string.char(67,97,107,101,32,77,111,98,115),string.char(78,101,97,114,101,115,116)},
-Value=string.char(76,101,118,101,108),
-Flag=string.char(70,97,114,109,77,111,100,101),
-Callback=function(_0xBE4C)
-if type(_0xBE4C)==string.char(116,97,98,108,101)then _0xBE4C=_0xBE4C[1] end
-if type(_0xBE4C)==string.char(115,116,114,105,110,103)then _0xED34.FarmCfg.Mode=_0xBE4C end
-end,
+L.Main:Dropdown({
+	Title="Farm Mode",
+	Values={"Level","Bone","Cake Mobs","Nearest"},
+	Value="Level",
+	Flag="FarmMode",
+	Callback=function(v)
+		if type(v)=="table" then v=v[1] end
+		if type(v)=="string" then L.FarmCfg.Mode=v end
+	end,
 })
-_0xED34.Main:Toggle({
-Title=string.char(65,117,116,111,32,70,97,114,109),
-Default=false,
-Flag=string.char(65,117,116,111,81,117,101,115,116,84,119,101,101,110,70,97,114,109),
-Callback=function(_0xBE4C)fire(string.char(70,97,114,109,84,111,103,103,108,101),_0xBE4C)end,
+L.Main:Toggle({
+	Title="Auto Farm",
+	Default=false,
+	Flag="AutoQuestTweenFarm",
+	Callback=function(v)fire("FarmToggle",v)end,
 })
 DungeonTab:Dropdown({
-Title=string.char(83,101,108,101,99,116,32,67,104,105,112),
-Values={string.char(70,108,97,109,101),string.char(73,99,101),string.char(81,117,97,107,101),string.char(76,105,103,104,116),string.char(68,97,114,107),string.char(83,112,105,100,101,114),string.char(82,117,109,98,108,101),string.char(77,97,103,109,97),string.char(66,117,100,100,104,97),string.char(83,97,110,100),string.char(80,104,111,101,110,105,120),string.char(68,111,117,103,104)},
-Value=string.char(70,108,97,109,101),
-Flag=string.char(82,97,105,100,67,104,105,112),
-Callback=function(_0xBE4C)
-if type(_0xBE4C)==string.char(116,97,98,108,101)then _0xBE4C=_0xBE4C[1] end
-if type(_0xBE4C)==string.char(115,116,114,105,110,103)then RaidChip=_0xBE4C end
-end,
+	Title="Select Chip",
+	Values={"Flame","Ice","Quake","Light","Dark","Spider","Rumble","Magma","Buddha","Sand","Phoenix","Dough"},
+	Value="Flame",
+	Flag="RaidChip",
+	Callback=function(v)
+		if type(v)=="table" then v=v[1] end
+		if type(v)=="string" then RaidChip=v end
+	end,
 })
-PvpTab:Section({Title=string.char(84,101,97,109)})
-PvpTab:Button({Title=string.char(74,111,105,110,32,77,97,114,105,110,101,115),Callback=function()fire(string.char(74,111,105,110,84,101,97,109),string.char(77,97,114,105,110,101,115))end})
-PvpTab:Button({Title=string.char(74,111,105,110,32,80,105,114,97,116,101,115),Callback=function()fire(string.char(74,111,105,110,84,101,97,109),string.char(80,105,114,97,116,101,115))end})
-BountyWeapons={string.char(77,101,108,101,101)}
+PvpTab:Section({Title="Team"})
+PvpTab:Button({Title="Join Marines",Callback=function()fire("JoinTeam","Marines")end})
+PvpTab:Button({Title="Join Pirates",Callback=function()fire("JoinTeam","Pirates")end})
+BountyWeapons={"Melee"}
 BountyWeaponIndex,BountyWeaponAt=1,0
-ChipRarity={string.char(67,111,109,109,111,110)}
-DungeonTab:Dropdown({Title=string.char(70,114,117,105,116,32,82,97,114,105,116,121,32,70,111,114,32,67,104,105,112),Values={string.char(67,111,109,109,111,110),string.char(85,110,99,111,109,109,111,110),string.char(82,97,114,101),string.char(76,101,103,101,110,100,97,114,121),string.char(77,121,116,104,105,99,97,108)},Value={string.char(67,111,109,109,111,110)},Multi=true,Flag=string.char(67,104,105,112,82,97,114,105,116,121),
-Callback=function(_0xBE4C)ChipRarity=normalizeMultiSelection(_0xBE4C)end})
-DungeonTab:Toggle({Title=string.char(65,117,116,111,32,66,117,121,32,67,104,105,112),Default=false,Flag=string.char(65,117,116,111,66,117,121,67,104,105,112),Callback=function(_0xBE4C)fire(string.char(65,117,116,111,66,117,121,67,104,105,112),_0xBE4C)end})
-DungeonTab:Toggle({Title=string.char(75,105,108,108,32,65,117,114,97),Default=false,Flag=string.char(75,105,108,108,65,117,114,97),Callback=function(_0xBE4C)fire(string.char(75,105,108,108,65,117,114,97),_0xBE4C)end})
-DungeonTab:Toggle({Title=string.char(65,117,116,111,32,70,97,114,109,32,82,97,105,100),Default=false,Flag=string.char(65,117,116,111,70,97,114,109,82,97,105,100),Callback=function(_0xBE4C)fire(string.char(65,117,116,111,82,97,105,100),_0xBE4C)end})
+ChipRarity={"Common"}
+DungeonTab:Dropdown({Title="Fruit Rarity For Chip",Values={"Common","Uncommon","Rare","Legendary","Mythical"},Value={"Common"},Multi=true,Flag="ChipRarity",
+	Callback=function(v)ChipRarity=normalizeMultiSelection(v)end})
+DungeonTab:Toggle({Title="Auto Buy Chip",Default=false,Flag="AutoBuyChip",Callback=function(v)fire("AutoBuyChip",v)end})
+DungeonTab:Toggle({Title="Kill Aura",Default=false,Flag="KillAura",Callback=function(v)fire("KillAura",v)end})
+DungeonTab:Toggle({Title="Auto Farm Raid",Default=false,Flag="AutoFarmRaid",Callback=function(v)fire("AutoRaid",v)end})
 ItemsTab:Dropdown({
-Title=string.char(83,101,108,101,99,116,32,77,97,115,116,101,114,121,32,70,97,114,109),
-Values={string.char(66,108,111,120,32,70,114,117,105,116),string.char(71,117,110)},
-Value=string.char(66,108,111,120,32,70,114,117,105,116),
-Flag=string.char(77,97,115,116,101,114,121,84,121,112,101),
-Callback=function(_0xBE4C)
-if type(_0xBE4C)==string.char(116,97,98,108,101)then _0xBE4C=_0xBE4C[1] end
-if type(_0xBE4C)==string.char(115,116,114,105,110,103)then MasteryType=_0xBE4C end
-end,
+	Title="Select Mastery Farm",
+	Values={"Blox Fruit","Gun"},
+	Value="Blox Fruit",
+	Flag="MasteryType",
+	Callback=function(v)
+		if type(v)=="table" then v=v[1] end
+		if type(v)=="string" then MasteryType=v end
+	end,
 })
 ItemsTab:Slider({
-Title=string.char(72,101,97,108,116,104,32,77,111,110,32,65,116,32,40,37,41),
-Min=1,
-Max=100,
-Default=30,
-Increment=1,
-Flag=string.char(77,97,115,116,101,114,121,72,101,97,108,116,104),
-Callback=function(_0xBE4C)MasteryHealth=tonumber(_0xBE4C)or 30 end,
+	Title="Health Mon At (%)",
+	Min=1,
+	Max=100,
+	Default=30,
+	Increment=1,
+	Flag="MasteryHealth",
+	Callback=function(v)MasteryHealth=tonumber(v)or 30 end,
 })
 ItemsTab:Toggle({
-Title=string.char(65,117,116,111,32,70,97,114,109,32,77,97,115,116,101,114,121),
-Default=false,
-Flag=string.char(65,117,116,111,70,97,114,109,77,97,115,116,101,114,121),
-Callback=function(_0xBE4C)fire(string.char(65,117,116,111,77,97,115,116,101,114,121),_0xBE4C)end,
+	Title="Auto Farm Mastery",
+	Default=false,
+	Flag="AutoFarmMastery",
+	Callback=function(v)fire("AutoMastery",v)end,
 })
-_0xED34.QuestTab:Toggle({
-Title=string.char(65,117,116,111,32,83,101,99,111,110,100,32,83,101,97),
-Default=false,
-Flag=string.char(65,117,116,111,83,101,99,111,110,100,83,101,97),
-Callback=function(_0xBE4C)fire(string.char(65,117,116,111,83,101,99,111,110,100,83,101,97),_0xBE4C)end,
+L.QuestTab:Toggle({
+	Title="Auto Second Sea",
+	Default=false,
+	Flag="AutoSecondSea",
+	Callback=function(v)fire("AutoSecondSea",v)end,
 })
-_0xED34.QuestTab:Toggle({
-Title=string.char(65,117,116,111,32,84,104,105,114,100,32,83,101,97),
-Default=false,
-Flag=string.char(65,117,116,111,84,104,105,114,100,83,101,97),
-Callback=function(_0xBE4C)fire(string.char(65,117,116,111,84,104,105,114,100,83,101,97),_0xBE4C)end,
+L.QuestTab:Toggle({
+	Title="Auto Third Sea",
+	Default=false,
+	Flag="AutoThirdSea",
+	Callback=function(v)fire("AutoThirdSea",v)end,
 })
-_0xED34.QuestTab:Toggle({Title=string.char(65,117,116,111,32,83,97,98,101,114),Default=false,Flag=string.char(65,117,116,111,83,97,98,101,114),
-Callback=function(_0xBE4C)fire(string.char(65,117,116,111,83,97,98,101,114),_0xBE4C)end})
-_0xED34.ShopTab:Button({
-Title=string.char(66,117,121,32,71,101,112,112,111,32,40,49,48,44,48,48,48,32,66,101,108,105,41),
-Callback=function()fire(string.char(66,117,121,72,97,107,105),string.char(71,101,112,112,111),string.char(71,101,112,112,111))end,
+L.QuestTab:Toggle({Title="Auto Saber",Default=false,Flag="AutoSaber",
+	Callback=function(v)fire("AutoSaber",v)end})
+L.ShopTab:Button({
+	Title="Buy Geppo (10,000 Beli)",
+	Callback=function()fire("BuyHaki","Geppo","Geppo")end,
 })
-_0xED34.ShopTab:Button({
-Title=string.char(66,117,121,32,83,111,114,117,32,40,49,48,48,44,48,48,48,32,66,101,108,105,41),
-Callback=function()fire(string.char(66,117,121,72,97,107,105),string.char(83,111,114,117),string.char(83,111,114,117))end,
+L.ShopTab:Button({
+	Title="Buy Soru (100,000 Beli)",
+	Callback=function()fire("BuyHaki","Soru","Soru")end,
 })
-_0xED34.ShopTab:Button({
-Title=string.char(66,117,121,32,65,117,114,97,32,72,97,107,105,32,40,50,53,44,48,48,48,32,66,101,108,105,41),
-Callback=function()fire(string.char(66,117,121,72,97,107,105),string.char(65,117,114,97,32,72,97,107,105),string.char(66,117,115,111))end,
+L.ShopTab:Button({
+	Title="Buy Aura Haki (25,000 Beli)",
+	Callback=function()fire("BuyHaki","Aura Haki","Buso")end,
 })
-_0xED34.ShopTab:Button({
-Title=string.char(66,117,121,32,79,98,115,101,114,118,97,116,105,111,110,32,72,97,107,105,32,40,55,53,48,44,48,48,48,32,66,101,108,105,41),
-Callback=function()fire(string.char(66,117,121,75,101,110))end,
+L.ShopTab:Button({
+	Title="Buy Observation Haki (750,000 Beli)",
+	Callback=function()fire("BuyKen")end,
 })
-ItemsTab:Section({Title=string.char(75,101,110,32,72,97,107,105)})
-ItemsTab:Toggle({Title=string.char(65,117,116,111,32,70,97,114,109,32,75,101,110),Default=false,Flag=string.char(65,117,116,111,70,97,114,109,75,101,110),
-Callback=function(_0xBE4C)fire(string.char(65,117,116,111,75,101,110),_0xBE4C)end})
-ItemsTab:Toggle({Title=string.char(72,111,112,32,75,101,110),Default=false,Flag=string.char(72,111,112,75,101,110),
-Callback=function(_0xBE4C)HopKenEnabled=_0xBE4C end})
-_0xED34.ShopTab:Section({Title=string.char(70,105,103,104,116,105,110,103,32,83,116,121,108,101)})
-for _0x9A4D,_0x1597 in ipairs({
-{string.char(68,97,114,107,32,83,116,101,112),string.char(49,53,48,44,48,48,48,32,66,101,108,105),{string.char(66,117,121,66,108,97,99,107,76,101,103)}},
-{string.char(69,108,101,99,116,114,111),string.char(53,48,48,44,48,48,48,32,66,101,108,105),{string.char(66,117,121,69,108,101,99,116,114,111)}},
-{string.char(87,97,116,101,114,32,75,117,110,103,32,70,117),string.char(55,53,48,44,48,48,48,32,66,101,108,105),{string.char(66,117,121,70,105,115,104,109,97,110,75,97,114,97,116,101)}},
-{string.char(68,114,97,103,111,110,32,66,114,101,97,116,104),string.char(49,44,53,48,48,32,70,114,97,103),{string.char(66,108,97,99,107,98,101,97,114,100,82,101,119,97,114,100),string.char(68,114,97,103,111,110,67,108,97,119),string.char(50)},{string.char(66,108,97,99,107,98,101,97,114,100,82,101,119,97,114,100),string.char(68,114,97,103,111,110,67,108,97,119),string.char(49)}},
-{string.char(83,117,112,101,114,104,117,109,97,110),string.char(51,44,48,48,48,44,48,48,48,32,66,101,108,105),{string.char(66,117,121,83,117,112,101,114,104,117,109,97,110)}},
-{string.char(68,101,97,116,104,32,83,116,101,112),string.char(50,44,53,48,48,44,48,48,48,32,66,101,108,105,32,43,32,53,44,48,48,48,32,70,114,97,103),{string.char(66,117,121,68,101,97,116,104,83,116,101,112)}},
-{string.char(83,104,97,114,107,109,97,110,32,75,97,114,97,116,101),string.char(50,44,53,48,48,44,48,48,48,32,66,101,108,105,32,43,32,53,44,48,48,48,32,70,114,97,103),{string.char(66,117,121,83,104,97,114,107,109,97,110,75,97,114,97,116,101)},{string.char(66,117,121,83,104,97,114,107,109,97,110,75,97,114,97,116,101),true}},
-{string.char(69,108,101,99,116,114,105,99,32,67,108,97,119),string.char(51,44,48,48,48,44,48,48,48,32,66,101,108,105,32,43,32,53,44,48,48,48,32,70,114,97,103),{string.char(66,117,121,69,108,101,99,116,114,105,99,67,108,97,119)}},
-{string.char(68,114,97,103,111,110,32,84,97,108,111,110),string.char(51,44,48,48,48,44,48,48,48,32,66,101,108,105,32,43,32,53,44,48,48,48,32,70,114,97,103),{string.char(66,117,121,68,114,97,103,111,110,84,97,108,111,110)}},
-{string.char(71,111,100,104,117,109,97,110),string.char(53,44,48,48,48,44,48,48,48,32,66,101,108,105,32,43,32,53,44,48,48,48,32,70,114,97,103),{string.char(66,117,121,71,111,100,104,117,109,97,110)}},
-{string.char(83,97,110,103,117,105,110,101,32,65,114,116),string.char(53,44,48,48,48,44,48,48,48,32,66,101,108,105,32,43,32,53,44,48,48,48,32,70,114,97,103),{string.char(66,117,121,83,97,110,103,117,105,110,101,65,114,116)}},
+ItemsTab:Section({Title="Ken Haki"})
+ItemsTab:Toggle({Title="Auto Farm Ken",Default=false,Flag="AutoFarmKen",
+	Callback=function(v)fire("AutoKen",v)end})
+ItemsTab:Toggle({Title="Hop Ken",Default=false,Flag="HopKen",
+	Callback=function(v)HopKenEnabled=v end})
+L.ShopTab:Section({Title="Fighting Style"})
+for _,style in ipairs({
+	{"Dark Step","150,000 Beli",{"BuyBlackLeg"}},
+	{"Electro","500,000 Beli",{"BuyElectro"}},
+	{"Water Kung Fu","750,000 Beli",{"BuyFishmanKarate"}},
+	{"Dragon Breath","1,500 Frag",{"BlackbeardReward","DragonClaw","2"},{"BlackbeardReward","DragonClaw","1"}},
+	{"Superhuman","3,000,000 Beli",{"BuySuperhuman"}},
+	{"Death Step","2,500,000 Beli + 5,000 Frag",{"BuyDeathStep"}},
+	{"Sharkman Karate","2,500,000 Beli + 5,000 Frag",{"BuySharkmanKarate"},{"BuySharkmanKarate",true}},
+	{"Electric Claw","3,000,000 Beli + 5,000 Frag",{"BuyElectricClaw"}},
+	{"Dragon Talon","3,000,000 Beli + 5,000 Frag",{"BuyDragonTalon"}},
+	{"Godhuman","5,000,000 Beli + 5,000 Frag",{"BuyGodhuman"}},
+	{"Sanguine Art","5,000,000 Beli + 5,000 Frag",{"BuySanguineArt"}},
 })do
-local _0x880E,_0xE560,_0x948A,_0xB4BC=_0x1597[1],_0x1597[2],_0x1597[3],_0x1597[4]
-_0xED34.ShopTab:Button({
-Title=string.char(66,117,121,32).. _0x880E ..string.char(32,40).. _0xE560 ..string.char(41),
-Callback=function()
-task.spawn(function()_0xED34.Logic.BuyStyle(_0x880E,_0x948A,_0xB4BC)end)
-end,
-})
+	local name,price,buy,check=style[1],style[2],style[3],style[4]
+	L.ShopTab:Button({
+		Title="Buy " .. name .. " (" .. price .. ")",
+		Callback=function()
+			task.spawn(function()L.Logic.BuyStyle(name,buy,check)end)
+		end,
+	})
 end
-_0xED34.Players=game:GetService(string.char(80,108,97,121,101,114,115))
-_0xED34.RunService=game:GetService(string.char(82,117,110,83,101,114,118,105,99,101))
-_0xED34.ReplicatedStorage=game:GetService(string.char(82,101,112,108,105,99,97,116,101,100,83,116,111,114,97,103,101))
-_0xED34.LocalPlayer=_0xED34.Players.LocalPlayer
+L.Players=game:GetService("Players")
+L.RunService=game:GetService("RunService")
+L.ReplicatedStorage=game:GetService("ReplicatedStorage")
+L.LocalPlayer=L.Players.LocalPlayer
 do
-local _0x4300={string.char(83,85,66,50,71,65,77,69,82,82,79,66,79,84,95,69,88,80,49),string.char(69,65,83,84,69,82,69,88,80),string.char(76,73,71,72,84,78,73,78,71,65,66,85,83,69),string.char(49,76,79,83,84,65,68,77,73,78),string.char(65,120,105,111,114,101),string.char(66,108,117,120,120,121),string.char(69,110,121,117,95,105,115,95,80,114,111),string.char(74,67,87,75),string.char(107,105,116,116,103,97,109,105,110,103),string.char(77,97,103,105,99,98,117,115),string.char(83,116,97,114,99,111,100,101,104,101,111),string.char(83,116,114,97,119,72,97,116,77,97,105,110,101),string.char(83,117,98,50,67,97,112,116,97,105,110,77,97,117,105),string.char(83,117,98,50,68,97,105,103,114,111,99,107),string.char(83,117,98,50,70,101,114,57,57,57),string.char(83,117,98,50,78,111,111,98,77,97,115,116,101,114,49,50,51),string.char(83,117,98,50,79,102,102,105,99,105,97,108,78,111,111,98,105,101),string.char(84,97,110,116,97,105,71,97,109,105,110,103),string.char(84,104,101,71,114,101,97,116,65,99,101),string.char(66,105,103,110,101,119,115),
-}
-local _0x7643=false
-local function _0xCA4E(_0x42E7)Notify(string.char(82,101,100,101,101,109,32,67,111,100,101),_0x42E7,6)end
-local function _0x3FE3()
-if _0x7643 then return end
-_0x7643=true
-task.spawn(function()
-local _0x7503=game:GetService(string.char(82,101,112,108,105,99,97,116,101,100,83,116,111,114,97,103,101)):FindFirstChild(string.char(82,101,109,111,116,101,115))
-local _0x577D=_0x7503 and _0x7503:FindFirstChild(string.char(82,101,100,101,101,109))
-if not _0x577D then
-_0x7643=false
-return _0xCA4E(string.char(224,185,132,224,184,161,224,185,136,224,184,158,224,184,154,32,82,101,109,111,116,101,32,224,184,170,224,184,179,224,184,171,224,184,163,224,184,177,224,184,154,224,184,129,224,184,163,224,184,173,224,184,129,224,185,130,224,184,132,224,185,137,224,184,148))
+	local Codes={
+		"SUB2GAMERROBOT_EXP1","EASTEREXP","LIGHTNINGABUSE","1LOSTADMIN",
+		"Axiore","Bluxxy","Enyu_is_Pro","JCWK","kittgaming","Magicbus",
+		"Starcodeheo","StrawHatMaine","Sub2CaptainMaui","Sub2Daigrock",
+		"Sub2Fer999","Sub2NoobMaster123","Sub2OfficialNoobie","TantaiGaming",
+		"TheGreatAce","Bignews",
+	}
+	local busy=false
+	local function tell(text)Notify("Redeem Code",text,6)end
+	local function redeemAll()
+		if busy then return end
+		busy=true
+		task.spawn(function()
+			local remotes=game:GetService("ReplicatedStorage"):FindFirstChild("Remotes")
+			local redeem=remotes and remotes:FindFirstChild("Redeem")
+			if not redeem then
+				busy=false
+				return tell("ไม่พบ Remote สำหรับกรอกโค้ด")
+			end
+			tell("กำลังกรอก "..#Codes.." โค้ด")
+			for _,code in ipairs(Codes)do
+				local ok,res=pcall(function()return redeem:InvokeServer(code)end)
+				print("[Redeem]",code,ok,tostring(res))
+				task.wait(0.5)
+			end
+			busy=false
+			tell("กรอกครบแล้ว ดูผลแต่ละโค้ดได้ใน console (F9)")
+		end)
+	end
+	L.ShopTab:Section({Title="Code"})
+	L.ShopTab:Button({Title="Redeem All Codes",Callback=redeemAll})
+	-- ไก่ตัน: กรอกโค้ดทันทีเมื่อเริ่มรัน
+	if L.Kaitun then redeemAll()end
 end
-_0xCA4E(string.char(224,184,129,224,184,179,224,184,165,224,184,177,224,184,135,224,184,129,224,184,163,224,184,173,224,184,129,32)..#_0x4300..string.char(32,224,185,130,224,184,132,224,185,137,224,184,148))
-for _0x9A4D,code in ipairs(_0x4300)do
-local _0x2B8C,_0xB59A=pcall(function()return _0x577D:InvokeServer(code)end)
-print(string.char(91,82,101,100,101,101,109,93),code,_0x2B8C,tostring(_0xB59A))
-task.wait(0.5)
-end
-_0x7643=false
-_0xCA4E(string.char(224,184,129,224,184,163,224,184,173,224,184,129,224,184,132,224,184,163,224,184,154,224,185,129,224,184,165,224,185,137,224,184,167,32,224,184,148,224,184,185,224,184,156,224,184,165,224,185,129,224,184,149,224,185,136,224,184,165,224,184,176,224,185,130,224,184,132,224,185,137,224,184,148,224,185,132,224,184,148,224,185,137,224,185,131,224,184,153,32,99,111,110,115,111,108,101,32,40,70,57,41))
-end)
-end
-_0xED34.ShopTab:Section({Title=string.char(67,111,100,101)})
-_0xED34.ShopTab:Button({Title=string.char(82,101,100,101,101,109,32,65,108,108,32,67,111,100,101,115),Callback=_0x3FE3})if _0xED34.Kaitun then _0x3FE3()end
-end
-_0xED34.ShopTab:Section({Title=string.char(71,117,110)})
-for _0x9A4D,_0xE9F8 in ipairs({
-{string.char(83,108,105,110,103,115,104,111,116),string.char(36,53,44,48,48,48)},{string.char(77,117,115,107,101,116),string.char(36,56,44,48,48,48)},{string.char(70,108,105,110,116,108,111,99,107),string.char(36,49,48,44,53,48,48)},
-{string.char(82,101,102,105,110,101,100,32,83,108,105,110,103,115,104,111,116),string.char(36,51,48,44,48,48,48)},{string.char(68,117,97,108,32,70,108,105,110,116,108,111,99,107),string.char(36,54,53,44,48,48,48)},
-{string.char(67,97,110,110,111,110),string.char(36,49,48,48,44,48,48,48)},{string.char(75,97,98,117,99,104,97),string.char(49,44,53,48,48,32,70)},{string.char(66,105,122,97,114,114,101,32,82,105,102,108,101),string.char(69,99,116,111,112,108,97,115,109)},{string.char(83,107,117,108,108,32,71,117,105,116,97,114),string.char(224,184,132,224,184,163,224,184,178,224,184,159,224,184,149,224,185,140)},
+L.ShopTab:Section({Title="Gun"})
+for _,g in ipairs({
+	{"Slingshot","$5,000"},{"Musket","$8,000"},{"Flintlock","$10,500"},
+	{"Refined Slingshot","$30,000"},{"Dual Flintlock","$65,000"},
+	{"Cannon","$100,000"},{"Kabucha","1,500 F"},{"Bizarre Rifle","Ectoplasm"},{"Skull Guitar","คราฟต์"},
 })do
-_0xED34.ShopTab:Button({Title=string.char(66,117,121,32)..g[1]..string.char(32,40)..g[2]..string.char(41),Callback=function()fire(string.char(66,117,121,71,117,110),_0xE9F8[1])end})
+	L.ShopTab:Button({Title="Buy "..g[1].." ("..g[2]..")",Callback=function()fire("BuyGun",g[1])end})
 end
-for _0x9A4D,group in ipairs({
-{string.char(83,119,111,114,100),{
-{string.char(67,117,116,108,97,115,115),string.char(36,49,44,48,48,48),{string.char(66,117,121,73,116,101,109),string.char(67,117,116,108,97,115,115)}},{string.char(75,97,116,97,110,97),string.char(36,49,44,48,48,48),{string.char(66,117,121,73,116,101,109),string.char(75,97,116,97,110,97)}},
-{string.char(68,117,97,108,32,75,97,116,97,110,97),string.char(36,49,50,44,48,48,48),{string.char(66,117,121,73,116,101,109),string.char(68,117,97,108,32,75,97,116,97,110,97)}},{string.char(73,114,111,110,32,77,97,99,101),string.char(36,50,53,44,48,48,48),{string.char(66,117,121,73,116,101,109),string.char(73,114,111,110,32,77,97,99,101)}},
-{string.char(84,114,105,112,108,101,32,75,97,116,97,110,97),string.char(36,54,48,44,48,48,48),{string.char(66,117,121,73,116,101,109),string.char(84,114,105,112,108,101,32,75,97,116,97,110,97)}},{string.char(80,105,112,101),string.char(36,49,48,48,44,48,48,48),{string.char(66,117,121,73,116,101,109),string.char(80,105,112,101)}},
-{string.char(68,117,97,108,45,72,101,97,100,101,100,32,66,108,97,100,101),string.char(36,52,48,48,44,48,48,48),{string.char(66,117,121,73,116,101,109),string.char(68,117,97,108,45,72,101,97,100,101,100,32,66,108,97,100,101)}},{string.char(83,111,117,108,32,67,97,110,101),string.char(36,55,53,48,44,48,48,48),{string.char(66,117,121,73,116,101,109),string.char(83,111,117,108,32,67,97,110,101)}},
-{string.char(66,105,115,101,110,116,111),string.char(36,49,44,50,48,48,44,48,48,48),{string.char(66,117,121,73,116,101,109),string.char(66,105,115,101,110,116,111)}},
-{string.char(76,101,103,101,110,100,97,114,121,32,83,119,111,114,100),string.char(36,50,44,48,48,48,44,48,48,48,32,224,184,149,224,184,173,224,184,153,224,184,132,224,184,153,224,184,130,224,184,178,224,184,162,224,185,128,224,184,129,224,184,180,224,184,148),{string.char(76,101,103,101,110,100,97,114,121,83,119,111,114,100,68,101,97,108,101,114),string.char(50)}},
-}},
-{string.char(65,99,99,101,115,115,111,114,121),{
-{string.char(66,108,97,99,107,32,67,97,112,101),string.char(36,53,48,44,48,48,48),{string.char(66,117,121,73,116,101,109),string.char(66,108,97,99,107,32,67,97,112,101)}},{string.char(83,119,111,114,100,115,109,97,110,32,72,97,116),string.char(36,49,53,48,44,48,48,48),{string.char(66,117,121,73,116,101,109),string.char(83,119,111,114,100,115,109,97,110,32,72,97,116)}},
-{string.char(84,111,109,111,101,32,82,105,110,103),string.char(36,53,48,48,44,48,48,48),{string.char(66,117,121,73,116,101,109),string.char(84,111,109,111,101,32,82,105,110,103)}},
-}},
-{string.char(82,97,99,101,32,47,32,83,116,97,116,115),{
-{string.char(82,97,99,101,32,82,101,114,111,108,108),string.char(51,44,48,48,48,32,70),{string.char(66,108,97,99,107,98,101,97,114,100,82,101,119,97,114,100),string.char(82,101,114,111,108,108),string.char(50)}},
-{string.char(82,101,115,101,116,32,83,116,97,116,115),string.char(50,44,53,48,48,32,70),{string.char(66,108,97,99,107,98,101,97,114,100,82,101,119,97,114,100),string.char(82,101,102,117,110,100),string.char(50)}},
-{string.char(71,104,111,117,108,32,82,97,99,101),string.char(69,99,116,111,112,108,97,115,109),{string.char(69,99,116,111,112,108,97,115,109),string.char(67,104,97,110,103,101),4}},
-{string.char(67,121,98,111,114,103,32,82,97,99,101),string.char(50,44,53,48,48,32,70),{string.char(67,121,98,111,114,103,84,114,97,105,110,101,114),string.char(66,117,121)}},
-}},
+for _,group in ipairs({
+	{"Sword",{
+		{"Cutlass","$1,000",{"BuyItem","Cutlass"}},{"Katana","$1,000",{"BuyItem","Katana"}},
+		{"Dual Katana","$12,000",{"BuyItem","Dual Katana"}},{"Iron Mace","$25,000",{"BuyItem","Iron Mace"}},
+		{"Triple Katana","$60,000",{"BuyItem","Triple Katana"}},{"Pipe","$100,000",{"BuyItem","Pipe"}},
+		{"Dual-Headed Blade","$400,000",{"BuyItem","Dual-Headed Blade"}},{"Soul Cane","$750,000",{"BuyItem","Soul Cane"}},
+		{"Bisento","$1,200,000",{"BuyItem","Bisento"}},
+		{"Legendary Sword","$2,000,000 ตอนคนขายเกิด",{"LegendarySwordDealer","2"}},
+	}},
+	{"Accessory",{
+		{"Black Cape","$50,000",{"BuyItem","Black Cape"}},{"Swordsman Hat","$150,000",{"BuyItem","Swordsman Hat"}},
+		{"Tomoe Ring","$500,000",{"BuyItem","Tomoe Ring"}},
+	}},
+	{"Race / Stats",{
+		{"Race Reroll","3,000 F",{"BlackbeardReward","Reroll","2"}},
+		{"Reset Stats","2,500 F",{"BlackbeardReward","Refund","2"}},
+		{"Ghoul Race","Ectoplasm",{"Ectoplasm","Change",4}},
+		{"Cyborg Race","2,500 F",{"CyborgTrainer","Buy"}},
+	}},
 })do
-_0xED34.ShopTab:Section({Title=group[1]})
-for _0x9A4D,_0x3025 in ipairs(group[2])do
-local _0x880E,_0xE560,_0x7E06=_0x3025[1],_0x3025[2],_0x3025[3]
-_0xED34.ShopTab:Button({Title=string.char(66,117,121,32)..name..string.char(32,40)..price..string.char(41),Callback=function()fire(string.char(66,117,121,69,120,116,114,97),_0x880E,_0x7E06)end})
+	L.ShopTab:Section({Title=group[1]})
+	for _,item in ipairs(group[2])do
+		local name,price,args=item[1],item[2],item[3]
+		L.ShopTab:Button({Title="Buy "..name.." ("..price..")",Callback=function()fire("BuyExtra",name,args)end})
+	end
 end
+function waitFor(parent,name)
+	local obj=parent:WaitForChild(name,20)
+	if not obj then
+		pcall(function()L.Window:Destroy()end)
+		error("Crystal: missing " .. name,0)
+	end
+	return obj
 end
-function waitFor(_0xECBC,_0x880E)
-local _0x2F4C=_0xECBC:WaitForChild(_0x880E,20)
-if not _0x2F4C then
-pcall(function()_0xED34.Window:Destroy()end)
-error(string.char(67,114,121,115,116,97,108,58,32,109,105,115,115,105,110,103,32).. _0x880E,0)
+L.Net=waitFor(waitFor(L.ReplicatedStorage,"Modules"),"Net")
+function needModule(inst)
+	local ok,res=pcall(require,inst)
+	if ok then return res end
+	if setthreadidentity and getthreadidentity then
+		local old=getthreadidentity()
+		setthreadidentity(2)
+		local ok2,res2=pcall(require,inst)
+		setthreadidentity(old)
+		if ok2 then return res2 end
+	end
+	return nil
 end
-return _0x2F4C
-end
-_0xED34.Net=waitFor(waitFor(_0xED34.ReplicatedStorage,string.char(77,111,100,117,108,101,115)),string.char(78,101,116))
-function needModule(_0x3953)
-local _0x2B8C,_0xB59A=pcall(require,_0x3953)
-if _0x2B8C then return _0xB59A end
-if setthreadidentity and getthreadidentity then
-local _0x1FCA=getthreadidentity()
-setthreadidentity(2)
-local _0x410D,_0x3F2B=pcall(require,_0x3953)
-setthreadidentity(_0x1FCA)
-if _0x410D then return _0x3F2B end
-end
-return nil
-end
-_0xED34.RegisterAttack=waitFor(_0xED34.Net,string.char(82,69,47,82,101,103,105,115,116,101,114,65,116,116,97,99,107))
-_0xED34.RegisterHit=waitFor(_0xED34.Net,string.char(82,69,47,82,101,103,105,115,116,101,114,72,105,116))
-_0xED34.HitToken=string.char(50,49,49,57,51,97,51,102)_0xED34.CommF=waitFor(waitFor(_0xED34.ReplicatedStorage,string.char(82,101,109,111,116,101,115)),string.char(67,111,109,109,70,95))
-_0xED34.AntiAfkConn=_0xED34.LocalPlayer.Idled:Connect(function()
-pcall(function()
-local _0x7757=game:GetService(string.char(86,105,114,116,117,97,108,85,115,101,114))
-_0x7757:CaptureController()
-_0x7757:ClickButton2(Vector2.new(0,0))
+L.RegisterAttack=waitFor(L.Net,"RE/RegisterAttack")
+L.RegisterHit=waitFor(L.Net,"RE/RegisterHit")
+L.HitToken="21193a3f"
+L.CommF=waitFor(waitFor(L.ReplicatedStorage,"Remotes"),"CommF_")
+L.AntiAfkConn=L.LocalPlayer.Idled:Connect(function()
+	pcall(function()
+		local vu=game:GetService("VirtualUser")
+		vu:CaptureController()
+		vu:ClickButton2(Vector2.new(0,0))
+	end)
 end)
-end)
-_0xED34.MaxStat=3000
-_0xED34.QuestGrace=1
-_0xED34.QuestRetryDelay=0.6
-_0xED34.FarmEnabled=false
-_0xED34.BossFarmEnabled=false
-_0xED34.BossRun=0
-_0xED34.FarmRun=0
-_0xED34.AttackRange=60
-_0xED34.AutoStatsEnabled=false
-_0xED34.AutoStatsRun=0
-_0xED34.AutoHakiEnabled=false
-_0xED34.AutoHakiRun=0
-_0xED34.FarmMobName=nil
-_0xED34.AttackTarget=nil
-_0xED34.LastQuestAttempt=0
-_0xED34.HoverBV=nil
-_0xED34.IsFlying=falseZoneLocked,FollowFirstAt,FlyToken=false,-math.huge,0function Notify(_0x6742,_0x42E7,duration)
-local _0xCC30={Title=_0x6742,Content=_0x42E7,Duration=duration or 6,Type=string.char(105,110,102,111)}
-return pcall(function()_0xED34.Window:Notify(_0xCC30)end)or pcall(function()_0xED34.CrystalUI:Notify(_0xCC30)end)
-endEquip={}
-function Equip.tool(_0xCA6A)
-local _0x3201=getHumanoid()
-if not _0x3201 or not _0xCA6A then return false end
-return(pcall(function()_0x3201:EquipTool(_0xCA6A)end))
+L.MaxStat=3000
+L.QuestGrace=1
+L.QuestRetryDelay=0.6
+L.FarmEnabled=false
+L.BossFarmEnabled=false
+L.BossRun=0
+L.FarmRun=0
+L.AttackRange=60
+L.AutoStatsEnabled=false
+L.AutoStatsRun=0
+L.AutoHakiEnabled=false
+L.AutoHakiRun=0
+L.FarmMobName=nil
+L.AttackTarget=nil
+L.LastQuestAttempt=0
+L.HoverBV=nil
+L.IsFlying=false
+-- ล็อกการเคลื่อนที่: ใครมีสิทธิ์เขียนตำแหน่งตัวละครตอนนี้ (เรียงตามลำดับความสำคัญ)
+-- "zone" ตรึงหลังผ่านประตู > "fly" กำลังบิน > "follow" เกาะมอนตัวแรก > "hold" ลอยค้าง
+ZoneLocked,FollowFirstAt,FlyToken=false,-math.huge,0
+-- แจ้งเตือนบนจอจุดเดียว (ข้อความที่ต้องการเงียบใช้ logOnly)
+function Notify(title,text,duration)
+	local info={Title=title,Content=text,Duration=duration or 6,Type="info"}
+	return pcall(function()L.Window:Notify(info)end)or pcall(function()L.CrystalUI:Notify(info)end)
+end
+-- หยิบอาวุธจุดเดียว
+Equip={}
+function Equip.tool(tool)
+	local hum=getHumanoid()
+	if not hum or not tool then return false end
+	return(pcall(function()hum:EquipTool(tool)end))
 end
 function Equip.find(match)
-local _0xC21D=game:GetService(string.char(80,108,97,121,101,114,115)).LocalPlayer
-for _0x9A4D,box in ipairs({_0xC21D.Character,_0xC21D:FindFirstChild(string.char(66,97,99,107,112,97,99,107))})do
-for _0x9A4D,_0x5F2B in ipairs(box and box:GetChildren()or{})do
-if _0x5F2B:IsA(string.char(84,111,111,108))and match(_0x5F2B)then return _0x5F2B end
+	local player=game:GetService("Players").LocalPlayer
+	for _,box in ipairs({player.Character,player:FindFirstChild("Backpack")})do
+		for _,t in ipairs(box and box:GetChildren()or{})do
+			if t:IsA("Tool")and match(t)then return t end
+		end
+	end
 end
+function Equip.hold(tool)
+	if tool and tool.Parent~=game:GetService("Players").LocalPlayer.Character then Equip.tool(tool)end
+	return tool
 end
+function Equip.byName(name)return Equip.hold(Equip.find(function(t)return t.Name==name end))end
+function Equip.byTooltip(tip)return Equip.hold(Equip.find(function(t)return t.ToolTip==tip end))end
+
+-- ลอยตีจุดเดียว
+Combat={}
+-- ไกลกว่า range จะบินเข้าไป (คืน false) ถึงแล้วลอยค้าง (คืน true)
+function Combat.approach(cf,range,abortFn,fly)
+	local root=getCharacterRoot()
+	if not root then return false end
+	if(root.Position-cf.Position).Magnitude>range then
+		(fly or Move.to)(cf,abortFn)
+		return false
+	end
+	if moveOwner()=="hold" then
+		root.AssemblyLinearVelocity=Vector3.zero
+		root.AssemblyAngularVelocity=Vector3.zero
+		Move.hold(cf.Position)
+	end
+	return true
 end
-function Equip.hold(_0xCA6A)
-if _0xCA6A and _0xCA6A.Parent~=game:GetService(string.char(80,108,97,121,101,114,115)).LocalPlayer.Character then Equip.tool(_0xCA6A)end
-return _0xCA6A
+-- ตีเฉพาะมอนตัวที่ระบุ
+function Combat.strike(mob)
+	local mine={}
+	for _,t in ipairs(collectTargets(nil,true)or{})do
+		if t.mob==mob then mine[#mine+1]=t end
+	end
+	if #mine>0 then swing(mine)end
 end
-function Equip.byName(_0x880E)return Equip.hold(Equip.find(function(_0x5F2B)return _0x5F2B.Name==_0x880E end))end
-function Equip.byTooltip(tip)return Equip.hold(Equip.find(function(_0x5F2B)return _0x5F2B.ToolTip==tip end))endCombat={}function Combat.approach(cf,range,abortFn,fly)
-local _0x397C=getCharacterRoot()
-if not _0x397C then return false end
-if(_0x397C.Position-cf.Position).Magnitude>range then
-(fly or Move.to)(cf,abortFn)
-return false
-end
-if moveOwner()==string.char(104,111,108,100)then
-_0x397C.AssemblyLinearVelocity=Vector3.zero
-_0x397C.AssemblyAngularVelocity=Vector3.zero
-Move.hold(cf.Position)
-end
-return true
-endfunction Combat.strike(_0x0352)
-local _0xF7DA={}
-for _0x9A4D,_0x5F2B in ipairs(collectTargets(nil,true)or{})do
-if _0x5F2B.mob==_0x0352 then _0xF7DA[#_0xF7DA+1]=_0x5F2B end
-end
-if #_0xF7DA>0 then swing(_0xF7DA)end
-endMove={}
-function Move.to(cf,abortFn,speed)return travelTo(0,cf,abortFn,speed)endfunction Move.direct(cf,abortFn,speed)return flyTo(0,cf,abortFn,speed)endfunction Move.hold(_0xF7C3)local _0x397C=getCharacterRoot()if _0x397C then flyHold(_0x397C,_0xF7C3)end endfunction Move.snap(cf)local _0x397C=getCharacterRoot()
-if not _0x397C then return false end
-FlyToken+=1
-_0xED34.IsFlying=false
-HoldGoal=nil
-_0x397C.CFrame=cf
-return true
+
+-- จุดเรียกใช้การเคลื่อนที่จุดเดียว
+Move={}
+function Move.to(cf,abortFn,speed)return travelTo(0,cf,abortFn,speed)end -- บินไป (ข้ามโซน/ประตูให้เอง)
+function Move.direct(cf,abortFn,speed)return flyTo(0,cf,abortFn,speed)end -- บินตรง ไม่ใช้ประตู
+function Move.hold(pos)local root=getCharacterRoot()if root then flyHold(root,pos)end end -- ลอยค้างที่จุด
+function Move.snap(cf) -- วาร์ปทันที และยกเลิกเที่ยวบินที่ค้างอยู่
+	local root=getCharacterRoot()
+	if not root then return false end
+	FlyToken+=1
+	L.IsFlying=false
+	HoldGoal=nil
+	root.CFrame=cf
+	return true
 end
 function Move.stop()stopFly()end
 function moveOwner()
-if ZoneLocked then returnstring.char(122,111,110,101)end
-if _0xED34.IsFlying then returnstring.char(102,108,121)end
-if os.clock()-FollowFirstAt<0.1 then returnstring.char(102,111,108,108,111,119)end
-returnstring.char(104,111,108,100)end
-_0xED34.ActiveQuestKey=nil
-_0xED34.QuestStartFails=0
-_0xED34.QuestNpcVisited={}
-_0xED34.QuestIslandSince={}
-_0xED34.QuestMismatchCount={}
-_0xED34.LastMismatchCheck=0
-_0xED34.QuestDetectBroken=false
-_0xED34.SecondSeaBusyKey=false
-_0xED34.SecondSeaDone=false
-_0xED34.LastProgressCheck=0
-_0xED34.CachedProgress=nil
-_0xED34.MultiAttack={
-Interval=0.12,
-Burst=1,
-BatchSize=10,
+	if ZoneLocked then return "zone" end
+	if L.IsFlying then return "fly" end
+	if os.clock()-FollowFirstAt<0.1 then return "follow" end
+	return "hold"
+end
+L.ActiveQuestKey=nil
+L.QuestStartFails=0
+L.QuestNpcVisited={}
+L.QuestIslandSince={}
+L.QuestMismatchCount={}
+L.LastMismatchCheck=0
+L.QuestDetectBroken=false
+L.SecondSeaBusyKey=false
+L.SecondSeaDone=false
+L.LastProgressCheck=0
+L.CachedProgress=nil
+L.MultiAttack={
+	Interval=0.12,
+	Burst=1,
+	BatchSize=10,
 }
 function getBurstCount()
-if not _0xED34.AttackCfg.Fast then return 1 end
-return math.clamp(math.floor(tonumber(_0xED34.MultiAttack.Burst) or 1),1,10)
+	if not L.AttackCfg.Fast then return 1 end
+	return math.clamp(math.floor(tonumber(L.MultiAttack.Burst) or 1),1,10)
 end
-_0xED34.StatMap={
-Melee=string.char(77,101,108,101,101),
-Defense=string.char(68,101,102,101,110,115,101),
-Sword=string.char(83,119,111,114,100),
-Gun=string.char(71,117,110),
-[string.char(66,108,111,120,32,70,114,117,105,116)]=string.char(68,101,109,111,110,32,70,114,117,105,116),
+L.StatMap={
+	Melee="Melee",
+	Defense="Defense",
+	Sword="Sword",
+	Gun="Gun",
+	["Blox Fruit"]="Demon Fruit",
 }
-function invoke(_0x9C7E,...)
-local _0x7E06=table.pack(...)
-local _0xFB9C,_0x7B7B=false,nil
-task.spawn(function()
-local _0x2B8C,_0xB59A=pcall(function()
-return _0xED34.CommF:InvokeServer(table.unpack(_0x7E06,1,_0x7E06.n))
-end)
-_0x7B7B=_0x2B8C and _0xB59A or nil
-_0xFB9C=true
-end)
-local _0x8AB1=os.clock()
-while not _0xFB9C and os.clock()- _0x8AB1<_0x9C7E do
-task.wait()
-end
-return _0xFB9C,_0x7B7B
+function invoke(timeout,...)
+	local args=table.pack(...)
+	local finished,result=false,nil
+	task.spawn(function()
+		local ok,res=pcall(function()
+			return L.CommF:InvokeServer(table.unpack(args,1,args.n))
+		end)
+		result=ok and res or nil
+		finished=true
+	end)
+	local started=os.clock()
+	while not finished and os.clock()- started<timeout do
+		task.wait()
+	end
+	return finished,result
 end
 function getPlayerLevel()
-local _0x7A73=_0xED34.LocalPlayer:FindFirstChild(string.char(68,97,116,97))
-local _0x48A6=_0x7A73 and _0x7A73:FindFirstChild(string.char(76,101,118,101,108))
-return _0x48A6 and tonumber(_0x48A6.Value)or 1
+	local data=L.LocalPlayer:FindFirstChild("Data")
+	local level=data and data:FindFirstChild("Level")
+	return level and tonumber(level.Value)or 1
 end
 function getStatPoints()
-local _0x7A73=_0xED34.LocalPlayer:FindFirstChild(string.char(68,97,116,97))
-local _0xA266=_0x7A73 and _0x7A73:FindFirstChild(string.char(80,111,105,110,116,115))
-return _0xA266 and tonumber(_0xA266.Value)or 0
+	local data=L.LocalPlayer:FindFirstChild("Data")
+	local points=data and data:FindFirstChild("Points")
+	return points and tonumber(points.Value)or 0
 end
 function getStatLevel(statArg)
-local _0x7A73=_0xED34.LocalPlayer:FindFirstChild(string.char(68,97,116,97))
-local _0xEA04=_0x7A73 and _0x7A73:FindFirstChild(string.char(83,116,97,116,115))
-local _0xCF45=_0xEA04 and _0xEA04:FindFirstChild(statArg)
-local _0x48A6=_0xCF45 and _0xCF45:FindFirstChild(string.char(76,101,118,101,108))
-return _0x48A6 and tonumber(_0x48A6.Value)or nil
+	local data=L.LocalPlayer:FindFirstChild("Data")
+	local stats=data and data:FindFirstChild("Stats")
+	local stat=stats and stats:FindFirstChild(statArg)
+	local level=stat and stat:FindFirstChild("Level")
+	return level and tonumber(level.Value)or nil
 end
 function getCharacterRoot()
-local _0x1FCC=_0xED34.LocalPlayer.Character
-return _0x1FCC and _0x1FCC:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))
+	local char=L.LocalPlayer.Character
+	return char and char:FindFirstChild("HumanoidRootPart")
 end
 function getHumanoid()
-local _0x1FCC=_0xED34.LocalPlayer.Character
-return _0x1FCC and _0x1FCC:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))
+	local char=L.LocalPlayer.Character
+	return char and char:FindFirstChildOfClass("Humanoid")
 end
 function isAlive(model)
-local _0x3201=model and model:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))
-return _0x3201 ~=nil and _0x3201.Health>0
+	local hum=model and model:FindFirstChildOfClass("Humanoid")
+	return hum ~=nil and hum.Health>0
 end
 function getHitPart(model)
-return model:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))
-or model:FindFirstChild(string.char(76,101,102,116,76,111,119,101,114,76,101,103))
-or model:FindFirstChild(string.char(85,112,112,101,114,84,111,114,115,111))
-or model:FindFirstChild(string.char(72,101,97,100))
+	return model:FindFirstChild("HumanoidRootPart")
+	or model:FindFirstChild("LeftLowerLeg")
+	or model:FindFirstChild("UpperTorso")
+	or model:FindFirstChild("Head")
 end
-_0xED34.Sea1Quests={
-BanditQuest1={lvl={1,9},Npc=string.char(66,97,110,100,105,116,32,81,117,101,115,116,32,71,105,118,101,114),Fixed=true,Pos=Vector3.new(1051.8,14.5,1557.7)},
-JungleQuest={lvl={10,29},Npc=string.char(65,100,118,101,110,116,117,114,101,114),Fixed=true,Pos=Vector3.new(-1679.8,48.7,175.6)},
-BuggyQuest1={lvl={30,59},Npc=string.char(80,105,114,97,116,101,32,65,100,118,101,110,116,117,114,101,114),Fixed=true,Pos=Vector3.new(-1151.6,16.6,3863.1)},
-DesertQuest={lvl={60,89},Npc=string.char(68,101,115,101,114,116,32,65,100,118,101,110,116,117,114,101,114),Fixed=true,Pos=Vector3.new(920.7,4.9,4203.3)},
-SnowQuest={lvl={90,119},Npc=string.char(86,105,108,108,97,103,101,114),Fixed=true,Pos=Vector3.new(1400.6,77.4,-1311.3)},
-MarineQuest2={lvl={120,149},Npc=string.char(77,97,114,105,110,101,32,81,117,101,115,116,32,71,105,118,101,114),Fixed=true,Pos=Vector3.new(-4699.3,4.7,4227.6)},
-SkyQuest={lvl={150,189},Npc=string.char(77,111,108,101),Fixed=true,Pos=Vector3.new(-4309.4,1085.8,-556.3)},
-ImpelQuest={lvl={225,249},Npc=string.char(72,101,97,100,32,74,97,105,108,101,114),Fixed=true,Pos=Vector3.new(5320.7,18.9,856.3)},
-PrisonerQuest={lvl={190,224},Npc=string.char(74,97,105,108,111,114),Alt={string.char(74,97,105,108,32,75,101,101,112,101,114)},Fixed=true,Pos=Vector3.new(5208.3,18.9,736.6)},
-ColosseumQuest={lvl={250,299},Npc=string.char(67,111,108,111,115,115,101,117,109,32,81,117,101,115,116,32,71,105,118,101,114),Fixed=true,Pos=Vector3.new(-1342.3,11.2,-2928.6)},
-MagmaQuest={lvl={300,374},Npc=string.char(84,104,101,32,77,97,121,111,114),Alt={string.char(77,97,103,109,97,32,81,117,101,115,116,32,71,105,118,101,114)},Fixed=true,Pos=Vector3.new(-5308.9,17,8482.7)},
-FishmanQuest={lvl={375,449},Npc=string.char(75,105,110,103,32,78,101,112,116,117,110,101),Fixed=true,Pos=Vector3.new(61406.2,24.5,1626.8)},
-SkyExp1Quest={lvl={450,524},Npc=string.char(77,111,108,101),Alt={string.char(87,121,115,112,101,114)},Main=true,Fixed=true,Pos=Vector3.new(-5949.1,5467.9,2086.5)},
-SkyExp2Quest={lvl={525,624},Npc=string.char(83,107,121,32,81,117,101,115,116,32,71,105,118,101,114,32,50),Fixed=true,Pos=Vector3.new(-7033.1,5590.6,1353.1)},
-FountainQuest={lvl={625,699},Npc=string.char(70,114,101,101,122,101,98,117,114,103),Alt={string.char(70,114,101,101,122,101,98,117,114,103,32,81,117,101,115,116,32,71,105,118,101,114)},Fixed=true,Pos=Vector3.new(5263.5,74.9,4087.6)},
-MarineQuest={lvl={1,9},Npc=string.char(77,97,114,105,110,101,32,76,101,97,100,101,114),Fixed=true,Pos=Vector3.new(-2655.3,30.6,2113.7)},
+L.Sea1Quests={
+	BanditQuest1={lvl={1,9},Npc="Bandit Quest Giver",Fixed=true,Pos=Vector3.new(1051.8,14.5,1557.7)},
+	JungleQuest={lvl={10,29},Npc="Adventurer",Fixed=true,Pos=Vector3.new(-1679.8,48.7,175.6)},
+	BuggyQuest1={lvl={30,59},Npc="Pirate Adventurer",Fixed=true,Pos=Vector3.new(-1151.6,16.6,3863.1)},
+	DesertQuest={lvl={60,89},Npc="Desert Adventurer",Fixed=true,Pos=Vector3.new(920.7,4.9,4203.3)},
+	SnowQuest={lvl={90,119},Npc="Villager",Fixed=true,Pos=Vector3.new(1400.6,77.4,-1311.3)},
+	MarineQuest2={lvl={120,149},Npc="Marine Quest Giver",Fixed=true,Pos=Vector3.new(-4699.3,4.7,4227.6)},
+	SkyQuest={lvl={150,189},Npc="Mole",Fixed=true,Pos=Vector3.new(-4309.4,1085.8,-556.3)},
+	ImpelQuest={lvl={225,249},Npc="Head Jailer",Fixed=true,Pos=Vector3.new(5320.7,18.9,856.3)},
+	PrisonerQuest={lvl={190,224},Npc="Jailor",Alt={"Jail Keeper"},Fixed=true,Pos=Vector3.new(5208.3,18.9,736.6)},
+	ColosseumQuest={lvl={250,299},Npc="Colosseum Quest Giver",Fixed=true,Pos=Vector3.new(-1342.3,11.2,-2928.6)},
+	MagmaQuest={lvl={300,374},Npc="The Mayor",Alt={"Magma Quest Giver"},Fixed=true,Pos=Vector3.new(-5308.9,17,8482.7)},
+	FishmanQuest={lvl={375,449},Npc="King Neptune",Fixed=true,Pos=Vector3.new(61406.2,24.5,1626.8)},
+	SkyExp1Quest={lvl={450,524},Npc="Mole",Alt={"Wysper"},Main=true,Fixed=true,Pos=Vector3.new(-5949.1,5467.9,2086.5)},
+	SkyExp2Quest={lvl={525,624},Npc="Sky Quest Giver 2",Fixed=true,Pos=Vector3.new(-7033.1,5590.6,1353.1)},
+	FountainQuest={lvl={625,699},Npc="Freezeburg",Alt={"Freezeburg Quest Giver"},Fixed=true,Pos=Vector3.new(5263.5,74.9,4087.6)},
+	MarineQuest={lvl={1,9},Npc="Marine Leader",Fixed=true,Pos=Vector3.new(-2655.3,30.6,2113.7)},
 }
-_0xED34.Sea2Quests={
-Area1Quest={lvl={700,774},Npc=string.char(65,114,101,97,32,49,32,81,117,101,115,116,32,71,105,118,101,114),Pos=Vector3.new(-429.54,71.77,1836.18)},
-Area2Quest={lvl={775,874},Npc=string.char(65,114,101,97,32,50,32,81,117,101,115,116,32,71,105,118,101,114),Pos=Vector3.new(638.44,71.77,918.28)},
-MarineQuest3={lvl={875,949},Npc=string.char(77,97,114,105,110,101,32,81,117,101,115,116,32,71,105,118,101,114),Pos=Vector3.new(-2440.80,71.71,-3216.07)},
-ZombieQuest={lvl={950,999},Npc=string.char(71,114,97,118,101,121,97,114,100,32,81,117,101,115,116,32,71,105,118,101,114),Pos=Vector3.new(-5497.06,47.59,-795.24)},
-SnowMountainQuest={lvl={1000,1099},Npc=string.char(83,110,111,119,32,81,117,101,115,116,32,71,105,118,101,114),Pos=Vector3.new(609.86,400.12,-5372.26)},
-IceSideQuest={lvl={1100,1174},Npc=string.char(73,99,101,32,81,117,101,115,116,32,71,105,118,101,114),Pos=Vector3.new(-6064.07,15.24,-4902.98)},
-FireSideQuest={lvl={1175,1249},Npc=string.char(70,105,114,101,32,81,117,101,115,116,32,71,105,118,101,114),Pos=Vector3.new(-5428.03,15.06,-5299.43)},
-ShipQuest1={lvl={1250,1299},Npc=string.char(82,101,97,114,32,67,114,101,119,32,81,117,101,115,116,32,71,105,118,101,114),Pos=Vector3.new(1037.80,125.09,32911.60)},
-ShipQuest2={lvl={1300,1349},Npc=string.char(70,114,111,110,116,32,67,114,101,119,32,81,117,101,115,116,32,71,105,118,101,114),Pos=Vector3.new(968.81,125.09,33244.13)},
-FrostQuest={lvl={1350,1424},Npc=string.char(70,114,111,115,116,32,81,117,101,115,116,32,71,105,118,101,114),Pos=Vector3.new(5667.66,26.80,-6486.09)},
-ForgottenQuest={lvl={1425,1499},Npc=string.char(70,111,114,103,111,116,116,101,110,32,81,117,101,115,116,32,71,105,118,101,114),Pos=Vector3.new(-3054.44,235.54,-10142.82)},
+L.Sea2Quests={
+	Area1Quest={lvl={700,774},Npc="Area 1 Quest Giver",Pos=Vector3.new(-429.54,71.77,1836.18)},
+	Area2Quest={lvl={775,874},Npc="Area 2 Quest Giver",Pos=Vector3.new(638.44,71.77,918.28)},
+	MarineQuest3={lvl={875,949},Npc="Marine Quest Giver",Pos=Vector3.new(-2440.80,71.71,-3216.07)},
+	ZombieQuest={lvl={950,999},Npc="Graveyard Quest Giver",Pos=Vector3.new(-5497.06,47.59,-795.24)},
+	SnowMountainQuest={lvl={1000,1099},Npc="Snow Quest Giver",Pos=Vector3.new(609.86,400.12,-5372.26)},
+	IceSideQuest={lvl={1100,1174},Npc="Ice Quest Giver",Pos=Vector3.new(-6064.07,15.24,-4902.98)},
+	FireSideQuest={lvl={1175,1249},Npc="Fire Quest Giver",Pos=Vector3.new(-5428.03,15.06,-5299.43)},
+	ShipQuest1={lvl={1250,1299},Npc="Rear Crew Quest Giver",Pos=Vector3.new(1037.80,125.09,32911.60)},
+	ShipQuest2={lvl={1300,1349},Npc="Front Crew Quest Giver",Pos=Vector3.new(968.81,125.09,33244.13)},
+	FrostQuest={lvl={1350,1424},Npc="Frost Quest Giver",Pos=Vector3.new(5667.66,26.80,-6486.09)},
+	ForgottenQuest={lvl={1425,1499},Npc="Forgotten Quest Giver",Pos=Vector3.new(-3054.44,235.54,-10142.82)},
 }
-_0xED34.Sea3Quests={
-PiratePortQuest={lvl={1500,1574},Npc=string.char(80,105,114,97,116,101,32,80,111,114,116,32,81,117,101,115,116,32,71,105,118,101,114),Pos=Vector3.new(-290.07,42.90,5581.59)},
-DragonCrewQuest={lvl={1575,1624},Npc=string.char(68,114,97,103,111,110,32,67,114,101,119,32,81,117,101,115,116,32,71,105,118,101,114)},
-VenomCrewQuest={lvl={1625,1699},Npc=string.char(72,121,100,114,97,32,84,111,119,110,32,81,117,101,115,116,32,71,105,118,101,114)},
-MarineTreeIsland={lvl={1700,1774},Npc=string.char(77,97,114,105,110,101,32,84,114,101,101,32,81,117,101,115,116,32,71,105,118,101,114),Pos=Vector3.new(2180.54,27.82,-6741.55)},
-DeepForestIsland={lvl={1825,1899},Npc=string.char(68,101,101,112,32,70,111,114,101,115,116,32,81,117,101,115,116,32,71,105,118,101,114),Pos=Vector3.new(-13234.04,331.49,-7625.40)},
-DeepForestIsland2={lvl={1900,1974},Npc=string.char(68,101,101,112,32,70,111,114,101,115,116,32,65,114,101,97,32,50,32,81,117,101,115,116,32,71,105,118,101,114),Pos=Vector3.new(-12680.38,389.97,-9902.02)},
-DeepForestIsland3={lvl={1775,1824},Npc=string.char(84,117,114,116,108,101,32,65,100,118,101,110,116,117,114,101,32,81,117,101,115,116,32,71,105,118,101,114),Pos=Vector3.new(-10581.66,330.87,-8761.19)},
-HauntedQuest1={lvl={1975,2024},Npc=string.char(72,97,117,110,116,101,100,32,67,97,115,116,108,101,32,81,117,101,115,116,32,71,105,118,101,114,32,49),Pos=Vector3.new(-9479.22,141.22,5566.09)},
-HauntedQuest2={lvl={2025,2074},Npc=string.char(72,97,117,110,116,101,100,32,67,97,115,116,108,101,32,81,117,101,115,116,32,71,105,118,101,114,32,50),Pos=Vector3.new(-9516.99,172.02,6078.47)},
-NutsIslandQuest={lvl={2075,2124},Npc=string.char(80,101,97,110,117,116,32,81,117,101,115,116,32,71,105,118,101,114),Pos=Vector3.new(-2104.39,38.10,-10194.22)},
-IceCreamIslandQuest={lvl={2125,2199},Npc=string.char(73,99,101,32,67,114,101,97,109,32,81,117,101,115,116,32,71,105,118,101,114),Pos=Vector3.new(-820.65,65.82,-10965.80)},
-CakeQuest1={lvl={2200,2249},Npc=string.char(67,97,107,101,32,81,117,101,115,116,32,71,105,118,101,114,32,49),Pos=Vector3.new(-2021.32,37.80,-12028.73)},
-CakeQuest2={lvl={2250,2299},Npc=string.char(67,97,107,101,32,81,117,101,115,116,32,71,105,118,101,114,32,50),Pos=Vector3.new(-1927.92,37.80,-12842.54)},
-ChocQuest1={lvl={2300,2349},Npc=string.char(67,104,111,99,111,108,97,116,101,32,81,117,101,115,116,32,71,105,118,101,114,32,49),Pos=Vector3.new(233.23,29.88,-12201.23)},
-ChocQuest2={lvl={2350,2399},Npc=string.char(67,104,111,99,111,108,97,116,101,32,81,117,101,115,116,32,71,105,118,101,114,32,50),Pos=Vector3.new(150.51,30.69,-12774.50)},
-CandyQuest1={lvl={2400,2449},Npc=string.char(67,97,110,100,121,32,67,97,110,101,32,81,117,101,115,116,32,71,105,118,101,114),Pos=Vector3.new(-1150.04,20.38,-14446.33)},
-TikiQuest1={lvl={2450,2499},Npc=string.char(84,105,107,105,32,81,117,101,115,116,32,71,105,118,101,114,32,49),Pos=Vector3.new(-16545.94,55.69,-173.23)},
-TikiQuest2={lvl={2500,2549},Npc=string.char(84,105,107,105,32,81,117,101,115,116,32,71,105,118,101,114,32,50),Pos=Vector3.new(-16539.08,55.69,1051.57)},
-TikiQuest3={lvl={2550,2599},Npc=string.char(84,105,107,105,32,81,117,101,115,116,32,71,105,118,101,114,32,51)},
-SubmergedQuest1={lvl={2600,2649},Npc=string.char(83,117,98,109,101,114,103,101,100,32,81,117,101,115,116,32,71,105,118,101,114,32,49)},
-SubmergedQuest2={lvl={2650,2699},Npc=string.char(83,117,98,109,101,114,103,101,100,32,81,117,101,115,116,32,71,105,118,101,114,32,50)},
-SubmergedQuest3={lvl={2700,2800},Npc=string.char(83,117,98,109,101,114,103,101,100,32,81,117,101,115,116,32,71,105,118,101,114,32,51)},
+L.Sea3Quests={
+	PiratePortQuest={lvl={1500,1574},Npc="Pirate Port Quest Giver",Pos=Vector3.new(-290.07,42.90,5581.59)},
+	DragonCrewQuest={lvl={1575,1624},Npc="Dragon Crew Quest Giver"},
+	VenomCrewQuest={lvl={1625,1699},Npc="Hydra Town Quest Giver"},
+	MarineTreeIsland={lvl={1700,1774},Npc="Marine Tree Quest Giver",Pos=Vector3.new(2180.54,27.82,-6741.55)},
+	DeepForestIsland={lvl={1825,1899},Npc="Deep Forest Quest Giver",Pos=Vector3.new(-13234.04,331.49,-7625.40)},
+	DeepForestIsland2={lvl={1900,1974},Npc="Deep Forest Area 2 Quest Giver",Pos=Vector3.new(-12680.38,389.97,-9902.02)},
+	DeepForestIsland3={lvl={1775,1824},Npc="Turtle Adventure Quest Giver",Pos=Vector3.new(-10581.66,330.87,-8761.19)},
+	HauntedQuest1={lvl={1975,2024},Npc="Haunted Castle Quest Giver 1",Pos=Vector3.new(-9479.22,141.22,5566.09)},
+	HauntedQuest2={lvl={2025,2074},Npc="Haunted Castle Quest Giver 2",Pos=Vector3.new(-9516.99,172.02,6078.47)},
+	NutsIslandQuest={lvl={2075,2124},Npc="Peanut Quest Giver",Pos=Vector3.new(-2104.39,38.10,-10194.22)},
+	IceCreamIslandQuest={lvl={2125,2199},Npc="Ice Cream Quest Giver",Pos=Vector3.new(-820.65,65.82,-10965.80)},
+	CakeQuest1={lvl={2200,2249},Npc="Cake Quest Giver 1",Pos=Vector3.new(-2021.32,37.80,-12028.73)},
+	CakeQuest2={lvl={2250,2299},Npc="Cake Quest Giver 2",Pos=Vector3.new(-1927.92,37.80,-12842.54)},
+	ChocQuest1={lvl={2300,2349},Npc="Chocolate Quest Giver 1",Pos=Vector3.new(233.23,29.88,-12201.23)},
+	ChocQuest2={lvl={2350,2399},Npc="Chocolate Quest Giver 2",Pos=Vector3.new(150.51,30.69,-12774.50)},
+	CandyQuest1={lvl={2400,2449},Npc="Candy Cane Quest Giver",Pos=Vector3.new(-1150.04,20.38,-14446.33)},
+	TikiQuest1={lvl={2450,2499},Npc="Tiki Quest Giver 1",Pos=Vector3.new(-16545.94,55.69,-173.23)},
+	TikiQuest2={lvl={2500,2549},Npc="Tiki Quest Giver 2",Pos=Vector3.new(-16539.08,55.69,1051.57)},
+	TikiQuest3={lvl={2550,2599},Npc="Tiki Quest Giver 3"},
+	SubmergedQuest1={lvl={2600,2649},Npc="Submerged Quest Giver 1"},
+	SubmergedQuest2={lvl={2650,2699},Npc="Submerged Quest Giver 2"},
+	SubmergedQuest3={lvl={2700,2800},Npc="Submerged Quest Giver 3"},
 }
-_0xED34.QuestBySea={
-[1]=_0xED34.Sea1Quests,
-[2]=_0xED34.Sea2Quests,
-[3]=_0xED34.Sea3Quests,
+L.QuestBySea={
+	[1]=L.Sea1Quests,
+	[2]=L.Sea2Quests,
+	[3]=L.Sea3Quests,
 }
-_0xED34.SeaByPlace={
-[85211729168715]=1,
-[79091703265657]=2,
-[100117331123089]=3,
+L.SeaByPlace={
+	[85211729168715]=1,
+	[79091703265657]=2,
+	[100117331123089]=3,
 }
-_0xED34.SeaLevelRange={
-[1]={0,699},
-[2]={700,1499},
-[3]={1500,9999},
+L.SeaLevelRange={
+	[1]={0,699},
+	[2]={700,1499},
+	[3]={1500,9999},
 }
-_0xED34.SeaTravelRemote={
-[1]=string.char(84,114,97,118,101,108,77,97,105,110),
-[2]=string.char(84,114,97,118,101,108,68,114,101,115,115,114,111,115,97),
-[3]=string.char(84,114,97,118,101,108,90,111,117),
+L.SeaTravelRemote={
+	[1]="TravelMain",
+	[2]="TravelDressrosa",
+	[3]="TravelZou",
 }
-_0xED34.LastSeaTravelAttempt=0
-_0xED34.SeaTravelCooldown=20
+L.LastSeaTravelAttempt=0
+L.SeaTravelCooldown=20
 function resolveSeaFromPlaceId()
-local _0xA0C5=_0xED34.SeaByPlace[game.PlaceId]
-if _0xA0C5 then
-return _0xA0C5,false
+	local mapped=L.SeaByPlace[game.PlaceId]
+	if mapped then
+		return mapped,false
+	end
+	local lv=getPlayerLevel()
+	local guessed=lv>=1500 and 3 or(lv>=700 and 2 or 1)
+	return guessed,true
 end
-local _0x65F9=getPlayerLevel()
-local _0x6F92=_0x65F9>=1500 and 3 or(_0x65F9>=700 and 2 or 1)
-return _0x6F92,true
+L.Sea,L.SeaIsFallback=resolveSeaFromPlaceId()
+function travelToSea(target)
+	if L.Sea==target then return true end
+	if L.SeaIsFallback then return false end
+	local remoteArg=L.SeaTravelRemote[target]
+	if not remoteArg then return false end
+	if os.clock()-L.LastSeaTravelAttempt>=L.SeaTravelCooldown then
+		L.LastSeaTravelAttempt=os.clock()
+		L.AttackTarget=nil
+		Move.stop()
+		task.spawn(invoke,5,remoteArg)
+	end
+	return false
 end
-_0xED34.Sea,_0xED34.SeaIsFallback=resolveSeaFromPlaceId()
-function travelToSea(_0x7318)
-if _0xED34.Sea==_0x7318 then return true end
-if _0xED34.SeaIsFallback then return false end
-local _0xB62C=_0xED34.SeaTravelRemote[_0x7318]
-if not _0xB62C then return false end
-if os.clock()-_0xED34.LastSeaTravelAttempt>=_0xED34.SeaTravelCooldown then
-_0xED34.LastSeaTravelAttempt=os.clock()
-_0xED34.AttackTarget=nil
-Move.stop()
-task.spawn(invoke,5,_0xB62C)
-end
-return false
-end
-function getExpectedSeaForLevel(_0x65F9)
-_0x65F9=tonumber(_0x65F9)or getPlayerLevel()
-if _0x65F9>=1500 then return 3 end
-if _0x65F9>=700 then return 2 end
-return 1
+function getExpectedSeaForLevel(lv)
+	lv=tonumber(lv)or getPlayerLevel()
+	if lv>=1500 then return 3 end
+	if lv>=700 then return 2 end
+	return 1
 end
 function getQuestTableForSea(seaNum)
-return _0xED34.QuestBySea[seaNum] or _0xED34.Sea1Quests
+	return L.QuestBySea[seaNum] or L.Sea1Quests
 end
 function getQuestEntry(questName)
-local _0xC582=getQuestTableForSea(_0xED34.Sea)
-return _0xC582 and _0xC582[questName] or nil
+	local tbl=getQuestTableForSea(L.Sea)
+	return tbl and tbl[questName] or nil
 end
-function cleanMobName(_0xD106)
-return(tostring(_0xD106):gsub(string.char(37,115,42,37,91,76,118,37,46,63,37,115,42,37,100,43,37,93),""):gsub(string.char(94,37,115,43),""):gsub(string.char(37,115,43,36),""))
+function cleanMobName(n)
+	return(tostring(n):gsub("%s*%[Lv%.?%s*%d+%]",""):gsub("^%s+",""):gsub("%s+$",""))
 end
-function sameMobName(a,_0xFA12)
-if a==_0xFA12 then return true end
-return cleanMobName(a):lower()==cleanMobName(_0xFA12):lower()
+function sameMobName(a,b)
+	if a==b then return true end
+	return cleanMobName(a):lower()==cleanMobName(b):lower()
 end
 function buildQuestList()
-local _0x9FF5={}
-local _0x2B8C,_0x934C=pcall(function()
-return require(_0xED34.ReplicatedStorage:WaitForChild(string.char(81,117,101,115,116,115),10))
-end)
-if not _0x2B8C or type(_0x934C)~=string.char(116,97,98,108,101)then
-return _0x9FF5
+	local list={}
+	local ok,mod=pcall(function()
+		return require(L.ReplicatedStorage:WaitForChild("Quests",10))
+	end)
+	if not ok or type(mod)~="table" then
+		return list
+	end
+	local seaQuests=getQuestTableForSea(L.Sea)
+	local lo,hi=L.SeaLevelRange[L.Sea][1],L.SeaLevelRange[L.Sea][2]
+	for questName,tiers in pairs(mod)do
+		local known=seaQuests[questName] ~=nil
+		local unlisted=not(L.Sea1Quests[questName] or L.Sea2Quests[questName] or L.Sea3Quests[questName])
+		if(known or(unlisted and not L.SeaIsFallback))and type(tiers)=="table" then
+			for questId,q in pairs(tiers)do
+				if type(q)=="table" and type(q.Task)=="table" and tonumber(q.LevelReq)then
+					local mob,count=next(q.Task)
+					local lv=tonumber(q.LevelReq)
+					local inRange=(known and L.SeaIsFallback)or(lv>=lo and lv<=hi)
+					if mob and(tonumber(count)or 0)>=1 and inRange then
+						table.insert(list,{
+							QuestName=questName,
+							QuestId=questId,
+							MinLevel=lv,
+							MobName=cleanMobName(mob),
+							Name=q.Name,
+							Count=count,
+						})
+					end
+				end
+			end
+		end
+	end
+	table.sort(list,function(a,b)
+		if a.MinLevel ~=b.MinLevel then return a.MinLevel<b.MinLevel end
+		return tostring(a.QuestName)<tostring(b.QuestName)
+	end)
+	return list
 end
-local _0xA965=getQuestTableForSea(_0xED34.Sea)
-local _0x6CE5,_0x13F7=_0xED34.SeaLevelRange[_0xED34.Sea][1],_0xED34.SeaLevelRange[_0xED34.Sea][2]
-for questName,tiers in pairs(_0x934C)do
-local _0x576C=_0xA965[questName] ~=nil
-local _0x4414=not(_0xED34.Sea1Quests[questName] or _0xED34.Sea2Quests[questName] or _0xED34.Sea3Quests[questName])
-if(_0x576C or(_0x4414 and not _0xED34.SeaIsFallback))and type(tiers)==string.char(116,97,98,108,101)then
-for questId,q in pairs(tiers)do
-if type(q)==string.char(116,97,98,108,101)and type(q.Task)==string.char(116,97,98,108,101)and tonumber(q.LevelReq)then
-local _0x0352,_0x0FAE=next(q.Task)
-local _0x65F9=tonumber(q.LevelReq)
-local _0xFDB3=(_0x576C and _0xED34.SeaIsFallback)or(_0x65F9>=_0x6CE5 and _0x65F9<=_0x13F7)
-if _0x0352 and(tonumber(_0x0FAE)or 0)>=1 and _0xFDB3 then
-table.insert(_0x9FF5,{
-QuestName=questName,
-QuestId=questId,
-MinLevel=_0x65F9,
-MobName=cleanMobName(_0x0352),
-Name=q.Name,
-Count=_0x0FAE,
-})
-end
-end
-end
-end
-end
-table.sort(_0x9FF5,function(a,_0xFA12)
-if a.MinLevel ~=_0xFA12.MinLevel then return a.MinLevel<_0xFA12.MinLevel end
-return tostring(a.QuestName)<tostring(_0xFA12.QuestName)
-end)
-return _0x9FF5
-end
-_0xED34.QuestList=buildQuestList()
-_0xED34.SpawnCache={}
+L.QuestList=buildQuestList()
+L.SpawnCache={}
 function getSpawnPos(mobName)
-if not mobName then return nil end
-local _0xDAD1=_0xED34.SpawnCache[mobName]
-if _0xDAD1 and os.clock()- _0xDAD1.t<5 then return _0xDAD1.pos end
-local _0x948C=workspace:FindFirstChild(string.char(95,87,111,114,108,100,79,114,105,103,105,110))
-local _0x885D=_0x948C and _0x948C:FindFirstChild(string.char(69,110,101,109,121,83,112,97,119,110,115))
-if not _0x885D then return nil end
-local _0xA266={}
-for _0x9A4D,s in ipairs(_0x885D:GetChildren())do
-if s:IsA(string.char(66,97,115,101,80,97,114,116))and string.find(s.Name,mobName,1,true)then
-_0xA266[#_0xA266+1]=s.Position
-end
-end
-if #_0xA266==0 then return nil end
-local _0xF8A6=_0xA266[1]
-local _0x397C=getCharacterRoot()
-if _0x397C then
-local _0x5188=math.huge
-for _0x9A4D,_0x7C8B in ipairs(_0xA266)do
-local _0xA7B7=(_0x7C8B - _0x397C.Position).Magnitude
-if _0xA7B7<_0x5188 then _0x5188,_0xF8A6=_0xA7B7,_0x7C8B end
-end
-end
-local _0x50D9,_0xD106=Vector3.zero,0
-for _0x9A4D,_0x7C8B in ipairs(_0xA266)do
-if(_0x7C8B - _0xF8A6).Magnitude<=200 then
-_0x50D9+=_0x7C8B
-_0xD106+=1
-end
-end
-local _0xF7C3=_0x50D9/_0xD106+Vector3.new(0,20,0)
-_0xED34.SpawnCache[mobName]={_0xF7C3=_0xF7C3,_0x5F2B=os.clock()}
-return _0xF7C3
+	if not mobName then return nil end
+	local cached=L.SpawnCache[mobName]
+	if cached and os.clock()- cached.t<5 then return cached.pos end
+	local origin=workspace:FindFirstChild("_WorldOrigin")
+	local spawns=origin and origin:FindFirstChild("EnemySpawns")
+	if not spawns then return nil end
+	local points={}
+	for _,s in ipairs(spawns:GetChildren())do
+		if s:IsA("BasePart")and string.find(s.Name,mobName,1,true)then
+			points[#points+1]=s.Position
+		end
+	end
+	if #points==0 then return nil end
+	local anchor=points[1]
+	local root=getCharacterRoot()
+	if root then
+		local best=math.huge
+		for _,p in ipairs(points)do
+			local d=(p - root.Position).Magnitude
+			if d<best then best,anchor=d,p end
+		end
+	end
+	local sum,n=Vector3.zero,0
+	for _,p in ipairs(points)do
+		if(p - anchor).Magnitude<=200 then
+			sum+=p
+			n+=1
+		end
+	end
+	local pos=sum/n+Vector3.new(0,20,0)
+	L.SpawnCache[mobName]={pos=pos,t=os.clock()}
+	return pos
 end
 SpawnPatrol={}
 SeenPoints={}
-SeenMobs=setmetatable({},{__mode=string.char(107)})
-BackupSpawns={[string.char(87,97,116,101,114,32,70,105,103,104,116,101,114)]={Vector3.new(-3352.9,285,-10534.8)}}
-function learnSpawn(mobName,_0x0352)
-if SeenMobs[_0x0352] or (OrigCF and OrigCF[_0x0352]) then return end
-SeenMobs[_0x0352]=true
-local _0xF7C3=getHitPart(_0x0352).Position
-local _0x9FF5=SeenPoints[mobName] or{}
-SeenPoints[mobName]=_0x9FF5
-for _0x9A4D,_0x7C8B in ipairs(_0x9FF5)do
-if(_0x7C8B - _0xF7C3).Magnitude<40 then return end
-end
-if #_0x9FF5<12 then _0x9FF5[#_0x9FF5+1]=_0xF7C3 end
+SeenMobs=setmetatable({},{__mode="k"})
+BackupSpawns={["Water Fighter"]={Vector3.new(-3352.9,285,-10534.8)}}
+function learnSpawn(mobName,mob)
+	if SeenMobs[mob] or (OrigCF and OrigCF[mob]) then return end
+	SeenMobs[mob]=true
+	local pos=getHitPart(mob).Position
+	local list=SeenPoints[mobName] or{}
+	SeenPoints[mobName]=list
+	for _,p in ipairs(list)do
+		if(p - pos).Magnitude<40 then return end
+	end
+	if #list<12 then list[#list+1]=pos end
 end
 function getPatrolPos(mobName,hold)
-local _0x948C=workspace:FindFirstChild(string.char(95,87,111,114,108,100,79,114,105,103,105,110))
-local _0x885D=_0x948C and _0x948C:FindFirstChild(string.char(69,110,101,109,121,83,112,97,119,110,115))
-if not _0x885D or not mobName then return nil end
-local _0xA266={}
-for _0x9A4D,_0x1809 in ipairs(_0x885D:GetDescendants())do
-if _0x1809:IsA(string.char(66,97,115,101,80,97,114,116))and string.find(_0x1809.Name:lower(),mobName:lower(),1,true)then
-local _0x4DDA=false
-for _0x9A4D,_0x7C8B in ipairs(_0xA266)do
-if(_0x7C8B - _0x1809.Position).Magnitude<25 then _0x4DDA=true break end
+	local origin=workspace:FindFirstChild("_WorldOrigin")
+	local spawns=origin and origin:FindFirstChild("EnemySpawns")
+	if not spawns or not mobName then return nil end
+	local points={}
+	for _,sp in ipairs(spawns:GetDescendants())do
+		if sp:IsA("BasePart")and string.find(sp.Name:lower(),mobName:lower(),1,true)then
+			local near=false
+			for _,p in ipairs(points)do
+				if(p - sp.Position).Magnitude<25 then near=true break end
+			end
+			if not near then points[#points+1]=sp.Position end
+		end
+	end
+	if #points==0 then
+		for _,p in ipairs(SeenPoints[mobName] or{})do points[#points+1]=p end
+		for _,p in ipairs(BackupSpawns[mobName] or{})do points[#points+1]=p end
+	end
+	-- ตัดจุดที่อยู่นอกเขตเควสออก กันบินไปไกลผิดที่
+	for i=#points,1,-1 do
+		if mobName==NameM and not inQuestArea(points[i])then table.remove(points,i)end
+	end
+	if SpawnPatrol.logged ~=mobName then
+		SpawnPatrol.logged=mobName
+	end
+	if #points==0 then return nil end
+	table.sort(points,function(a,b)
+		if a.X ~=b.X then return a.X<b.X end
+		return a.Z<b.Z
+	end)
+	local state=SpawnPatrol
+	local root=getCharacterRoot()
+	if state.mob ~=mobName then
+		state.mob,state.index,state.since=mobName,1,nil
+		local best=math.huge
+		for i,p in ipairs(points)do
+			local d=root and(p - root.Position).Magnitude or 0
+			if d<best then best,state.index=d,i end
+		end
+	end
+	local index=(state.index - 1)% #points+1
+	local goal=points[index]+Vector3.new(0,20,0)
+	if root and(root.Position - goal).Magnitude<=8 then
+		local now=os.clock()
+		if not state.since or now - state.seen>0.5 then state.since=now end
+		state.seen=now
+		if now - state.since>=(hold or 1.5) then
+			state.index,state.since=index % #points+1,nil
+		end
+	end
+	return goal
 end
-if not _0x4DDA then _0xA266[#_0xA266+1]=_0x1809.Position end
+L.LastNpcStream={}
+function requestNpcStream(pos)
+	if not pos then return end
+	local key=string.format("%.0f,%.0f",pos.X,pos.Z)
+	local now=os.clock()
+	if L.LastNpcStream[key] and now - L.LastNpcStream[key]<3 then return end
+	L.LastNpcStream[key]=now
+	task.spawn(function()
+		pcall(function()
+			L.LocalPlayer:RequestStreamAroundAsync(pos,2)
+		end)
+	end)
 end
-end
-if #_0xA266==0 then
-for _0x9A4D,_0x7C8B in ipairs(SeenPoints[mobName] or{})do _0xA266[#_0xA266+1]=_0x7C8B end
-for _0x9A4D,_0x7C8B in ipairs(BackupSpawns[mobName] or{})do _0xA266[#_0xA266+1]=_0x7C8B end
-endfor _0xD33D=#_0xA266,1,-1 do
-if mobName==NameM and not inQuestArea(_0xA266[_0xD33D])then table.remove(_0xA266,_0xD33D)end
-end
-if SpawnPatrol.logged ~=mobName then
-SpawnPatrol.logged=mobName
-end
-if #_0xA266==0 then return nil end
-table.sort(_0xA266,function(a,_0xFA12)
-if a.X ~=_0xFA12.X then return a.X<_0xFA12.X end
-return a.Z<_0xFA12.Z
-end)
-local _0xB8B3=SpawnPatrol
-local _0x397C=getCharacterRoot()
-if _0xB8B3.mob ~=mobName then
-_0xB8B3.mob,_0xB8B3.index,_0xB8B3.since=mobName,1,nil
-local _0x5188=math.huge
-for _0xD33D,_0x7C8B in ipairs(_0xA266)do
-local _0xA7B7=_0x397C and(_0x7C8B - _0x397C.Position).Magnitude or 0
-if _0xA7B7<_0x5188 then _0x5188,_0xB8B3.index=_0xA7B7,_0xD33D end
-end
-end
-local _0x7C1B=(_0xB8B3.index - 1)% #_0xA266+1
-local _0xC8BB=_0xA266[_0x7C1B]+Vector3.new(0,20,0)
-if _0x397C and(_0x397C.Position - _0xC8BB).Magnitude<=8 then
-local _0xAFFA=os.clock()
-if not _0xB8B3.since or _0xAFFA - _0xB8B3.seen>0.5 then _0xB8B3.since=_0xAFFA end
-_0xB8B3.seen=_0xAFFA
-if _0xAFFA - _0xB8B3.since>=(hold or 1.5) then
-_0xB8B3.index,_0xB8B3.since=_0x7C1B % #_0xA266+1,nil
-end
-end
-return _0xC8BB
-end
-_0xED34.LastNpcStream={}
-function requestNpcStream(_0xF7C3)
-if not _0xF7C3 then return end
-local _0x09D5=string.format(string.char(37,46,48,102,44,37,46,48,102),_0xF7C3.X,_0xF7C3.Z)
-local _0xAFFA=os.clock()
-if _0xED34.LastNpcStream[_0x09D5] and _0xAFFA - _0xED34.LastNpcStream[_0x09D5]<3 then return end
-_0xED34.LastNpcStream[_0x09D5]=_0xAFFA
-task.spawn(function()
-pcall(function()
-_0xED34.LocalPlayer:RequestStreamAroundAsync(_0xF7C3,2)
-end)
-end)
-end
-function findNpcPos(_0xCC30)
-if not _0xCC30 then return nil end
-local _0x4B78={_0xCC30.Npc}
-for _0x9A4D,alt in ipairs(_0xCC30.Alt or{})do _0x4B78[#_0x4B78+1]=alt end
-for _0x9A4D,_0x397C in ipairs({workspace,_0xED34.ReplicatedStorage})do
-local _0x0C73=_0x397C:FindFirstChild(string.char(78,80,67,115))
-for _0x9A4D,_0x880E in ipairs(_0x4B78)do
-local _0xB319=_0x0C73 and _0x0C73:FindFirstChild(_0x880E)
-if _0xB319 and _0xB319:IsA(string.char(77,111,100,101,108))and _0xB319:GetPivot().Position.Y>-10000 then return _0xB319:GetPivot().Position end
-end
-end
-return nil
+function findNpcPos(info)
+	if not info then return nil end
+	local names={info.Npc}
+	for _,alt in ipairs(info.Alt or{})do names[#names+1]=alt end
+	for _,root in ipairs({workspace,L.ReplicatedStorage})do
+		local folder=root:FindFirstChild("NPCs")
+		for _,name in ipairs(names)do
+			local npc=folder and folder:FindFirstChild(name)
+			if npc and npc:IsA("Model")and npc:GetPivot().Position.Y>-10000 then return npc:GetPivot().Position end
+		end
+	end
+	return nil
 end
 function isBossAvailable(mobName)
-for _0x9A4D,_0x397C in ipairs({workspace:FindFirstChild(string.char(69,110,101,109,105,101,115)),_0xED34.ReplicatedStorage})do
-for _0x9A4D,_0x4312 in ipairs(_0x397C and _0x397C:GetChildren()or{})do
-if _0x4312:IsA(string.char(77,111,100,101,108))and sameMobName(_0x4312.Name,mobName)and isAlive(_0x4312)then return true end
+	for _,root in ipairs({workspace:FindFirstChild("Enemies"),L.ReplicatedStorage})do
+		for _,m in ipairs(root and root:GetChildren()or{})do
+			if m:IsA("Model")and sameMobName(m.Name,mobName)and isAlive(m)then return true end
+		end
+	end
+	return false
 end
+function findQuestNpcNear(anchor)
+	if not anchor then return nil end
+	local best,bestDist,bestName=nil,1000,nil
+	for _,root in ipairs({workspace,L.ReplicatedStorage})do
+		local folder=root:FindFirstChild("NPCs")
+		for _,npc in ipairs(folder and folder:GetChildren()or{})do
+			if npc:IsA("Model")and string.find(string.lower(npc.Name),"quest",1,true)then
+				local pos=npc:GetPivot().Position
+				local d=(pos-anchor).Magnitude
+				if pos.Y>-10000 and d<bestDist then best,bestDist,bestName=pos,d,npc.Name end
+			end
+		end
+	end
+	return best,bestName
 end
-return false
+L.LastGoalLog=0
+L.QuestGoalCache={}
+L.LastDeepScan={}
+function findLiveNpc(info)
+	if not info or not info.Npc then return nil end
+	local names={[string.lower(info.Npc)]=true}
+	for _,alt in ipairs(info.Alt or{})do names[string.lower(alt)]=true end
+	local function posOf(list)
+		for _,d in ipairs(list)do
+			if d:IsA("Model")and names[string.lower(cleanMobName(d.Name))]then
+				local part=d:FindFirstChild("HumanoidRootPart")or d.PrimaryPart or d:FindFirstChildWhichIsA("BasePart",true)
+				if part and part.Position.Magnitude>5 and part.Position.Y>-10000 then return part.Position end
+			end
+		end
+		return nil
+	end
+	for _,root in ipairs({workspace,L.ReplicatedStorage})do
+		local folder=root:FindFirstChild("NPCs")
+		local pos=folder and posOf(folder:GetDescendants())
+		if pos then return pos end
+	end
+	if os.clock()-(L.LastDeepScan[info.Npc]or -math.huge)<5 then return nil end
+	L.LastDeepScan[info.Npc]=os.clock()
+	return posOf(workspace:GetDescendants())or posOf(L.ReplicatedStorage:GetDescendants())
 end
-function findQuestNpcNear(_0xF8A6)
-if not _0xF8A6 then return nil end
-local _0x5188,_0xB9B4,_0x07C5=nil,1000,nil
-for _0x9A4D,_0x397C in ipairs({workspace,_0xED34.ReplicatedStorage})do
-local _0x0C73=_0x397C:FindFirstChild(string.char(78,80,67,115))
-for _0x9A4D,_0xB319 in ipairs(_0x0C73 and _0x0C73:GetChildren()or{})do
-if _0xB319:IsA(string.char(77,111,100,101,108))and string.find(string.lower(_0xB319.Name),string.char(113,117,101,115,116),1,true)then
-local _0xF7C3=_0xB319:GetPivot().Position
-local _0xA7B7=(_0xF7C3-_0xF8A6).Magnitude
-if _0xF7C3.Y>-10000 and _0xA7B7<_0xB9B4 then _0x5188,_0xB9B4,_0x07C5=_0xF7C3,_0xA7B7,_0xB319.Name end
+function getQuestNpcDirectGoal(quest)
+	local info=getQuestEntry(quest.QuestName)
+	-- พิกัดที่กำหนดเอง ใช้ก่อนเสมอ (Mole มี 2 ตัว ค้นชื่ออาจได้ผิดตัว)
+	if info and info.Fixed then
+		requestNpcStream(info.Pos)
+		return info.Pos+Vector3.new(0,4,0),true
+	end
+	local pos,from
+	local live=findLiveNpc(info)
+	if live then
+		pos,from=live+Vector3.new(0,4,0),"ตัว NPC"
+		L.QuestGoalCache[quest.QuestName]=pos
+	elseif L.QuestGoalCache[quest.QuestName]then
+		pos,from=L.QuestGoalCache[quest.QuestName],"จุดเดิม"
+	else
+		local spawn=getSpawnPos(quest.MobName)
+		local base=findQuestNpcNear((info and info.Pos)or spawn)
+		from="NPC ใกล้สุด"
+		if not base then base,from=info and info.Pos,"พิกัดในตาราง" end
+		if not base then base,from=spawn,"จุดเกิดมอน (ไม่เจอ NPC)" end
+		pos=base and base+Vector3.new(0,4,0)
+	end
+	if os.clock()-L.LastGoalLog>10 then
+		L.LastGoalLog=os.clock()
+		warn(("[Crystal] Quest: Sea %s | %s | NPC=%s | ใช้ %s | พิกัด %s"):format(
+			tostring(L.Sea),quest.QuestName,tostring(info and info.Npc),tostring(from),tostring(pos)))
+	end
+	if pos then
+		requestNpcStream(pos)
+		return pos,true
+	end
+	return nil,false
 end
+-- จุดเกิดที่ชื่อมอนตรงกันเป๊ะ และใกล้ NPC เควสที่สุด (ไม่เจอ = nil ให้ลอยอยู่กับที่)
+function getExactSpawnPos(quest)
+	local origin=workspace:FindFirstChild("_WorldOrigin")
+	local spawns=origin and origin:FindFirstChild("EnemySpawns")
+	if not spawns then return nil end
+	local info=getQuestEntry(quest.QuestName)
+	local root=getCharacterRoot()
+	local anchor=(info and info.Pos)or(root and root.Position)
+	if not anchor then return nil end
+	local want=string.lower(quest.MobName)
+	local best,bestDist=nil,math.huge
+	for _,sp in ipairs(spawns:GetDescendants())do
+		if sp:IsA("BasePart")and string.lower(cleanMobName(sp.Name))==want then
+			local d=(sp.Position-anchor).Magnitude
+			if d<bestDist then best,bestDist=sp.Position,d end
+		end
+	end
+	return best and best+Vector3.new(0,20,0)
 end
+-- พิมพ์ปลายทางเมื่อเปลี่ยน ใช้หาสาเหตุบินผิดที่ (ดูใน F9)
+function logDest(why,pos)
+	local root=getCharacterRoot()
+	local key=why..tostring(pos and Vector3.new(pos.X//50,pos.Y//50,pos.Z//50))
+	if key==LastDestKey then return end
+	LastDestKey=key
+	print(("[Crystal] fly: %s | ไป %s | ห่าง %s"):format(why,tostring(pos),
+		tostring(pos and root and math.floor((pos-root.Position).Magnitude))))
 end
-return _0x5188,_0x07C5
+function getWaitPos(quest)
+	local info=getQuestEntry(quest.QuestName)
+	if info and info.WaitPos then
+		return info.WaitPos
+	end
+	return getSpawnPos(quest.MobName)
 end
-_0xED34.LastGoalLog=0
-_0xED34.QuestGoalCache={}
-_0xED34.LastDeepScan={}
-function findLiveNpc(_0xCC30)
-if not _0xCC30 or not _0xCC30.Npc then return nil end
-local _0x4B78={[string.lower(_0xCC30.Npc)]=true}
-for _0x9A4D,alt in ipairs(_0xCC30.Alt or{})do _0x4B78[string.lower(alt)]=true end
-local function _0x9D5D(_0x9FF5)
-for _0x9A4D,_0xA7B7 in ipairs(_0x9FF5)do
-if _0xA7B7:IsA(string.char(77,111,100,101,108))and _0x4B78[string.lower(cleanMobName(_0xA7B7.Name))]then
-local _0x441D=_0xA7B7:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))or _0xA7B7.PrimaryPart or _0xA7B7:FindFirstChildWhichIsA(string.char(66,97,115,101,80,97,114,116),true)
-if _0x441D and _0x441D.Position.Magnitude>5 and _0x441D.Position.Y>-10000 then return _0x441D.Position end
-end
-end
-return nil
-end
-for _0x9A4D,_0x397C in ipairs({workspace,_0xED34.ReplicatedStorage})do
-local _0x0C73=_0x397C:FindFirstChild(string.char(78,80,67,115))
-local _0xF7C3=_0x0C73 and _0x9D5D(_0x0C73:GetDescendants())
-if _0xF7C3 then return _0xF7C3 end
-end
-if os.clock()-(_0xED34.LastDeepScan[_0xCC30.Npc]or -math.huge)<5 then return nil end
-_0xED34.LastDeepScan[_0xCC30.Npc]=os.clock()
-return _0x9D5D(workspace:GetDescendants())or _0x9D5D(_0xED34.ReplicatedStorage:GetDescendants())
-end
-function getQuestNpcDirectGoal(_0x81AE)
-local _0xCC30=getQuestEntry(_0x81AE.QuestName)if _0xCC30 and _0xCC30.Fixed then
-requestNpcStream(_0xCC30.Pos)
-return _0xCC30.Pos+Vector3.new(0,4,0),true
-end
-local _0xF7C3,_0xFE16
-local _0x6DC6=findLiveNpc(_0xCC30)
-if _0x6DC6 then
-_0xF7C3,_0xFE16=_0x6DC6+Vector3.new(0,4,0),string.char(224,184,149,224,184,177,224,184,167,32,78,80,67)_0xED34.QuestGoalCache[_0x81AE.QuestName]=_0xF7C3
-elseif _0xED34.QuestGoalCache[_0x81AE.QuestName]then
-_0xF7C3,_0xFE16=_0xED34.QuestGoalCache[_0x81AE.QuestName],string.char(224,184,136,224,184,184,224,184,148,224,185,128,224,184,148,224,184,180,224,184,161)else
-local _0x2B01=getSpawnPos(_0x81AE.MobName)
-local _0x0147=findQuestNpcNear((_0xCC30 and _0xCC30.Pos)or _0x2B01)
-_0xFE16=string.char(78,80,67,32,224,185,131,224,184,129,224,184,165,224,185,137,224,184,170,224,184,184,224,184,148)if not _0x0147 then _0x0147,_0xFE16=_0xCC30 and _0xCC30.Pos,string.char(224,184,158,224,184,180,224,184,129,224,184,177,224,184,148,224,185,131,224,184,153,224,184,149,224,184,178,224,184,163,224,184,178,224,184,135)end
-if not _0x0147 then _0x0147,_0xFE16=_0x2B01,string.char(224,184,136,224,184,184,224,184,148,224,185,128,224,184,129,224,184,180,224,184,148,224,184,161,224,184,173,224,184,153,32,40,224,185,132,224,184,161,224,185,136,224,185,128,224,184,136,224,184,173,32,78,80,67,41)end
-_0xF7C3=_0x0147 and _0x0147+Vector3.new(0,4,0)
-end
-if os.clock()-_0xED34.LastGoalLog>10 then
-_0xED34.LastGoalLog=os.clock()
-warn((string.char(91,67,114,121,115,116,97,108,93,32,81,117,101,115,116,58,32,83,101,97,32,37,115,32,124,32,37,115,32,124,32,78,80,67,61,37,115,32,124,32,224,185,131,224,184,138,224,185,137,32,37,115,32,124,32,224,184,158,224,184,180,224,184,129,224,184,177,224,184,148,32,37,115)):format(
-tostring(_0xED34.Sea),_0x81AE.QuestName,tostring(_0xCC30 and _0xCC30.Npc),tostring(_0xFE16),tostring(_0xF7C3)))
-end
-if _0xF7C3 then
-requestNpcStream(_0xF7C3)
-return _0xF7C3,true
-end
-return nil,false
-endfunction getExactSpawnPos(_0x81AE)
-local _0x948C=workspace:FindFirstChild(string.char(95,87,111,114,108,100,79,114,105,103,105,110))
-local _0x885D=_0x948C and _0x948C:FindFirstChild(string.char(69,110,101,109,121,83,112,97,119,110,115))
-if not _0x885D then return nil end
-local _0xCC30=getQuestEntry(_0x81AE.QuestName)
-local _0x397C=getCharacterRoot()
-local _0xF8A6=(_0xCC30 and _0xCC30.Pos)or(_0x397C and _0x397C.Position)
-if not _0xF8A6 then return nil end
-local _0x5FA3=string.lower(_0x81AE.MobName)
-local _0x5188,_0xB9B4=nil,math.huge
-for _0x9A4D,_0x1809 in ipairs(_0x885D:GetDescendants())do
-if _0x1809:IsA(string.char(66,97,115,101,80,97,114,116))and string.lower(cleanMobName(_0x1809.Name))==_0x5FA3 then
-local _0xA7B7=(_0x1809.Position-_0xF8A6).Magnitude
-if _0xA7B7<_0xB9B4 then _0x5188,_0xB9B4=_0x1809.Position,_0xA7B7 end
-end
-end
-return _0x5188 and _0x5188+Vector3.new(0,20,0)
-endfunction logDest(why,_0xF7C3)
-local _0x397C=getCharacterRoot()
-local _0x09D5=why..tostring(_0xF7C3 and Vector3.new(_0xF7C3.X//50,_0xF7C3.Y//50,_0xF7C3.Z//50))
-if _0x09D5==LastDestKey then return end
-LastDestKey=_0x09D5
-print((string.char(91,67,114,121,115,116,97,108,93,32,102,108,121,58,32,37,115,32,124,32,224,185,132,224,184,155,32,37,115,32,124,32,224,184,171,224,185,136,224,184,178,224,184,135,32,37,115)):format(why,tostring(_0xF7C3),
-tostring(_0xF7C3 and _0x397C and math.floor((_0xF7C3-_0x397C.Position).Magnitude))))
-end
-function getWaitPos(_0x81AE)
-local _0xCC30=getQuestEntry(_0x81AE.QuestName)
-if _0xCC30 and _0xCC30.WaitPos then
-return _0xCC30.WaitPos
-end
-return getSpawnPos(_0x81AE.MobName)
-end
-_0xED34.QuestChoiceLevel,_0xED34.QuestChoice,_0xED34.QuestChoiceMode=nil,nil,nil
-_0xED34.QuestChoiceAt=0
-_0xED34.LastQuestListTry=0
-_0xED34.LastModeWarn=0
-_0xED34.FarmModeMobs={
-Bone={
-[string.char(82,101,98,111,114,110,32,83,107,101,108,101,116,111,110)]=true,[string.char(76,105,118,105,110,103,32,90,111,109,98,105,101)]=true,
-[string.char(68,101,109,111,110,105,99,32,83,111,117,108)]=true,[string.char(80,111,115,101,115,115,101,100,32,77,117,109,109,121)]=true,
-},
-[string.char(67,97,107,101,32,77,111,98,115)]={
-[string.char(67,111,111,107,105,101,32,67,114,97,102,116,101,114)]=true,[string.char(67,97,107,101,32,71,117,97,114,100)]=true,
-[string.char(66,97,107,105,110,103,32,83,116,97,102,102)]=true,[string.char(72,101,97,100,32,66,97,107,101,114)]=true,
-},
+L.QuestChoiceLevel,L.QuestChoice,L.QuestChoiceMode=nil,nil,nil
+L.QuestChoiceAt=0
+L.LastQuestListTry=0
+L.LastModeWarn=0
+L.FarmModeMobs={
+	Bone={
+		["Reborn Skeleton"]=true,["Living Zombie"]=true,
+		["Demonic Soul"]=true,["Posessed Mummy"]=true,
+	},
+	["Cake Mobs"]={
+		["Cookie Crafter"]=true,["Cake Guard"]=true,
+		["Baking Staff"]=true,["Head Baker"]=true,
+	},
 }
 function getQuestForLevel()
-if #_0xED34.QuestList==0 and os.clock()- _0xED34.LastQuestListTry>5 then
-_0xED34.LastQuestListTry=os.clock()
-_0xED34.QuestList=buildQuestList()
-_0xED34.QuestChoice=nil
+	if #L.QuestList==0 and os.clock()- L.LastQuestListTry>5 then
+		L.LastQuestListTry=os.clock()
+		L.QuestList=buildQuestList()
+		L.QuestChoice=nil
+	end
+	local lv=getPlayerLevel()
+	local mode=L.FarmCfg.Mode
+	if L.QuestChoice and L.QuestChoiceLevel==lv and L.QuestChoiceMode==mode and os.clock()- L.QuestChoiceAt<3 then return L.QuestChoice end
+	local chosen
+	local modeMobs=L.FarmModeMobs[mode]
+	if MasteryEnabled then
+		modeMobs=nil
+		local lowest
+		for _,q in ipairs(L.QuestList)do
+			if (tonumber(q.Count)or 0)~=1 then
+				if not lowest or q.MinLevel<lowest.MinLevel then lowest=q end
+				if lv>=q.MinLevel and(not chosen or q.MinLevel>chosen.MinLevel)then chosen=q end
+			end
+		end
+		chosen=chosen or lowest
+	end
+	if modeMobs then
+		for _,q in ipairs(L.QuestList)do
+			if modeMobs[q.MobName] and lv>=q.MinLevel then chosen=q end
+		end
+		if not chosen and os.clock()- L.LastModeWarn>60 then
+			L.LastModeWarn=os.clock()
+			Notify("Farm Mode",mode.." ใช้ได้ในโลก 3 เมื่อเลเวลถึง ตอนนี้ฟาร์มตามเลเวลแทน",6)
+		end
+	end
+	if not chosen then
+		for _,q in ipairs(L.QuestList)do
+			local info=getQuestEntry(q.QuestName)
+			local r=info and info.lvl
+			if type(r)=="table" and lv>=(r[1] or 0)and lv<=(r[2] or math.huge)and lv>=q.MinLevel then
+				local isBoss=(tonumber(q.Count)or 0)==1
+				if not isBoss or isBossAvailable(q.MobName)then
+					if not chosen or q.MinLevel>chosen.MinLevel then chosen=q end
+				end
+			end
+		end
+	end
+	if not chosen then
+		for _,q in ipairs(L.QuestList)do
+			local isBoss=(tonumber(q.Count)or 0)==1
+			if not isBoss or isBossAvailable(q.MobName)then
+				if not chosen or lv>=q.MinLevel then chosen=q end
+			end
+		end
+	end
+	if not chosen then return nil end
+	local info=getQuestEntry(chosen.QuestName)
+	chosen.NpcName=info and info.Npc or nil
+	L.QuestChoiceLevel,L.QuestChoice,L.QuestChoiceMode=lv,chosen,mode
+	L.QuestChoiceAt=os.clock()
+	return chosen
 end
-local _0x65F9=getPlayerLevel()
-local _0x9B03=_0xED34.FarmCfg.Mode
-if _0xED34.QuestChoice and _0xED34.QuestChoiceLevel==_0x65F9 and _0xED34.QuestChoiceMode==_0x9B03 and os.clock()- _0xED34.QuestChoiceAt<3 then return _0xED34.QuestChoice end
-local _0xDCF2
-local _0x32A7=_0xED34.FarmModeMobs[_0x9B03]
-if MasteryEnabled then
-_0x32A7=nil
-local _0x8A7C
-for _0x9A4D,q in ipairs(_0xED34.QuestList)do
-if (tonumber(q.Count)or 0)~=1 then
-if not _0x8A7C or q.MinLevel<_0x8A7C.MinLevel then _0x8A7C=q end
-if _0x65F9>=q.MinLevel and(not _0xDCF2 or q.MinLevel>_0xDCF2.MinLevel)then _0xDCF2=q end
-end
-end
-_0xDCF2=_0xDCF2 or _0x8A7C
-end
-if _0x32A7 then
-for _0x9A4D,q in ipairs(_0xED34.QuestList)do
-if _0x32A7[q.MobName] and _0x65F9>=q.MinLevel then _0xDCF2=q end
-end
-if not _0xDCF2 and os.clock()- _0xED34.LastModeWarn>60 then
-_0xED34.LastModeWarn=os.clock()
-Notify(string.char(70,97,114,109,32,77,111,100,101),_0x9B03..string.char(32,224,185,131,224,184,138,224,185,137,224,185,132,224,184,148,224,185,137,224,185,131,224,184,153,224,185,130,224,184,165,224,184,129,32,51,32,224,185,128,224,184,161,224,184,183,224,185,136,224,184,173,224,185,128,224,184,165,224,185,128,224,184,167,224,184,165,224,184,150,224,184,182,224,184,135,32,224,184,149,224,184,173,224,184,153,224,184,153,224,184,181,224,185,137,224,184,159,224,184,178,224,184,163,224,185,140,224,184,161,224,184,149,224,184,178,224,184,161,224,185,128,224,184,165,224,185,128,224,184,167,224,184,165,224,185,129,224,184,151,224,184,153),6)
-end
-end
-if not _0xDCF2 then
-for _0x9A4D,q in ipairs(_0xED34.QuestList)do
-local _0xCC30=getQuestEntry(q.QuestName)
-local _0x083D=_0xCC30 and _0xCC30.lvl
-if type(_0x083D)==string.char(116,97,98,108,101)and _0x65F9>=(_0x083D[1] or 0)and _0x65F9<=(_0x083D[2] or math.huge)and _0x65F9>=q.MinLevel then
-local _0x6F1D=(tonumber(q.Count)or 0)==1
-if not _0x6F1D or isBossAvailable(q.MobName)then
-if not _0xDCF2 or q.MinLevel>_0xDCF2.MinLevel then _0xDCF2=q end
-end
-end
-end
-end
-if not _0xDCF2 then
-for _0x9A4D,q in ipairs(_0xED34.QuestList)do
-local _0x6F1D=(tonumber(q.Count)or 0)==1
-if not _0x6F1D or isBossAvailable(q.MobName)then
-if not _0xDCF2 or _0x65F9>=q.MinLevel then _0xDCF2=q end
-end
-end
-end
-if not _0xDCF2 then return nil end
-local _0xCC30=getQuestEntry(_0xDCF2.QuestName)
-_0xDCF2.NpcName=_0xCC30 and _0xCC30.Npc or nil
-_0xED34.QuestChoiceLevel,_0xED34.QuestChoice,_0xED34.QuestChoiceMode=_0x65F9,_0xDCF2,_0x9B03
-_0xED34.QuestChoiceAt=os.clock()
-return _0xDCF2
-end
-_0xED34.QuestWindowPaths={
-{string.char(72,85,68,82,111,111,116),string.char(82,111,111,116),string.char(72,85,68),string.char(67,111,114,101,83,97,102,101,65,114,101,97),string.char(81,117,101,115,116,87,105,110,100,111,119)},
-{string.char(77,97,105,110),string.char(81,117,101,115,116)},
+L.QuestWindowPaths={
+	{"HUDRoot","Root","HUD","CoreSafeArea","QuestWindow"},
+	{"Main","Quest"},
 }
-function findPath(_0x397C,path)
-local _0x0B7F=_0x397C
-for _0x9A4D,_0x880E in ipairs(path)do
-_0x0B7F=_0x0B7F and _0x0B7F:FindFirstChild(_0x880E)
-if not _0x0B7F then return nil end
+function findPath(root,path)
+	local cur=root
+	for _,name in ipairs(path)do
+		cur=cur and cur:FindFirstChild(name)
+		if not cur then return nil end
+	end
+	return cur
 end
-return _0x0B7F
-end
-function isGuiChainVisible(_0x2F4C)
-local _0x8892=_0xED34.LocalPlayer:FindFirstChild(string.char(80,108,97,121,101,114,71,117,105))
-local _0x1449=_0x2F4C
-while _0x1449 and _0x1449 ~=_0x8892 do
-if _0x1449:IsA(string.char(71,117,105,79,98,106,101,99,116))and not _0x1449.Visible then
-return false
-end
-if _0x1449:IsA(string.char(83,99,114,101,101,110,71,117,105))and not _0x1449.Enabled then
-return false
-end
-_0x1449=_0x1449.Parent
-end
-return true
+function isGuiChainVisible(obj)
+	local pg=L.LocalPlayer:FindFirstChild("PlayerGui")
+	local curr=obj
+	while curr and curr ~=pg do
+		if curr:IsA("GuiObject")and not curr.Visible then
+			return false
+		end
+		if curr:IsA("ScreenGui")and not curr.Enabled then
+			return false
+		end
+		curr=curr.Parent
+	end
+	return true
 end
 function readQuestWindow()
-local _0x8892=_0xED34.LocalPlayer:FindFirstChild(string.char(80,108,97,121,101,114,71,117,105))
-if not _0x8892 then return nil end
-for _0x9A4D,path in ipairs(_0xED34.QuestWindowPaths)do
-local _0x08BC=table.move(path,1,#path - 1,1,{})
-local _0xEDDB=findPath(_0x8892,_0x08BC)
-if _0xEDDB then
-local _0xC519=_0xEDDB:FindFirstChild(path[#path])
-if _0xC519 then
-return isGuiChainVisible(_0xC519)
+	local pg=L.LocalPlayer:FindFirstChild("PlayerGui")
+	if not pg then return nil end
+	for _,path in ipairs(L.QuestWindowPaths)do
+		local parentPath=table.move(path,1,#path - 1,1,{})
+		local container=findPath(pg,parentPath)
+		if container then
+			local w=container:FindFirstChild(path[#path])
+			if w then
+				return isGuiChainVisible(w)
+			end
+			return false
+		end
+	end
+	return false
 end
-return false
-end
-end
-return false
-end
-_0xED34.ActiveQuestCache={_0x59B4=false,_0x5F2B=0}
+L.ActiveQuestCache={value=false,t=0}
 function invalidateQuestCache()
-_0xED34.ActiveQuestCache.t=0
+	L.ActiveQuestCache.t=0
 end
 function readQuestWindowText()
-local _0x8892=_0xED34.LocalPlayer:FindFirstChild(string.char(80,108,97,121,101,114,71,117,105))
-if not _0x8892 then return nil end
-for _0x9A4D,path in ipairs(_0xED34.QuestWindowPaths)do
-local _0xC519=findPath(_0x8892,path)
-if _0xC519 then
-local _0x2148={}
-for _0x9A4D,_0xA7B7 in ipairs(_0xC519:GetDescendants())do
-if(_0xA7B7:IsA(string.char(84,101,120,116,76,97,98,101,108))or _0xA7B7:IsA(string.char(84,101,120,116,66,117,116,116,111,110)))and _0xA7B7.Text ~=""then
-_0x2148[#_0x2148+1]=_0xA7B7.Text
+	local pg=L.LocalPlayer:FindFirstChild("PlayerGui")
+	if not pg then return nil end
+	for _,path in ipairs(L.QuestWindowPaths)do
+		local w=findPath(pg,path)
+		if w then
+			local parts={}
+			for _,d in ipairs(w:GetDescendants())do
+				if(d:IsA("TextLabel")or d:IsA("TextButton"))and d.Text ~="" then
+					parts[#parts+1]=d.Text
+				end
+			end
+			if #parts==0 then return nil end
+			return string.lower(table.concat(parts," "))
+		end
+	end
+	return nil
 end
-end
-if #_0x2148==0 then return nil end
-return string.lower(table.concat(_0x2148,string.char(32)))
-end
-end
-return nil
-end
-_0xED34.GuideDataRef,_0xED34.GuideDataTriedAt=nil,-math.huge
+L.GuideDataRef,L.GuideDataTriedAt=nil,-math.huge
 function getQuestData()
-if not _0xED34.GuideDataRef and os.clock()- _0xED34.GuideDataTriedAt>5 then
-_0xED34.GuideDataTriedAt=os.clock()
-local _0xF09E=_0xED34.ReplicatedStorage:FindFirstChild(string.char(71,117,105,100,101,77,111,100,117,108,101))
-local _0xC3EE=_0xF09E and _0xF09E:FindFirstChild(string.char(71,117,105,100,101,68,97,116,97))
-local _0x934C=_0xC3EE and needModule(_0xC3EE)
-if type(_0x934C)==string.char(116,97,98,108,101)and type(_0x934C.Data)==string.char(116,97,98,108,101)then
-_0xED34.GuideDataRef=_0x934C.Data
+	if not L.GuideDataRef and os.clock()- L.GuideDataTriedAt>5 then
+		L.GuideDataTriedAt=os.clock()
+		local gm=L.ReplicatedStorage:FindFirstChild("GuideModule")
+		local gd=gm and gm:FindFirstChild("GuideData")
+		local mod=gd and needModule(gd)
+		if type(mod)=="table" and type(mod.Data)=="table" then
+			L.GuideDataRef=mod.Data
+		end
+	end
+	if not L.GuideDataRef then return nil,false end
+	return L.GuideDataRef.QuestData,true
 end
+function getQuestDataLevel(qd)
+	if type(qd)~="table" then return nil end
+	local keys={"LevelReq","Level","QuestLevel","MinLevel"}
+	for _,k in ipairs(keys)do
+		local v=tonumber(qd[k])
+		if v then return v end
+	end
+	local info=qd.Info
+	if type(info)=="table" then
+		for _,k in ipairs(keys)do
+			local v=tonumber(info[k])
+			if v then return v end
+		end
+	end
+	return nil
 end
-if not _0xED34.GuideDataRef then return nil,false end
-return _0xED34.GuideDataRef.QuestData,true
+function questTextMatches(quest)
+	local qd,available=getQuestData()
+	if available and type(qd)=="table" then
+		if qd.InternalQuestName ~=quest.QuestName then return false end
+		local qdLevel=getQuestDataLevel(qd)
+		if qdLevel and quest.MinLevel and qdLevel ~=quest.MinLevel then return false end
+		local info=qd.Info
+		if quest.Name and type(info)=="table" and info.Name ~=nil then
+			return info.Name==quest.Name
+		end
+		return true
+	end
+	local text=readQuestWindowText()
+	if not text then return true end
+	return string.find(text,string.lower(quest.MobName),1,true)~=nil
 end
-function getQuestDataLevel(_0x38C1)
-if type(_0x38C1)~=string.char(116,97,98,108,101)then return nil end
-local _0x8BB9={string.char(76,101,118,101,108,82,101,113),string.char(76,101,118,101,108),string.char(81,117,101,115,116,76,101,118,101,108),string.char(77,105,110,76,101,118,101,108)}
-for _0x9A4D,k in ipairs(_0x8BB9)do
-local _0xBE4C=tonumber(_0x38C1[k])
-if _0xBE4C then return _0xBE4C end
-end
-local _0xCC30=_0x38C1.Info
-if type(_0xCC30)==string.char(116,97,98,108,101)then
-for _0x9A4D,k in ipairs(_0x8BB9)do
-local _0xBE4C=tonumber(_0xCC30[k])
-if _0xBE4C then return _0xBE4C end
-end
-end
-return nil
-end
-function questTextMatches(_0x81AE)
-local _0x38C1,_0x9172=getQuestData()
-if _0x9172 and type(_0x38C1)==string.char(116,97,98,108,101)then
-if _0x38C1.InternalQuestName ~=_0x81AE.QuestName then return false end
-local _0x3319=getQuestDataLevel(_0x38C1)
-if _0x3319 and _0x81AE.MinLevel and _0x3319 ~=_0x81AE.MinLevel then return false end
-local _0xCC30=_0x38C1.Info
-if _0x81AE.Name and type(_0xCC30)==string.char(116,97,98,108,101)and _0xCC30.Name ~=nil then
-return _0xCC30.Name==_0x81AE.Name
-end
-return true
-end
-local _0x42E7=readQuestWindowText()
-if not _0x42E7 then return true end
-return string.find(_0x42E7,string.lower(_0x81AE.MobName),1,true)~=nil
-end
-_0xED34.QuestWin={_0xD984=false,hiddenAt=nil,logAt=0}
+L.QuestWin={seen=false,hiddenAt=nil,logAt=0}
 function questWindowState()
-local _0x8892=_0xED34.LocalPlayer:FindFirstChild(string.char(80,108,97,121,101,114,71,117,105))
-if not _0x8892 then return nil end
-for _0x9A4D,path in ipairs(_0xED34.QuestWindowPaths)do
-local _0xC519=findPath(_0x8892,path)
-if _0xC519 then
-if isGuiChainVisible(_0xC519)then
-_0xED34.QuestWin.seen,_0xED34.QuestWin.hiddenAt=true,nil
-return true
-end
-if not _0xED34.QuestWin.seen then return nil end_0xED34.QuestWin.hiddenAt=_0xED34.QuestWin.hiddenAt or os.clock()
-return os.clock()-_0xED34.QuestWin.hiddenAt<1.5
-end
-end
-return nil
+	local pg=L.LocalPlayer:FindFirstChild("PlayerGui")
+	if not pg then return nil end
+	for _,path in ipairs(L.QuestWindowPaths)do
+		local w=findPath(pg,path)
+		if w then
+			if isGuiChainVisible(w)then
+				L.QuestWin.seen,L.QuestWin.hiddenAt=true,nil
+				return true
+			end
+			if not L.QuestWin.seen then return nil end -- ยังไม่เคยเห็นว่าใช้งานได้
+			L.QuestWin.hiddenAt=L.QuestWin.hiddenAt or os.clock()
+			return os.clock()-L.QuestWin.hiddenAt<1.5
+		end
+	end
+	return nil
 end
 function hasActiveQuest(force)
-local _0xAFFA=os.clock()
-if not force and _0xAFFA - _0xED34.ActiveQuestCache.t<0 then
-return _0xED34.ActiveQuestCache.value
+	local now=os.clock()
+	if not force and now - L.ActiveQuestCache.t<0 then
+		return L.ActiveQuestCache.value
+	end
+	local qd,available=getQuestData()
+	if available then
+		L.QuestStartFails=0
+		L.QuestDetectBroken=false
+		local v=qd ~=nil
+		local shown=questWindowState()
+		if shown~=nil and not(not v and L.QuestWin.hiddenAt)then -- ข้อมูล+หน้าต่างบอกว่าจบแล้ว ไม่ต้องหน่วง
+			if shown~=v and os.clock()-L.QuestWin.logAt>15 then
+				L.QuestWin.logAt=os.clock()
+				warn("[Crystal] Quest: ข้อมูลเควส="..tostring(v).." แต่หน้าต่างเควส="..tostring(shown).." (ใช้หน้าต่าง)")
+			end
+			v=shown
+		end
+		if not v and L.ActiveQuestKey and now - L.LastQuestAttempt<L.QuestGrace then
+			v=true
+		end
+		L.ActiveQuestCache.value=v
+		L.ActiveQuestCache.t=now
+		return v
+	end
+	local seen=readQuestWindow()
+	if seen then
+		L.QuestStartFails=0
+		L.QuestDetectBroken=false
+	end
+	local value
+	if L.QuestDetectBroken and not seen then
+		value=L.ActiveQuestKey ~=nil and now - L.LastQuestAttempt<90
+	else
+		value=seen
+	end
+	if not value and L.ActiveQuestKey and now - L.LastQuestAttempt<L.QuestGrace then
+		value=true
+	end
+	L.ActiveQuestCache.value=value
+	L.ActiveQuestCache.t=now
+	return value
 end
-local _0x38C1,_0x9172=getQuestData()
-if _0x9172 then
-_0xED34.QuestStartFails=0
-_0xED34.QuestDetectBroken=false
-local _0xBE4C=_0x38C1 ~=nil
-local _0x1E92=questWindowState()
-if _0x1E92~=nil and not(not _0xBE4C and _0xED34.QuestWin.hiddenAt)thenif _0x1E92~=_0xBE4C and os.clock()-_0xED34.QuestWin.logAt>15 then
-_0xED34.QuestWin.logAt=os.clock()
-warn(string.char(91,67,114,121,115,116,97,108,93,32,81,117,101,115,116,58,32,224,184,130,224,185,137,224,184,173,224,184,161,224,184,185,224,184,165,224,185,128,224,184,132,224,184,167,224,184,170,61)..tostring(_0xBE4C)..string.char(32,224,185,129,224,184,149,224,185,136,224,184,171,224,184,153,224,185,137,224,184,178,224,184,149,224,185,136,224,184,178,224,184,135,224,185,128,224,184,132,224,184,167,224,184,170,61)..tostring(_0x1E92)..string.char(32,40,224,185,131,224,184,138,224,185,137,224,184,171,224,184,153,224,185,137,224,184,178,224,184,149,224,185,136,224,184,178,224,184,135,41))
+L.CharParts=setmetatable({},{__mode="k"})
+L.OrigCollide=setmetatable({},{__mode="k"})
+L.NoclipOn=false
+L.NoclipConn=nil
+L.PartAddedConn=nil
+function rebuildCharParts(char)
+	L.CharParts=setmetatable({},{__mode="k"})
+	if L.PartAddedConn then
+		L.PartAddedConn:Disconnect()
+		L.PartAddedConn=nil
+	end
+	if not char then return end
+	for _,d in ipairs(char:GetDescendants())do
+		if d:IsA("BasePart")then L.CharParts[d]=true end
+	end
+	L.PartAddedConn=char.DescendantAdded:Connect(function(d)
+		if d:IsA("BasePart")then L.CharParts[d]=true end
+	end)
 end
-_0xBE4C=_0x1E92
+function setNoclip(state)
+	state=state and true or false
+	if state==L.NoclipOn then return end
+	L.NoclipOn=state
+	if state then
+		L.NoclipConn=L.RunService.Stepped:Connect(function()
+			for part in pairs(L.CharParts)do
+				if part.Parent then
+					if L.OrigCollide[part]==nil then L.OrigCollide[part]=part.CanCollide end
+					if part.CanCollide then part.CanCollide=false end
+				end
+			end
+		end)
+	else
+		if L.NoclipConn then
+			L.NoclipConn:Disconnect()
+			L.NoclipConn=nil
+		end
+		for part,original in pairs(L.OrigCollide)do
+			if part.Parent then part.CanCollide=original end
+		end
+		table.clear(L.OrigCollide)
+	end
 end
-if not _0xBE4C and _0xED34.ActiveQuestKey and _0xAFFA - _0xED34.LastQuestAttempt<_0xED34.QuestGrace then
-_0xBE4C=true
+L.FlyHighlight=nil
+function setFlyHighlight(state)
+	if L.FlyHighlight then
+		L.FlyHighlight:Destroy()
+		L.FlyHighlight=nil
+	end
+	local char=L.LocalPlayer.Character
+	local old=char and char:FindFirstChild("CrystalFlyHighlight")
+	if old then old:Destroy()end
+	if not state or not char then return end
+	local h=Instance.new("Highlight")
+	h.Name="CrystalFlyHighlight"
+	h.FillColor=Color3.fromRGB(150,60,255)
+	h.OutlineColor=Color3.fromRGB(190,120,255)
+	h.FillTransparency=0.5
+	h.OutlineTransparency=0
+	h.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop
+	h.Adornee=char
+	h.Parent=char
+	L.FlyHighlight=h
 end
-_0xED34.ActiveQuestCache.value=_0xBE4C
-_0xED34.ActiveQuestCache.t=_0xAFFA
-return _0xBE4C
-end
-local _0xD984=readQuestWindow()
-if _0xD984 then
-_0xED34.QuestStartFails=0
-_0xED34.QuestDetectBroken=false
-end
-local _0x59B4
-if _0xED34.QuestDetectBroken and not _0xD984 then
-_0x59B4=_0xED34.ActiveQuestKey ~=nil and _0xAFFA - _0xED34.LastQuestAttempt<90
-else
-_0x59B4=_0xD984
-end
-if not _0x59B4 and _0xED34.ActiveQuestKey and _0xAFFA - _0xED34.LastQuestAttempt<_0xED34.QuestGrace then
-_0x59B4=true
-end
-_0xED34.ActiveQuestCache.value=_0x59B4
-_0xED34.ActiveQuestCache.t=_0xAFFA
-return _0x59B4
-end
-_0xED34.CharParts=setmetatable({},{__mode=string.char(107)})
-_0xED34.OrigCollide=setmetatable({},{__mode=string.char(107)})
-_0xED34.NoclipOn=false
-_0xED34.NoclipConn=nil
-_0xED34.PartAddedConn=nil
-function rebuildCharParts(_0x1FCC)
-_0xED34.CharParts=setmetatable({},{__mode=string.char(107)})
-if _0xED34.PartAddedConn then
-_0xED34.PartAddedConn:Disconnect()
-_0xED34.PartAddedConn=nil
-end
-if not _0x1FCC then return end
-for _0x9A4D,_0xA7B7 in ipairs(_0x1FCC:GetDescendants())do
-if _0xA7B7:IsA(string.char(66,97,115,101,80,97,114,116))then _0xED34.CharParts[_0xA7B7]=true end
-end
-_0xED34.PartAddedConn=_0x1FCC.DescendantAdded:Connect(function(_0xA7B7)
-if _0xA7B7:IsA(string.char(66,97,115,101,80,97,114,116))then _0xED34.CharParts[_0xA7B7]=true end
-end)
-end
-function setNoclip(_0xB8B3)
-_0xB8B3=_0xB8B3 and true or false
-if _0xB8B3==_0xED34.NoclipOn then return end
-_0xED34.NoclipOn=_0xB8B3
-if _0xB8B3 then
-_0xED34.NoclipConn=_0xED34.RunService.Stepped:Connect(function()
-for _0x441D in pairs(_0xED34.CharParts)do
-if _0x441D.Parent then
-if _0xED34.OrigCollide[_0x441D]==nil then _0xED34.OrigCollide[_0x441D]=_0x441D.CanCollide end
-if _0x441D.CanCollide then _0x441D.CanCollide=false end
-end
-end
-end)
-else
-if _0xED34.NoclipConn then
-_0xED34.NoclipConn:Disconnect()
-_0xED34.NoclipConn=nil
-end
-for _0x441D,original in pairs(_0xED34.OrigCollide)do
-if _0x441D.Parent then _0x441D.CanCollide=original end
-end
-table.clear(_0xED34.OrigCollide)
-end
-end
-_0xED34.FlyHighlight=nil
-function setFlyHighlight(_0xB8B3)
-if _0xED34.FlyHighlight then
-_0xED34.FlyHighlight:Destroy()
-_0xED34.FlyHighlight=nil
-end
-local _0x1FCC=_0xED34.LocalPlayer.Character
-local _0x1FCA=_0x1FCC and _0x1FCC:FindFirstChild(string.char(67,114,121,115,116,97,108,70,108,121,72,105,103,104,108,105,103,104,116))
-if _0x1FCA then _0x1FCA:Destroy()end
-if not _0xB8B3 or not _0x1FCC then return end
-local _0x8670=Instance.new(string.char(72,105,103,104,108,105,103,104,116))
-_0x8670.Name=string.char(67,114,121,115,116,97,108,70,108,121,72,105,103,104,108,105,103,104,116)_0x8670.FillColor=Color3.fromRGB(150,60,255)
-_0x8670.OutlineColor=Color3.fromRGB(190,120,255)
-_0x8670.FillTransparency=0.5
-_0x8670.OutlineTransparency=0
-_0x8670.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop
-_0x8670.Adornee=_0x1FCC
-_0x8670.Parent=_0x1FCC
-_0xED34.FlyHighlight=_0x8670
-end
-function lockAnim(_0xB8B3)
-if not _0xB8B3 then return end
-local _0x1FCC=_0xED34.LocalPlayer.Character
-local _0x3201=getHumanoid()
-local _0x43E2=_0x3201 and _0x3201:FindFirstChildOfClass(string.char(65,110,105,109,97,116,111,114))
-if not _0x43E2 then return end
-local _0x66B0={}
-local _0x6D4A=_0x1FCC and _0x1FCC:FindFirstChild(string.char(65,110,105,109,97,116,101))
-if _0x6D4A then
-for _0x9A4D,_0x09D5 in ipairs({string.char(114,117,110),string.char(119,97,108,107)})do
-local _0x0C73=_0x6D4A:FindFirstChild(_0x09D5)
-if _0x0C73 then
-for _0x9A4D,a in ipairs(_0x0C73:GetChildren())do
-if a:IsA(string.char(65,110,105,109,97,116,105,111,110))then _0x66B0[a.AnimationId]=true end
-end
-end
-end
-end
-for _0x9A4D,track in ipairs(_0x43E2:GetPlayingAnimationTracks())do
-local _0x1283=track.Animation
-local _0x880E=string.lower(track.Name ..string.char(32)..(_0x1283 and _0x1283.Name or""))
-if(_0x1283 and _0x66B0[_0x1283.AnimationId])or _0x880E:find(string.char(114,117,110))or _0x880E:find(string.char(119,97,108,107))then
-track:Stop(0)
-end
-end
+function lockAnim(state)
+	if not state then return end
+	local char=L.LocalPlayer.Character
+	local hum=getHumanoid()
+	local animator=hum and hum:FindFirstChildOfClass("Animator")
+	if not animator then return end
+	local blocked={}
+	local animate=char and char:FindFirstChild("Animate")
+	if animate then
+		for _,key in ipairs({"run","walk"})do
+			local folder=animate:FindFirstChild(key)
+			if folder then
+				for _,a in ipairs(folder:GetChildren())do
+					if a:IsA("Animation")then blocked[a.AnimationId]=true end
+				end
+			end
+		end
+	end
+	for _,track in ipairs(animator:GetPlayingAnimationTracks())do
+		local anim=track.Animation
+		local name=string.lower(track.Name .. " " ..(anim and anim.Name or ""))
+		if(anim and blocked[anim.AnimationId])or name:find("run")or name:find("walk")then
+			track:Stop(0)
+		end
+	end
 end
 function clearHoverVelocity()
-if _0xED34.HoverBV then
-_0xED34.HoverBV:Destroy()
-_0xED34.HoverBV=nil
-end
-local _0x397C=getCharacterRoot()
-if _0x397C then
-local _0x1FCA=_0x397C:FindFirstChild(string.char(67,114,121,115,116,97,108,72,111,118,101,114,66,86))
-if _0x1FCA then _0x1FCA:Destroy()end
-local _0xF50D=_0x397C:FindFirstChild(string.char(67,114,121,115,116,97,108,72,111,118,101,114,66,71))
-if _0xF50D then _0xF50D:Destroy()end
-local _0x0F54=_0x397C:FindFirstChild(string.char(67,114,121,115,116,97,108,72,111,118,101,114,65,116,116))
-if _0x0F54 then _0x0F54:Destroy()end
-_0x397C.AssemblyLinearVelocity=Vector3.zero
-_0x397C.AssemblyAngularVelocity=Vector3.zero
-end
-local _0x3201=getHumanoid()
-if _0x3201 then
-_0x3201.PlatformStand=false
-_0x3201.AutoRotate=true
-end
+	if L.HoverBV then
+		L.HoverBV:Destroy()
+		L.HoverBV=nil
+	end
+	local root=getCharacterRoot()
+	if root then
+		local old=root:FindFirstChild("CrystalHoverBV")
+		if old then old:Destroy()end
+		local oldBG=root:FindFirstChild("CrystalHoverBG")
+		if oldBG then oldBG:Destroy()end
+		local oldAtt=root:FindFirstChild("CrystalHoverAtt")
+		if oldAtt then oldAtt:Destroy()end
+		root.AssemblyLinearVelocity=Vector3.zero
+		root.AssemblyAngularVelocity=Vector3.zero
+	end
+	local hum=getHumanoid()
+	if hum then
+		hum.PlatformStand=false
+		hum.AutoRotate=true
+	end
 end
 function farmOffset()
-return Vector3.new(_0xED34.FarmOffsetX,_0xED34.FarmHeightOffset,_0xED34.FarmOffsetZ)
+	return Vector3.new(L.FarmOffsetX,L.FarmHeightOffset,L.FarmOffsetZ)
 end
-function getHoverOffset(_0x7318)
-if _0x7318 and game:GetService(string.char(80,108,97,121,101,114,115)):GetPlayerFromCharacter(_0x7318)then
-local _0x441D=getHitPart(_0x7318)
-if _0x441D then
-return _0x441D.CFrame:VectorToWorldSpace(Vector3.new(0,0,3))
+function getHoverOffset(target)
+	if target and game:GetService("Players"):GetPlayerFromCharacter(target)then
+		local part=getHitPart(target)
+		if part then
+			return part.CFrame:VectorToWorldSpace(Vector3.new(0,0,3))
+		end
+		return Vector3.new(0,0,3)
+	end
+	return farmOffset()
 end
-return Vector3.new(0,0,3)
+function updateHoverPosition(root)
+	local bg=root:FindFirstChild("CrystalHoverBG")
+	if not bg then
+		bg=Instance.new("BodyGyro")
+		bg.Name="CrystalHoverBG"
+		bg.MaxTorque=Vector3.new(math.huge,math.huge,math.huge)
+		bg.P=10000
+		bg.D=500
+		bg.Parent=root
+	end
+	local look=root.CFrame.LookVector
+	local flat=Vector3.new(look.X,0,look.Z)
+	if flat.Magnitude>0.01 then
+		bg.CFrame=CFrame.lookAt(root.Position,root.Position+flat)
+	end
 end
-return farmOffset()
-end
-function updateHoverPosition(_0x397C)
-local _0x7686=_0x397C:FindFirstChild(string.char(67,114,121,115,116,97,108,72,111,118,101,114,66,71))
-if not _0x7686 then
-_0x7686=Instance.new(string.char(66,111,100,121,71,121,114,111))
-_0x7686.Name=string.char(67,114,121,115,116,97,108,72,111,118,101,114,66,71)_0x7686.MaxTorque=Vector3.new(math.huge,math.huge,math.huge)
-_0x7686.P=10000
-_0x7686.D=500
-_0x7686.Parent=_0x397C
-end
-local _0xF54A=_0x397C.CFrame.LookVector
-local _0x636A=Vector3.new(_0xF54A.X,0,_0xF54A.Z)
-if _0x636A.Magnitude>0.01 then
-_0x7686.CFrame=CFrame.lookAt(_0x397C.Position,_0x397C.Position+_0x636A)
-end
-end
-if _0xED34.env.CrystalSitConn then
-_0xED34.env.CrystalSitConn:Disconnect()
-_0xED34.env.CrystalSitConn=nil
+if L.env.CrystalSitConn then
+	L.env.CrystalSitConn:Disconnect()
+	L.env.CrystalSitConn=nil
 end
 do
-local _0xA120=true
-_0xED34.env.CrystalSitConn={Disconnect=function()_0xA120=false end}
-local function _0xBC71()
-if not(_0xED34.IsFlying or isAnyAutomationActive())then return end
-local _0x3201=getHumanoid()
-if _0x3201 and _0x3201.Health>0 and _0x3201.Sit then
-_0x3201.Sit=false
-_0x3201.Jump=true
-pcall(function()_0x3201:ChangeState(Enum.HumanoidStateType.Jumping)end)
+	local alive=true
+	L.env.CrystalSitConn={Disconnect=function()alive=false end}
+	local function step()
+		if not(L.IsFlying or isAnyAutomationActive())then return end
+		local hum=getHumanoid()
+		if hum and hum.Health>0 and hum.Sit then
+			hum.Sit=false
+			hum.Jump=true
+			pcall(function()hum:ChangeState(Enum.HumanoidStateType.Jumping)end)
+		end
+	end
+	task.spawn(function()
+		while alive do
+			pcall(step)
+			task.wait(0.2)
+		end
+	end)
 end
+if L.env.CrystalFollowConn then
+	L.env.CrystalFollowConn:Disconnect()
+	L.env.CrystalFollowConn=nil
 end
-task.spawn(function()
-while _0xA120 do
-pcall(_0xBC71)
-task.wait(0.2)
-end
-end)
-end
-if _0xED34.env.CrystalFollowConn then
-_0xED34.env.CrystalFollowConn:Disconnect()
-_0xED34.env.CrystalFollowConn=nil
-end
-_0xED34.env.CrystalFollowConn=game:GetService(string.char(82,117,110,83,101,114,118,105,99,101)).Heartbeat:Connect(function()
-local _0x7318=_0xED34.AttackTarget
-if not _0x7318 or not isAnyAutomationActive()then return end
-local _0x397C=getCharacterRoot()
-local _0x3201=getHumanoid()
-local _0x441D=_0x7318.Parent and isAlive(_0x7318)and getHitPart(_0x7318)
-if not(_0x397C and _0x441D and _0x3201 and _0x3201.Health>0 and _0xED34.HoverBV and _0xED34.HoverBV.Parent==_0x397C)then return end
-local _0x03DC,_0xD599=pcall(function()return _0xED34.LocalPlayer:GetNetworkPing()end)
-local _0x4F94=math.min(_0x03DC and _0xD599 or 0.1,0.3)
-local _0xC8BB=_0x441D.Position+_0x441D.AssemblyLinearVelocity*_0x4F94+getHoverOffset(_0x7318)
-if(_0x397C.Position - _0xC8BB).Magnitude>15 then return end
-if moveOwner()~=string.char(104,111,108,100)then return end
-HoldGoal,HoldAt=_0xC8BB,os.clock()
-_0xED34.HoverBV.Velocity=holdVelocity(_0x397C)
-updateHoverPosition(_0x397C)
+L.env.CrystalFollowConn=game:GetService("RunService").Heartbeat:Connect(function()
+	local target=L.AttackTarget
+	if not target or not isAnyAutomationActive()then return end
+	local root=getCharacterRoot()
+	local hum=getHumanoid()
+	local part=target.Parent and isAlive(target)and getHitPart(target)
+	if not(root and part and hum and hum.Health>0 and L.HoverBV and L.HoverBV.Parent==root)then return end
+	local okPing,ping=pcall(function()return L.LocalPlayer:GetNetworkPing()end)
+	local lead=math.min(okPing and ping or 0.1,0.3)
+	local goal=part.Position+part.AssemblyLinearVelocity*lead+getHoverOffset(target)
+	if(root.Position - goal).Magnitude>15 then return end
+	if moveOwner()~="hold" then return end
+	HoldGoal,HoldAt=goal,os.clock()
+	L.HoverBV.Velocity=holdVelocity(root)
+	updateHoverPosition(root)
 end)
 HoldGoal,HoldAt=nil,0
-function holdVelocity(_0x397C)
-if moveOwner()~=string.char(104,111,108,100)then return Vector3.zero end
-if HoldGoal and os.clock()-HoldAt<0.5 then
-local _0xA7B7=HoldGoal-_0x397C.Position
-if _0xA7B7.Magnitude>0.2 then return _0xA7B7.Unit*math.min(_0xED34.FlySpeed,_0xA7B7.Magnitude*20)end
+function holdVelocity(root)
+	if moveOwner()~="hold" then return Vector3.zero end
+	if HoldGoal and os.clock()-HoldAt<0.5 then
+		local d=HoldGoal-root.Position
+		if d.Magnitude>0.2 then return d.Unit*math.min(L.FlySpeed,d.Magnitude*20)end
+	end
+	return Vector3.zero
 end
-return Vector3.zero
+function ensureHoverVelocity(root)
+	if not root then return end
+	if not L.FlyHighlight or L.FlyHighlight.Parent ~=L.LocalPlayer.Character then
+		setFlyHighlight(true)
+	end
+	local hum=getHumanoid()
+	if hum then
+		hum.PlatformStand=false
+		hum.Sit=false
+		hum.AutoRotate=false
+	end
+	if L.HoverBV and L.HoverBV.Parent==root then
+		L.HoverBV.MaxForce=Vector3.new(math.huge,math.huge,math.huge)
+		L.HoverBV.Velocity=holdVelocity(root)
+		updateHoverPosition(root)
+		return
+	end
+	clearHoverVelocity()
+	local bv=Instance.new("BodyVelocity")
+	bv.Name="CrystalHoverBV"
+	bv.MaxForce=Vector3.new(math.huge,math.huge,math.huge)
+	bv.Velocity=Vector3.zero
+	bv.Parent=root
+	L.HoverBV=bv
+	updateHoverPosition(root)
 end
-function ensureHoverVelocity(_0x397C)
-if not _0x397C then return end
-if not _0xED34.FlyHighlight or _0xED34.FlyHighlight.Parent ~=_0xED34.LocalPlayer.Character then
-setFlyHighlight(true)
-end
-local _0x3201=getHumanoid()
-if _0x3201 then
-_0x3201.PlatformStand=false
-_0x3201.Sit=false
-_0x3201.AutoRotate=false
-end
-if _0xED34.HoverBV and _0xED34.HoverBV.Parent==_0x397C then
-_0xED34.HoverBV.MaxForce=Vector3.new(math.huge,math.huge,math.huge)
-_0xED34.HoverBV.Velocity=holdVelocity(_0x397C)
-updateHoverPosition(_0x397C)
-return
-end
-clearHoverVelocity()
-local _0xF71C=Instance.new(string.char(66,111,100,121,86,101,108,111,99,105,116,121))
-_0xF71C.Name=string.char(67,114,121,115,116,97,108,72,111,118,101,114,66,86)_0xF71C.MaxForce=Vector3.new(math.huge,math.huge,math.huge)
-_0xF71C.Velocity=Vector3.zero
-_0xF71C.Parent=_0x397C
-_0xED34.HoverBV=_0xF71C
-updateHoverPosition(_0x397C)
-end
-function flyHold(_0x397C,_0xF7C3)
-if moveOwner()==string.char(104,111,108,100)then HoldGoal,HoldAt=_0xF7C3,os.clock()end
-ensureHoverVelocity(_0x397C)
-updateHoverPosition(_0x397C)
+function flyHold(root,pos)
+	if moveOwner()=="hold" then HoldGoal,HoldAt=pos,os.clock()end
+	ensureHoverVelocity(root)
+	updateHoverPosition(root)
 end
 function stopFly()
-_0xED34.IsFlying=false
-HoldGoal=nil
-clearHoverVelocity()
-setFlyHighlight(false)
-setNoclip(false)
+	L.IsFlying=false
+	HoldGoal=nil
+	clearHoverVelocity()
+	setFlyHighlight(false)
+	setNoclip(false)
 end
 function isAnyAutomationActive()
-return FactoryBusy==true or BountyEnabled==true or _0xED34.FarmEnabled or _0xED34.AutoSecondSeaEnabled or AutoThirdSeaEnabled or _0xED34.BossFarmEnabled or AutoFruitEnabled==true or AutoChestEnabled==true or HopFruitEnabled==true or RaidEnabled==true or TeleportActive==true or AutoRengokuEnabled==true or AutoKenEnabled==true or AutoSaberEnabled==true or SwordActive==true or EventActive==true
+	return FactoryBusy==true or BountyEnabled==true or L.FarmEnabled or L.AutoSecondSeaEnabled or AutoThirdSeaEnabled or L.BossFarmEnabled or AutoFruitEnabled==true or AutoChestEnabled==true or HopFruitEnabled==true or RaidEnabled==true or TeleportActive==true or AutoRengokuEnabled==true or AutoKenEnabled==true or AutoSaberEnabled==true or SwordActive==true or EventActive==true
 end
-if _0xED34.env.CrystalFlyUiConn then
-_0xED34.env.CrystalFlyUiConn:Disconnect()
-_0xED34.env.CrystalFlyUiConn=nil
+if L.env.CrystalFlyUiConn then
+	L.env.CrystalFlyUiConn:Disconnect()
+	L.env.CrystalFlyUiConn=nil
 end
 function isFlyToggleOn()
-if isAnyAutomationActive()or AutoFactoryEnabled==true then return true end
-for _0x9A4D,on in pairs(StyleWant or{})do
-if on then return true end
+	if isAnyAutomationActive()or AutoFactoryEnabled==true then return true end
+	for _,on in pairs(StyleWant or{})do
+		if on then return true end
+	end
+	if next(EventWant or{})or next(SwordWant or{})then return true end
+	return false
 end
-if next(EventWant or{})or next(SwordWant or{})then return true end
-return false
-end
-_0xED34.env.CrystalFlyUiConn=game:GetService(string.char(82,117,110,83,101,114,118,105,99,101)).Heartbeat:Connect(function()
-local _0x46B6=isFlyToggleOn()
-local _0x1FCC=_0xED34.LocalPlayer.Character
-if _0x46B6 then
-if _0x1FCC and(not _0xED34.FlyHighlight or _0xED34.FlyHighlight.Parent~=_0x1FCC)then setFlyHighlight(true)end
-elseif _0xED34.FlyHighlight then
-setFlyHighlight(false)
-end
-if not _0x46B6 and FlyHeld then
-FlyHeld=false
-Move.stop()
-end
-if _0x46B6 and not _0xED34.IsFlying then
-local _0x397C=getCharacterRoot()
-local _0x3201=getHumanoid()
-if _0x397C and _0x3201 and _0x3201.Health>0 then
-FlyHeld=true
-setNoclip(true)
-pcall(ensureHoverVelocity,_0x397C)
-end
-end
+L.env.CrystalFlyUiConn=game:GetService("RunService").Heartbeat:Connect(function()
+	local active=isFlyToggleOn()
+	local char=L.LocalPlayer.Character
+	if active then
+		if char and(not L.FlyHighlight or L.FlyHighlight.Parent~=char)then setFlyHighlight(true)end
+	elseif L.FlyHighlight then
+		setFlyHighlight(false)
+	end
+	if not active and FlyHeld then
+		FlyHeld=false
+		Move.stop()
+	end
+	if active and not L.IsFlying then
+		local root=getCharacterRoot()
+		local hum=getHumanoid()
+		if root and hum and hum.Health>0 then
+			FlyHeld=true
+			setNoclip(true)
+			pcall(ensureHoverVelocity,root)
+		end
+	end
 end)
+
 WaterPlaneRef,WaterPlaneAt=nil,-math.huge
-function getMinFlyY(_0xF7C3)
-if _0xF7C3.X>30000 or _0xF7C3.Z>30000 then return nil end
-if not(WaterPlaneRef and WaterPlaneRef.Parent)and os.clock()-WaterPlaneAt>2 then
-WaterPlaneAt=os.clock()
-local _0x084E=workspace:FindFirstChild(string.char(77,97,112))
-local _0xFB46=_0x084E and _0x084E:FindFirstChild(string.char(87,97,116,101,114,66,97,115,101,45,80,108,97,110,101))
-WaterPlaneRef=_0xFB46 and _0xFB46:IsA(string.char(66,97,115,101,80,97,114,116))and _0xFB46 or nil
-end
-local _0xFB46=WaterPlaneRef
-if not _0xFB46 or not _0xFB46.Parent then return nil end
-return _0xFB46.Position.Y+_0xFB46.Size.Y/2+20
+function getMinFlyY(pos)
+	if pos.X>30000 or pos.Z>30000 then return nil end
+	if not(WaterPlaneRef and WaterPlaneRef.Parent)and os.clock()-WaterPlaneAt>2 then
+		WaterPlaneAt=os.clock()
+		local map=workspace:FindFirstChild("Map")
+		local water=map and map:FindFirstChild("WaterBase-Plane")
+		WaterPlaneRef=water and water:IsA("BasePart")and water or nil
+	end
+	local water=WaterPlaneRef
+	if not water or not water.Parent then return nil end
+	return water.Position.Y+water.Size.Y/2+20
 end
 function flyTo(runId,targetCFrame,abortFn,speedOverride)
-if not isAnyAutomationActive()or isFactoryBlocked()then return false end
-local _0x397C=getCharacterRoot()
-if not _0x397C then return false end
-FlyToken+=1
-local _0x5BB0=FlyToken
-_0xED34.IsFlying=true
-HoldGoal=nil
-setNoclip(true)
-ensureHoverVelocity(_0x397C)
-local _0xC8BB=targetCFrame.Position
-local _0x40BF,_0x54B2=nil,getHoverOffset(_0xED34.AttackTarget)
-local _0x33E4=_0xED34.AttackTarget and _0xED34.AttackTarget.Parent and getHitPart(_0xED34.AttackTarget)
-if _0x33E4 and(_0x33E4.Position+_0x54B2-_0xC8BB).Magnitude<1 then
-_0x40BF=_0xED34.AttackTarget
+	if not isAnyAutomationActive()or isFactoryBlocked()then return false end
+	local root=getCharacterRoot()
+	if not root then return false end
+	FlyToken+=1
+	local token=FlyToken
+	L.IsFlying=true
+	HoldGoal=nil
+	setNoclip(true)
+	ensureHoverVelocity(root)
+	local goal=targetCFrame.Position
+	local followMob,followOffset=nil,getHoverOffset(L.AttackTarget)
+	local targetPart=L.AttackTarget and L.AttackTarget.Parent and getHitPart(L.AttackTarget)
+	if targetPart and(targetPart.Position+followOffset-goal).Magnitude<1 then
+		followMob=L.AttackTarget
+	end
+	local finished=false
+	local startT=os.clock()
+	local moveSpeed=speedOverride or L.FlySpeed
+	local timeout=(root.Position - goal).Magnitude/math.max(moveSpeed,1)*2+5
+	local startChar=L.LocalPlayer.Character
+	local lastPos=root.Position
+	local lastAnimLock=0
+	while isAnyAutomationActive()do
+		if token~=FlyToken or ZoneLocked then break end
+		if L.LocalPlayer.Character ~=startChar then break end
+		root=getCharacterRoot()
+		if not root then break end
+		if(root.Position - lastPos).Magnitude>1000 then break end
+		lastPos=root.Position
+		local flyHum=getHumanoid()
+		if not flyHum or flyHum.Health<=0 then break end
+		if isFactoryBlocked()or(abortFn and abortFn())then break end
+		ensureHoverVelocity(root)
+		if os.clock()-lastAnimLock>0.25 then
+			lastAnimLock=os.clock()
+			lockAnim(true)
+		end
+		if followMob then
+			local part=followMob.Parent and isAlive(followMob)and getHitPart(followMob)
+			if part then goal=part.Position+followOffset end
+		end
+		local dist=(goal - root.Position).Magnitude
+		local spd=speedOverride or L.FlySpeed
+		if dist<=math.max(3,spd/30)then
+			if L.HoverBV then L.HoverBV.Velocity=Vector3.zero end
+			root.CFrame=root.CFrame.Rotation+goal
+			root.AssemblyLinearVelocity=Vector3.zero
+			finished=true
+			break
+		end
+		if os.clock()- startT>timeout then break end
+		updateHoverPosition(root)
+		if L.HoverBV then
+			local aim=goal
+			local minY=getMinFlyY(root.Position)
+			local pos=root.Position
+			local flat=Vector3.new(goal.X - pos.X,0,goal.Z - pos.Z).Magnitude
+			if minY and flat>math.max(5,spd/30)then
+				if pos.Y<minY - 1 then
+					aim=Vector3.new(pos.X,minY,pos.Z)
+				else
+					aim=Vector3.new(goal.X,math.max(goal.Y,minY),goal.Z)
+				end
+			end
+			local dir=aim - pos
+			if dir.Magnitude>0.01 then
+				L.HoverBV.Velocity=dir.Unit*spd
+			else
+				L.HoverBV.Velocity=Vector3.zero
+			end
+		end
+		task.wait()
+	end
+	if token~=FlyToken then return false end -- มีเที่ยวบินใหม่คุมอยู่
+	if L.HoverBV then L.HoverBV.Velocity=Vector3.zero end
+	local r=getCharacterRoot()
+	if r then
+		r.AssemblyLinearVelocity=Vector3.zero
+		r.AssemblyAngularVelocity=Vector3.zero
+	end
+	L.IsFlying=false
+	if r and isAnyAutomationActive()then ensureHoverVelocity(r)end
+	return finished
 end
-local _0xFB9C=false
-local _0x1A38=os.clock()
-local _0xCF88=speedOverride or _0xED34.FlySpeed
-local _0x9C7E=(_0x397C.Position - _0xC8BB).Magnitude/math.max(_0xCF88,1)*2+5
-local _0xF6BF=_0xED34.LocalPlayer.Character
-local _0xDF1C=_0x397C.Position
-local _0xDE10=0
-while isAnyAutomationActive()do
-if _0x5BB0~=FlyToken or ZoneLocked then break end
-if _0xED34.LocalPlayer.Character ~=_0xF6BF then break end
-_0x397C=getCharacterRoot()
-if not _0x397C then break end
-if(_0x397C.Position - _0xDF1C).Magnitude>1000 then break end
-_0xDF1C=_0x397C.Position
-local _0x8A31=getHumanoid()
-if not _0x8A31 or _0x8A31.Health<=0 then break end
-if isFactoryBlocked()or(abortFn and abortFn())then break end
-ensureHoverVelocity(_0x397C)
-if os.clock()-_0xDE10>0.25 then
-_0xDE10=os.clock()
-lockAnim(true)
-end
-if _0x40BF then
-local _0x441D=_0x40BF.Parent and isAlive(_0x40BF)and getHitPart(_0x40BF)
-if _0x441D then _0xC8BB=_0x441D.Position+_0x54B2 end
-end
-local _0x174F=(_0xC8BB - _0x397C.Position).Magnitude
-local _0xEF24=speedOverride or _0xED34.FlySpeed
-if _0x174F<=math.max(3,_0xEF24/30)then
-if _0xED34.HoverBV then _0xED34.HoverBV.Velocity=Vector3.zero end
-_0x397C.CFrame=_0x397C.CFrame.Rotation+_0xC8BB
-_0x397C.AssemblyLinearVelocity=Vector3.zero
-_0xFB9C=true
-break
-end
-if os.clock()- _0x1A38>_0x9C7E then break end
-updateHoverPosition(_0x397C)
-if _0xED34.HoverBV then
-local _0xE758=_0xC8BB
-local _0x6ACF=getMinFlyY(_0x397C.Position)
-local _0xF7C3=_0x397C.Position
-local _0x636A=Vector3.new(_0xC8BB.X - _0xF7C3.X,0,_0xC8BB.Z - _0xF7C3.Z).Magnitude
-if _0x6ACF and _0x636A>math.max(5,_0xEF24/30)then
-if _0xF7C3.Y<_0x6ACF - 1 then
-_0xE758=Vector3.new(_0xF7C3.X,_0x6ACF,_0xF7C3.Z)
-else
-_0xE758=Vector3.new(_0xC8BB.X,math.max(_0xC8BB.Y,_0x6ACF),_0xC8BB.Z)
-end
-end
-local _0x50C8=_0xE758 - _0xF7C3
-if _0x50C8.Magnitude>0.01 then
-_0xED34.HoverBV.Velocity=_0x50C8.Unit*_0xEF24
-else
-_0xED34.HoverBV.Velocity=Vector3.zero
-end
-end
-task.wait()
-end
-if _0x5BB0~=FlyToken then return false endif _0xED34.HoverBV then _0xED34.HoverBV.Velocity=Vector3.zero end
-local _0x083D=getCharacterRoot()
-if _0x083D then
-_0x083D.AssemblyLinearVelocity=Vector3.zero
-_0x083D.AssemblyAngularVelocity=Vector3.zero
-end
-_0xED34.IsFlying=false
-if _0x083D and isAnyAutomationActive()then ensureHoverVelocity(_0x083D)end
-return _0xFB9C
-end
-rebuildCharParts(_0xED34.LocalPlayer.Character)
-_0xED34.Zone={cooldown=0}
-_0xED34.Zone.portals={
-underwater={
-enter={_0x9B26=string.char(69,110,116,114,97,110,99,101)},
-leave={_0x9B26=string.char(69,120,105,116)},
-},
-ship={
-enter={at=Vector3.new(-6508.56,89.03,-132.84),_0x256F=Vector3.new(923.21,126.98,32852.83)},
-leave={at=Vector3.new(923.21,126.98,32852.83),_0x256F=Vector3.new(-6508.56,89.03,-132.84)},
-},
+rebuildCharParts(L.LocalPlayer.Character)
+L.Zone={cooldown=0}
+L.Zone.portals={
+	underwater={
+		enter={door="Entrance"},
+		leave={door="Exit"},
+	},
+	ship={
+		enter={at=Vector3.new(-6508.56,89.03,-132.84),dest=Vector3.new(923.21,126.98,32852.83)},
+		leave={at=Vector3.new(923.21,126.98,32852.83),dest=Vector3.new(-6508.56,89.03,-132.84)},
+	},
 }
-function _0xED34.Zone.of(_0xF7C3)
-if _0xF7C3.X>30000 then returnstring.char(117,110,100,101,114,119,97,116,101,114)end
-if _0xF7C3.Z>30000 and math.abs(_0xF7C3.X)<5000 then returnstring.char(115,104,105,112)end
-returnstring.char(115,117,114,102,97,99,101)end
-function _0xED34.Zone.doorParts(_0x880E)
-local _0x084E=workspace:FindFirstChild(string.char(77,97,112))
-local _0x885D=_0x084E and _0x084E:FindFirstChild(string.char(84,101,108,101,112,111,114,116,83,112,97,119,110))
-local _0x9B26=_0x885D and _0x885D:FindFirstChild(_0x880E)
-if not _0x9B26 then return{}end
-local _0x2148=_0x9B26:GetDescendants()
-table.insert(_0x2148,_0x9B26)
-for _0xD33D=#_0x2148,1,-1 do
-if not _0x2148[_0xD33D]:IsA(string.char(66,97,115,101,80,97,114,116))then table.remove(_0x2148,_0xD33D)end
+function L.Zone.of(pos)
+	if pos.X>30000 then return "underwater" end
+	if pos.Z>30000 and math.abs(pos.X)<5000 then return "ship" end
+	return "surface"
 end
-return _0x2148
+function L.Zone.doorParts(name)
+	local map=workspace:FindFirstChild("Map")
+	local spawns=map and map:FindFirstChild("TeleportSpawn")
+	local door=spawns and spawns:FindFirstChild(name)
+	if not door then return{}end
+	local parts=door:GetDescendants()
+	table.insert(parts,door)
+	for i=#parts,1,-1 do
+		if not parts[i]:IsA("BasePart")then table.remove(parts,i)end
+	end
+	return parts
 end
-function _0xED34.Zone.waitArrive(zone,seconds,_0x1FCC)
-local _0xACEF=os.clock()
-while os.clock()- _0xACEF<seconds do
-local _0x083D=getCharacterRoot()
-if not _0x083D or _0xED34.LocalPlayer.Character ~=_0x1FCC then return false end
-if _0xED34.Zone.of(_0x083D.Position)==zone then
-_0x083D.AssemblyLinearVelocity=Vector3.zero
-task.wait(0.15)
-return true
+function L.Zone.waitArrive(zone,seconds,char)
+	local t0=os.clock()
+	while os.clock()- t0<seconds do
+		local r=getCharacterRoot()
+		if not r or L.LocalPlayer.Character ~=char then return false end
+		if L.Zone.of(r.Position)==zone then
+			r.AssemblyLinearVelocity=Vector3.zero
+			task.wait(0.15)
+			return true
+		end
+		task.wait()
+	end
+	return false
 end
-task.wait()
+function L.Zone.useDoor(runId,name,zone,abortFn)
+	local char=L.LocalPlayer.Character
+	local function cancelled()
+		return not isAnyAutomationActive()or L.LocalPlayer.Character ~=char or(abortFn and abortFn())
+	end
+	if cancelled()then return false end
+	local exitDest=Vector3.new(3864.69,6.74,-1926.21)
+	if name=="Exit" then
+		task.spawn(invoke,4,"requestEntrance",exitDest)
+		if L.Zone.waitArrive(zone,1.5,char)then return true end
+		if cancelled()then return false end
+	end
+	local map=workspace:FindFirstChild("Map")
+	local spawns=map and map:FindFirstChild("TeleportSpawn")
+	local door=spawns and spawns:FindFirstChild(name)
+	if not door then
+		return false
+	end
+	local parts=L.Zone.doorParts(name)
+	local target=parts[1]
+	for _,p in ipairs(parts)do
+		if p:FindFirstChild("TouchInterest")then target=p break end
+	end
+	local doorPos
+	if target then
+		doorPos=target.Position
+	elseif door:IsA("Model")then
+		doorPos=door:GetPivot().Position
+	end
+	if not doorPos or doorPos.Magnitude<1 then
+		return false
+	end
+	local function arrived()
+		local r=getCharacterRoot()
+		return r ~=nil and L.LocalPlayer.Character==char and L.Zone.of(r.Position)==zone
+	end
+	local dest=name=="Entrance" and Vector3.new(61163.85,5.02,1819.79)or exitDest
+	local reached=flyTo(runId,CFrame.new(doorPos+Vector3.new(0,5,0)),abortFn)
+	if arrived()then return L.Zone.waitArrive(zone,1,char)end
+	if not reached or cancelled()then return false end
+	task.spawn(invoke,4,"requestEntrance",dest)
+	return L.Zone.waitArrive(zone,4,char)
 end
-return false
+function L.Zone.use(runId,portal,zone,abortFn)
+	if portal.door then return L.Zone.useDoor(runId,portal.door,zone,abortFn)end
+	local char=L.LocalPlayer.Character
+	local function cancelled()
+		return not isAnyAutomationActive()or L.LocalPlayer.Character ~=char or(abortFn and abortFn())
+	end
+	if cancelled()then return false end
+	task.spawn(invoke,2,"requestEntrance",portal.dest)
+	if L.Zone.waitArrive(zone,0.8,char)then return true end
+	if cancelled()then return false end
+	pcall(function()L.LocalPlayer:RequestStreamAroundAsync(portal.at,2)end)
+	if not flyTo(runId,CFrame.new(portal.at),abortFn)or cancelled()then return false end
+	task.spawn(invoke,4,"requestEntrance",portal.dest)
+	return L.Zone.waitArrive(zone,4,char)
 end
-function _0xED34.Zone.useDoor(runId,_0x880E,zone,abortFn)
-local _0x1FCC=_0xED34.LocalPlayer.Character
-local function _0xDE0F()
-return not isAnyAutomationActive()or _0xED34.LocalPlayer.Character ~=_0x1FCC or(abortFn and abortFn())
+function L.Zone.hold()
+	local r=getCharacterRoot()
+	if not r then return end
+	r.CFrame=CFrame.new(61163.85,5.02,1819.79)
+	L.Zone.lock,L.Zone.lockChar=r.CFrame,L.LocalPlayer.Character
 end
-if _0xDE0F()then return false end
-local _0x7BD5=Vector3.new(3864.69,6.74,-1926.21)
-if _0x880E==string.char(69,120,105,116)then
-task.spawn(invoke,4,string.char(114,101,113,117,101,115,116,69,110,116,114,97,110,99,101),_0x7BD5)
-if _0xED34.Zone.waitArrive(zone,1.5,_0x1FCC)then return true end
-if _0xDE0F()then return false end
-end
-local _0x084E=workspace:FindFirstChild(string.char(77,97,112))
-local _0x885D=_0x084E and _0x084E:FindFirstChild(string.char(84,101,108,101,112,111,114,116,83,112,97,119,110))
-local _0x9B26=_0x885D and _0x885D:FindFirstChild(_0x880E)
-if not _0x9B26 then
-return false
-end
-local _0x2148=_0xED34.Zone.doorParts(_0x880E)
-local _0x7318=_0x2148[1]
-for _0x9A4D,_0x7C8B in ipairs(_0x2148)do
-if _0x7C8B:FindFirstChild(string.char(84,111,117,99,104,73,110,116,101,114,101,115,116))then _0x7318=_0x7C8B break end
-end
-local _0xEA80
-if _0x7318 then
-_0xEA80=_0x7318.Position
-elseif _0x9B26:IsA(string.char(77,111,100,101,108))then
-_0xEA80=_0x9B26:GetPivot().Position
-end
-if not _0xEA80 or _0xEA80.Magnitude<1 then
-return false
-end
-local function _0x5A23()
-local _0x083D=getCharacterRoot()
-return _0x083D ~=nil and _0xED34.LocalPlayer.Character==_0x1FCC and _0xED34.Zone.of(_0x083D.Position)==zone
-end
-local _0x256F=_0x880E==string.char(69,110,116,114,97,110,99,101)and Vector3.new(61163.85,5.02,1819.79)or _0x7BD5
-local _0x7AC4=flyTo(runId,CFrame.new(_0xEA80+Vector3.new(0,5,0)),abortFn)
-if _0x5A23()then return _0xED34.Zone.waitArrive(zone,1,_0x1FCC)end
-if not _0x7AC4 or _0xDE0F()then return false end
-task.spawn(invoke,4,string.char(114,101,113,117,101,115,116,69,110,116,114,97,110,99,101),_0x256F)
-return _0xED34.Zone.waitArrive(zone,4,_0x1FCC)
-end
-function _0xED34.Zone.use(runId,portal,zone,abortFn)
-if portal.door then return _0xED34.Zone.useDoor(runId,portal.door,zone,abortFn)end
-local _0x1FCC=_0xED34.LocalPlayer.Character
-local function _0xDE0F()
-return not isAnyAutomationActive()or _0xED34.LocalPlayer.Character ~=_0x1FCC or(abortFn and abortFn())
-end
-if _0xDE0F()then return false end
-task.spawn(invoke,2,string.char(114,101,113,117,101,115,116,69,110,116,114,97,110,99,101),portal.dest)
-if _0xED34.Zone.waitArrive(zone,0.8,_0x1FCC)then return true end
-if _0xDE0F()then return false end
-pcall(function()_0xED34.LocalPlayer:RequestStreamAroundAsync(portal.at,2)end)
-if not flyTo(runId,CFrame.new(portal.at),abortFn)or _0xDE0F()then return false end
-task.spawn(invoke,4,string.char(114,101,113,117,101,115,116,69,110,116,114,97,110,99,101),portal.dest)
-return _0xED34.Zone.waitArrive(zone,4,_0x1FCC)
-end
-function _0xED34.Zone.hold()
-local _0x083D=getCharacterRoot()
-if not _0x083D then return end
-_0x083D.CFrame=CFrame.new(61163.85,5.02,1819.79)
-_0xED34.Zone.lock,_0xED34.Zone.lockChar=_0x083D.CFrame,_0xED34.LocalPlayer.Character
-end
-if _0xED34.env.CrystalZoneConn then _0xED34.env.CrystalZoneConn:Disconnect()end
-_0xED34.env.CrystalZoneConn=_0xED34.RunService.Heartbeat:Connect(function()
-local _0x083D=getCharacterRoot()
-local _0x1FCC=_0xED34.LocalPlayer.Character
-local _0xAFFA=_0x083D and _0xED34.Zone.of(_0x083D.Position)
-if RaidEnabled then _0xED34.Zone.lock=nil end
-if not _0xED34.Zone.lock and not RaidEnabled and _0xAFFA==string.char(117,110,100,101,114,119,97,116,101,114)and _0xED34.Zone.last==string.char(115,117,114,102,97,99,101)and _0xED34.Zone.lastChar==_0x1FCC and isAnyAutomationActive()
-and(_0x083D.Position-Vector3.new(61163.85,5.02,1819.79)).Magnitude<3000 then
-_0xED34.Zone.hold()
-end
-_0xED34.Zone.last,_0xED34.Zone.lastChar=_0xAFFA,_0x1FCC
-ZoneLocked=false
-if not _0xED34.Zone.lock then return end
-if not _0x083D or not isAnyAutomationActive()or _0xED34.LocalPlayer.Character ~=_0xED34.Zone.lockChar or _0xED34.Zone.of(_0x083D.Position)~=string.char(117,110,100,101,114,119,97,116,101,114)then
-_0xED34.Zone.lock=nil
-return
-end
-ZoneLocked=true
-_0x083D.CFrame=_0xED34.Zone.lock
-_0x083D.AssemblyLinearVelocity=Vector3.zero
-if _0xED34.HoverBV then _0xED34.HoverBV.Velocity=Vector3.zero end
+if L.env.CrystalZoneConn then L.env.CrystalZoneConn:Disconnect()end
+L.env.CrystalZoneConn=L.RunService.Heartbeat:Connect(function()
+	local r=getCharacterRoot()
+	local char=L.LocalPlayer.Character
+	local now=r and L.Zone.of(r.Position)
+	if RaidEnabled then L.Zone.lock=nil end
+	if not L.Zone.lock and not RaidEnabled and now=="underwater" and L.Zone.last=="surface" and L.Zone.lastChar==char and isAnyAutomationActive()
+	and(r.Position-Vector3.new(61163.85,5.02,1819.79)).Magnitude<3000 then
+		L.Zone.hold()
+	end
+	L.Zone.last,L.Zone.lastChar=now,char
+	ZoneLocked=false
+	if not L.Zone.lock then return end
+	if not r or not isAnyAutomationActive()or L.LocalPlayer.Character ~=L.Zone.lockChar or L.Zone.of(r.Position)~="underwater" then
+		L.Zone.lock=nil
+		return
+	end
+	ZoneLocked=true
+	r.CFrame=L.Zone.lock
+	r.AssemblyLinearVelocity=Vector3.zero
+	if L.HoverBV then L.HoverBV.Velocity=Vector3.zero end
 end)
-function _0xED34.Zone.reset()
-local _0x1FCA=_0xED34.LocalPlayer.Character
-local _0x3201=getHumanoid()
-if not _0x3201 or _0x3201.Health<=0 then return false end
-_0x3201.Health=0
-local _0xACEF=os.clock()
-while isAnyAutomationActive()and os.clock()- _0xACEF<15 do
-local _0x083D=getCharacterRoot()
-if _0xED34.LocalPlayer.Character ~=_0x1FCA and _0x083D and _0xED34.Zone.of(_0x083D.Position)~=string.char(117,110,100,101,114,119,97,116,101,114)then return true end
-task.wait(0.3)
-end
-return false
+function L.Zone.reset()
+	local old=L.LocalPlayer.Character
+	local hum=getHumanoid()
+	if not hum or hum.Health<=0 then return false end
+	hum.Health=0
+	local t0=os.clock()
+	while isAnyAutomationActive()and os.clock()- t0<15 do
+		local r=getCharacterRoot()
+		if L.LocalPlayer.Character ~=old and r and L.Zone.of(r.Position)~="underwater" then return true end
+		task.wait(0.3)
+	end
+	return false
 end
 function isFactoryBlocked()
-return FactoryBusy and coroutine.running()~=FactoryThread
+	return FactoryBusy and coroutine.running()~=FactoryThread
 end
 function travelTo(runId,goalCF,abortFn,speedOverride)
-if isFactoryBlocked()then task.wait(0.2)return false end
-local _0x397C=getCharacterRoot()
-if not _0x397C then return false end
-local _0xFE16,_0xBF36=_0xED34.Zone.of(_0x397C.Position),_0xED34.Zone.of(goalCF.Position)
-if _0xED34.Zone.lock then
-if _0xBF36==string.char(117,110,100,101,114,119,97,116,101,114)then
-task.wait(0.2)
-return false
-end
-_0xED34.Zone.lock=nil
-ZoneLocked=false
-end
-if _0xFE16 ~=_0xBF36 then
-if os.clock()<_0xED34.Zone.cooldown then
-task.wait(0.2)
-return false
-end
-if _0xFE16 ~=string.char(115,117,114,102,97,99,101)then
-local _0x2B8C=_0xED34.Zone.use(runId,_0xED34.Zone.portals[_0xFE16].leave,string.char(115,117,114,102,97,99,101),abortFn)
-if not _0x2B8C and _0xFE16==string.char(117,110,100,101,114,119,97,116,101,114)and isAnyAutomationActive()and not(abortFn and abortFn())then
-_0x2B8C=_0xED34.Zone.reset()
-end
-if not _0x2B8C then
-_0xED34.Zone.cooldown=os.clock()+2
-return false
-end
-end
-if _0xBF36 ~=string.char(115,117,114,102,97,99,101)then
-if not _0xED34.Zone.use(runId,_0xED34.Zone.portals[_0xBF36].enter,_0xBF36,abortFn)then
-_0xED34.Zone.cooldown=os.clock()+2
-return false
-end
-if _0xBF36==string.char(117,110,100,101,114,119,97,116,101,114)then
-_0xED34.Zone.hold()
-if TeleportActive and TeleportMode==string.char(105,115,108,97,110,100)and not(_0xED34.FarmEnabled or _0xED34.BossFarmEnabled or _0xED34.AutoSecondSeaEnabled)then
-TeleportActive=false
-stopFly()
-return true
-end
-return false
-end
-end
-end
-if _0xBF36==string.char(117,110,100,101,114,119,97,116,101,114)and TeleportActive and TeleportMode==string.char(105,115,108,97,110,100)and not(_0xED34.FarmEnabled or _0xED34.BossFarmEnabled or _0xED34.AutoSecondSeaEnabled)then
-TeleportActive=false
-stopFly()
-return true
-end
-return flyTo(runId,goalCF,abortFn,speedOverride)
+	if isFactoryBlocked()then task.wait(0.2)return false end
+	local root=getCharacterRoot()
+	if not root then return false end
+	local from,to=L.Zone.of(root.Position),L.Zone.of(goalCF.Position)
+	if L.Zone.lock then
+		if to=="underwater" then
+			task.wait(0.2)
+			return false
+		end
+		L.Zone.lock=nil
+		ZoneLocked=false
+	end
+	if from ~=to then
+		if os.clock()<L.Zone.cooldown then
+			task.wait(0.2)
+			return false
+		end
+		if from ~="surface" then
+			local ok=L.Zone.use(runId,L.Zone.portals[from].leave,"surface",abortFn)
+			if not ok and from=="underwater" and isAnyAutomationActive()and not(abortFn and abortFn())then
+				ok=L.Zone.reset()
+			end
+			if not ok then
+				L.Zone.cooldown=os.clock()+2
+				return false
+			end
+		end
+		if to ~="surface" then
+			if not L.Zone.use(runId,L.Zone.portals[to].enter,to,abortFn)then
+				L.Zone.cooldown=os.clock()+2
+				return false
+			end
+			if to=="underwater" then
+				L.Zone.hold()
+				if TeleportActive and TeleportMode=="island" and not(L.FarmEnabled or L.BossFarmEnabled or L.AutoSecondSeaEnabled)then
+					TeleportActive=false
+					stopFly()
+					return true
+				end
+				return false
+			end
+		end
+	end
+	if to=="underwater" and TeleportActive and TeleportMode=="island" and not(L.FarmEnabled or L.BossFarmEnabled or L.AutoSecondSeaEnabled)then
+		TeleportActive=false
+		stopFly()
+		return true
+	end
+	return flyTo(runId,goalCF,abortFn,speedOverride)
 end
 function zoneContinue(goalPos)
-if _0xED34.Zone.lock and _0xED34.Zone.of(goalPos)==string.char(117,110,100,101,114,119,97,116,101,114)then
-local _0x083D=getCharacterRoot()
-if _0x083D and _0xED34.Zone.of(_0x083D.Position)==string.char(117,110,100,101,114,119,97,116,101,114)then
-_0xED34.Zone.lock=nil
-return true
-end
-end
-return false
+	if L.Zone.lock and L.Zone.of(goalPos)=="underwater" then
+		local r=getCharacterRoot()
+		if r and L.Zone.of(r.Position)=="underwater" then
+			L.Zone.lock=nil
+			return true
+		end
+	end
+	return false
 end
 function findNearestMob(mobName)
-local _0x397C=getCharacterRoot()
-local _0x268C=workspace:FindFirstChild(string.char(69,110,101,109,105,101,115))
-if not _0x397C or not _0x268C then return nil end
-local _0x5188,_0xB9B4=nil,math.huge
-for _0x9A4D,_0x0352 in ipairs(_0x268C:GetChildren())do
-if _0x0352:IsA(string.char(77,111,100,101,108))and isAlive(_0x0352)and(not mobName or sameMobName(_0x0352.Name,mobName))then
-local _0x441D=getHitPart(_0x0352)
-if _0x441D then
-local _0xA7B7=(_0x441D.Position - _0x397C.Position).Magnitude
-if _0xA7B7<_0xB9B4 then
-_0xB9B4=_0xA7B7
-_0x5188=_0x0352
-end
-end
-end
-end
-return _0x5188
+	local root=getCharacterRoot()
+	local enemies=workspace:FindFirstChild("Enemies")
+	if not root or not enemies then return nil end
+	local best,bestDist=nil,math.huge
+	for _,mob in ipairs(enemies:GetChildren())do
+		if mob:IsA("Model")and isAlive(mob)and(not mobName or sameMobName(mob.Name,mobName))then
+			local part=getHitPart(mob)
+			if part then
+				local d=(part.Position - root.Position).Magnitude
+				if d<bestDist then
+					bestDist=d
+					best=mob
+				end
+			end
+		end
+	end
+	return best
 end
 function findIceAdmiral()
-local _0x268C=workspace:FindFirstChild(string.char(69,110,101,109,105,101,115))
-if _0x268C then
-for _0x9A4D,_0x4312 in ipairs(_0x268C:GetChildren())do
-if _0x4312:IsA(string.char(77,111,100,101,108))and string.find(string.lower(_0x4312.Name),string.char(105,99,101,32,97,100,109,105,114,97,108),1,true)and isAlive(_0x4312)then
-return _0x4312
+	local enemies=workspace:FindFirstChild("Enemies")
+	if enemies then
+		for _,m in ipairs(enemies:GetChildren())do
+			if m:IsA("Model")and string.find(string.lower(m.Name),"ice admiral",1,true)and isAlive(m)then
+				return m
+			end
+		end
+	end
+	return nil
 end
+function hasValidCombatTarget(target)
+	return target ~=nil and target.Parent ~=nil and isAlive(target)
 end
+function equipWeapon(target)
+	local activeTarget=target or L.AttackTarget
+	if not hasValidCombatTarget(activeTarget)then
+		return false
+	end
+	local myRoot,targetPart=getCharacterRoot(),getHitPart(activeTarget)
+	if not myRoot or not targetPart then return false end
+	local hoverDist=Vector3.new(L.FarmOffsetX,L.FarmHeightOffset,L.FarmOffsetZ).Magnitude
+	if(myRoot.Position - targetPart.Position).Magnitude>hoverDist+10 then return false end
+	local char=L.LocalPlayer.Character
+	local backpack=L.LocalPlayer:FindFirstChild("Backpack")
+	if not char or not backpack then return false end
+	local hum=char:FindFirstChildOfClass("Humanoid")
+	if not hum then return false end
+	local wanted=string.lower(MasteryEnabled and L.FarmEnabled and masteryWeapon() or L.SelectedToolTip)
+	for _,tool in ipairs(char:GetChildren())do
+		if tool:IsA("Tool")and string.lower(tostring(tool.ToolTip))==wanted then
+			return true
+		end
+	end
+	local now=os.clock()
+	if now - L.LastEquip<0.2 then return false end
+	L.LastEquip=now
+	for _,tool in ipairs(backpack:GetChildren())do
+		if tool:IsA("Tool")and string.lower(tostring(tool.ToolTip))==wanted then
+			Equip.tool(tool)
+			return true
+		end
+	end
+	return false
 end
-return nil
-end
-function hasValidCombatTarget(_0x7318)
-return _0x7318 ~=nil and _0x7318.Parent ~=nil and isAlive(_0x7318)
-end
-function equipWeapon(_0x7318)
-local _0x20E5=_0x7318 or _0xED34.AttackTarget
-if not hasValidCombatTarget(_0x20E5)then
-return false
-end
-local _0x01A1,_0x33E4=getCharacterRoot(),getHitPart(_0x20E5)
-if not _0x01A1 or not _0x33E4 then return false end
-local _0xA3D8=Vector3.new(_0xED34.FarmOffsetX,_0xED34.FarmHeightOffset,_0xED34.FarmOffsetZ).Magnitude
-if(_0x01A1.Position - _0x33E4.Position).Magnitude>_0xA3D8+10 then return false end
-local _0x1FCC=_0xED34.LocalPlayer.Character
-local _0x30B6=_0xED34.LocalPlayer:FindFirstChild(string.char(66,97,99,107,112,97,99,107))
-if not _0x1FCC or not _0x30B6 then return false end
-local _0x3201=_0x1FCC:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))
-if not _0x3201 then return false end
-local _0xB6E7=string.lower(MasteryEnabled and _0xED34.FarmEnabled and masteryWeapon() or _0xED34.SelectedToolTip)
-for _0x9A4D,_0xCA6A in ipairs(_0x1FCC:GetChildren())do
-if _0xCA6A:IsA(string.char(84,111,111,108))and string.lower(tostring(_0xCA6A.ToolTip))==_0xB6E7 then
-return true
-end
-end
-local _0xAFFA=os.clock()
-if _0xAFFA - _0xED34.LastEquip<0.2 then return false end
-_0xED34.LastEquip=_0xAFFA
-for _0x9A4D,_0xCA6A in ipairs(_0x30B6:GetChildren())do
-if _0xCA6A:IsA(string.char(84,111,111,108))and string.lower(tostring(_0xCA6A.ToolTip))==_0xB6E7 then
-Equip.tool(_0xCA6A)
-return true
-end
-end
-return false
-end
-_0xED34.PosMon=nil
-_0xED34.NameM=nil
-_0xED34.lastBringErr=0
-_0xED34.BringRange=math.hugeSimRadius=5000EverOwned=setmetatable({},{__mode=string.char(107)})
-ClaimedOnce=setmetatable({},{__mode=string.char(107)})SimAsked=setmetatable({},{__mode=string.char(107)})LastSimRequest=0
+L.PosMon=nil
+L.NameM=nil
+L.lastBringErr=0
+L.BringRange=math.huge -- ดึงเฉพาะมอนที่ห่างจุดรวมไม่เกินนี้ (studs)
+SimRadius=5000 -- รัศมีใหญ่ช่วยลดการหลุดสิทธิ์
+EverOwned=setmetatable({},{__mode="k"})
+ClaimedOnce=setmetatable({},{__mode="k"}) -- เคยขอสิทธิ์ครั้งแรกแล้ว
+SimAsked=setmetatable({},{__mode="k"}) -- เวลาที่ขอคืนล่าสุดต่อตัว
+LastSimRequest=0
 SimConfig={
-Radius=5000,
-RequestCooldown=0.12,
-ReclaimCooldown=0.45,
-MaxBringPerTick=12,
-BringSnapDist=2.5,
+	Radius=5000,
+	RequestCooldown=0.12,
+	ReclaimCooldown=0.45,
+	MaxBringPerTick=12,
+	BringSnapDist=2.5,
 }
-OwnedCache=setmetatable({},{__mode=string.char(107)})
-ClaimCooldown=setmetatable({},{__mode=string.char(107)})
-if _0xED34.env.CrystalSimConn then _0xED34.env.CrystalSimConn:Disconnect()end
-function getMobRoot(_0x0352)
-if not _0x0352 or not _0x0352.Parent then return nil end
-return _0x0352:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))or getHitPart(_0x0352)
+OwnedCache=setmetatable({},{__mode="k"})
+ClaimCooldown=setmetatable({},{__mode="k"})
+if L.env.CrystalSimConn then L.env.CrystalSimConn:Disconnect()end
+function getMobRoot(mob)
+	if not mob or not mob.Parent then return nil end
+	return mob:FindFirstChild("HumanoidRootPart")or getHitPart(mob)
 end
-function isMobBlacklisted(_0x0352)
-local _0xF0F3=Blacklist and Blacklist[_0x0352]
-return _0xF0F3~=nil and _0xF0F3>os.clock()
+function isMobBlacklisted(mob)
+	local untilT=Blacklist and Blacklist[mob]
+	return untilT~=nil and untilT>os.clock()
 end
-function setMobCollision(_0x0352,enabled)
-for _0x9A4D,_0x7C8B in ipairs(_0x0352:GetDescendants())do
-if _0x7C8B:IsA(string.char(66,97,115,101,80,97,114,116))and _0x7C8B.Name~=string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116)then
-_0x7C8B.CanCollide=enabled
-end
-end
+function setMobCollision(mob,enabled)
+	for _,p in ipairs(mob:GetDescendants())do
+		if p:IsA("BasePart")and p.Name~="HumanoidRootPart"then
+			p.CanCollide=enabled
+		end
+	end
 end
 function requestSim(force)
-local _0xAFFA=os.clock()
-if not force and(_0xAFFA-LastSimRequest)<SimConfig.RequestCooldown then return end
-LastSimRequest=_0xAFFA
-local _0x80F9=_0xED34.LocalPlayer
-if not _0x80F9 then return end
-if sethiddenproperty then
-pcall(sethiddenproperty,_0x80F9,string.char(83,105,109,117,108,97,116,105,111,110,82,97,100,105,117,115),SimConfig.Radius)
-pcall(sethiddenproperty,_0x80F9,string.char(77,97,120,83,105,109,117,108,97,116,105,111,110,82,97,100,105,117,115),SimConfig.Radius)
+	local now=os.clock()
+	if not force and(now-LastSimRequest)<SimConfig.RequestCooldown then return end
+	LastSimRequest=now
+	local me=L.LocalPlayer
+	if not me then return end
+	if sethiddenproperty then
+		pcall(sethiddenproperty,me,"SimulationRadius",SimConfig.Radius)
+		pcall(sethiddenproperty,me,"MaxSimulationRadius",SimConfig.Radius)
+	end
+	pcall(function()
+		me.SimulationRadius=SimConfig.Radius
+		me.MaxSimulationRadius=SimConfig.Radius
+	end)
 end
-pcall(function()
-_0x80F9.SimulationRadius=SimConfig.Radius
-_0x80F9.MaxSimulationRadius=SimConfig.Radius
-end)
+function trySetNetworkOwner(part)
+	if not part or not part.Parent then return false end
+	if setnetworkowner then
+		if pcall(setnetworkowner,part,L.LocalPlayer)then return true end
+		if pcall(setnetworkowner,part,true)then return true end
+	end
+	if sethiddenproperty then
+		pcall(sethiddenproperty,part,"NetworkIsSleeping",false)
+	end
+	return false
 end
-function trySetNetworkOwner(_0x441D)
-if not _0x441D or not _0x441D.Parent then return false end
-if setnetworkowner then
-if pcall(setnetworkowner,_0x441D,_0xED34.LocalPlayer)then return true end
-if pcall(setnetworkowner,_0x441D,true)then return true end
+function claimMob(mob)
+	local part=getMobRoot(mob)
+	if not part then return end
+	requestSim(true)
+	trySetNetworkOwner(part)
 end
-if sethiddenproperty then
-pcall(sethiddenproperty,_0x441D,string.char(78,101,116,119,111,114,107,73,115,83,108,101,101,112,105,110,103),false)
-end
-return false
-end
-function claimMob(_0x0352)
-local _0x441D=getMobRoot(_0x0352)
-if not _0x441D then return end
-requestSim(true)
-trySetNetworkOwner(_0x441D)
-end
-_0xED34.env.CrystalSimLoop=(_0xED34.env.CrystalSimLoop or 0)+1
-_0xED34.simLoopId=_0xED34.env.CrystalSimLoop
+L.env.CrystalSimLoop=(L.env.CrystalSimLoop or 0)+1
+L.simLoopId=L.env.CrystalSimLoop
 task.spawn(function()
-local _0x268C=workspace:WaitForChild(string.char(69,110,101,109,105,101,115),60)
-if not _0x268C or _0xED34.env.CrystalSimLoop~=_0xED34.simLoopId then return end
-_0xED34.env.CrystalSimConn=_0x268C.ChildAdded:Connect(function(_0x0352)
-if _0xED34.env.CrystalSimLoop~=_0xED34.simLoopId or not _0x0352:IsA(string.char(77,111,100,101,108))then return end
-task.defer(function()
-if _0x0352.Parent then ownsMob(_0x0352)end
+	local enemies=workspace:WaitForChild("Enemies",60)
+	if not enemies or L.env.CrystalSimLoop~=L.simLoopId then return end
+	L.env.CrystalSimConn=enemies.ChildAdded:Connect(function(mob)
+		if L.env.CrystalSimLoop~=L.simLoopId or not mob:IsA("Model")then return end
+		task.defer(function()
+			if mob.Parent then ownsMob(mob)end
+		end)
+	end)
+	for _,mob in ipairs(enemies:GetChildren())do
+		if mob:IsA("Model")and ownsMob then ownsMob(mob)end
+	end
 end)
-end)
-for _0x9A4D,_0x0352 in ipairs(_0x268C:GetChildren())do
-if _0x0352:IsA(string.char(77,111,100,101,108))and ownsMob then ownsMob(_0x0352)end
-end
-end)
-_0xED34.FirstMobPos=nil
-_0xED34.Gathered=setmetatable({},{__mode=string.char(107)})
-OrigCF=setmetatable({},{__mode=string.char(107)})
-Blacklist=setmetatable({},{__mode=string.char(107)})
-HitWatch=setmetatable({},{__mode=string.char(107)})
+L.FirstMobPos=nil
+L.Gathered=setmetatable({},{__mode="k"})
+OrigCF=setmetatable({},{__mode="k"})
+Blacklist=setmetatable({},{__mode="k"})
+HitWatch=setmetatable({},{__mode="k"})
 NoHitTimeout=4
 BlacklistTime=10
 function isEnemyMob(model)
-if not model or not model:IsA(string.char(77,111,100,101,108))then return false end
-local _0x268C=workspace:FindFirstChild(string.char(69,110,101,109,105,101,115))
-if not _0x268C or model.Parent ~=_0x268C then return false end
-if _0xED34.Players:GetPlayerFromCharacter(model)then return false end
-return isAlive(model)
+	if not model or not model:IsA("Model")then return false end
+	local enemies=workspace:FindFirstChild("Enemies")
+	if not enemies or model.Parent ~=enemies then return false end
+	if L.Players:GetPlayerFromCharacter(model)then return false end
+	return isAlive(model)
 end
-function anchorFirst(_0x7573)
-if AnchoredFirst and AnchoredFirst~=_0x7573 then AnchoredFirst.Anchored=false end
-AnchoredFirst=_0x7573
-if _0x7573 then _0x7573.Anchored=true end
+function anchorFirst(hrp)
+	if AnchoredFirst and AnchoredFirst~=hrp then AnchoredFirst.Anchored=false end
+	AnchoredFirst=hrp
+	if hrp then hrp.Anchored=true end
 end
 function clearPullState()
-anchorFirst(nil)
-table.clear(_0xED34.Gathered)
-FirstMob=nil
-_0xED34.FirstMobPos=nil
-HoldCF=nil
+	anchorFirst(nil)
+	
+	table.clear(L.Gathered)
+	FirstMob=nil
+	L.FirstMobPos=nil
+	HoldCF=nil
 end
-if _0xED34.env.CrystalOwnConn then _0xED34.env.CrystalOwnConn:Disconnect()enddo
-local _0xA120=true
-_0xED34.env.CrystalOwnConn={Disconnect=function()_0xA120=false end}
-local function _0xBC71()
-if not(_0xED34.FarmEnabled or _0xED34.BossFarmEnabled)then return end
-for _0x0352 in pairs(_0xED34.Gathered)do
-if _0x0352~=FirstMob and _0x0352.Parent then ownsMob(_0x0352)endend
+if L.env.CrystalOwnConn then L.env.CrystalOwnConn:Disconnect()end
+-- เฝ้าตัวในกอง: ถ้าหลุดสิทธิ์ ownsMob จะขอคืน 1 ครั้ง
+do
+	local alive=true
+	L.env.CrystalOwnConn={Disconnect=function()alive=false end}
+	local function step()
+		if not(L.FarmEnabled or L.BossFarmEnabled)then return end
+		for mob in pairs(L.Gathered)do
+			if mob~=FirstMob and mob.Parent then ownsMob(mob)end -- ตัวแรกเป็นจุดรวม ไม่ต้องเช็ก
+		end
+	end
+	task.spawn(function()
+		while alive do
+			pcall(step)
+			task.wait(0.1)
+		end
+	end)
 end
-task.spawn(function()
-while _0xA120 do
-pcall(_0xBC71)
-task.wait(0.1)
+function ownsMob(mob)
+	local hum=mob:FindFirstChildOfClass("Humanoid")
+	local part=mob:FindFirstChild("HumanoidRootPart")
+	if not part or(hum and hum.Health<=0)then return nil end
+	local ok,owned
+	if isnetworkowner then ok,owned=pcall(isnetworkowner,part)end
+	if ok and owned then
+		EverOwned[mob]=true
+		ClaimedOnce[mob]=true
+		SimAsked[mob]=nil -- ได้คืนแล้ว หลุดรอบหน้าขอใหม่ได้อีก 1 ครั้ง
+		return true
+	end
+	if not ClaimedOnce[mob]then -- เจอครั้งแรก
+		ClaimedOnce[mob]=true
+		claimMob(mob)
+	elseif EverOwned[mob]and not SimAsked[mob]then -- สิทธิ์หลุด
+		SimAsked[mob]=true
+		claimMob(mob)
+	end
+	if ok then return false end
+	return nil
 end
-end)
-end
-function ownsMob(_0x0352)
-local _0x3201=_0x0352:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))
-local _0x441D=_0x0352:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))
-if not _0x441D or(_0x3201 and _0x3201.Health<=0)then return nil end
-local _0x2B8C,_0xD97D
-if isnetworkowner then _0x2B8C,_0xD97D=pcall(isnetworkowner,_0x441D)end
-if _0x2B8C and _0xD97D then
-EverOwned[_0x0352]=true
-ClaimedOnce[_0x0352]=true
-SimAsked[_0x0352]=nilreturn true
-end
-if not ClaimedOnce[_0x0352]thenClaimedOnce[_0x0352]=true
-claimMob(_0x0352)
-elseif EverOwned[_0x0352]and not SimAsked[_0x0352]thenSimAsked[_0x0352]=true
-claimMob(_0x0352)
-end
-if _0x2B8C then return false end
-return nil
-endrequestSim(true)
+-- ขอสิทธิ์มอนทุกตัวที่มีอยู่ทันทีตอนรันสคริปต์
+requestSim(true)
 task.defer(function()
-local _0x268C=workspace:WaitForChild(string.char(69,110,101,109,105,101,115),60)
-if not _0x268C then return end
-for _0x9A4D,_0x0352 in ipairs(_0x268C:GetChildren())do
-if _0x0352:IsA(string.char(77,111,100,101,108))then pcall(ownsMob,_0x0352)end
-end
+	local enemies=workspace:WaitForChild("Enemies",60)
+	if not enemies then return end
+	for _,mob in ipairs(enemies:GetChildren())do
+		if mob:IsA("Model")then pcall(ownsMob,mob)end
+	end
 end)
-function canPull(_0x0352)
-return ownsMob(_0x0352)==true
-endfunction inQuestArea(_0xF7C3)
-if not(_0xED34.FarmEnabled and _0xED34.FarmCfg.Mode~=string.char(78,101,97,114,101,115,116)and FarmAnchor)then return true end
-return(_0xF7C3-FarmAnchor).Magnitude<=3000
+function canPull(mob)
+	return ownsMob(mob)==true
+end
+-- ฟาร์มเควส: ข้ามมอนที่พิกัดอยู่ไกลจาก NPC เควสผิดปกติ
+function inQuestArea(pos)
+	if not(L.FarmEnabled and L.FarmCfg.Mode~="Nearest" and FarmAnchor)then return true end
+	return(pos-FarmAnchor).Magnitude<=3000
 end
 function getAliveMobs(mobName)
-local _0x9FF5={}
-local _0x268C=workspace:FindFirstChild(string.char(69,110,101,109,105,101,115))
-if not _0x268C then return _0x9FF5 end
-for _0x9A4D,_0x0352 in ipairs(_0x268C:GetChildren())do
-if isEnemyMob(_0x0352)and sameMobName(_0x0352.Name,mobName)and getHitPart(_0x0352)
-and(mobName~=_0xED34.NameM or inQuestArea(getHitPart(_0x0352).Position))
-and not(Blacklist[_0x0352] and Blacklist[_0x0352]>os.clock())then
-_0x9FF5[#_0x9FF5+1]=_0x0352
-learnSpawn(mobName,_0x0352)
-end
-end
-return _0x9FF5
+	local list={}
+	local enemies=workspace:FindFirstChild("Enemies")
+	if not enemies then return list end
+	for _,mob in ipairs(enemies:GetChildren())do
+		if isEnemyMob(mob)and sameMobName(mob.Name,mobName)and getHitPart(mob)
+		and(mobName~=L.NameM or inQuestArea(getHitPart(mob).Position))
+		and not(Blacklist[mob] and Blacklist[mob]>os.clock())then
+			list[#list+1]=mob
+			learnSpawn(mobName,mob)
+		end
+	end
+	return list
 end
 function pickTarget(mobName)
-local _0x397C=getCharacterRoot()
-if not _0x397C then return nil,false end
-local _0xAA17=getAliveMobs(mobName)
-local _0xE24B=FirstMob
-if not(_0xE24B and isEnemyMob(_0xE24B)and sameMobName(_0xE24B.Name,mobName)and getHitPart(_0xE24B)
-and inQuestArea(getHitPart(_0xE24B).Position)
-and not(Blacklist[_0xE24B] and Blacklist[_0xE24B]>os.clock()))then
-FirstMob=nil
-_0xE24B=nil
-local _0xCDC7={}
-for _0x9A4D,_0x0352 in ipairs(_0xAA17)do
-if _0xED34.Gathered[_0x0352]then _0xCDC7[#_0xCDC7+1]=_0x0352 end
+	local root=getCharacterRoot()
+	if not root then return nil,false end
+	local mobs=getAliveMobs(mobName)
+	local first=FirstMob
+	if not(first and isEnemyMob(first)and sameMobName(first.Name,mobName)and getHitPart(first)
+		and inQuestArea(getHitPart(first).Position)
+		and not(Blacklist[first] and Blacklist[first]>os.clock()))then
+		
+		FirstMob=nil
+		first=nil
+		local pool={}
+		for _,mob in ipairs(mobs)do
+			if L.Gathered[mob]then pool[#pool+1]=mob end
+		end
+		if #pool==0 then
+			clearPullState()
+			BatchStart=os.clock()
+			pool=mobs
+		end
+		local owned={}
+		for _,mob in ipairs(pool)do
+			if canPull(mob)then owned[#owned+1]=mob end
+		end
+		if #owned>0 then pool=owned end
+		local nearestDist=math.huge
+		for _,mob in ipairs(pool)do
+			local d=(getHitPart(mob).Position - root.Position).Magnitude
+			if d<nearestDist then
+				first,nearestDist=mob,d
+			end
+		end
+		if not first then return nil,false end
+		FirstMob=first
+		L.FirstMobPos=getHitPart(first).Position
+		local hrp=first:FindFirstChild("HumanoidRootPart")
+		if hrp then
+			OrigCF[first]=OrigCF[first] or hrp.CFrame
+			HoldCF=hrp.CFrame
+			
+		end
+	end
+	L.Gathered[first]=L.Gathered[first] or os.clock()
+	for _,mob in ipairs(mobs)do
+		if mob ~=first then
+			if canPull(mob)and(L.Gathered[mob]or(getHitPart(mob).Position-getHitPart(first).Position).Magnitude<=L.BringRange)then
+				L.Gathered[mob]=L.Gathered[mob] or os.clock()
+			else
+			end
+		end
+	end
+	return first,false
 end
-if #_0xCDC7==0 then
-clearPullState()
-BatchStart=os.clock()
-_0xCDC7=_0xAA17
+function BringMobs(target,names,range)
+	local main=target and isEnemyMob(target)and target:FindFirstChild("HumanoidRootPart")
+	if not main then return end
+	anchorFirst(main) -- แองเคอร์ตัวแรก (จุดรวม)
+	local PosMon=main.CFrame
+	for _,v in pairs(workspace.Enemies:GetChildren())do
+		local hum=v~=target and v:FindFirstChildOfClass("Humanoid")
+		local hrp=hum and v:FindFirstChild("HumanoidRootPart")
+		if hrp and hum.Health>0 and not(Blacklist[v] and Blacklist[v]>os.clock())
+		and(hrp.Position-PosMon.Position).Magnitude<=(range or math.huge)then
+			for _,name in ipairs(names)do
+				if sameMobName(v.Name,name)then
+					if canPull(v)then -- เช็คสิทธิ์ก่อนดึง
+						OrigCF[v]=OrigCF[v] or hrp.CFrame
+						L.Gathered[v]=L.Gathered[v] or os.clock()
+						hrp.CanCollide=false
+						hrp.CFrame=PosMon
+					end
+					break
+				end
+			end
+		end
+	end
 end
-local _0xD97D={}
-for _0x9A4D,_0x0352 in ipairs(_0xCDC7)do
-if canPull(_0x0352)then _0xD97D[#_0xD97D+1]=_0x0352 end
-end
-if #_0xD97D>0 then _0xCDC7=_0xD97D end
-local _0x9932=math.huge
-for _0x9A4D,_0x0352 in ipairs(_0xCDC7)do
-local _0xA7B7=(getHitPart(_0x0352).Position - _0x397C.Position).Magnitude
-if _0xA7B7<_0x9932 then
-_0xE24B,_0x9932=_0x0352,_0xA7B7
-end
-end
-if not _0xE24B then return nil,false end
-FirstMob=_0xE24B
-_0xED34.FirstMobPos=getHitPart(_0xE24B).Position
-local _0x7573=_0xE24B:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))
-if _0x7573 then
-OrigCF[_0xE24B]=OrigCF[_0xE24B] or _0x7573.CFrame
-HoldCF=_0x7573.CFrame
-end
-end
-_0xED34.Gathered[_0xE24B]=_0xED34.Gathered[_0xE24B] or os.clock()
-for _0x9A4D,_0x0352 in ipairs(_0xAA17)do
-if _0x0352 ~=_0xE24B then
-if canPull(_0x0352)and(_0xED34.Gathered[_0x0352]or(getHitPart(_0x0352).Position-getHitPart(_0xE24B).Position).Magnitude<=_0xED34.BringRange)then
-_0xED34.Gathered[_0x0352]=_0xED34.Gathered[_0x0352] or os.clock()
-else
-end
-end
-end
-return _0xE24B,false
-end
-function BringMobs(_0x7318,_0x4B78,range)
-local _0xCD5A=_0x7318 and isEnemyMob(_0x7318)and _0x7318:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))
-if not _0xCD5A then return end
-anchorFirst(_0xCD5A)local _0xB4A1=_0xCD5A.CFrame
-for _0x9A4D,_0xBE4C in pairs(workspace.Enemies:GetChildren())do
-local _0x3201=_0xBE4C~=_0x7318 and _0xBE4C:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))
-local _0x7573=_0x3201 and _0xBE4C:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))
-if _0x7573 and _0x3201.Health>0 and not(Blacklist[_0xBE4C] and Blacklist[_0xBE4C]>os.clock())
-and(_0x7573.Position-_0xB4A1.Position).Magnitude<=(range or math.huge)then
-for _0x9A4D,_0x880E in ipairs(_0x4B78)do
-if sameMobName(_0xBE4C.Name,_0x880E)then
-if canPull(_0xBE4C)thenOrigCF[_0xBE4C]=OrigCF[_0xBE4C] or _0x7573.CFrame
-_0xED34.Gathered[_0xBE4C]=_0xED34.Gathered[_0xBE4C] or os.clock()
-_0x7573.CanCollide=false
-_0x7573.CFrame=_0xB4A1
-end
-break
-end
-end
-end
-end
-end
-function restoreMob(_0x0352)
-local _0x7573=_0x0352:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))
-HitWatch[_0x0352]=nil
-_0xED34.Gathered[_0x0352]=nil
-Blacklist[_0x0352]=os.clock()+BlacklistTime
-if _0x0352==FirstMob then
-clearPullState()
-end
+function restoreMob(mob)
+	local hrp=mob:FindFirstChild("HumanoidRootPart")
+	HitWatch[mob]=nil
+	L.Gathered[mob]=nil
+	Blacklist[mob]=os.clock()+BlacklistTime
+	if mob==FirstMob then
+		clearPullState()
+	end
 end
 function checkNoHit()
-local _0x397C=getCharacterRoot()
-if not _0x397C or not hasToolEquipped()then return end
-local _0xAFFA=os.clock()
-local _0x861C={}
-for _0x0352 in pairs(_0xED34.Gathered)do _0x861C[_0x0352]=true end
-if FirstMob then _0x861C[FirstMob]=true end
-if _0xED34.AttackTarget then _0x861C[_0xED34.AttackTarget]=true end
-for _0x0352 in pairs(_0x861C)do
-local _0x3201=isEnemyMob(_0x0352)and _0x0352:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))
-local _0x441D=_0x3201 and getHitPart(_0x0352)
-if not _0x441D or _0x0352==SkipMob or(_0x441D.Position - _0x397C.Position).Magnitude>_0xED34.AttackRange thenHitWatch[_0x0352]=nil
-else
-local _0xC519=HitWatch[_0x0352]
-if not _0xC519 or _0x3201.Health<_0xC519.hp then
-HitWatch[_0x0352]={hp=_0x3201.Health,_0x030A=_0xAFFA}
-elseif _0xAFFA - _0xC519.since>NoHitTimeout and not(MasteryEnabled and MasteryFinishing)then
-restoreMob(_0x0352)
+	local root=getCharacterRoot()
+	if not root or not hasToolEquipped()then return end
+	local now=os.clock()
+	local watch={}
+	for mob in pairs(L.Gathered)do watch[mob]=true end
+	if FirstMob then watch[FirstMob]=true end
+	if L.AttackTarget then watch[L.AttackTarget]=true end
+	for mob in pairs(watch)do
+		local hum=isEnemyMob(mob)and mob:FindFirstChildOfClass("Humanoid")
+		local part=hum and getHitPart(mob)
+		if not part or mob==SkipMob or(part.Position - root.Position).Magnitude>L.AttackRange then -- ตัวที่ตั้งใจข้าม ไม่นับว่าตีไม่โดน
+			HitWatch[mob]=nil
+		else
+			local w=HitWatch[mob]
+			if not w or hum.Health<w.hp then
+				HitWatch[mob]={hp=hum.Health,since=now}
+			elseif now - w.since>NoHitTimeout and not(MasteryEnabled and MasteryFinishing)then
+				restoreMob(mob)
+			end
+		end
+	end
 end
-end
-end
-end
-_0xED34.CharAddedConn=_0xED34.LocalPlayer.CharacterAdded:Connect(function(_0x1FCC)
-_0xED34.HoverBV=nil
-_0xED34.IsFlying=false
-_0xED34.AttackTarget=nil
-_0xED34.NameM=nil
-_0xED34.PosMon=nil
-_0xED34.SecondSeaBusyKey=false
-clearPullState()
-rebuildCharParts(_0x1FCC)
-_0xED34.LastEquip=0
-_0x1FCC:WaitForChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116),10)
-task.wait(0.5)
-if _0xED34.FarmEnabled or _0xED34.AutoSecondSeaEnabled or AutoThirdSeaEnabled or _0xED34.BossFarmEnabled then
-setFlyHighlight(true)
-end
-end)if _0xED34.env.CrystalFollowFirst then _0xED34.env.CrystalFollowFirst:Disconnect()end
-_0xED34.env.CrystalFollowFirst=game:GetService(string.char(82,117,110,83,101,114,118,105,99,101)).Heartbeat:Connect(function()
-if not(_0xED34.FarmEnabled and _0xED34.BringMobEnabled)then return end
-if ZoneLocked or _0xED34.IsFlying then return end
-if not(_0xED34.FarmCfg.Mode==string.char(78,101,97,114,101,115,116)or hasActiveQuest())then return endif not(FirstMob and isEnemyMob(FirstMob))and _0xED34.NameM then pickTarget(_0xED34.NameM)endlocal _0xE24B=FirstMob
-if not(_0xE24B and isEnemyMob(_0xE24B))then return end
-local _0x397C,_0x441D=getCharacterRoot(),getHitPart(_0xE24B)
-if not _0x397C or not _0x441D then return end
-_0xED34.AttackTarget=_0xE24Blocal _0xC8BB=_0x441D.Position+farmOffset()
-if(_0x397C.Position-_0xC8BB).Magnitude>100 then return endFollowFirstAt,HoldGoal=os.clock(),nil
-if _0xED34.HoverBV then _0xED34.HoverBV.Velocity=Vector3.zero end
-_0x397C.CFrame=_0x397C.CFrame.Rotation+_0xC8BB
-_0x397C.AssemblyLinearVelocity=Vector3.zero
+L.CharAddedConn=L.LocalPlayer.CharacterAdded:Connect(function(char)
+	L.HoverBV=nil
+	L.IsFlying=false
+	L.AttackTarget=nil
+	L.NameM=nil
+	L.PosMon=nil
+	L.SecondSeaBusyKey=false
+	clearPullState()
+	rebuildCharParts(char)
+	L.LastEquip=0
+	char:WaitForChild("HumanoidRootPart",10)
+	task.wait(0.5)
+	if L.FarmEnabled or L.AutoSecondSeaEnabled or AutoThirdSeaEnabled or L.BossFarmEnabled then
+		setFlyHighlight(true)
+	end
 end)
-_0xED34.bringLoopId=(_0xED34.env.CrystalBringLoop or 0)+1
-_0xED34.env.CrystalBringLoop=_0xED34.bringLoopId
+-- ขยับตามมอนตัวแรกจนกว่าจะตาย
+if L.env.CrystalFollowFirst then L.env.CrystalFollowFirst:Disconnect()end
+L.env.CrystalFollowFirst=game:GetService("RunService").Heartbeat:Connect(function()
+	if not(L.FarmEnabled and L.BringMobEnabled)then return end
+	if ZoneLocked or L.IsFlying then return end
+	if not(L.FarmCfg.Mode=="Nearest" or hasActiveQuest())then return end -- ยังไม่มีเควส ปล่อยให้บินไปรับ
+	if not(FirstMob and isEnemyMob(FirstMob))and L.NameM then pickTarget(L.NameM)end -- ตายแล้วเอาตัวใกล้สุดในกลุ่ม
+	local first=FirstMob
+	if not(first and isEnemyMob(first))then return end
+	local root,part=getCharacterRoot(),getHitPart(first)
+	if not root or not part then return end
+	L.AttackTarget=first -- ล็อกตัวแรกแม้ยังไกล
+	local goal=part.Position+farmOffset()
+	if(root.Position-goal).Magnitude>100 then return end -- ยังไกล ให้ระบบบินพามาก่อน
+	FollowFirstAt,HoldGoal=os.clock(),nil
+	if L.HoverBV then L.HoverBV.Velocity=Vector3.zero end
+	root.CFrame=root.CFrame.Rotation+goal
+	root.AssemblyLinearVelocity=Vector3.zero
+end)
+L.bringLoopId=(L.env.CrystalBringLoop or 0)+1
+L.env.CrystalBringLoop=L.bringLoopId
 task.spawn(function()
-local _0x7CA4=0
-while _0xED34.env.CrystalBringLoop==_0xED34.bringLoopId do
-if _0xED34.FarmEnabled and _0xED34.BringMobEnabled then
-local _0x2B8C,_0x818C=pcall(function()
-local _0x880E,_0x4B78=_0xED34.NameM,{_0xED34.NameM}
-if _0xED34.FarmCfg.Mode==string.char(78,101,97,114,101,115,116)thenlocal _0x4F94=(FirstMob and isEnemyMob(FirstMob)and FirstMob)
-or(_0xED34.AttackTarget and isEnemyMob(_0xED34.AttackTarget)and _0xED34.AttackTarget)
-or findNearestMob(nil)
-_0x880E,_0x4B78=_0x4F94 and _0x4F94.Name,{}
-local _0x268C=workspace:FindFirstChild(string.char(69,110,101,109,105,101,115))
-for _0x9A4D,_0x0352 in ipairs(_0x268C and _0x268C:GetChildren()or{})do
-_0x4B78[#_0x4B78+1]=_0x0352.Name
-end
-end
-if not _0x880E then return end
-pickTarget(_0x880E)
-local _0x35FB=FirstMob and _0xED34.Gathered[FirstMob] and isEnemyMob(FirstMob)
-and FirstMob:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))
-_0xED34.PosMon=_0x35FB and _0x35FB.CFrame or nil
-if _0x35FB then BringMobs(FirstMob,_0x4B78,_0xED34.BringRange)endend)
-if not _0x2B8C and os.clock()-_0x7CA4>=5 then
-_0x7CA4=os.clock()
-warn(string.char(91,67,114,121,115,116,97,108,93,32,98,114,105,110,103,32,109,111,98,32,101,114,114,111,114,58),_0x818C)
-end
-else
-anchorFirst(nil)end
-task.wait()
-end
+	local lastErr=0
+	while L.env.CrystalBringLoop==L.bringLoopId do
+		if L.FarmEnabled and L.BringMobEnabled then
+			local ok,err=pcall(function()
+				local name,names=L.NameM,{L.NameM}
+				if L.FarmCfg.Mode=="Nearest" then -- โหมดใกล้สุด: รวมทุกชนิดที่มีสิทธิ์
+					local lead=(FirstMob and isEnemyMob(FirstMob)and FirstMob)
+					or(L.AttackTarget and isEnemyMob(L.AttackTarget)and L.AttackTarget)
+					or findNearestMob(nil)
+					name,names=lead and lead.Name,{}
+					local enemies=workspace:FindFirstChild("Enemies")
+					for _,mob in ipairs(enemies and enemies:GetChildren()or{})do
+						names[#names+1]=mob.Name
+					end
+				end
+				if not name then return end
+				pickTarget(name)
+				local holder=FirstMob and L.Gathered[FirstMob] and isEnemyMob(FirstMob)
+				and FirstMob:FindFirstChild("HumanoidRootPart")
+				L.PosMon=holder and holder.CFrame or nil
+				if holder then BringMobs(FirstMob,names,L.BringRange)end -- ดึงมาที่ตัวแรก
+			end)
+			if not ok and os.clock()-lastErr>=5 then
+				lastErr=os.clock()
+				warn("[Crystal] bring mob error:",err)
+			end
+		else
+			anchorFirst(nil) -- ปิดฟาร์ม/Bring Mob แล้วปลดแองเคอร์
+		end
+		task.wait()
+	end
 end)
 function hasToolEquipped()
-local _0x1FCC=_0xED34.LocalPlayer.Character
-return _0x1FCC ~=nil and _0x1FCC:FindFirstChildOfClass(string.char(84,111,111,108))~=nil
+	local char=L.LocalPlayer.Character
+	return char ~=nil and char:FindFirstChildOfClass("Tool")~=nil
 end
 function collectTargets(mobName, includeMobs)
-local _0x397C = getCharacterRoot()
-local _0x268C = workspace:FindFirstChild(string.char(69,110,101,109,105,101,115))
-if not _0x397C then return nil end
-local _0x948C = _0x397C.Position
-local _0xC4FB = {}
-if _0x268C and includeMobs ~= false then
-for _0x9A4D, _0x0352 in ipairs(_0x268C:GetChildren()) do
-if _0x0352:IsA(string.char(77,111,100,101,108)) and (not mobName or sameMobName(_0x0352.Name, mobName)) and isAlive(_0x0352) then
-local _0x441D = getHitPart(_0x0352)
-if _0x441D then
-local _0xA7B7 = (_0x441D.Position - _0x948C).Magnitude
-if _0xA7B7 <= _0xED34.AttackRange then
-local _0x3201 = _0x0352:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))
-_0xC4FB[#_0xC4FB + 1] = { _0x0352 = _0x0352, _0x441D = _0x441D, _0x174F = _0xA7B7, hp = _0x3201 and _0x3201.Health or math.huge }
+local root = getCharacterRoot()
+local enemies = workspace:FindFirstChild("Enemies")
+if not root then return nil end
+local origin = root.Position
+local found = {}
+if enemies and includeMobs ~= false then
+for _, mob in ipairs(enemies:GetChildren()) do
+if mob:IsA("Model") and (not mobName or sameMobName(mob.Name, mobName)) and isAlive(mob) then
+local part = getHitPart(mob)
+if part then
+local d = (part.Position - origin).Magnitude
+if d <= L.AttackRange then
+local hum = mob:FindFirstChildOfClass("Humanoid")
+found[#found + 1] = { mob = mob, part = part, dist = d, hp = hum and hum.Health or math.huge }
 end
 end
 end
 end
 end
-if #_0xC4FB == 0 then return nil end
-table.sort(_0xC4FB, function(a, _0xFA12) return a.dist < _0xFA12.dist end)TargetRound = (TargetRound or 0) + 1
-local _0x8A7A = {}
-for _0xD33D = 1, #_0xC4FB do
-_0x8A7A[_0xD33D] = _0xC4FB[(TargetRound + _0xD33D - 2) % #_0xC4FB + 1]
+if #found == 0 then return nil end
+table.sort(found, function(a, b) return a.dist < b.dist end)
+-- หมุนเวียนตัวหลัก (primary) ไปทีละตัวทุกรอบ
+TargetRound = (TargetRound or 0) + 1
+local rotated = {}
+for i = 1, #found do
+rotated[i] = found[(TargetRound + i - 2) % #found + 1]
 end
-return _0x8A7A
+return rotated
 end
-_0xED34.ComboIndex=0
+L.ComboIndex=0
 GunLastShot=0
 GunLastDebug=0
-function gunAttackRemotes(_0x441D,force)
-if not _0x441D or not _0x441D.Parent then return false end
-if not force and os.clock()-GunLastShot<0.25 then return false end
-local _0xBA03=_0xED34.Net:FindFirstChild(string.char(82,69,47,83,104,111,111,116,71,117,110,69,118,101,110,116))
-if not _0xBA03 then return false end
-GunLastShot=os.clock()
-return(pcall(function()_0xBA03:FireServer(_0x441D.Position,{_0x441D})end))
+function gunAttackRemotes(part,force)
+	if not part or not part.Parent then return false end
+	if not force and os.clock()-GunLastShot<0.25 then return false end
+	local shoot=L.Net:FindFirstChild("RE/ShootGunEvent")
+	if not shoot then return false end
+	GunLastShot=os.clock()
+	return(pcall(function()shoot:FireServer(part.Position,{part})end))
 end
-MaxHitsPerCall=10HitSender,HitSenderTriedAt=nil,-math.huge
-_0xED34.ComboIndex,PrimaryIndex=0,0
+MaxHitsPerCall=10 -- จำนวนเป้าสูงสุดต่อแพ็กเก็ต RegisterHit (ตัวหลัก + อีก 9) เป้ารวมไม่จำกัด
+HitSender,HitSenderTriedAt=nil,-math.huge
+L.ComboIndex,PrimaryIndex=0,0
 function getHitSender()
-if HitSender or os.clock()-HitSenderTriedAt<5 then return HitSender end
-HitSenderTriedAt=os.clock()
-local _0x3953=_0xED34.ReplicatedStorage:FindFirstChild(string.char(71,108,111,98,97,108))
-local _0x934C=_0x3953 and needModule(_0x3953)
-if type(_0x934C)==string.char(116,97,98,108,101)and type(_0x934C.SendHitsToServer)==string.char(102,117,110,99,116,105,111,110)then
-HitSender=_0x934C.SendHitsToServer
-else
-local _0x2B8C,_0x3148=pcall(function()return(getsenv or getmenv)(_0xED34.Net)._G.SendHitsToServer end)
-if _0x2B8C and type(_0x3148)==string.char(102,117,110,99,116,105,111,110)then HitSender=_0x3148 end
+	if HitSender or os.clock()-HitSenderTriedAt<5 then return HitSender end
+	HitSenderTriedAt=os.clock()
+	local inst=L.ReplicatedStorage:FindFirstChild("Global")
+	local mod=inst and needModule(inst)
+	if type(mod)=="table" and type(mod.SendHitsToServer)=="function" then
+		HitSender=mod.SendHitsToServer
+	else
+		local ok,fn=pcall(function()return(getsenv or getmenv)(L.Net)._G.SendHitsToServer end)
+		if ok and type(fn)=="function" then HitSender=fn end
+	end
+	return HitSender
 end
-return HitSender
-end
-function toExtra(_0x9FF5,_0xA9BA)
-local _0x1773={}
-for _0xD33D,_0x5F2B in ipairs(_0x9FF5)do
-if _0xD33D~=_0xA9BA then _0x1773[#_0x1773+1]={_0x5F2B.mob,_0x5F2B.part}end
-end
-return _0x1773
+function toExtra(list,skip)
+	local extra={}
+	for i,t in ipairs(list)do
+		if i~=skip then extra[#extra+1]={t.mob,t.part}end
+	end
+	return extra
 end
 LastSwingAt,LastPlayerSwingAt=-math.huge,-math.huge
-function swing(_0x3B54)
-if not _0x3B54 then return false end
-local _0x94B2 = {}
-for _0x9A4D, _0x5F2B in ipairs(_0x3B54) do
-if _0x5F2B.part and _0x5F2B.part:IsDescendantOf(workspace) and isAlive(_0x5F2B.mob) then
-_0x94B2[#_0x94B2 + 1] = _0x5F2B
+function swing(targets)
+if not targets then return false end
+local valid = {}
+for _, t in ipairs(targets) do
+if t.part and t.part:IsDescendantOf(workspace) and isAlive(t.mob) then
+valid[#valid + 1] = t
 end
 end
-if #_0x94B2 == 0 then return false endif os.clock() - LastSwingAt < _0xED34.AttackCfg.DelayMs / 1000 * 0.9 then return true end
+if #valid == 0 then return false end
+-- จำกัดจังหวะตีรวมทุกลูป กันส่งซ้อนกันจนเซิร์ฟหน่วง
+if os.clock() - LastSwingAt < L.AttackCfg.DelayMs / 1000 * 0.9 then return true end
 LastSwingAt = os.clock()
-local _0x92FB = getHitSender()
-_0xED34.ComboIndex = _0xED34.ComboIndex % 3 + 1
-local _0x2B8C = false
-for _0xFE16 = 1, #_0x94B2, MaxHitsPerCall do
-local _0x681C = _0x94B2[_0xFE16].part
-local _0x1773 = {}
-for _0xB28A = _0xFE16 + 1, math.min(_0xFE16 + MaxHitsPerCall - 1, #_0x94B2) do
-_0x1773[#_0x1773 + 1] = { _0x94B2[_0xB28A].mob, _0x94B2[_0xB28A].part }
+local sender = getHitSender()
+L.ComboIndex = L.ComboIndex % 3 + 1
+local ok = false
+for from = 1, #valid, MaxHitsPerCall do
+local primary = valid[from].part
+local extra = {}
+for j = from + 1, math.min(from + MaxHitsPerCall - 1, #valid) do
+extra[#extra + 1] = { valid[j].mob, valid[j].part }
 end
-local _0x4CC8 = pcall(function()
-_0xED34.RegisterAttack:FireServer(0.5, _0xED34.ComboIndex)
-if not (_0x92FB and pcall(_0x92FB, _0x681C, _0x1773)) then
-_0xED34.RegisterHit:FireServer(_0x681C, _0x1773, nil, _0xED34.HitToken)
+local sent = pcall(function()
+L.RegisterAttack:FireServer(0.5, L.ComboIndex)
+if not (sender and pcall(sender, primary, extra)) then
+L.RegisterHit:FireServer(primary, extra, nil, L.HitToken)
 end
 end)
-_0x2B8C = _0x2B8C or _0x4CC8
+ok = ok or sent
 end
-return _0x2B8C
+return ok
 end
 function FastAttack()
-local _0x1FCC = _0xED34.LocalPlayer.Character
-local _0x397C = getCharacterRoot()
-if not _0x1FCC or not _0x397C then return false end
-if not _0x1FCC:FindFirstChildOfClass(string.char(84,111,111,108)) then return false end
+local char = L.LocalPlayer.Character
+local root = getCharacterRoot()
+if not char or not root then return false end
+if not char:FindFirstChildOfClass("Tool") then return false end
 if os.clock() - (NetCheckedAt or -math.huge) > 5 then
 NetCheckedAt = os.clock()
-local _0xF4BC = _0xED34.ReplicatedStorage:FindFirstChild(string.char(77,111,100,117,108,101,115))
-NetOk = _0xF4BC ~= nil and _0xF4BC:FindFirstChild(string.char(78,101,116)) == _0xED34.Net
+local modules = L.ReplicatedStorage:FindFirstChild("Modules")
+NetOk = modules ~= nil and modules:FindFirstChild("Net") == L.Net
 end
-if not NetOk or not workspace:FindFirstChild(string.char(69,110,101,109,105,101,115)) then return false end
-local _0x5F2B = _0xED34.AttackTarget
-local _0x145F = _0x5F2B ~= nil and _0x5F2B.Parent ~= nil and isAlive(_0x5F2B)
-if _0x145F and _0x1FCC:FindFirstChildOfClass(string.char(84,111,111,108)).ToolTip ==string.char(71,117,110)then
-return gunAttackRemotes(getHitPart(_0x5F2B))
+if not NetOk or not workspace:FindFirstChild("Enemies") then return false end
+local t = L.AttackTarget
+local hasTarget = t ~= nil and t.Parent ~= nil and isAlive(t)
+if hasTarget and char:FindFirstChildOfClass("Tool").ToolTip == "Gun" then
+return gunAttackRemotes(getHitPart(t))
 end
-local _0x3B54 = collectTargets(nil, _0x145F)
-if not _0x3B54 then return false end
-local _0x541B = _0xED34.AttackCfg.Fast and _0xED34.MultiAttack.Burst or 1
-for _0x9A4D = 1, _0x541B do
-swing(_0x3B54)
+local targets = collectTargets(nil, hasTarget)
+if not targets then return false end
+local burst = L.AttackCfg.Fast and L.MultiAttack.Burst or 1
+for _ = 1, burst do
+swing(targets)
 end
 return true
 end
-_0xED34.attackLoopId = (_0xED34.env.CrystalAttackLoop or 0) + 1
-_0xED34.env.CrystalAttackLoop = _0xED34.attackLoopId
+L.attackLoopId = (L.env.CrystalAttackLoop or 0) + 1
+L.env.CrystalAttackLoop = L.attackLoopId
 task.spawn(function()
-local _0xF7BA = 0
-while _0xED34.env.CrystalAttackLoop == _0xED34.attackLoopId do
-local _0x2B8C, _0x818C = pcall(function()
-if HopBusy then return endif not(_0xED34.FarmEnabled or _0xED34.BossFarmEnabled or _0xED34.AutoSecondSeaEnabled or AutoThirdSeaEnabled
-or AutoSaberEnabled or RaidEnabled or AutoRengokuEnabled or SwordActive or EventActive or FactoryActive)then return endlocal _0x01A1 = getCharacterRoot()
-local _0x441D = hasValidCombatTarget(_0xED34.AttackTarget) and getHitPart(_0xED34.AttackTarget)
-if not _0x01A1 or not _0x441D then return end
-local _0xF92A = Vector3.new(_0xED34.FarmOffsetX, _0xED34.FarmHeightOffset, _0xED34.FarmOffsetZ).Magnitude + 20
-if (_0x01A1.Position - _0x441D.Position).Magnitude > _0xF92A then return end
-if MasteryEnabled and _0xED34.FarmEnabled and hasValidCombatTarget(_0xED34.AttackTarget) then
-masteryAttack()
-return
-end
-if _0xED34.AttackTarget and not _0xED34.SecondSeaBusyKey then equipWeapon(_0xED34.AttackTarget) end
-local _0x1FCC = _0xED34.LocalPlayer.Character
-local _0xCA6A = _0x1FCC and _0x1FCC:FindFirstChildOfClass(string.char(84,111,111,108))
-if not _0xCA6A then return endlocal _0x1C47 = nil
-if _0xED34.FarmEnabled and _0xED34.FarmCfg.Mode ~=string.char(78,101,97,114,101,115,116)and not (_0xED34.BossFarmEnabled or _0xED34.AutoSecondSeaEnabled or AutoThirdSeaEnabled
-or AutoSaberEnabled or RaidEnabled or AutoRengokuEnabled or SwordActive or EventActive or FactoryActive) then
-if not _0xED34.NameM then return end
-_0x1C47 = _0xED34.NameM
-end
-local _0x3B54 = collectTargets(_0x1C47, true)
-if not _0x3B54 then return end
-if _0xCA6A.ToolTip ==string.char(71,117,110)then
-gunTap()
-else
-for _0x9A4D=1,getBurstCount() do swing(_0x3B54) end
-end
+	local lastWarn = 0
+	while L.env.CrystalAttackLoop == L.attackLoopId do
+		local ok, err = pcall(function()
+			if HopBusy then return end -- หยุดตอนย้ายเซิร์ฟ
+			-- ตีเมื่อเปิดปุ่มออโต้ฟาร์มอย่างใดอย่างหนึ่ง
+			if not(L.FarmEnabled or L.BossFarmEnabled or L.AutoSecondSeaEnabled or AutoThirdSeaEnabled
+				or AutoSaberEnabled or RaidEnabled or AutoRengokuEnabled or SwordActive or EventActive or FactoryActive)then return end
+			-- ตีเฉพาะตอนมาถึงมอนแล้ว ระหว่างบินไม่ตี
+			local myRoot = getCharacterRoot()
+			local part = hasValidCombatTarget(L.AttackTarget) and getHitPart(L.AttackTarget)
+			if not myRoot or not part then return end
+			local reach = Vector3.new(L.FarmOffsetX, L.FarmHeightOffset, L.FarmOffsetZ).Magnitude + 20
+			if (myRoot.Position - part.Position).Magnitude > reach then return end
+			if MasteryEnabled and L.FarmEnabled and hasValidCombatTarget(L.AttackTarget) then
+				masteryAttack()
+				return
+			end
+			if L.AttackTarget and not L.SecondSeaBusyKey then equipWeapon(L.AttackTarget) end
+			local char = L.LocalPlayer.Character
+			local tool = char and char:FindFirstChildOfClass("Tool")
+			if not tool then return end
+			-- ฟาร์มเควส: ตีเฉพาะมอนในเควส (โหมด Nearest บอส และอีเวนต์ ตีตามปกติ)
+			local only = nil
+			if L.FarmEnabled and L.FarmCfg.Mode ~= "Nearest" and not (L.BossFarmEnabled or L.AutoSecondSeaEnabled or AutoThirdSeaEnabled
+				or AutoSaberEnabled or RaidEnabled or AutoRengokuEnabled or SwordActive or EventActive or FactoryActive) then
+				if not L.NameM then return end
+				only = L.NameM
+			end
+			local targets = collectTargets(only, true)
+			if not targets then return end
+			if tool.ToolTip == "Gun" then
+				gunTap()
+			else
+				for _=1,getBurstCount() do swing(targets) end
+			end
+		end)
+		if not ok and os.clock() - lastWarn > 5 then
+			lastWarn = os.clock()
+			warn("[Crystal] attack loop error:", err)
+		end
+		local delay = L.AttackCfg.Fast and math.max(L.AttackCfg.DelayMs / 1000, 0.03) or 0.5
+		local t0 = os.clock()
+		repeat task.wait() until os.clock() - t0 >= delay
+	end
 end)
-if not _0x2B8C and os.clock() - _0xF7BA > 5 then
-_0xF7BA = os.clock()
-warn(string.char(91,67,114,121,115,116,97,108,93,32,97,116,116,97,99,107,32,108,111,111,112,32,101,114,114,111,114,58), _0x818C)
+L.SeaLockedUntil={}
+function tryTravelToExpectedSea(myRun)
+	return false
 end
-local _0x50ED = _0xED34.AttackCfg.Fast and math.max(_0xED34.AttackCfg.DelayMs / 1000, 0.03) or 0.5
-local _0xACEF = os.clock()
-repeat task.wait() until os.clock() - _0xACEF >= _0x50ED
+function nearestFarmStep(myRun)
+	local root=getCharacterRoot()
+	local hum=getHumanoid()
+	if not root or not hum or hum.Health<=0 then return end
+	L.FarmMobName=nil
+	L.NameM=nil
+	L.PosMon=nil
+	local mob=L.AttackTarget -- ตีตัวเดิมจนตาย ไม่สลับเป้าไปมา
+	if not(mob and mob.Parent and isEnemyMob(mob)and getHitPart(mob))
+		or(Blacklist[mob] and Blacklist[mob]>os.clock())then
+		mob=findNearestMob(nil)
+	end
+	local part=mob and getHitPart(mob)
+	if not part or(Blacklist[mob] and Blacklist[mob]>os.clock())then
+		L.AttackTarget=nil
+		return
+	end
+	setNoclip(true)
+	ensureHoverVelocity(root)
+	L.AttackTarget=mob
+	equipWeapon(mob)
+	local hoverCF=CFrame.new(part.Position+farmOffset())
+	Combat.approach(hoverCF,4,function()
+		return not L.FarmEnabled or myRun~=L.FarmRun or not isAlive(mob)or L.FarmCfg.Mode~="Nearest"
+	end)
 end
-end)
-_0xED34.SeaLockedUntil={}
-function tryTravelToExpectedSea(_0xC252)
-return false
+function farmLoopInner(myRun)
+	while L.FarmEnabled and myRun==L.FarmRun do
+		if FactoryBusy or BoltPending then
+			if os.clock()-(L.env.CrystalPauseLog or 0)>10 then
+				L.env.CrystalPauseLog=os.clock()
+				warn("[Crystal] ฟาร์มถูกพัก: "..(BoltPending and "กำลังทำเควส Electro" or "โรงงาน/Auto Get กำลังทำงาน"))
+			end
+		end
+		if FactoryBusy then task.wait(0.3)continue end
+		if L.FarmCfg.Mode=="Nearest"then
+			nearestFarmStep(myRun)
+			task.wait()
+			continue
+		end
+		if tryTravelToExpectedSea(myRun)then
+			task.wait(1)
+			continue
+		end
+		local quest=getQuestForLevel()
+		L.FarmMobName=quest and quest.MobName or nil
+		L.NameM=L.FarmMobName
+		local qInfo=quest and getQuestEntry(quest.QuestName)
+		FarmAnchor=quest and((qInfo and qInfo.Pos)or L.QuestGoalCache[quest.QuestName])or nil
+		if LastPullMobName ~=L.NameM then
+			LastPullMobName=L.NameM
+			clearPullState()
+		end
+		local root=getCharacterRoot()
+		local hum=getHumanoid()
+		if root and hum and hum.Health>0 and quest then
+			setNoclip(true)
+			ensureHoverVelocity(root)
+			local questKey=quest.QuestName .. ":" .. tostring(quest.QuestId)
+			local active=hasActiveQuest()
+			if L.ActiveQuestKey and L.ActiveQuestKey ~=questKey and active then
+				invoke(3,"AbandonQuest")
+				L.ActiveQuestKey=nil
+				invalidateQuestCache()
+				task.wait(0.4)
+				active=hasActiveQuest(true)
+			end
+			if active and quest.QuestName ~="MarineQuest3" and(L.QuestMismatchCount[questKey] or 0)<2 and os.clock()- L.LastMismatchCheck>1
+			and(L.ActiveQuestKey ~=questKey or os.clock()- L.LastQuestAttempt>5)then
+				L.LastMismatchCheck=os.clock()
+				if not questTextMatches(quest)then
+					L.QuestMismatchCount[questKey]=(L.QuestMismatchCount[questKey] or 0)+1
+					invoke(3,"AbandonQuest")
+					L.ActiveQuestKey=nil
+					invalidateQuestCache()
+					task.wait(0.4)
+					active=hasActiveQuest(true)
+				end
+			end
+			if not active then
+				L.AttackTarget=nil
+				L.PosMon=nil
+				L.ActiveQuestKey=nil
+				local goal=getQuestNpcDirectGoal(quest)
+				logDest("รับเควส "..quest.QuestName,goal)
+				if goal then
+					while L.FarmEnabled and myRun==L.FarmRun and not hasActiveQuest()do
+						local rNow=getCharacterRoot()
+						if not rNow then break end
+						goal=getQuestNpcDirectGoal(quest)or goal
+						local distToGoal=(rNow.Position - goal).Magnitude
+						if distToGoal>3 then
+							Move.to(CFrame.new(goal),function()
+								return not L.FarmEnabled or myRun ~=L.FarmRun or hasActiveQuest()
+							end)
+						else
+							ensureHoverVelocity(rNow)
+							rNow.AssemblyLinearVelocity=Vector3.zero
+							break
+						end
+						task.wait()
+					end
+					local r2=getCharacterRoot()
+					local atGoal=r2 and(r2.Position - goal).Magnitude<=30
+					if atGoal and not L.QuestIslandSince[questKey] then
+						L.QuestIslandSince[questKey]=os.clock()
+					end
+					local islandTimeout=L.QuestIslandSince[questKey] and os.clock()- L.QuestIslandSince[questKey]>0.5
+					if L.FarmEnabled and myRun==L.FarmRun and(atGoal or islandTimeout)and(os.clock()- L.LastQuestAttempt)>L.QuestRetryDelay then
+						L.LastQuestAttempt=os.clock()
+						L.QuestNpcVisited[questKey]=true
+						invoke(3,"StartQuest",quest.QuestName,quest.QuestId)
+						L.QuestIslandSince[questKey]=nil
+						L.ActiveQuestKey=questKey
+						invalidateQuestCache()
+						L.QuestStartFails+=1
+						if L.QuestStartFails>=3 and not L.QuestDetectBroken then
+							L.QuestDetectBroken=true
+						end
+						task.wait(0.05)
+					end
+				end
+				active=hasActiveQuest(true)
+			else
+				L.ActiveQuestKey=L.ActiveQuestKey or questKey
+			end
+			if L.FarmEnabled and myRun==L.FarmRun and not active then
+				L.AttackTarget=nil
+				L.PosMon=nil
+			end
+			if L.FarmEnabled and myRun==L.FarmRun and active then
+				local mob=pickTarget(quest.MobName)
+				local mobRoot=mob and getHitPart(mob)
+				if mob and mobRoot then
+					root=getCharacterRoot()
+					if root then
+						-- กันบินไปกลับ: เป้าเดิมเด้งออกไปชั่วครู่ ไม่ต้องบินตาม
+						local aim,now=mobRoot.Position,os.clock()
+						if HoverMob==mob and(aim-HoverAim).Magnitude>15 then
+							AwaySince=AwaySince or now
+							if now-AwaySince<1.5 then aim=HoverAim else HoverAim,AwaySince=aim,nil end
+						else
+							HoverMob,HoverAim,AwaySince=mob,aim,nil
+						end
+						local hoverPos=aim+farmOffset()
+						logDest("ตีมอน "..mob.Name,hoverPos)
+						local _,yaw,_=root.CFrame:ToEulerAnglesYXZ()
+						local hoverCF=CFrame.new(hoverPos)*CFrame.Angles(0,yaw,0)
+						local dist=(root.Position - hoverPos).Magnitude
+						L.AttackTarget=mob
+						LastMobSeen=LastMobSeen or{}
+						LastMobSeen[quest.MobName]={pos=mobRoot.Position,t=os.clock()}
+						local holder=FirstMob and L.Gathered[FirstMob] and isEnemyMob(FirstMob)
+						and FirstMob:FindFirstChild("HumanoidRootPart")
+						L.PosMon=holder and holder.CFrame or nil
+						equipWeapon(mob)
+						Combat.approach(hoverCF,4,function()
+							return not isAlive(mob)or(FirstMob ~=nil and FirstMob ~=mob)or not hasActiveQuest()
+						end)
+					end
+				else
+					L.AttackTarget=nil
+					L.PosMon=nil
+					-- บินวนรอมอนตามจุดเกิดในเขตเควส (แวะจุดละ 1 วินาที)
+					local waitPos=getPatrolPos(quest.MobName,1)or getExactSpawnPos(quest)
+					logDest("รอมอน "..quest.MobName,waitPos)
+					root=getCharacterRoot()
+					if waitPos and root then
+						if(root.Position - waitPos).Magnitude>8 then
+							local lastLook=0
+							Move.to(CFrame.new(waitPos),function()
+								local t=os.clock()
+								if t - lastLook<0.2 then return false end
+								lastLook=t
+								return not hasActiveQuest()or #getAliveMobs(quest.MobName)>0
+							end)
+						else
+							ensureHoverVelocity(root)
+						end
+					end
+				end
+			end
+		end
+		task.wait()
+	end
+	if myRun==L.FarmRun then
+		L.FarmMobName=nil
+		L.AttackTarget=nil
+		L.NameM=nil
+		L.PosMon=nil
+		clearPullState()
+		if not L.AutoSecondSeaEnabled then
+			setFlyHighlight(false)
+			Move.stop()
+		end
+	end
 end
-function nearestFarmStep(_0xC252)
-local _0x397C=getCharacterRoot()
-local _0x3201=getHumanoid()
-if not _0x397C or not _0x3201 or _0x3201.Health<=0 then return end
-_0xED34.FarmMobName=nil
-_0xED34.NameM=nil
-_0xED34.PosMon=nil
-local _0x0352=_0xED34.AttackTargetif not(_0x0352 and _0x0352.Parent and isEnemyMob(_0x0352)and getHitPart(_0x0352))
-or(Blacklist[_0x0352] and Blacklist[_0x0352]>os.clock())then
-_0x0352=findNearestMob(nil)
+function farmLoop(myRun)
+	local lastWarn=0
+	while L.FarmEnabled and myRun==L.FarmRun do
+		local ok,err=pcall(farmLoopInner,myRun)
+		if ok then return end
+		if os.clock()- lastWarn>5 then
+			lastWarn=os.clock()
+		end
+		L.IsFlying=false
+		task.wait(0.5)
+	end
 end
-local _0x441D=_0x0352 and getHitPart(_0x0352)
-if not _0x441D or(Blacklist[_0x0352] and Blacklist[_0x0352]>os.clock())then
-_0xED34.AttackTarget=nil
-return
-end
-setNoclip(true)
-ensureHoverVelocity(_0x397C)
-_0xED34.AttackTarget=_0x0352
-equipWeapon(_0x0352)
-local _0xA2A8=CFrame.new(_0x441D.Position+farmOffset())
-Combat.approach(_0xA2A8,4,function()
-return not _0xED34.FarmEnabled or _0xC252~=_0xED34.FarmRun or not isAlive(_0x0352)or _0xED34.FarmCfg.Mode~=string.char(78,101,97,114,101,115,116)end)
-end
-function farmLoopInner(_0xC252)
-while _0xED34.FarmEnabled and _0xC252==_0xED34.FarmRun do
-if FactoryBusy or BoltPending then
-if os.clock()-(_0xED34.env.CrystalPauseLog or 0)>10 then
-_0xED34.env.CrystalPauseLog=os.clock()
-warn(string.char(91,67,114,121,115,116,97,108,93,32,224,184,159,224,184,178,224,184,163,224,185,140,224,184,161,224,184,150,224,184,185,224,184,129,224,184,158,224,184,177,224,184,129,58,32)..(BoltPending andstring.char(224,184,129,224,184,179,224,184,165,224,184,177,224,184,135,224,184,151,224,184,179,224,185,128,224,184,132,224,184,167,224,184,170,32,69,108,101,99,116,114,111)orstring.char(224,185,130,224,184,163,224,184,135,224,184,135,224,184,178,224,184,153,47,65,117,116,111,32,71,101,116,32,224,184,129,224,184,179,224,184,165,224,184,177,224,184,135,224,184,151,224,184,179,224,184,135,224,184,178,224,184,153)))
-end
-end
-if FactoryBusy then task.wait(0.3)continue end
-if _0xED34.FarmCfg.Mode==string.char(78,101,97,114,101,115,116)then
-nearestFarmStep(_0xC252)
-task.wait()
-continue
-end
-if tryTravelToExpectedSea(_0xC252)then
-task.wait(1)
-continue
-end
-local _0x81AE=getQuestForLevel()
-_0xED34.FarmMobName=_0x81AE and _0x81AE.MobName or nil
-_0xED34.NameM=_0xED34.FarmMobName
-local _0x2CC3=_0x81AE and getQuestEntry(_0x81AE.QuestName)
-FarmAnchor=_0x81AE and((_0x2CC3 and _0x2CC3.Pos)or _0xED34.QuestGoalCache[_0x81AE.QuestName])or nil
-if LastPullMobName ~=_0xED34.NameM then
-LastPullMobName=_0xED34.NameM
-clearPullState()
-end
-local _0x397C=getCharacterRoot()
-local _0x3201=getHumanoid()
-if _0x397C and _0x3201 and _0x3201.Health>0 and _0x81AE then
-setNoclip(true)
-ensureHoverVelocity(_0x397C)
-local _0x0577=_0x81AE.QuestName ..string.char(58).. tostring(_0x81AE.QuestId)
-local _0x46B6=hasActiveQuest()
-if _0xED34.ActiveQuestKey and _0xED34.ActiveQuestKey ~=_0x0577 and _0x46B6 then
-invoke(3,string.char(65,98,97,110,100,111,110,81,117,101,115,116))
-_0xED34.ActiveQuestKey=nil
-invalidateQuestCache()
-task.wait(0.4)
-_0x46B6=hasActiveQuest(true)
-end
-if _0x46B6 and _0x81AE.QuestName ~=string.char(77,97,114,105,110,101,81,117,101,115,116,51)and(_0xED34.QuestMismatchCount[_0x0577] or 0)<2 and os.clock()- _0xED34.LastMismatchCheck>1
-and(_0xED34.ActiveQuestKey ~=_0x0577 or os.clock()- _0xED34.LastQuestAttempt>5)then
-_0xED34.LastMismatchCheck=os.clock()
-if not questTextMatches(_0x81AE)then
-_0xED34.QuestMismatchCount[_0x0577]=(_0xED34.QuestMismatchCount[_0x0577] or 0)+1
-invoke(3,string.char(65,98,97,110,100,111,110,81,117,101,115,116))
-_0xED34.ActiveQuestKey=nil
-invalidateQuestCache()
-task.wait(0.4)
-_0x46B6=hasActiveQuest(true)
-end
-end
-if not _0x46B6 then
-_0xED34.AttackTarget=nil
-_0xED34.PosMon=nil
-_0xED34.ActiveQuestKey=nil
-local _0xC8BB=getQuestNpcDirectGoal(_0x81AE)
-logDest(string.char(224,184,163,224,184,177,224,184,154,224,185,128,224,184,132,224,184,167,224,184,170,32)..quest.QuestName,_0xC8BB)
-if _0xC8BB then
-while _0xED34.FarmEnabled and _0xC252==_0xED34.FarmRun and not hasActiveQuest()do
-local _0x949B=getCharacterRoot()
-if not _0x949B then break end
-_0xC8BB=getQuestNpcDirectGoal(_0x81AE)or _0xC8BB
-local _0x8F72=(_0x949B.Position - _0xC8BB).Magnitude
-if _0x8F72>3 then
-Move.to(CFrame.new(_0xC8BB),function()
-return not _0xED34.FarmEnabled or _0xC252 ~=_0xED34.FarmRun or hasActiveQuest()
-end)
-else
-ensureHoverVelocity(_0x949B)
-_0x949B.AssemblyLinearVelocity=Vector3.zero
-break
-end
-task.wait()
-end
-local _0xA741=getCharacterRoot()
-local _0x6230=_0xA741 and(_0xA741.Position - _0xC8BB).Magnitude<=30
-if _0x6230 and not _0xED34.QuestIslandSince[_0x0577] then
-_0xED34.QuestIslandSince[_0x0577]=os.clock()
-end
-local _0xC3DE=_0xED34.QuestIslandSince[_0x0577] and os.clock()- _0xED34.QuestIslandSince[_0x0577]>0.5
-if _0xED34.FarmEnabled and _0xC252==_0xED34.FarmRun and(_0x6230 or _0xC3DE)and(os.clock()- _0xED34.LastQuestAttempt)>_0xED34.QuestRetryDelay then
-_0xED34.LastQuestAttempt=os.clock()
-_0xED34.QuestNpcVisited[_0x0577]=true
-invoke(3,string.char(83,116,97,114,116,81,117,101,115,116),_0x81AE.QuestName,_0x81AE.QuestId)
-_0xED34.QuestIslandSince[_0x0577]=nil
-_0xED34.ActiveQuestKey=_0x0577
-invalidateQuestCache()
-_0xED34.QuestStartFails+=1
-if _0xED34.QuestStartFails>=3 and not _0xED34.QuestDetectBroken then
-_0xED34.QuestDetectBroken=true
-end
-task.wait(0.05)
-end
-end
-_0x46B6=hasActiveQuest(true)
-else
-_0xED34.ActiveQuestKey=_0xED34.ActiveQuestKey or _0x0577
-end
-if _0xED34.FarmEnabled and _0xC252==_0xED34.FarmRun and not _0x46B6 then
-_0xED34.AttackTarget=nil
-_0xED34.PosMon=nil
-end
-if _0xED34.FarmEnabled and _0xC252==_0xED34.FarmRun and _0x46B6 then
-local _0x0352=pickTarget(_0x81AE.MobName)
-local _0x0E56=_0x0352 and getHitPart(_0x0352)
-if _0x0352 and _0x0E56 then
-_0x397C=getCharacterRoot()
-if _0x397C thenlocal _0xE758,_0xAFFA=_0x0E56.Position,os.clock()
-if HoverMob==_0x0352 and(_0xE758-HoverAim).Magnitude>15 then
-AwaySince=AwaySince or _0xAFFA
-if _0xAFFA-AwaySince<1.5 then _0xE758=HoverAim else HoverAim,AwaySince=_0xE758,nil end
-else
-HoverMob,HoverAim,AwaySince=_0x0352,_0xE758,nil
-end
-local _0x5987=_0xE758+farmOffset()
-logDest(string.char(224,184,149,224,184,181,224,184,161,224,184,173,224,184,153,32)..mob.Name,_0x5987)
-local _0x9A4D,_0x45A8,_0x9A4D=_0x397C.CFrame:ToEulerAnglesYXZ()
-local _0xA2A8=CFrame.new(_0x5987)*CFrame.Angles(0,_0x45A8,0)
-local _0x174F=(_0x397C.Position - _0x5987).Magnitude
-_0xED34.AttackTarget=_0x0352
-LastMobSeen=LastMobSeen or{}
-LastMobSeen[_0x81AE.MobName]={_0xF7C3=_0x0E56.Position,_0x5F2B=os.clock()}
-local _0x35FB=FirstMob and _0xED34.Gathered[FirstMob] and isEnemyMob(FirstMob)
-and FirstMob:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))
-_0xED34.PosMon=_0x35FB and _0x35FB.CFrame or nil
-equipWeapon(_0x0352)
-Combat.approach(_0xA2A8,4,function()
-return not isAlive(_0x0352)or(FirstMob ~=nil and FirstMob ~=_0x0352)or not hasActiveQuest()
-end)
-end
-else
-_0xED34.AttackTarget=nil
-_0xED34.PosMon=nillocal _0xF8EA=getPatrolPos(_0x81AE.MobName,1)or getExactSpawnPos(_0x81AE)
-logDest(string.char(224,184,163,224,184,173,224,184,161,224,184,173,224,184,153,32)..quest.MobName,_0xF8EA)
-_0x397C=getCharacterRoot()
-if _0xF8EA and _0x397C then
-if(_0x397C.Position - _0xF8EA).Magnitude>8 then
-local _0xE780=0
-Move.to(CFrame.new(_0xF8EA),function()
-local _0x5F2B=os.clock()
-if _0x5F2B - _0xE780<0.2 then return false end
-_0xE780=_0x5F2B
-return not hasActiveQuest()or #getAliveMobs(_0x81AE.MobName)>0
-end)
-else
-ensureHoverVelocity(_0x397C)
-end
-end
-end
-end
-end
-task.wait()
-end
-if _0xC252==_0xED34.FarmRun then
-_0xED34.FarmMobName=nil
-_0xED34.AttackTarget=nil
-_0xED34.NameM=nil
-_0xED34.PosMon=nil
-clearPullState()
-if not _0xED34.AutoSecondSeaEnabled then
-setFlyHighlight(false)
-Move.stop()
-end
-end
-end
-function farmLoop(_0xC252)
-local _0xF7BA=0
-while _0xED34.FarmEnabled and _0xC252==_0xED34.FarmRun do
-local _0x2B8C,_0x818C=pcall(farmLoopInner,_0xC252)
-if _0x2B8C then return end
-if os.clock()- _0xF7BA>5 then
-_0xF7BA=os.clock()
-end
-_0xED34.IsFlying=false
-task.wait(0.5)
-end
-end
-_0xED34.DetectiveFallbackPos=Vector3.new(4850.5,7.2,716.8)
-_0xED34.IceAdmiralFallbackPos=Vector3.new(1347.0,38.0,-1325.0)
-_0xED34.IceDoorCFrame=CFrame.new(
-1288.73328,35.8959961,-1361.06274,
--0.70963943,0,-0.704565167,
-0,1,0,
-0.704565167,0,-0.70963943
+L.DetectiveFallbackPos=Vector3.new(4850.5,7.2,716.8)
+L.IceAdmiralFallbackPos=Vector3.new(1347.0,38.0,-1325.0)
+L.IceDoorCFrame=CFrame.new(
+	1288.73328,35.8959961,-1361.06274,
+	-0.70963943,0,-0.704565167,
+	0,1,0,
+	0.704565167,0,-0.70963943
 )
 function getIceDoor()
-local _0x084E=workspace:FindFirstChild(string.char(77,97,112))
-local _0xA57E=_0x084E and _0x084E:FindFirstChild(string.char(73,99,101))
-if not _0xA57E then return nil end
-return _0xA57E:FindFirstChild(string.char(68,111,111,114))or _0xA57E:FindFirstChildWhichIsA(string.char(66,97,115,101,80,97,114,116),true)
+	local map=workspace:FindFirstChild("Map")
+	local ice=map and map:FindFirstChild("Ice")
+	if not ice then return nil end
+	return ice:FindFirstChild("Door")or ice:FindFirstChildWhichIsA("BasePart",true)
 end
-function isDoorOpen(_0x9B26)
-if not _0x9B26 or not _0x9B26.Parent then return true end
-if _0x9B26:IsA(string.char(66,97,115,101,80,97,114,116))then
-return(not _0x9B26.CanCollide)or _0x9B26.Transparency>=0.85
-end
-for _0x9A4D,_0xA7B7 in ipairs(_0x9B26:GetDescendants())do
-if _0xA7B7:IsA(string.char(66,97,115,101,80,97,114,116))and _0xA7B7.CanCollide and _0xA7B7.Transparency<0.85 then
-return false
-end
-end
-return true
+function isDoorOpen(door)
+	if not door or not door.Parent then return true end
+	if door:IsA("BasePart")then
+		return(not door.CanCollide)or door.Transparency>=0.85
+	end
+	for _,d in ipairs(door:GetDescendants())do
+		if d:IsA("BasePart")and d.CanCollide and d.Transparency<0.85 then
+			return false
+		end
+	end
+	return true
 end
 function findKeyTool()
-local _0x1FCC=_0xED34.LocalPlayer.Character
-local _0x30B6=_0xED34.LocalPlayer:FindFirstChild(string.char(66,97,99,107,112,97,99,107))
-for _0x9A4D,_0xEDDB in ipairs({_0x1FCC,_0x30B6})do
-if _0xEDDB then
-for _0x9A4D,_0x3025 in ipairs(_0xEDDB:GetChildren())do
-if _0x3025:IsA(string.char(84,111,111,108))and(_0x3025.Name==string.char(75,101,121)or string.find(string.lower(_0x3025.Name),string.char(107,101,121),1,true))then
-return _0x3025
-end
-end
-end
-end
-return nil
+	local char=L.LocalPlayer.Character
+	local backpack=L.LocalPlayer:FindFirstChild("Backpack")
+	for _,container in ipairs({char,backpack})do
+		if container then
+			for _,item in ipairs(container:GetChildren())do
+				if item:IsA("Tool")and(item.Name=="Key" or string.find(string.lower(item.Name),"key",1,true))then
+					return item
+				end
+			end
+		end
+	end
+	return nil
 end
 function equipKey()
-local _0x3201=getHumanoid()
-local _0x1FCC=_0xED34.LocalPlayer.Character
-local _0x7FDF=findKeyTool()
-if not _0x3201 or not _0x1FCC or not _0x7FDF then return false end
-if _0x7FDF.Parent ~=_0x1FCC then
-Equip.tool(_0x7FDF)
-end
-return true
+	local hum=getHumanoid()
+	local char=L.LocalPlayer.Character
+	local keyTool=findKeyTool()
+	if not hum or not char or not keyTool then return false end
+	if keyTool.Parent ~=char then
+		Equip.tool(keyTool)
+	end
+	return true
 end
 function isSecondSeaQuestCompleted(force)
-if _0xED34.Sea ~=1 then
-_0xED34.SecondSeaDone=true
-return true
-end
-if _0xED34.SecondSeaDone and not force then
-return true
-end
-local _0xAFFA=os.clock()
-if not force and _0xAFFA - _0xED34.LastProgressCheck<5 then
-return _0xED34.CachedProgress==2 or _0xED34.CachedProgress==true
-end
-_0xED34.LastProgressCheck=_0xAFFA
-local _0x2B8C,_0xB59A=invoke(4,string.char(68,114,101,115,115,114,111,115,97,81,117,101,115,116,80,114,111,103,114,101,115,115),string.char(68,101,116,101,99,116,105,118,101))
-if _0x2B8C then
-_0xED34.CachedProgress=_0xB59A
-if _0xB59A==2 or _0xB59A==true or(type(_0xB59A)==string.char(115,116,114,105,110,103)and(string.lower(_0xB59A)==string.char(100,111,110,101)or string.lower(_0xB59A)==string.char(99,111,109,112,108,101,116,101,100)))then
-_0xED34.SecondSeaDone=true
-return true
-end
-end
-return false
+	if L.Sea ~=1 then
+		L.SecondSeaDone=true
+		return true
+	end
+	if L.SecondSeaDone and not force then
+		return true
+	end
+	local now=os.clock()
+	if not force and now - L.LastProgressCheck<5 then
+		return L.CachedProgress==2 or L.CachedProgress==true
+	end
+	L.LastProgressCheck=now
+	local ok,res=invoke(4,"DressrosaQuestProgress","Detective")
+	if ok then
+		L.CachedProgress=res
+		if res==2 or res==true or(type(res)=="string" and(string.lower(res)=="done" or string.lower(res)=="completed"))then
+			L.SecondSeaDone=true
+			return true
+		end
+	end
+	return false
 end
 function travelToDetective(runId)
-local _0xA917=_0xED34.DetectiveFallbackPos
-local _0x397C=getCharacterRoot()
-if _0x397C and(_0x397C.Position - _0xA917).Magnitude>10 then
-Move.to(CFrame.new(_0xA917+Vector3.new(0,3,0)),function()
-return not _0xED34.AutoSecondSeaEnabled or runId ~=_0xED34.AutoSecondSeaRun or isSecondSeaQuestCompleted(false)
-end)
-end
+	local detPos=L.DetectiveFallbackPos
+	local root=getCharacterRoot()
+	if root and(root.Position - detPos).Magnitude>10 then
+		Move.to(CFrame.new(detPos+Vector3.new(0,3,0)),function()
+			return not L.AutoSecondSeaEnabled or runId ~=L.AutoSecondSeaRun or isSecondSeaQuestCompleted(false)
+		end)
+	end
 end
 function unlockIceDoorWithKey(runId)
-local _0x7FDF=findKeyTool()
-local _0x9B26=getIceDoor()
-if not _0x7FDF and isDoorOpen(_0x9B26)then
-return true
-end
-_0xED34.SecondSeaBusyKey=true
-local _0x2FE5=os.clock()
-local _0x8E9D=0
-local _0xC5A1=false
-while _0xED34.AutoSecondSeaEnabled and runId==_0xED34.AutoSecondSeaRun and os.clock()- _0x2FE5<45 do
-if isSecondSeaQuestCompleted(false)then
-_0xC5A1=true
-break
-end
-_0x9B26=getIceDoor()
-_0x7FDF=findKeyTool()
-if isDoorOpen(_0x9B26)and not _0x7FDF then
-_0xC5A1=true
-break
-end
-local _0x397C=getCharacterRoot()
-if _0x397C then
-if(_0x397C.Position - _0xED34.IceDoorCFrame.Position).Magnitude>5 then
-if _0x7FDF then
-equipKey()
-end
-Move.to(_0xED34.IceDoorCFrame,function()
-local _0xA7B7=getIceDoor()
-return not _0xED34.AutoSecondSeaEnabled or runId ~=_0xED34.AutoSecondSeaRun or(isDoorOpen(_0xA7B7)and not findKeyTool())
-end)
-else
-ensureHoverVelocity(_0x397C)
-_0x397C.AssemblyLinearVelocity=Vector3.zero
-Move.snap(_0xED34.IceDoorCFrame)
-updateHoverPosition(_0x397C)
-if _0x7FDF and os.clock()- _0x8E9D>=3 then
-_0x8E9D=os.clock()
-local _0x3201=getHumanoid()
-if _0x3201 then
-pcall(function()_0x3201:UnequipTools()end)
-task.wait(0.25)
-_0x7FDF=findKeyTool()
-if _0x7FDF then
-Equip.tool(_0x7FDF)
-end
-end
-end
-end
-end
-if isDoorOpen(_0x9B26)and os.clock()- _0x2FE5>1.5 then
-_0xC5A1=true
-break
-end
-task.wait(0.2)
-end
-_0xED34.SecondSeaBusyKey=false
-return _0xC5A1 or isDoorOpen(getIceDoor())
+	local keyTool=findKeyTool()
+	local door=getIceDoor()
+	if not keyTool and isDoorOpen(door)then
+		return true
+	end
+	L.SecondSeaBusyKey=true
+	local tStart=os.clock()
+	local lastReEquip=0
+	local unlocked=false
+	while L.AutoSecondSeaEnabled and runId==L.AutoSecondSeaRun and os.clock()- tStart<45 do
+		if isSecondSeaQuestCompleted(false)then
+			unlocked=true
+			break
+		end
+		door=getIceDoor()
+		keyTool=findKeyTool()
+		if isDoorOpen(door)and not keyTool then
+			unlocked=true
+			break
+		end
+		local root=getCharacterRoot()
+		if root then
+			if(root.Position - L.IceDoorCFrame.Position).Magnitude>5 then
+				if keyTool then
+					equipKey()
+				end
+				Move.to(L.IceDoorCFrame,function()
+					local d=getIceDoor()
+					return not L.AutoSecondSeaEnabled or runId ~=L.AutoSecondSeaRun or(isDoorOpen(d)and not findKeyTool())
+				end)
+			else
+				ensureHoverVelocity(root)
+				root.AssemblyLinearVelocity=Vector3.zero
+				Move.snap(L.IceDoorCFrame)
+				updateHoverPosition(root)
+				if keyTool and os.clock()- lastReEquip>=3 then
+					lastReEquip=os.clock()
+					local hum=getHumanoid()
+					if hum then
+						pcall(function()hum:UnequipTools()end)
+						task.wait(0.25)
+						keyTool=findKeyTool()
+						if keyTool then
+							Equip.tool(keyTool)
+						end
+					end
+				end
+			end
+		end
+		if isDoorOpen(door)and os.clock()- tStart>1.5 then
+			unlocked=true
+			break
+		end
+		task.wait(0.2)
+	end
+	L.SecondSeaBusyKey=false
+	return unlocked or isDoorOpen(getIceDoor())
 end
 function doSecondSeaQuest(runId)
-if _0xED34.Sea ~=1 or getPlayerLevel()<700 then return end
-if isSecondSeaQuestCompleted(false)then return end
-_0xED34.SecondSeaBusyKey=false
-local _0x852D=_0xED34.CachedProgress
-if _0x852D==nil then
-local _0x2B8C,_0xB59A=invoke(4,string.char(68,114,101,115,115,114,111,115,97,81,117,101,115,116,80,114,111,103,114,101,115,115),string.char(68,101,116,101,99,116,105,118,101))
-if _0x2B8C then
-_0x852D=_0xB59A
-_0xED34.CachedProgress=_0xB59A
+	if L.Sea ~=1 or getPlayerLevel()<700 then return end
+	if isSecondSeaQuestCompleted(false)then return end
+	L.SecondSeaBusyKey=false
+	local progress=L.CachedProgress
+	if progress==nil then
+		local ok,res=invoke(4,"DressrosaQuestProgress","Detective")
+		if ok then
+			progress=res
+			L.CachedProgress=res
+		end
+	end
+	if progress==2 then
+		L.SecondSeaDone=true
+		return
+	end
+	if progress ~=1 then
+		travelToDetective(runId)
+		if not L.AutoSecondSeaEnabled or runId ~=L.AutoSecondSeaRun then return end
+		invoke(4,"DressrosaQuestProgress","Detective")
+		task.wait(0.6)
+	end
+	if isSecondSeaQuestCompleted(false)then return end
+	if findKeyTool()or not isDoorOpen(getIceDoor())then
+		unlockIceDoorWithKey(runId)
+		task.wait(0.4)
+	end
+	if not L.AutoSecondSeaEnabled or runId ~=L.AutoSecondSeaRun or isSecondSeaQuestCompleted(false)then return end
+	local tStart=os.clock()
+	local defeatedBoss=false
+	while L.AutoSecondSeaEnabled and runId==L.AutoSecondSeaRun and os.clock()- tStart<180 do
+		local boss=findIceAdmiral()
+		local root=getCharacterRoot()
+		if not boss then
+			L.AttackTarget=nil
+			local waitCF=CFrame.new(L.IceAdmiralFallbackPos+Vector3.new(0,L.FarmHeightOffset,0))
+			if root and(root.Position - waitCF.Position).Magnitude>16 then
+				Move.to(waitCF,function()
+					return not L.AutoSecondSeaEnabled or runId ~=L.AutoSecondSeaRun or findIceAdmiral()~=nil
+				end)
+			else
+				ensureHoverVelocity(root)
+			end
+			task.wait(1)
+			if defeatedBoss or(os.clock()- tStart>25 and not findIceAdmiral())then
+				break
+			end
+		else
+			local part=getHitPart(boss)
+			if part and root then
+				local hoverCF=CFrame.new(part.Position+farmOffset())
+				Combat.approach(hoverCF,6,function()
+					return not L.AutoSecondSeaEnabled or runId ~=L.AutoSecondSeaRun or not isAlive(boss)
+				end)
+				L.AttackTarget=boss
+				equipWeapon(boss)
+				local targets=collectTargets("Ice Admiral",true)
+				if targets then
+					swing(targets)
+				end
+				local hum=boss:FindFirstChildOfClass("Humanoid")
+				if not hum or hum.Health<=0 then
+					defeatedBoss=true
+				end
+			end
+			task.wait()
+		end
+	end
+	L.AttackTarget=nil
+	if not L.AutoSecondSeaEnabled or runId ~=L.AutoSecondSeaRun then return end
+	travelToDetective(runId)
+	if not L.AutoSecondSeaEnabled or runId ~=L.AutoSecondSeaRun then return end
+	invoke(4,"DressrosaQuestProgress","Detective")
+	L.SecondSeaDone=true
+	task.wait(0.8)
+	invoke(5,"TravelDressrosa")
 end
+L.Logic.AutoHaki=function(v)
+	L.AutoHakiEnabled=v
+	L.AutoHakiRun+=1
+	local myRun=L.AutoHakiRun
+	if not v then return end
+	task.spawn(function()
+		while L.AutoHakiEnabled and myRun==L.AutoHakiRun do
+			pcall(function() -- error รอบเดียวไม่ทำให้ลูปตาย
+			local char=L.LocalPlayer.Character
+			if char and char:FindFirstChild("HumanoidRootPart")and not char:FindFirstChild("HasBuso")then
+				invoke(3,"Buso")
+			end
+			end)
+			task.wait(1)
+		end
+	end)
 end
-if _0x852D==2 then
-_0xED34.SecondSeaDone=true
-return
-end
-if _0x852D ~=1 then
-travelToDetective(runId)
-if not _0xED34.AutoSecondSeaEnabled or runId ~=_0xED34.AutoSecondSeaRun then return end
-invoke(4,string.char(68,114,101,115,115,114,111,115,97,81,117,101,115,116,80,114,111,103,114,101,115,115),string.char(68,101,116,101,99,116,105,118,101))
-task.wait(0.6)
-end
-if isSecondSeaQuestCompleted(false)then return end
-if findKeyTool()or not isDoorOpen(getIceDoor())then
-unlockIceDoorWithKey(runId)
-task.wait(0.4)
-end
-if not _0xED34.AutoSecondSeaEnabled or runId ~=_0xED34.AutoSecondSeaRun or isSecondSeaQuestCompleted(false)then return end
-local _0x2FE5=os.clock()
-local _0x3184=false
-while _0xED34.AutoSecondSeaEnabled and runId==_0xED34.AutoSecondSeaRun and os.clock()- _0x2FE5<180 do
-local _0xED32=findIceAdmiral()
-local _0x397C=getCharacterRoot()
-if not _0xED32 then
-_0xED34.AttackTarget=nil
-local _0xFC63=CFrame.new(_0xED34.IceAdmiralFallbackPos+Vector3.new(0,_0xED34.FarmHeightOffset,0))
-if _0x397C and(_0x397C.Position - _0xFC63.Position).Magnitude>16 then
-Move.to(_0xFC63,function()
-return not _0xED34.AutoSecondSeaEnabled or runId ~=_0xED34.AutoSecondSeaRun or findIceAdmiral()~=nil
-end)
-else
-ensureHoverVelocity(_0x397C)
-end
-task.wait(1)
-if _0x3184 or(os.clock()- _0x2FE5>25 and not findIceAdmiral())then
-break
-end
-else
-local _0x441D=getHitPart(_0xED32)
-if _0x441D and _0x397C then
-local _0xA2A8=CFrame.new(_0x441D.Position+farmOffset())
-Combat.approach(_0xA2A8,6,function()
-return not _0xED34.AutoSecondSeaEnabled or runId ~=_0xED34.AutoSecondSeaRun or not isAlive(_0xED32)
-end)
-_0xED34.AttackTarget=_0xED32
-equipWeapon(_0xED32)
-local _0x3B54=collectTargets(string.char(73,99,101,32,65,100,109,105,114,97,108),true)
-if _0x3B54 then
-swing(_0x3B54)
-end
-local _0x3201=_0xED32:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))
-if not _0x3201 or _0x3201.Health<=0 then
-_0x3184=true
-end
-end
-task.wait()
-end
-end
-_0xED34.AttackTarget=nil
-if not _0xED34.AutoSecondSeaEnabled or runId ~=_0xED34.AutoSecondSeaRun then return end
-travelToDetective(runId)
-if not _0xED34.AutoSecondSeaEnabled or runId ~=_0xED34.AutoSecondSeaRun then return end
-invoke(4,string.char(68,114,101,115,115,114,111,115,97,81,117,101,115,116,80,114,111,103,114,101,115,115),string.char(68,101,116,101,99,116,105,118,101))
-_0xED34.SecondSeaDone=true
-task.wait(0.8)
-invoke(5,string.char(84,114,97,118,101,108,68,114,101,115,115,114,111,115,97))
-end
-_0xED34.Logic.AutoHaki=function(_0xBE4C)
-_0xED34.AutoHakiEnabled=_0xBE4C
-_0xED34.AutoHakiRun+=1
-local _0xC252=_0xED34.AutoHakiRun
-if not _0xBE4C then return end
-task.spawn(function()
-while _0xED34.AutoHakiEnabled and _0xC252==_0xED34.AutoHakiRun do
-pcall(function()local _0x1FCC=_0xED34.LocalPlayer.Character
-if _0x1FCC and _0x1FCC:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))and not _0x1FCC:FindFirstChild(string.char(72,97,115,66,117,115,111))then
-invoke(3,string.char(66,117,115,111))
-end
-end)
-task.wait(1)
-end
-end)
-end
-_0xED34.Logic.FarmToggle=function(_0xBE4C)
-PreGatherRun=nil
-_0xED34.FarmEnabled=_0xBE4C
-_0xED34.FarmRun+=1
-local _0xC252=_0xED34.FarmRun
-if not _0xBE4C then
-_0xED34.FarmMobName=nil
-_0xED34.AttackTarget=nil
-_0xED34.NameM=nil
-_0xED34.PosMon=nil
-local _0xA569={}
-for _0x0352 in pairs(OrigCF)do _0xA569[#_0xA569+1]=_0x0352 end
-for _0x9A4D,_0x0352 in ipairs(_0xA569)do
-pcall(restoreMob,_0x0352)
-Blacklist[_0x0352]=nil
-end
-clearPullState()
-if not _0xED34.AutoSecondSeaEnabled then
-setFlyHighlight(false)
-Move.stop()
-end
-return
-end
-_0xED34.QuestNpcVisited={}
-_0xED34.QuestIslandSince={}
-_0xED34.QuestMismatchCount={}
-task.spawn(function()
-tryTravelToExpectedSea(_0xC252)
-if _0xED34.FarmEnabled and _0xC252==_0xED34.FarmRun then
-farmLoop(_0xC252)
-end
-end)
+L.Logic.FarmToggle=function(v)
+	PreGatherRun=nil
+	L.FarmEnabled=v
+	L.FarmRun+=1
+	local myRun=L.FarmRun
+	if not v then
+		L.FarmMobName=nil
+		L.AttackTarget=nil
+		L.NameM=nil
+		L.PosMon=nil
+		local pulled={}
+		for mob in pairs(OrigCF)do pulled[#pulled+1]=mob end
+		for _,mob in ipairs(pulled)do
+			pcall(restoreMob,mob)
+			Blacklist[mob]=nil
+		end
+		clearPullState()
+		if not L.AutoSecondSeaEnabled then
+			setFlyHighlight(false)
+			Move.stop()
+		end
+		return
+	end
+	L.QuestNpcVisited={}
+	L.QuestIslandSince={}
+	L.QuestMismatchCount={}
+	task.spawn(function()
+		tryTravelToExpectedSea(myRun)
+		if L.FarmEnabled and myRun==L.FarmRun then
+			farmLoop(myRun)
+		end
+	end)
 end
 function masteryHighTargets()
-local _0x5F2B=_0xED34.AttackTarget
-if not hasValidCombatTarget(_0x5F2B)then return nil,nil end
-local _0x260B=collectTargets(_0x5F2B.Name,true)
-local _0xBF41={}
-for _0x9A4D,e in ipairs(_0x260B or {})do
-local _0x3201=e.mob:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))
-if _0x3201 and _0x3201.Health/_0x3201.MaxHealth*100>MasteryHealth then _0xBF41[#_0xBF41+1]=e end
-end
-return _0xBF41,_0x260B
+	local t=L.AttackTarget
+	if not hasValidCombatTarget(t)then return nil,nil end
+	local all=collectTargets(t.Name,true)
+	local high={}
+	for _,e in ipairs(all or {})do
+		local hum=e.mob:FindFirstChildOfClass("Humanoid")
+		if hum and hum.Health/hum.MaxHealth*100>MasteryHealth then high[#high+1]=e end
+	end
+	return high,all
 end
 function masteryWeapon()
-local _0xBF41,_0x260B=masteryHighTargets()
-MasteryFinishing=_0x260B~=nil and #_0xBF41==0
-if MasteryFinishing then return MasteryType end
-return _0xED34.SelectedToolTip==string.char(83,119,111,114,100)andstring.char(83,119,111,114,100)orstring.char(77,101,108,101,101)end
-_0xED34.MasteryLastLog=0function gunTap()
-local _0x441D=_0xED34.AttackTarget and getHitPart(_0xED34.AttackTarget)
-if not _0x441D then return end
-local _0x4CC8=gunAttackRemotes(_0x441D)
-if _0x4CC8 and os.clock()-GunLastDebug>5 then
-GunLastDebug=os.clock()
-print(string.char(91,67,114,121,115,116,97,108,93,32,103,117,110,58,32,224,184,170,224,185,136,224,184,135,224,184,163,224,184,181,224,185,130,224,184,161,224,184,151,224,184,162,224,184,180,224,184,135,32)..L.AttackTarget.Name)
+	local high,all=masteryHighTargets()
+	MasteryFinishing=all~=nil and #high==0
+	if MasteryFinishing then return MasteryType end
+	return L.SelectedToolTip=="Sword" and "Sword" or "Melee"
 end
+L.MasteryLastLog=0
+-- ยิงปืนด้วยรีโมทอย่างเดียว
+function gunTap()
+	local part=L.AttackTarget and getHitPart(L.AttackTarget)
+	if not part then return end
+	local sent=gunAttackRemotes(part)
+	if sent and os.clock()-GunLastDebug>5 then
+		GunLastDebug=os.clock()
+		print("[Crystal] gun: ส่งรีโมทยิง "..L.AttackTarget.Name)
+	end
 end
 function masteryAttack()
-local _0xD5F4=equipWeapon(_0xED34.AttackTarget)
-if os.clock()-_0xED34.MasteryLastLog>5 then
-_0xED34.MasteryLastLog=os.clock()
-local _0xF116=_0xED34.LocalPlayer.Character
-local _0xB5E3=_0xF116 and _0xF116:FindFirstChildOfClass(string.char(84,111,111,108))
-local _0x8670=_0xED34.AttackTarget and _0xED34.AttackTarget:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))
+	local equipped=equipWeapon(L.AttackTarget)
+	if os.clock()-L.MasteryLastLog>5 then
+		L.MasteryLastLog=os.clock()
+		local c=L.LocalPlayer.Character
+		local held=c and c:FindFirstChildOfClass("Tool")
+		local h=L.AttackTarget and L.AttackTarget:FindFirstChildOfClass("Humanoid")
+	end
+	if not equipped then return end
+	local high=masteryHighTargets()
+	if not high then return end
+	if not MasteryFinishing then
+		if #high>0 then
+			for _=1,getBurstCount() do swing(high)end
+		end
+		return
+	end
+	local char=L.LocalPlayer.Character
+	local root=getCharacterRoot()
+	local tool=char and char:FindFirstChildOfClass("Tool")
+	local part=getHitPart(L.AttackTarget)
+	if not root or not tool or tool.ToolTip~=MasteryType or not part then return end
+	local ok,err=pcall(function()
+		if MasteryType=="Gun" then
+			gunTap()
+		else
+			local click=tool:FindFirstChild("LeftClickRemote")
+			if click then click:FireServer((part.Position-root.Position).Unit,1)else swing(high)end
+		end
+	end)
+	if not ok then end
 end
-if not _0xD5F4 then return end
-local _0xBF41=masteryHighTargets()
-if not _0xBF41 then return end
-if not MasteryFinishing then
-if #_0xBF41>0 then
-for _0x9A4D=1,getBurstCount() do swing(_0xBF41)end
-end
-return
-end
-local _0x1FCC=_0xED34.LocalPlayer.Character
-local _0x397C=getCharacterRoot()
-local _0xCA6A=_0x1FCC and _0x1FCC:FindFirstChildOfClass(string.char(84,111,111,108))
-local _0x441D=getHitPart(_0xED34.AttackTarget)
-if not _0x397C or not _0xCA6A or _0xCA6A.ToolTip~=MasteryType or not _0x441D then return end
-local _0x2B8C,_0x818C=pcall(function()
-if MasteryType==string.char(71,117,110)then
-gunTap()
-else
-local _0xB628=_0xCA6A:FindFirstChild(string.char(76,101,102,116,67,108,105,99,107,82,101,109,111,116,101))
-if _0xB628 then _0xB628:FireServer((_0x441D.Position-_0x397C.Position).Unit,1)else swing(_0xBF41)end
-end
-end)
-if not _0x2B8C then end
-end
-_0xED34.MasteryStartedFarm=false
-_0xED34.Logic.AutoMastery=function(_0xBE4C)
-MasteryEnabled=_0xBE4C
-MasteryFinishing=false
-_0xED34.QuestChoice=nil
-_0xED34.LastEquip=0
-if _0xBE4C then
-task.defer(function()
-if MasteryEnabled and not _0xED34.FarmEnabled then
-_0xED34.MasteryStartedFarm=true
-_0xED34.Logic.FarmToggle(true)
-end
-end)
-elseif _0xED34.MasteryStartedFarm then
-_0xED34.MasteryStartedFarm=false
-_0xED34.Logic.FarmToggle(false)
-end
+L.MasteryStartedFarm=false
+L.Logic.AutoMastery=function(v)
+	MasteryEnabled=v
+	MasteryFinishing=false
+	L.QuestChoice=nil
+	L.LastEquip=0
+	if v then
+		task.defer(function()
+			if MasteryEnabled and not L.FarmEnabled then
+				L.MasteryStartedFarm=true
+				L.Logic.FarmToggle(true)
+			end
+		end)
+	elseif L.MasteryStartedFarm then
+		L.MasteryStartedFarm=false
+		L.Logic.FarmToggle(false)
+	end
 end
 function hasRaidChip()
-for _0x9A4D,_0xF116 in ipairs({_0xED34.LocalPlayer.Character,_0xED34.LocalPlayer:FindFirstChild(string.char(66,97,99,107,112,97,99,107))})do
-if _0xF116 and _0xF116:FindFirstChild(string.char(83,112,101,99,105,97,108,32,77,105,99,114,111,99,104,105,112))then return true end
-end
-return false
+	for _,c in ipairs({L.LocalPlayer.Character,L.LocalPlayer:FindFirstChild("Backpack")})do
+		if c and c:FindFirstChild("Special Microchip")then return true end
+	end
+	return false
 end
 function raidIsland()
-local _0x397C=getCharacterRoot()
-local _0x948C=workspace:FindFirstChild(string.char(95,87,111,114,108,100,79,114,105,103,105,110))
-local _0xFA1F=_0x948C and _0x948C:FindFirstChild(string.char(76,111,99,97,116,105,111,110,115))
-if not _0x397C or not _0xFA1F then return nil end
-local _0x5188,_0x9E38=nil,0
-for _0x9A4D,_0x2FB3 in ipairs(_0xFA1F:GetChildren())do
-local _0xD106=tonumber(string.match(_0x2FB3.Name,string.char(94,73,115,108,97,110,100,32,40,37,100,41,36)))
-if _0xD106 and _0xD106>_0x9E38 and _0x2FB3:IsA(string.char(66,97,115,101,80,97,114,116))and(_0x2FB3.Position-_0x397C.Position).Magnitude<3000 then
-_0x5188,_0x9E38=_0x2FB3,_0xD106
-end
-end
-return _0x5188
+	local root=getCharacterRoot()
+	local origin=workspace:FindFirstChild("_WorldOrigin")
+	local locations=origin and origin:FindFirstChild("Locations")
+	if not root or not locations then return nil end
+	local best,bestNum=nil,0
+	for _,loc in ipairs(locations:GetChildren())do
+		local n=tonumber(string.match(loc.Name,"^Island (%d)$"))
+		if n and n>bestNum and loc:IsA("BasePart")and(loc.Position-root.Position).Magnitude<3000 then
+			best,bestNum=loc,n
+		end
+	end
+	return best
 end
 function auraAttack()
-local _0x3B54=collectTargets(nil,true)
-local _0x1FCC=_0xED34.LocalPlayer.Character
-local _0x3201=getHumanoid()
-if not _0x3B54 or not _0x1FCC or not _0x3201 then return end
-local _0xB6E7=_0xED34.SelectedToolTip==string.char(83,119,111,114,100)andstring.char(83,119,111,114,100)orstring.char(77,101,108,101,101)local _0xB5E3=_0x1FCC:FindFirstChildOfClass(string.char(84,111,111,108))
-if not _0xB5E3 or _0xB5E3.ToolTip~=_0xB6E7 then
-Equip.byTooltip(_0xB6E7)
-end
-for _0x9A4D=1,getBurstCount() do swing(_0x3B54)end
+	local targets=collectTargets(nil,true)
+	local char=L.LocalPlayer.Character
+	local hum=getHumanoid()
+	if not targets or not char or not hum then return end
+	local wanted=L.SelectedToolTip=="Sword" and "Sword" or "Melee"
+	local held=char:FindFirstChildOfClass("Tool")
+	if not held or held.ToolTip~=wanted then
+		Equip.byTooltip(wanted)
+	end
+	for _=1,getBurstCount() do swing(targets)end
 end
 function killAuraMobs()
-local _0x268C=workspace:FindFirstChild(string.char(69,110,101,109,105,101,115))
-if not _0x268C then return end
-for _0x9A4D,_0x0352 in ipairs(_0x268C:GetChildren())do
-local _0x3201=_0x0352:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))
-local _0x441D=_0x3201 and getHitPart(_0x0352)
-if _0x441D and _0x3201.Health>0 and not _0xED34.Players:GetPlayerFromCharacter(_0x0352)
-and(not isnetworkowner or isnetworkowner(_0x441D))then
-_0x3201.Health=0
+	local enemies=workspace:FindFirstChild("Enemies")
+	if not enemies then return end
+	for _,mob in ipairs(enemies:GetChildren())do
+		local hum=mob:FindFirstChildOfClass("Humanoid")
+		local part=hum and getHitPart(mob)
+		if part and hum.Health>0 and not L.Players:GetPlayerFromCharacter(mob)
+		and(not isnetworkowner or isnetworkowner(part))then
+			hum.Health=0
+		end
+	end
 end
-end
-end
-_0xED34.Logic.KillAura=function(_0xBE4C)
-KillAuraEnabled=_0xBE4C
-KillAuraRun+=1
-local _0x438B=KillAuraRun
-if not _0xBE4C then return end
-task.spawn(function()
-while KillAuraEnabled and _0x438B==KillAuraRun do
-local _0x2B8C,_0x818C=pcall(function()
-if FactoryBusy or HopBusy then return end
-if not(_0xED34.FarmEnabled or _0xED34.BossFarmEnabled or _0xED34.AutoSecondSeaEnabled or AutoThirdSeaEnabled or RaidEnabled)then
-auraAttack()
-end
-local _0xB720=raidIsland()
-local _0x9F5B=_0xB720 and(tonumber(string.match(_0xB720.Name,string.char(37,100,43)))or 0)<3
-if not(MasteryEnabled and _0xED34.FarmEnabled)and not RaidEnabled and not _0x9F5B then killAuraMobs()end
-end)
-if not _0x2B8C then task.wait(2)end
-task.wait(0.1)
-end
-end)
+L.Logic.KillAura=function(v)
+	KillAuraEnabled=v
+	KillAuraRun+=1
+	local run=KillAuraRun
+	if not v then return end
+	task.spawn(function()
+		while KillAuraEnabled and run==KillAuraRun do
+			local ok,err=pcall(function()
+				if FactoryBusy or HopBusy then return end
+				if not(L.FarmEnabled or L.BossFarmEnabled or L.AutoSecondSeaEnabled or AutoThirdSeaEnabled or RaidEnabled)then
+					auraAttack()
+				end
+				local island=raidIsland()
+				local early=island and(tonumber(string.match(island.Name,"%d+"))or 0)<3
+				if not(MasteryEnabled and L.FarmEnabled)and not RaidEnabled and not early then killAuraMobs()end
+			end)
+			if not ok then task.wait(2)end
+			task.wait(0.1)
+		end
+	end)
 end
 BountyKenCache={}
 BountyKenLogged={}
-function hasKen(_0x1FCC)
-if not _0x1FCC then return false end
-local _0xAFFA=os.clock()
-local _0xF116=BountyKenCache[_0x1FCC]
-if _0xF116 and _0xAFFA-_0xF116.at<0.25 then return _0xF116.on end
-local function _0xD724(_0x880E)
-return _0x880E==string.char(75,101,110)or _0x880E==string.char(75,101,110,65,99,116,105,118,101)or _0x880E==string.char(75,101,110,72,105,103,104,108,105,103,104,116)or _0x880E==string.char(75,101,110,79,110)or string.find(string.lower(_0x880E),string.char(111,98,115,101,114,118,97,116,105,111,110),1,true)~=nil
+function hasKen(char)
+	if not char then return false end
+	local now=os.clock()
+	local c=BountyKenCache[char]
+	if c and now-c.at<0.25 then return c.on end
+	local function isKenName(name)
+		return name=="Ken" or name=="KenActive" or name=="KenHighlight" or name=="KenOn"
+			or string.find(string.lower(name),"observation",1,true)~=nil
+	end
+	local found=nil
+	for name,value in pairs(char:GetAttributes())do
+		if isKenName(name)and value==true then found="attr:"..name break end
+	end
+	if not found then
+		for _,child in ipairs(char:GetChildren())do
+			if isKenName(child.Name)and(not child:IsA("ValueBase")or child.Value==true)then found="child:"..child.Name break end
+		end
+	end
+	BountyKenCache[char]={at=now,on=found~=nil}
+	if found and not BountyKenLogged[found]then
+		BountyKenLogged[found]=true
+	end
+	return found~=nil
 end
-local _0xC4FB=nil
-for _0x880E,_0x59B4 in pairs(_0x1FCC:GetAttributes())do
-if _0xD724(_0x880E)and _0x59B4==true then _0xC4FB=string.char(97,116,116,114,58)..name break end
+BountySpawnAt=setmetatable({},{__mode="k"})
+if L.env.CrystalSpawnConns then
+	for _,c in ipairs(L.env.CrystalSpawnConns)do pcall(function()c:Disconnect()end)end
 end
-if not _0xC4FB then
-for _0x9A4D,child in ipairs(_0x1FCC:GetChildren())do
-if _0xD724(child.Name)and(not child:IsA(string.char(86,97,108,117,101,66,97,115,101))or child.Value==true)then _0xC4FB=string.char(99,104,105,108,100,58)..child.Name break end
+L.env.CrystalSpawnConns={}
+function trackSpawn(plr)
+	if plr==L.LocalPlayer then return end
+	if plr.Character then BountySpawnAt[plr]=os.clock()-60 end
+	table.insert(L.env.CrystalSpawnConns,plr.CharacterAdded:Connect(function()BountySpawnAt[plr]=os.clock()end))
 end
-end
-BountyKenCache[_0x1FCC]={at=_0xAFFA,on=_0xC4FB~=nil}
-if _0xC4FB and not BountyKenLogged[_0xC4FB]then
-BountyKenLogged[_0xC4FB]=true
-end
-return _0xC4FB~=nil
-end
-BountySpawnAt=setmetatable({},{__mode=string.char(107)})
-if _0xED34.env.CrystalSpawnConns then
-for _0x9A4D,_0xF116 in ipairs(_0xED34.env.CrystalSpawnConns)do pcall(function()_0xF116:Disconnect()end)end
-end
-_0xED34.env.CrystalSpawnConns={}
-function trackSpawn(_0x1149)
-if _0x1149==_0xED34.LocalPlayer then return end
-if _0x1149.Character then BountySpawnAt[_0x1149]=os.clock()-60 end
-table.insert(_0xED34.env.CrystalSpawnConns,_0x1149.CharacterAdded:Connect(function()BountySpawnAt[_0x1149]=os.clock()end))
-end
-for _0x9A4D,_0x1149 in ipairs(_0xED34.Players:GetPlayers())do trackSpawn(_0x1149)end
-table.insert(_0xED34.env.CrystalSpawnConns,_0xED34.Players.PlayerAdded:Connect(trackSpawn))
+for _,plr in ipairs(L.Players:GetPlayers())do trackSpawn(plr)end
+table.insert(L.env.CrystalSpawnConns,L.Players.PlayerAdded:Connect(trackSpawn))
 BountyPvpLogged={}
-function isPvpOff(_0x1149,_0x1FCC)
-for _0x9A4D,_0x35FB in ipairs({_0x1149,_0x1FCC})do
-for _0x880E,_0x59B4 in pairs(_0x35FB:GetAttributes())do
-local _0xCEB4=string.lower(_0x880E)
-if string.find(_0xCEB4,string.char(112,118,112),1,true)then
-local _0x07E8=(string.find(_0xCEB4,string.char(100,105,115,97,98,108,101,100),1,true)and _0x59B4==true)or(string.find(_0xCEB4,string.char(101,110,97,98,108,101,100),1,true)and _0x59B4==false)
-if _0x07E8 then
-if not BountyPvpLogged[_0x880E]then BountyPvpLogged[_0x880E]=true end
-return true
-end
-end
-end
-for _0x9A4D,child in ipairs(_0x35FB:GetChildren())do
-local _0xCEB4=string.lower(child.Name)
-if child:IsA(string.char(66,111,111,108,86,97,108,117,101))and string.find(_0xCEB4,string.char(112,118,112),1,true)then
-local _0x07E8=(string.find(_0xCEB4,string.char(100,105,115,97,98,108,101,100),1,true)and child.Value==true)or(string.find(_0xCEB4,string.char(101,110,97,98,108,101,100),1,true)and child.Value==false)
-if _0x07E8 then
-if not BountyPvpLogged[child.Name]then BountyPvpLogged[child.Name]=true end
-return true
-end
-end
-end
-end
-return false
+function isPvpOff(plr,char)
+	for _,holder in ipairs({plr,char})do
+		for name,value in pairs(holder:GetAttributes())do
+			local l=string.lower(name)
+			if string.find(l,"pvp",1,true)then
+				local off=(string.find(l,"disabled",1,true)and value==true)or(string.find(l,"enabled",1,true)and value==false)
+				if off then
+					if not BountyPvpLogged[name]then BountyPvpLogged[name]=true end
+					return true
+				end
+			end
+		end
+		for _,child in ipairs(holder:GetChildren())do
+			local l=string.lower(child.Name)
+			if child:IsA("BoolValue")and string.find(l,"pvp",1,true)then
+				local off=(string.find(l,"disabled",1,true)and child.Value==true)or(string.find(l,"enabled",1,true)and child.Value==false)
+				if off then
+					if not BountyPvpLogged[child.Name]then BountyPvpLogged[child.Name]=true end
+					return true
+				end
+			end
+		end
+	end
+	return false
 end
 BountyLevelRatio=0.77
-function levelOutOfRange(_0x1149)
-local _0x7A73=_0x1149:FindFirstChild(string.char(68,97,116,97))
-local _0x65F9=_0x7A73 and _0x7A73:FindFirstChild(string.char(76,101,118,101,108))
-local _0x7EA1=_0x65F9 and tonumber(_0x65F9.Value)
-if not _0x7EA1 or _0x7EA1<=0 then return false end
-local _0xF7DA=getPlayerLevel()
-return math.min(_0xF7DA,_0x7EA1)/math.max(_0xF7DA,_0x7EA1)<BountyLevelRatio
+function levelOutOfRange(plr)
+	local data=plr:FindFirstChild("Data")
+	local lv=data and data:FindFirstChild("Level")
+	local theirs=lv and tonumber(lv.Value)
+	if not theirs or theirs<=0 then return false end
+	local mine=getPlayerLevel()
+	return math.min(mine,theirs)/math.max(mine,theirs)<BountyLevelRatio
 end
-function isBountyBlocked(_0x1149,_0x1FCC)
-return(os.clock()-(BountySpawnAt[_0x1149]or -math.huge))<8 or levelOutOfRange(_0x1149)or isInSafeZone(_0x1FCC)or isPvpOff(_0x1149,_0x1FCC)
+function isBountyBlocked(plr,char)
+	return(os.clock()-(BountySpawnAt[plr]or -math.huge))<8 or levelOutOfRange(plr)or isInSafeZone(char)or isPvpOff(plr,char)
 end
 BountySafeWarned=false
-function isInSafeZone(_0x1FCC)
-local _0x441D=_0x1FCC and getHitPart(_0x1FCC)
-if not _0x441D then return false end
-local _0x948C=workspace:FindFirstChild(string.char(95,87,111,114,108,100,79,114,105,103,105,110))
-local _0x1E69=_0x948C and _0x948C:FindFirstChild(string.char(83,97,102,101,90,111,110,101,115))
-if not _0x1E69 then
-if not BountySafeWarned then
-BountySafeWarned=true
+function isInSafeZone(char)
+	local part=char and getHitPart(char)
+	if not part then return false end
+	local origin=workspace:FindFirstChild("_WorldOrigin")
+	local zones=origin and origin:FindFirstChild("SafeZones")
+	if not zones then
+		if not BountySafeWarned then
+			BountySafeWarned=true
+		end
+		return false
+	end
+	local pos=part.Position
+	for _,zone in ipairs(zones:GetChildren())do
+		if zone:IsA("BasePart")then
+			local rel=zone.CFrame:PointToObjectSpace(pos)
+			local h=zone.Size/2
+			if math.abs(rel.X)<=h.X and math.abs(rel.Y)<=h.Y and math.abs(rel.Z)<=h.Z then
+				return true
+			end
+		end
+	end
+	return false
 end
-return false
-end
-local _0xF7C3=_0x441D.Position
-for _0x9A4D,zone in ipairs(_0x1E69:GetChildren())do
-if zone:IsA(string.char(66,97,115,101,80,97,114,116))then
-local _0xBD52=zone.CFrame:PointToObjectSpace(_0xF7C3)
-local _0x8670=zone.Size/2
-if math.abs(_0xBD52.X)<=_0x8670.X and math.abs(_0xBD52.Y)<=_0x8670.Y and math.abs(_0xBD52.Z)<=_0x8670.Z then
-return true
-end
-end
-end
-return false
-end
-_0xED34.Logic.JoinTeam=function(team)
-task.spawn(function()invoke(5,string.char(83,101,116,84,101,97,109),team)end)
+L.Logic.JoinTeam=function(team)
+	task.spawn(function()invoke(5,"SetTeam",team)end)
 end
 FactoryPos=Vector3.new(448.47,199.36,-441.39)
 function findFactoryCore()
-for _0x9A4D,_0x0C73 in ipairs({workspace:FindFirstChild(string.char(69,110,101,109,105,101,115)),_0xED34.ReplicatedStorage})do
-local _0xC7E4=_0x0C73 and _0x0C73:FindFirstChild(string.char(67,111,114,101))
-if _0xC7E4 and _0xC7E4:IsA(string.char(77,111,100,101,108))and isAlive(_0xC7E4)then return _0xC7E4 end
-end
-return nil
+	for _,folder in ipairs({workspace:FindFirstChild("Enemies"),L.ReplicatedStorage})do
+		local core=folder and folder:FindFirstChild("Core")
+		if core and core:IsA("Model")and isAlive(core)then return core end
+	end
+	return nil
 end
 function endFactory()
-if not FactoryActive then return end
-FactoryActive,FactoryBusy=false,false
-_0xED34.AttackTarget=nil
-_0xED34.LastEquip=0
-if not isAnyAutomationActive()then Move.stop()end
+	if not FactoryActive then return end
+	FactoryActive,FactoryBusy=false,false
+	L.AttackTarget=nil
+	L.LastEquip=0
+	if not isAnyAutomationActive()then Move.stop()end
 end
-function strikeBoss(_0x0352,_0x441D,_0x397C,_0x3201)
-local _0x1FCC=_0xED34.LocalPlayer.Character
-local _0xCA6A=_0x1FCC:FindFirstChildOfClass(string.char(84,111,111,108))
-if not _0xCA6A or _0xCA6A.ToolTip~=_0xED34.SelectedToolTip then
-_0xCA6A=Equip.byTooltip(_0xED34.SelectedToolTip)or _0xCA6A
+function strikeBoss(mob,part,root,hum)
+	local char=L.LocalPlayer.Character
+	local tool=char:FindFirstChildOfClass("Tool")
+	if not tool or tool.ToolTip~=L.SelectedToolTip then
+		tool=Equip.byTooltip(L.SelectedToolTip)or tool
+	end
+	if not tool then return end
+	if tool.ToolTip=="Blox Fruit" then
+		local click=tool:FindFirstChild("LeftClickRemote")
+		if click then click:FireServer((part.Position-root.Position).Unit,1)end
+	end
+	for _=1,getBurstCount()do swing({{mob=mob,part=part,dist=0}})end
 end
-if not _0xCA6A then return end
-if _0xCA6A.ToolTip==string.char(66,108,111,120,32,70,114,117,105,116)then
-local _0xB628=_0xCA6A:FindFirstChild(string.char(76,101,102,116,67,108,105,99,107,82,101,109,111,116,101))
-if _0xB628 then _0xB628:FireServer((_0x441D.Position-_0x397C.Position).Unit,1)end
+function factoryStep(run)
+	local function stopped()return not AutoFactoryEnabled or run~=AutoFactoryRun end
+	local core=L.Sea==2 and not RaidEnabled and findFactoryCore()
+	if not core then return endFactory()end
+	local root,hum=getCharacterRoot(),getHumanoid()
+	if not root or not hum or hum.Health<=0 then return end
+	if not FactoryActive then
+		FactoryActive,FactoryBusy=true,true
+		FactoryThread=coroutine.running()
+		L.AttackTarget,L.NameM,L.PosMon=nil,nil,nil
+		clearPullState()
+		task.wait(0.3) -- รอให้ระบบอื่นหยุดบินก่อน
+		return
+	end
+	setNoclip(true)
+	ensureHoverVelocity(root)
+	local part=core.Parent==workspace:FindFirstChild("Enemies")and(getHitPart(core)or core:FindFirstChildWhichIsA("BasePart",true))
+	L.AttackTarget=part and core or nil
+	local goal=part and part.Position+farmOffset()or FactoryPos
+	if not Combat.approach(CFrame.new(goal),6,function()return stopped()or not isAlive(core)end)then return end
+	if not part then return end
+	strikeBoss(core,part,root,hum)
 end
-for _0x9A4D=1,getBurstCount()do swing({{_0x0352=_0x0352,_0x441D=_0x441D,_0x174F=0}})end
+;(function() -- แยก scope กันเกินลิมิต local
+local RengokuRun=0
+local function rengokuKey()
+	for _,box in ipairs({L.LocalPlayer.Character,L.LocalPlayer:FindFirstChild("Backpack")})do
+		local key=box and box:FindFirstChild("Hidden Key")
+		if key then return key end
+	end
 end
-function factoryStep(_0x438B)
-local function _0xE254()return not AutoFactoryEnabled or _0x438B~=AutoFactoryRun end
-local _0xC7E4=_0xED34.Sea==2 and not RaidEnabled and findFactoryCore()
-if not _0xC7E4 then return endFactory()end
-local _0x397C,_0x3201=getCharacterRoot(),getHumanoid()
-if not _0x397C or not _0x3201 or _0x3201.Health<=0 then return end
-if not FactoryActive then
-FactoryActive,FactoryBusy=true,true
-FactoryThread=coroutine.running()
-_0xED34.AttackTarget,_0xED34.NameM,_0xED34.PosMon=nil,nil,nil
-clearPullState()
-task.wait(0.3)return
+local ownedAt,owned=-math.huge,false
+local function hasRengoku()
+	for _,box in ipairs({L.LocalPlayer.Character,L.LocalPlayer:FindFirstChild("Backpack")})do
+		if box and box:FindFirstChild("Rengoku")then return true end
+	end
+	if not owned and os.clock()-ownedAt>=10 then
+		ownedAt=os.clock()
+		local ok,inv=invoke(5,"getInventory")
+		if ok and type(inv)=="table" then
+			for _,item in pairs(inv)do
+				if type(item)=="table" and item.Name=="Rengoku" then owned=true end
+			end
+		end
+	end
+	return owned
 end
-setNoclip(true)
-ensureHoverVelocity(_0x397C)
-local _0x441D=_0xC7E4.Parent==workspace:FindFirstChild(string.char(69,110,101,109,105,101,115))and(getHitPart(_0xC7E4)or _0xC7E4:FindFirstChildWhichIsA(string.char(66,97,115,101,80,97,114,116),true))
-_0xED34.AttackTarget=_0x441D and _0xC7E4 or nil
-local _0xC8BB=_0x441D and _0x441D.Position+farmOffset()or FactoryPos
-if not Combat.approach(CFrame.new(_0xC8BB),6,function()return _0xE254()or not isAlive(_0xC7E4)end)then return end
-if not _0x441D then return end
-strikeBoss(_0xC7E4,_0x441D,_0x397C,_0x3201)
+local KEY_MOBS={"Snow Lurker","Arctic Warrior"}
+local PULL_RANGE=350
+local rengokuTarget=nil
+local function isKeyMob(m)
+	for _,name in ipairs(KEY_MOBS)do
+		if sameMobName(m.Name,name)then return isEnemyMob(m)and getHitPart(m)~=nil end
+	end
+	return false
 end
-;(function()local _0xA58E=0
-local function _0xE8B7()
-for _0x9A4D,box in ipairs({_0xED34.LocalPlayer.Character,_0xED34.LocalPlayer:FindFirstChild(string.char(66,97,99,107,112,97,99,107))})do
-local _0x09D5=box and box:FindFirstChild(string.char(72,105,100,100,101,110,32,75,101,121))
-if _0x09D5 then return _0x09D5 end
+local function releaseTarget()
+	if rengokuTarget then end
+	rengokuTarget=nil
 end
+local function rengokuStep(run,stopped)
+	local root,hum=getCharacterRoot(),getHumanoid()
+	if not root or not hum or hum.Health<=0 then return end
+	local key=rengokuKey()
+	if key then
+		releaseTarget()
+		L.AttackTarget=nil
+		local door=CFrame.new(6571.12,299.23,-6967.84)
+		Move.to(door,stopped)
+		if not stopped()and(getCharacterRoot().Position-door.Position).Magnitude<15 then
+			Equip.tool(key)
+			task.wait(1)
+		end
+		return
+	end
+	local mob=rengokuTarget
+	if not(mob and isKeyMob(mob))then
+		releaseTarget()
+		mob=nil
+		local best=math.huge
+		for _,m in ipairs(workspace.Enemies:GetChildren())do
+			local d=isKeyMob(m)and(getHitPart(m).Position-root.Position).Magnitude
+			if d and d<best then mob,best=m,d end
+		end
+		rengokuTarget=mob
+	end
+	if not mob then
+		L.AttackTarget=nil
+		Move.to(CFrame.new(5439.72,84.42,-6715.16),stopped)
+		return task.wait(0.5)
+	end
+	L.AttackTarget=mob
+	equipWeapon(mob)
+	local goal=CFrame.new(getHitPart(mob).Position+farmOffset())
+	Move.to(goal,function()return stopped()or not isAlive(mob)end)
+	if stopped()or not isKeyMob(mob)then return end
+	local targets={}
+	for _,t in ipairs(collectTargets(nil,true)or{})do
+		if isKeyMob(t.mob)then targets[#targets+1]=t end
+	end
+	swing(targets)
 end
-local _0x5405,_0xD97D=-math.huge,false
-local function _0x8F96()
-for _0x9A4D,box in ipairs({_0xED34.LocalPlayer.Character,_0xED34.LocalPlayer:FindFirstChild(string.char(66,97,99,107,112,97,99,107))})do
-if box and box:FindFirstChild(string.char(82,101,110,103,111,107,117))then return true end
-end
-if not _0xD97D and os.clock()-_0x5405>=10 then
-_0x5405=os.clock()
-local _0x2B8C,_0xC12C=invoke(5,string.char(103,101,116,73,110,118,101,110,116,111,114,121))
-if _0x2B8C and type(_0xC12C)==string.char(116,97,98,108,101)then
-for _0x9A4D,_0x3025 in pairs(_0xC12C)do
-if type(_0x3025)==string.char(116,97,98,108,101)and _0x3025.Name==string.char(82,101,110,103,111,107,117)then _0xD97D=true end
-end
-end
-end
-return _0xD97D
-end
-local _0x9CF2={string.char(83,110,111,119,32,76,117,114,107,101,114),string.char(65,114,99,116,105,99,32,87,97,114,114,105,111,114)}
-local _0x2A22=350
-local _0x88BF=nil
-local function _0x27AF(_0x4312)
-for _0x9A4D,_0x880E in ipairs(_0x9CF2)do
-if sameMobName(_0x4312.Name,_0x880E)then return isEnemyMob(_0x4312)and getHitPart(_0x4312)~=nil end
-end
-return false
-end
-local function _0x0A80()
-if _0x88BF then end
-_0x88BF=nil
-end
-local function _0x319A(_0x438B,_0xE254)
-local _0x397C,_0x3201=getCharacterRoot(),getHumanoid()
-if not _0x397C or not _0x3201 or _0x3201.Health<=0 then return end
-local _0x09D5=_0xE8B7()
-if _0x09D5 then
-_0x0A80()
-_0xED34.AttackTarget=nil
-local _0x9B26=CFrame.new(6571.12,299.23,-6967.84)
-Move.to(_0x9B26,_0xE254)
-if not _0xE254()and(getCharacterRoot().Position-_0x9B26.Position).Magnitude<15 then
-Equip.tool(_0x09D5)
-task.wait(1)
-end
-return
-end
-local _0x0352=_0x88BF
-if not(_0x0352 and _0x27AF(_0x0352))then
-_0x0A80()
-_0x0352=nil
-local _0x5188=math.huge
-for _0x9A4D,_0x4312 in ipairs(workspace.Enemies:GetChildren())do
-local _0xA7B7=_0x27AF(_0x4312)and(getHitPart(_0x4312).Position-_0x397C.Position).Magnitude
-if _0xA7B7 and _0xA7B7<_0x5188 then _0x0352,_0x5188=_0x4312,_0xA7B7 end
-end
-_0x88BF=_0x0352
-end
-if not _0x0352 then
-_0xED34.AttackTarget=nil
-Move.to(CFrame.new(5439.72,84.42,-6715.16),_0xE254)
-return task.wait(0.5)
-end
-_0xED34.AttackTarget=_0x0352
-equipWeapon(_0x0352)
-local _0xC8BB=CFrame.new(getHitPart(_0x0352).Position+farmOffset())
-Move.to(_0xC8BB,function()return _0xE254()or not isAlive(_0x0352)end)
-if _0xE254()or not _0x27AF(_0x0352)then return end
-local _0x3B54={}
-for _0x9A4D,_0x5F2B in ipairs(collectTargets(nil,true)or{})do
-if _0x27AF(_0x5F2B.mob)then _0x3B54[#_0x3B54+1]=_0x5F2B end
-end
-swing(_0x3B54)
-end
-_0xED34.Logic.AutoRengoku=function(_0xBE4C)
-AutoRengokuEnabled=_0xBE4C
-_0xA58E+=1
-local _0x438B=_0xA58E
-_0x0A80()
-if not _0xBE4C then
-_0xED34.AttackTarget=nil
-Move.stop()
-return
-end
-if _0xED34.Sea~=2 then return end
-local function _0xE254()return _0x438B~=_0xA58E or FactoryBusy==true end
-task.spawn(function()
-while _0x438B==_0xA58E do
-local _0x7318=_0x88BF
-if _0x7318 and not _0xE254()and not(_0xED34.FarmEnabled or _0xED34.BossFarmEnabled or RaidEnabled)and _0x27AF(_0x7318)then
-local _0x2B8C,_0x818C=pcall(BringMobs,_0x7318,_0x9CF2,_0x2A22)
-if not _0x2B8C then task.wait(2)end
-end
-task.wait()
-end
-end)
-task.spawn(function()
-while _0x438B==_0xA58E do
-if _0xED34.Sea==2 and not _0xE254()and not(_0xED34.FarmEnabled or _0xED34.BossFarmEnabled or RaidEnabled)then
-if _0x8F96()then
-AutoRengokuEnabled=false
-_0x0A80()
-_0xED34.AttackTarget=nil
-Move.stop()
-break
-end
-local _0x2B8C,_0x818C=pcall(_0x319A,_0x438B,_0xE254)
-if not _0x2B8C then task.wait(2)end
-task.wait()
-else
-_0x0A80()
-task.wait(0.5)
-end
-end
-end)
-end
-end)()
-;(function()
-local _0x8956=0
-local _0xC33E=logOnly
-_0xED34.Logic.BuyKen=function()
-if notEnoughMoney(string.char(79,98,115,101,114,118,97,116,105,111,110,32,72,97,107,105))then return _0xC33E(string.char(224,185,128,224,184,135,224,184,180,224,184,153,224,185,132,224,184,161,224,185,136,224,184,158,224,184,173,32,40,55,53,48,44,48,48,48,41))end
-task.spawn(function()
-local _0xA0AC,_0xB59A=invoke(5,string.char(75,101,110,84,97,108,107),string.char(66,117,121))
-_0xC33E(string.char(224,185,128,224,184,129,224,184,161,224,184,149,224,184,173,224,184,154,58,32)..tostring(_0xA0AC and _0xB59A))
-end)
-end
-local function _0xFAF1(_0x397C)
-local _0x0352,_0x5188=nil,math.huge
-local _0x268C=workspace:FindFirstChild(string.char(69,110,101,109,105,101,115))
-for _0x9A4D,_0x4312 in ipairs(_0x268C and _0x268C:GetChildren()or{})do
-local _0x441D=isAlive(_0x4312)and getHitPart(_0x4312)
-local _0xA7B7=_0x441D and(_0x441D.Position-_0x397C.Position).Magnitude
-if _0xA7B7 and _0xA7B7<_0x5188 then _0x0352,_0x5188=_0x4312,_0xA7B7 end
-end
-return _0x0352
-end
-_0xED34.Logic.AutoKen=function(_0xBE4C)
-AutoKenEnabled=_0xBE4C
-_0x8956+=1
-local _0x438B=_0x8956
-if not _0xBE4C then
-if not isAnyAutomationActive()then Move.stop()end
-return
-end
-local function _0xE254()return _0x438B~=_0x8956 end
-task.spawn(function()
-local _0x9377,_0xC48A,_0x9048=nil,0,os.clock()
-while not _0xE254()do
-local _0x2B8C=pcall(function()
-local _0x397C,_0x3201=getCharacterRoot(),getHumanoid()
-if not _0x397C or not _0x3201 or _0x3201.Health<=0 then _0x9377=nil return end
-if _0xED34.FarmEnabled or _0xED34.BossFarmEnabled or RaidEnabled or TeleportActive or FactoryBusy then return end
-if os.clock()-_0xC48A>3 then
-_0xC48A=os.clock()
-_0xED34.ReplicatedStorage.Remotes.CommE:FireServer(string.char(75,101,110),true)
-end
-local _0x0352=_0xFAF1(_0x397C)
-if not _0x0352 then _0x9377=nil return end
-local _0xC8BB=getHitPart(_0x0352).Position+Vector3.new(3,1,0)
-if not Combat.approach(CFrame.new(_0xC8BB),12,function()return _0xE254()or not isAlive(_0x0352)end)then _0x9377=nil return end
-_0xED34.AttackTarget=nil
-local _0xC97E=_0x9377 and _0x3201.Health<_0x9377-1
-_0x9377=_0x3201.Health
-if _0xC97E or _0x3201.Health<_0x3201.MaxHealth*0.4 then
-_0x9377=nil
-Move.snap(CFrame.new(_0xC8BB+Vector3.new(0,150,0)))
-if HopKenEnabled and os.clock()-_0x9048>20 then
-hopServer()
-task.wait(10)
-else
-local _0x5CC2=os.clock()+30
-while not _0xE254()and os.clock()<_0x5CC2 do task.wait(0.5)end
-end
-end
-end)
-task.wait(_0x2B8C and 0.1 or 2)
-end
-end)
+L.Logic.AutoRengoku=function(v)
+	AutoRengokuEnabled=v
+	RengokuRun+=1
+	local run=RengokuRun
+	releaseTarget()
+	if not v then
+		L.AttackTarget=nil
+		Move.stop()
+		return
+	end
+	if L.Sea~=2 then return end
+	local function stopped()return run~=RengokuRun or FactoryBusy==true end
+	task.spawn(function()
+		while run==RengokuRun do
+			local target=rengokuTarget
+			if target and not stopped()and not(L.FarmEnabled or L.BossFarmEnabled or RaidEnabled)and isKeyMob(target)then
+				local ok,err=pcall(BringMobs,target,KEY_MOBS,PULL_RANGE)
+				if not ok then task.wait(2)end
+			end
+			task.wait()
+		end
+	end)
+	task.spawn(function()
+		while run==RengokuRun do
+			if L.Sea==2 and not stopped()and not(L.FarmEnabled or L.BossFarmEnabled or RaidEnabled)then
+				if hasRengoku()then
+					AutoRengokuEnabled=false
+					releaseTarget()
+					L.AttackTarget=nil
+					Move.stop()
+					break
+				end
+				local ok,err=pcall(rengokuStep,run,stopped)
+				if not ok then task.wait(2)end
+				task.wait()
+			else
+				releaseTarget()
+				task.wait(0.5)
+			end
+		end
+	end)
 end
 end)()
 ;(function()
-local _0x4D36=0
-local _0x5C57,_0xF3D1="",0
-local _0xC33E=logOnly
-local function _0xE254(_0x438B)return _0x438B~=_0x4D36 end
-local function _0xCA6A(_0x880E)
-local _0x1FCC,_0x2DAF=_0xED34.LocalPlayer.Character,_0xED34.LocalPlayer:FindFirstChild(string.char(66,97,99,107,112,97,99,107))
-return _0x1FCC and _0x1FCC:FindFirstChild(_0x880E)or _0x2DAF and _0x2DAF:FindFirstChild(_0x880E)
-end
-local function _0x2AF6(_0x880E)
-local _0x5F2B,_0x3201=_0xCA6A(_0x880E),getHumanoid()
-if _0x5F2B and _0x3201 then Equip.tool(_0x5F2B)task.wait(0.5)end
-return _0x5F2B
-end
-local function _0x81AE(...)
-local _0xA0AC,_0xB59A=invoke(5,string.char(80,114,111,81,117,101,115,116,80,114,111,103,114,101,115,115),...)
-return _0xB59A,_0xA0AC
-end
-local function _0xBF84(_0x438B,_0xF7C3)
-local _0x397C=getCharacterRoot()
-if _0x397C and(_0x397C.Position-_0xF7C3).Magnitude>6 then
-Move.to(CFrame.new(_0xF7C3),function()return _0xE254(_0x438B)end)
-_0x397C=getCharacterRoot()
-end
-return not _0xE254(_0x438B)and _0x397C~=nil and(_0x397C.Position-_0xF7C3).Magnitude<=15
-end
-local function _0xBD1D(_0x438B,_0x441D)
-if not _0x441D or not _0xBF84(_0x438B,_0x441D.Position)then return end
-Move.stop()
-local _0x397C=getCharacterRoot()
-Move.snap(_0x441D.CFrame+Vector3.new(0,3,0))
-task.wait(0.3)
-Move.snap(_0x441D.CFrame)
-if firetouchinterest then
-firetouchinterest(_0x397C,_0x441D,0)
-task.wait(0.1)
-firetouchinterest(_0x397C,_0x441D,1)
-end
-task.wait(0.7)
-end
-local function _0xC7B4(_0x438B,_0x880E,fallback)
-local _0x0352=findThirdMob(_0x880E)
-if not _0x0352 then
-_0xC33E(string.char(224,184,163,224,184,173,224,184,154,224,184,173,224,184,170,32)..name..string.char(32,224,185,128,224,184,129,224,184,180,224,184,148))
-_0xBF84(_0x438B,fallback)
-return
-end
-_0xC33E(string.char(224,184,129,224,184,179,224,184,165,224,184,177,224,184,135,224,184,149,224,184,181,32)..name)
-while not _0xE254(_0x438B)and isAlive(_0x0352)do
-local _0x397C,_0x441D=getCharacterRoot(),getHitPart(_0x0352)
-if not _0x397C or not _0x441D then break end
-local _0xC8BB=_0x441D.Position+farmOffset()
-local _0x4DDA=(_0x397C.Position-_0xC8BB).Magnitude<=6
-_0xED34.AttackTarget=_0x4DDA and _0x0352 or nil
-Combat.approach(CFrame.new(_0xC8BB),6,function()return _0xE254(_0x438B)or not isAlive(_0x0352)end)
-if _0x4DDA then equipWeapon(_0x0352)end
-task.wait(0.1)
-end
-_0xED34.AttackTarget=nil
-end
-local function _0x7B36(_0x49F6)
-return not _0x49F6.Parent or not _0x49F6:FindFirstChild(string.char(84,111,117,99,104,73,110,116,101,114,101,115,116))
-end
-local function _0xE89D(_0x438B,_0x49F6)
-local _0x397C=getCharacterRoot()
-if not _0x397C then return end
-if(_0x397C.Position-_0x49F6.Position).Magnitude>6 then
-Move.to(CFrame.new(_0x49F6.Position+Vector3.new(0,3,0)),function()return _0xE254(_0x438B)or _0x7B36(_0x49F6)end)
-_0x397C=getCharacterRoot()
-end
-if _0xE254(_0x438B)or _0x7B36(_0x49F6)or not _0x397C then return end
-Move.stop()
-Move.snap(_0x49F6.CFrame+Vector3.new(0,3,0))
-if firetouchinterest then
-firetouchinterest(_0x397C,_0x49F6,0)
-firetouchinterest(_0x397C,_0x49F6,1)
-end
-local _0xACEF=os.clock()
-while not _0x7B36(_0x49F6)and not _0xE254(_0x438B)and os.clock()-_0xACEF<1 do
-task.wait()
-end
-end
-local function _0x1052(keyword)
-for _0x9A4D,rootFolder in ipairs({workspace,_0xED34.ReplicatedStorage})do
-local _0x0C73=rootFolder:FindFirstChild(string.char(78,80,67,115))
-for _0x9A4D,_0xB319 in ipairs(_0x0C73 and _0x0C73:GetChildren()or{})do
-if string.find(string.lower(_0xB319.Name),keyword,1,true)then
-if _0xB319:IsA(string.char(77,111,100,101,108))then return _0xB319:GetPivot().Position end
-if _0xB319:IsA(string.char(66,97,115,101,80,97,114,116))then return _0xB319.Position end
-end
-end
-end
-return nil
-end
-local _0x682B
-local function _0x5985()
-if _0x682B and _0x682B.Parent then return _0x682B end
-local _0x5188,_0xDC59
-local _0xA9BA={_0xED34.LocalPlayer.Character,workspace:FindFirstChild(string.char(69,110,101,109,105,101,115)),workspace:FindFirstChild(string.char(67,104,97,114,97,99,116,101,114,115))}
-for _0x9A4D,_0xA7B7 in ipairs(workspace:GetDescendants())do
-local _0xC448=string.lower(_0xA7B7.Name)
-if(string.find(_0xC448,string.char(99,117,112),1,true)or string.find(_0xC448,string.char(103,111,98,108,101,116),1,true))and(_0xA7B7:IsA(string.char(66,97,115,101,80,97,114,116))or _0xA7B7:IsA(string.char(77,111,100,101,108)))then
-local _0x782B=false
-for _0x9A4D,_0x7113 in ipairs(_0xA9BA)do if _0x7113 and _0xA7B7:IsDescendantOf(_0x7113)then _0x782B=true break end end
-if not _0x782B then
-local _0x441D=_0xA7B7:IsA(string.char(77,111,100,101,108))and(_0xA7B7.PrimaryPart or _0xA7B7:FindFirstChildWhichIsA(string.char(66,97,115,101,80,97,114,116),true))or _0xA7B7
-if _0x441D then
-local _0x8E05=(_0xA7B7.Name==string.char(67,117,112)and 0 or 5)
-if _0xA7B7:FindFirstAncestor(string.char(68,101,115,101,114,116))then _0x8E05=_0x8E05-2 end
-if not(_0xA7B7:FindFirstChildWhichIsA(string.char(67,108,105,99,107,68,101,116,101,99,116,111,114),true)or _0xA7B7:FindFirstChildWhichIsA(string.char(80,114,111,120,105,109,105,116,121,80,114,111,109,112,116),true)or _0xA7B7:FindFirstChildWhichIsA(string.char(84,111,117,99,104,84,114,97,110,115,109,105,116,116,101,114),true))then _0x8E05=_0x8E05+3 end
-if not _0xDC59 or _0x8E05<_0xDC59 then _0x5188,_0xDC59=_0x441D,_0x8E05 end
-end
-end
-end
-end
-_0x682B=_0x5188
-warn(string.char(91,83,97,98,101,114,93,32,224,184,151,224,184,181,224,185,136,224,185,128,224,184,129,224,185,135,224,184,154,224,184,150,224,185,137,224,184,167,224,184,162,58),_0x5188 and _0x5188:GetFullName()orstring.char(224,185,132,224,184,161,224,185,136,224,184,158,224,184,154))
-return _0x5188
-end
-local function _0x5489(_0xD01C)
-local _0x397C=getCharacterRoot()
-if not _0xD01C or not _0x397C then return end
-local _0x35FB=_0xD01C:FindFirstAncestorOfClass(string.char(77,111,100,101,108))or _0xD01C
-for _0x9A4D,_0xA7B7 in ipairs(_0x35FB:GetDescendants())do
-if _0xA7B7:IsA(string.char(67,108,105,99,107,68,101,116,101,99,116,111,114))and fireclickdetector then pcall(fireclickdetector,_0xA7B7)
-elseif _0xA7B7:IsA(string.char(80,114,111,120,105,109,105,116,121,80,114,111,109,112,116))and fireproximityprompt then pcall(fireproximityprompt,_0xA7B7)
-elseif _0xA7B7:IsA(string.char(84,111,117,99,104,84,114,97,110,115,109,105,116,116,101,114))and firetouchinterest then
-pcall(function()
-firetouchinterest(_0x397C,_0xA7B7.Parent,0)
-firetouchinterest(_0x397C,_0xA7B7.Parent,1)
-end)
-end
-end
-end
-local function _0x068C(_0x441D)
-local _0x397C=getCharacterRoot()
-if not _0x441D or not _0x397C then return end
-local _0x35FB=_0x441D:FindFirstAncestorOfClass(string.char(77,111,100,101,108))or _0x441D
-for _0x9A4D,_0xA7B7 in ipairs(_0x35FB:GetDescendants())do
-if _0xA7B7:IsA(string.char(67,108,105,99,107,68,101,116,101,99,116,111,114))and fireclickdetector then pcall(fireclickdetector,_0xA7B7)
-elseif _0xA7B7:IsA(string.char(80,114,111,120,105,109,105,116,121,80,114,111,109,112,116))and fireproximityprompt then pcall(fireproximityprompt,_0xA7B7)
-elseif _0xA7B7:IsA(string.char(84,111,117,99,104,84,114,97,110,115,109,105,116,116,101,114))and firetouchinterest then
-pcall(function()
-firetouchinterest(_0x397C,_0xA7B7.Parent,0)
-firetouchinterest(_0x397C,_0xA7B7.Parent,1)
-end)
-end
-end
-end
-local function _0x6395(_0x4DDA)
-local _0x084E=workspace:FindFirstChild(string.char(77,97,112))
-local _0x5188,_0x6B1F
-for _0x9A4D,_0xA7B7 in ipairs(_0x084E and _0x084E:GetDescendants()or{})do
-if _0xA7B7:IsA(string.char(66,97,115,101,80,97,114,116))then
-local _0xD106=string.lower(_0xA7B7.Name)
-if string.find(_0xD106,string.char(100,114,105,112),1,true)or string.find(_0xD106,string.char(119,97,116,101,114),1,true)then
-local _0x174F=_0x4DDA and(_0xA7B7.Position-_0x4DDA).Magnitude or 0
-if(not _0x4DDA or _0x174F<500)and(not _0x6B1F or _0x174F<_0x6B1F)then _0x5188,_0x6B1F=_0xA7B7,_0x174F end
-end
-end
-end
-return _0x5188
-end
-local function _0x40FF(_0x438B,_0x441D)
-if not _0x441D or not _0x441D.Parent then return end
-requestNpcStream(_0x441D.Position)
-local _0x397C=getCharacterRoot()
-if _0x397C and(_0x397C.Position-_0x441D.Position).Magnitude>8 then
-Move.to(CFrame.new(_0x441D.Position+Vector3.new(0,4,0)),function()return _0xE254(_0x438B)or _0xCA6A(string.char(84,111,114,99,104))~=nil end)
-end
-local _0xACEF=os.clock()
-while not _0xE254(_0x438B)and _0x441D.Parent and not _0xCA6A(string.char(84,111,114,99,104))and os.clock()-_0xACEF<2 do
-_0x397C=getCharacterRoot()
-if not _0x397C then break end
-Move.snap(_0x441D.CFrame)
-if firetouchinterest then
-firetouchinterest(_0x397C,_0x441D,0)
-firetouchinterest(_0x397C,_0x441D,1)
-end
-task.wait()
-end
-end
-local function _0xD7E7(_0x438B,_0xDD00,_0x52B8)
-local _0xACEF=os.clock()
-while not _0xE254(_0x438B)and _0x52B8.Parent and _0x52B8.CanCollide and os.clock()-_0xACEF<3 do
-local _0x397C=getCharacterRoot()
-local _0xB5E3=_0xCA6A(string.char(84,111,114,99,104))
-local _0x3201=getHumanoid()
-if not _0x397C then break end
-if _0xB5E3 and _0xB5E3.Parent~=_0xED34.LocalPlayer.Character and _0x3201 then Equip.tool(_0xB5E3)end
-local _0x0BE3=_0xB5E3 and _0xB5E3:FindFirstChild(string.char(72,97,110,100,108,101))
-Move.snap(_0x52B8.CFrame)
-if _0x0BE3 then
-pcall(function()_0x0BE3.CFrame=_0x52B8.CFrame end)
-if firetouchinterest then
-firetouchinterest(_0x0BE3,_0x52B8,0)
-firetouchinterest(_0x0BE3,_0x52B8,1)
-for _0x9A4D,_0xA7B7 in ipairs(_0xDD00:GetDescendants())do
-if _0xA7B7:IsA(string.char(66,97,115,101,80,97,114,116))and _0xA7B7~=_0x52B8 then
-firetouchinterest(_0x0BE3,_0xA7B7,0)
-firetouchinterest(_0x0BE3,_0xA7B7,1)
-end
-end
-end
-end
-task.wait()
-end
-end
-local _0xACCE=false
-local function _0xBC71(_0x438B)
-if _0xED34.FarmEnabled or _0xED34.BossFarmEnabled or RaidEnabled then return _0xC33E(string.char(224,184,155,224,184,180,224,184,148,32,97,117,116,111,32,102,97,114,109,32,224,184,129,224,185,136,224,184,173,224,184,153))end
-if _0xED34.Sea~=1 then return _0xC33E(string.char(224,184,149,224,185,137,224,184,173,224,184,135,224,184,173,224,184,162,224,184,185,224,185,136,32,83,101,97,32,49))end
-if getPlayerLevel()<200 then return _0xC33E(string.char(224,184,149,224,185,137,224,184,173,224,184,135,224,185,128,224,184,165,224,185,128,224,184,167,224,184,165,32,50,48,48,32,224,184,130,224,184,182,224,185,137,224,184,153,224,185,132,224,184,155))end
-local _0x084E=workspace:FindFirstChild(string.char(77,97,112))
-local _0x961A=_0x084E and _0x084E:FindFirstChild(string.char(74,117,110,103,108,101))
-local _0xBBA2=_0x961A and _0x961A:FindFirstChild(string.char(70,105,110,97,108))
-local _0xF6D2=_0xBBA2 and _0xBBA2:FindFirstChild(string.char(80,97,114,116))
-if not _0xF6D2 then
-_0xC33E(string.char(224,184,129,224,184,179,224,184,165,224,184,177,224,184,135,224,185,132,224,184,155,224,185,128,224,184,129,224,184,178,224,184,176,32,74,117,110,103,108,101))
-return _0xBF84(_0x438B,Vector3.new(-1612,40,150))
-end
-if _0xF6D2.Transparency>0 then return _0xC7B4(_0x438B,string.char(83,97,98,101,114,32,69,120,112,101,114,116),Vector3.new(-1461,45,-51))end
-local _0x6F1E=_0x961A:FindFirstChild(string.char(81,117,101,115,116,80,108,97,116,101,115))
-local _0x9B26=_0x6F1E and _0x6F1E:FindFirstChild(string.char(68,111,111,114))
-if _0x9B26 and _0x9B26.CanCollide then
-local _0xBE60=false
-for _0xD33D=1,5 do
-local _0x9508=_0x6F1E:FindFirstChild(string.char(80,108,97,116,101)..i)
-local _0x49F6=_0x9508 and _0x9508:FindFirstChild(string.char(66,117,116,116,111,110))
-if _0x49F6 and _0x49F6:FindFirstChild(string.char(84,111,117,99,104,73,110,116,101,114,101,115,116))then
-_0xBE60=true
-_0xE89D(_0x438B,_0x49F6)
-if _0xE254(_0x438B)then return end
-end
-end
-if not _0xBE60 then task.wait(0.2)end
-return
-end
-local _0x2520=_0x084E:FindFirstChild(string.char(68,101,115,101,114,116))
-local _0xDD00=_0x2520 and _0x2520:FindFirstChild(string.char(66,117,114,110))
-local _0x52B8=_0xDD00 and(_0xDD00:IsA(string.char(66,97,115,101,80,97,114,116))and _0xDD00 or _0xDD00:FindFirstChild(string.char(80,97,114,116))or _0xDD00:FindFirstChildWhichIsA(string.char(66,97,115,101,80,97,114,116),true))
-if _0x52B8 and _0x52B8.CanCollide then
-if not _0x2AF6(string.char(84,111,114,99,104))then
-_0xC33E(string.char(224,184,129,224,184,179,224,184,165,224,184,177,224,184,135,224,185,132,224,184,155,224,185,128,224,184,129,224,185,135,224,184,154,224,184,132,224,184,154,224,185,128,224,184,158,224,184,165,224,184,180,224,184,135))
-local _0xD4CC=_0x961A:FindFirstChild(string.char(84,111,114,99,104))or _0x961A:FindFirstChild(string.char(84,111,114,99,104),true)
-local _0x441D=_0xD4CC and(_0xD4CC:IsA(string.char(66,97,115,101,80,97,114,116))and _0xD4CC or _0xD4CC:FindFirstChildWhichIsA(string.char(66,97,115,101,80,97,114,116),true))
-if not _0x441D then return _0xBF84(_0x438B,Vector3.new(-1610,12,163))end
-_0x40FF(_0x438B,_0x441D)
-return
-end
-_0xC33E(string.char(224,184,129,224,184,179,224,184,165,224,184,177,224,184,135,224,184,136,224,184,184,224,184,148,224,185,132,224,184,159,224,184,151,224,184,181,224,185,136,32,68,101,115,101,114,116))
-if _0xBF84(_0x438B,_0x52B8.Position)then
-_0x2AF6(string.char(84,111,114,99,104))
-_0xD7E7(_0x438B,_0xDD00,_0x52B8)
-end
-return
-end
-local _0x4689,_0xA0AC=_0x81AE(string.char(83,105,99,107,77,97,110))
-if not _0xA0AC then return _0xC33E(string.char(224,185,128,224,184,129,224,184,161,224,185,132,224,184,161,224,185,136,224,184,149,224,184,173,224,184,154))end
-if _0x4689~=0 then
-if not _0xCA6A(string.char(67,117,112))then
-_0xACCE=false
-local _0xD01C=_0x5985()
-local _0xF7C3=_0xD01C and _0xD01C.Position or _0x1052(string.char(115,105,99,107))
-if _0xF7C3 then
-requestNpcStream(_0xF7C3)
-_0xBF84(_0x438B,_0xF7C3+Vector3.new(0,3,0))
-if _0xE254(_0x438B)then return end
-end
-_0x068C(_0xD01C)
-local _0x2086,_0xD112=_0x81AE(string.char(71,101,116,67,117,112))
-warn(string.char(91,83,97,98,101,114,93,32,71,101,116,67,117,112,32,45,62),_0xD112,_0x2086)
-local _0xACEF=os.clock()
-while not _0xCA6A(string.char(67,117,112))and not _0xE254(_0x438B)and os.clock()-_0xACEF<3 do task.wait(0.1)end
-return
-end
-local _0xDD5D=_0x2AF6(string.char(67,117,112))
-if not _0xDD5D then return end
-if not _0xACCE then
-local _0xB81A=getIslandPosByName(string.char(70,114,111,122,101,110,32,86,105,108,108,97,103,101))or _0x1052(string.char(115,105,99,107))
-local _0x1AD3=_0x6395(_0xB81A)
-local _0x7318=_0x1AD3 and _0x1AD3.Position or _0xB81A
-if _0x7318 then
-requestNpcStream(_0x7318)
-_0xBF84(_0x438B,_0x7318+Vector3.new(0,3,0))
-if _0xE254(_0x438B)then return end
-end
-_0x068C(_0x1AD3)
-_0x2AF6(string.char(67,117,112))
-local _0x1B4C,_0xEFC4=_0x81AE(string.char(70,105,108,108,67,117,112),_0xDD5D)
-warn(string.char(91,83,97,98,101,114,93,32,70,105,108,108,67,117,112,32,45,62),_0xEFC4,_0x1B4C)
-task.wait(0.3)
-_0xACCE=true
-end
-local _0x1809=_0x1052(string.char(115,105,99,107))
-if _0x1809 then
-requestNpcStream(_0x1809)
-_0xBF84(_0x438B,_0x1809+Vector3.new(0,3,0))
-if _0xE254(_0x438B)then return end
-end
-local _0xB13D=_0x81AE(string.char(83,105,99,107,77,97,110))
-warn(string.char(91,83,97,98,101,114,93,32,83,105,99,107,77,97,110,32,45,62),_0xB13D)
-return task.wait(0.3)
-end
-local _0x5F95=_0x81AE(string.char(82,105,99,104,83,111,110))
-if _0x5F95==nil then
-_0x81AE(string.char(82,105,99,104,83,111,110))
-elseif _0x5F95==0 then
-return _0xC7B4(_0x438B,string.char(77,111,98,32,76,101,97,100,101,114),Vector3.new(-2850,25,5355))
-elseif _0x5F95==1 then
-_0xC33E(string.char(224,184,129,224,184,179,224,184,165,224,184,177,224,184,135,224,185,128,224,184,173,224,184,178,32,82,101,108,105,99,32,224,185,132,224,184,155,224,185,128,224,184,155,224,184,180,224,184,148,224,184,171,224,185,137,224,184,173,224,184,135))
-_0x81AE(string.char(82,105,99,104,83,111,110))
-task.wait(0.5)
-if _0x2AF6(string.char(82,101,108,105,99))and _0xBF84(_0x438B,Vector3.new(-1404.9,30,3.8))then
-_0x2AF6(string.char(82,101,108,105,99))
-task.wait(1)
-end
-end
-end
-local _0xB129,_0xCE6C=false,-math.huge
-local function _0xBB43()
-if _0xB129 or _0xCA6A(string.char(83,97,98,101,114))then _0xB129=true return true end
-if os.clock()-_0xCE6C>=5 then
-_0xCE6C=os.clock()
-local _0x2B8C,_0xC12C=invoke(5,string.char(103,101,116,73,110,118,101,110,116,111,114,121))
-if _0x2B8C and type(_0xC12C)==string.char(116,97,98,108,101)then
-for _0x9A4D,_0x3025 in pairs(_0xC12C)do
-if type(_0x3025)==string.char(116,97,98,108,101)and _0x3025.Name==string.char(83,97,98,101,114)then _0xB129=true end
-end
-end
-end
-return _0xB129
-end
-local function _0x4F36(_0x438B,_0x880E,fallback,_0x9C7E)
-local _0xACEF=os.clock()
-while not _0xE254(_0x438B)and os.clock()-_0xACEF<_0x9C7E do
-if findThirdMob(_0x880E)then
-_0xC7B4(_0x438B,_0x880E,fallback)
-return true
-end
-_0xBF84(_0x438B,fallback)
-task.wait(1)
-end
-return false
-end
-local function _0x8246()
-local _0x4312=workspace:FindFirstChild(string.char(77,97,112))
-local _0xB28A=_0x4312 and _0x4312:FindFirstChild(string.char(74,117,110,103,108,101))
-local _0x7113=_0xB28A and _0xB28A:FindFirstChild(string.char(70,105,110,97,108))
-local _0xF6D2=_0x7113 and(_0x7113:FindFirstChild(string.char(80,97,114,116))or _0x7113:FindFirstChildWhichIsA(string.char(66,97,115,101,80,97,114,116),true))
-local _0x3120=_0x7113~=nil and _0x7113:FindFirstChild(string.char(72,97,110,100,108,101))~=nil
-return _0x4312,_0xB28A,_0xF6D2,_0x3120
-end
-local function _0x32BD()
-local _0x4312=workspace:FindFirstChild(string.char(77,97,112))
-local _0xA7B7=_0x4312 and _0x4312:FindFirstChild(string.char(68,101,115,101,114,116))
-local _0xFA12=_0xA7B7 and _0xA7B7:FindFirstChild(string.char(66,117,114,110))
-local _0x7C8B=_0xFA12 and(_0xFA12:IsA(string.char(66,97,115,101,80,97,114,116))and _0xFA12 or _0xFA12:FindFirstChild(string.char(80,97,114,116))or _0xFA12:FindFirstChildWhichIsA(string.char(66,97,115,101,80,97,114,116),true))
-return _0xFA12,_0x7C8B
-end
-local function _0xDB71(_0x438B)
-if _0xBB43()then return end
-if _0xED34.FarmEnabled or _0xED34.BossFarmEnabled or RaidEnabled then return end
-if _0xED34.Sea~=1 then
-if getPlayerLevel()>=200 then travelToSea(1)end
-return
-end
-if getPlayerLevel()<200 then return end
-local _0x084E,_0x961A,_0xF6D2,_0x3120=_0x8246()
-if not _0x961A then
-_0xBF84(_0x438B,Vector3.new(-1612,40,150))
-return
-end
-if not _0x3120 then
-local _0x6F1E=_0x961A:FindFirstChild(string.char(81,117,101,115,116,80,108,97,116,101,115))
-local _0x9B26=_0x6F1E and _0x6F1E:FindFirstChild(string.char(68,111,111,114))
-if _0x9B26 and _0x9B26.CanCollide then
-for _0xD33D=1,5 do
-local _0x9508=_0x6F1E:FindFirstChild(string.char(80,108,97,116,101)..i)
-local _0x49F6=_0x9508 and _0x9508:FindFirstChild(string.char(66,117,116,116,111,110))
-if _0x49F6 and _0x49F6:FindFirstChild(string.char(84,111,117,99,104,73,110,116,101,114,101,115,116))then
-_0xE89D(_0x438B,_0x49F6)
-if _0xE254(_0x438B)then return end
-end
-end
-return
-end
-local _0xDD00,_0x52B8=_0x32BD()
-if not _0x52B8 and not _0xCA6A(string.char(84,111,114,99,104))then
-local _0xCF70=getIslandPosByName(string.char(68,101,115,101,114,116))
-if _0xCF70 then
-requestNpcStream(_0xCF70)
-_0xBF84(_0x438B,_0xCF70)
-end
-local _0xACEF=os.clock()
-while not _0x52B8 and not _0xE254(_0x438B)and os.clock()-_0xACEF<8 do
-task.wait(0.2)
-_0xDD00,_0x52B8=_0x32BD()
-end
-if _0xE254(_0x438B)then return end
-end
-if _0x52B8 and _0x52B8.CanCollide then
-if not _0xCA6A(string.char(84,111,114,99,104))then
-local _0xD4CC=_0x961A:FindFirstChild(string.char(84,111,114,99,104))or _0x961A:FindFirstChild(string.char(84,111,114,99,104),true)
-local _0x441D=_0xD4CC and(_0xD4CC:IsA(string.char(66,97,115,101,80,97,114,116))and _0xD4CC or _0xD4CC:FindFirstChildWhichIsA(string.char(66,97,115,101,80,97,114,116),true))
-if _0x441D then _0x40FF(_0x438B,_0x441D)else _0xBF84(_0x438B,Vector3.new(-1610,12,163))end
-return
-end
-requestNpcStream(_0x52B8.Position)
-if _0xBF84(_0x438B,_0x52B8.Position)then
-_0x2AF6(string.char(84,111,114,99,104))
-_0xD7E7(_0x438B,_0xDD00,_0x52B8)
-end
-return
-end
-local _0x4689,_0xA0AC=_0x81AE(string.char(83,105,99,107,77,97,110))
-if not _0xA0AC then return end
-if _0x4689~=0 then
-if not _0xCA6A(string.char(67,117,112))then
-local _0xD01C=_0x5985()
-local _0xF7C3=_0xD01C and _0xD01C.Position or _0x1052(string.char(115,105,99,107))
-if _0xF7C3 then
-requestNpcStream(_0xF7C3)
-_0xBF84(_0x438B,_0xF7C3+Vector3.new(0,3,0))
-if _0xE254(_0x438B)then return end
-end
-_0x068C(_0xD01C)
-local _0x2086,_0xD112=_0x81AE(string.char(71,101,116,67,117,112))
-warn(string.char(91,83,97,98,101,114,93,32,71,101,116,67,117,112,32,45,62),_0xD112,_0x2086)
-local _0xACEF=os.clock()
-while not _0xCA6A(string.char(67,117,112))and not _0xE254(_0x438B)and os.clock()-_0xACEF<3 do task.wait(0.1)end
-end
-local _0xDD5D=_0x2AF6(string.char(67,117,112))
-if not _0xDD5D then return end
-if not _0xACCE then
-local _0xB81A=getIslandPosByName(string.char(70,114,111,122,101,110,32,86,105,108,108,97,103,101))or _0x1052(string.char(115,105,99,107))
-local _0x1AD3=_0x6395(_0xB81A)
-local _0x7318=_0x1AD3 and _0x1AD3.Position or _0xB81A
-if _0x7318 then
-requestNpcStream(_0x7318)
-_0xBF84(_0x438B,_0x7318+Vector3.new(0,3,0))
-if _0xE254(_0x438B)then return end
-end
-if not _0x1AD3 then
-task.wait(0.5)
-_0x1AD3=_0x6395(_0xB81A)
-if _0x1AD3 then _0xBF84(_0x438B,_0x1AD3.Position+Vector3.new(0,3,0))end
-end
-_0x068C(_0x1AD3)
-_0x2AF6(string.char(67,117,112))
-local _0x1B4C,_0xEFC4=_0x81AE(string.char(70,105,108,108,67,117,112),_0xDD5D)
-warn(string.char(91,83,97,98,101,114,93,32,70,105,108,108,67,117,112,32,45,62),_0xEFC4,_0x1B4C)
-task.wait(0.3)
-_0xACCE=true
-end
-local _0x1809=_0x1052(string.char(115,105,99,107))
-if _0x1809 then
-requestNpcStream(_0x1809)
-_0xBF84(_0x438B,_0x1809+Vector3.new(0,3,0))
-if _0xE254(_0x438B)then return end
-end
-warn(string.char(91,83,97,98,101,114,93,32,83,105,99,107,77,97,110,32,45,62),_0x81AE(string.char(83,105,99,107,77,97,110)))
-return
-end
-_0xACCE=false
-local _0x5F95=_0x81AE(string.char(82,105,99,104,83,111,110))
-if _0x5F95==nil then
-_0x81AE(string.char(82,105,99,104,83,111,110))
-return
-elseif _0x5F95==0 then
-_0x4F36(_0x438B,string.char(77,111,98,32,76,101,97,100,101,114),Vector3.new(-2850,25,5355),120)
-return
-elseif _0x5F95==1 then
-_0x81AE(string.char(82,105,99,104,83,111,110))
-task.wait(0.5)
-local _0x4C10=_0xF6D2 and _0xF6D2.Position or Vector3.new(-1404.9,30,3.8)
-requestNpcStream(_0x4C10)
-if _0x2AF6(string.char(82,101,108,105,99))and _0xBF84(_0x438B,_0x4C10)then
-_0x2AF6(string.char(82,101,108,105,99))
-local _0xACEF=os.clock()
-while not _0xE254(_0x438B)and os.clock()-_0xACEF<6 do
-local _0x9A4D,_0x9A4D,_0x9A4D,_0xF030=_0x8246()
-if _0xF030 then break end
-task.wait(0.2)
-end
-end
-return
-end
-return
-end
-_0x4F36(_0x438B,string.char(83,97,98,101,114,32,69,120,112,101,114,116),Vector3.new(-1461,45,-51),120)
-end
-_0xED34.Logic.AutoSaber=function(_0xBE4C)
-AutoSaberEnabled=_0xBE4C
-_0x4D36+=1
-local _0x438B=_0x4D36
-if not _0xBE4C then
-_0xED34.AttackTarget=nil
-if not isAnyAutomationActive()then Move.stop()end
-return
-end
-task.spawn(function()
-while not _0xE254(_0x438B)do
-if _0xBB43()then
-_0xC33E(string.char(224,185,132,224,184,148,224,185,137,224,184,148,224,184,178,224,184,154,32,83,97,98,101,114,32,224,185,129,224,184,165,224,185,137,224,184,167))
-AutoSaberEnabled=false
-_0xED34.AttackTarget=nil
-Move.stop()
-break
-end
-local _0x2B8C=pcall(_0xDB71,_0x438B)
-task.wait(_0x2B8C and 1 or 3)
-end
-end)
+local KenRun=0
+local say=logOnly
+L.Logic.BuyKen=function()
+	if notEnoughMoney("Observation Haki")then return say("เงินไม่พอ (750,000)")end
+	task.spawn(function()
+		local done,res=invoke(5,"KenTalk","Buy")
+		say("เกมตอบ: "..tostring(done and res))
+	end)
+end
+local function nearestMob(root)
+	local mob,best=nil,math.huge
+	local enemies=workspace:FindFirstChild("Enemies")
+	for _,m in ipairs(enemies and enemies:GetChildren()or{})do
+		local part=isAlive(m)and getHitPart(m)
+		local d=part and(part.Position-root.Position).Magnitude
+		if d and d<best then mob,best=m,d end
+	end
+	return mob
+end
+L.Logic.AutoKen=function(v)
+	AutoKenEnabled=v
+	KenRun+=1
+	local run=KenRun
+	if not v then
+		if not isAnyAutomationActive()then Move.stop()end
+		return
+	end
+	local function stopped()return run~=KenRun end
+	task.spawn(function()
+		local lastHealth,lastOn,joined=nil,0,os.clock()
+		while not stopped()do
+			local ok=pcall(function()
+				local root,hum=getCharacterRoot(),getHumanoid()
+				if not root or not hum or hum.Health<=0 then lastHealth=nil return end
+				if L.FarmEnabled or L.BossFarmEnabled or RaidEnabled or TeleportActive or FactoryBusy then return end
+				if os.clock()-lastOn>3 then
+					lastOn=os.clock()
+					L.ReplicatedStorage.Remotes.CommE:FireServer("Ken",true)
+				end
+				local mob=nearestMob(root)
+				if not mob then lastHealth=nil return end
+				local goal=getHitPart(mob).Position+Vector3.new(3,1,0)
+				if not Combat.approach(CFrame.new(goal),12,function()return stopped()or not isAlive(mob)end)then lastHealth=nil return end
+				L.AttackTarget=nil
+				local hit=lastHealth and hum.Health<lastHealth-1
+				lastHealth=hum.Health
+				if hit or hum.Health<hum.MaxHealth*0.4 then
+					lastHealth=nil
+					Move.snap(CFrame.new(goal+Vector3.new(0,150,0)))
+					if HopKenEnabled and os.clock()-joined>20 then
+						hopServer()
+						task.wait(10)
+					else
+						local untilTime=os.clock()+30
+						while not stopped()and os.clock()<untilTime do task.wait(0.5)end
+					end
+				end
+			end)
+			task.wait(ok and 0.1 or 2)
+		end
+	end)
 end
 end)()
-_0xED34.Logic.AutoFactory=function(_0xBE4C)
-AutoFactoryEnabled=_0xBE4C
-AutoFactoryRun+=1
-local _0x438B=AutoFactoryRun
-if not _0xBE4C then endFactory()return end
-if _0xED34.Sea~=2 then travelToSea(2)return end
-task.spawn(function()
-while AutoFactoryEnabled and _0x438B==AutoFactoryRun do
-local _0x2B8C,_0x818C=pcall(factoryStep,_0x438B)
-if not _0x2B8C then task.wait(2)end
-task.wait(FactoryActive and 0 or 1)
+;(function()
+local SaberRun=0
+local said,saidAt="",0
+local say=logOnly
+local function stopped(run)return run~=SaberRun end
+local function tool(name)
+	local char,bag=L.LocalPlayer.Character,L.LocalPlayer:FindFirstChild("Backpack")
+	return char and char:FindFirstChild(name)or bag and bag:FindFirstChild(name)
 end
-end)
+local function equip(name)
+	local t,hum=tool(name),getHumanoid()
+	if t and hum then Equip.tool(t)task.wait(0.5)end
+	return t
 end
-_0xED34.RarityNames={[0]=string.char(67,111,109,109,111,110),[1]=string.char(85,110,99,111,109,109,111,110),[2]=string.char(82,97,114,101),[3]=string.char(76,101,103,101,110,100,97,114,121),[4]=string.char(77,121,116,104,105,99,97,108)}
-_0xED34.FruitsByRarity={
-Common=string.char(82,111,99,107,101,116,44,83,112,105,110,44,66,108,97,100,101,44,83,112,114,105,110,103,44,66,111,109,98,44,83,109,111,107,101,44,83,112,105,107,101),
-Uncommon=string.char(70,108,97,109,101,44,73,99,101,44,83,97,110,100,44,68,97,114,107,44,69,97,103,108,101,44,68,105,97,109,111,110,100),
-Rare=string.char(76,105,103,104,116,44,82,117,98,98,101,114,44,71,104,111,115,116,44,77,97,103,109,97),
-Legendary=string.char(81,117,97,107,101,44,66,117,100,100,104,97,44,76,111,118,101,44,67,114,101,97,116,105,111,110,44,83,112,105,100,101,114,44,83,111,117,110,100,44,80,104,111,101,110,105,120,44,80,111,114,116,97,108,44,76,105,103,104,116,110,105,110,103,44,80,97,105,110,44,66,108,105,122,122,97,114,100),
-Mythical=string.char(71,114,97,118,105,116,121,44,77,97,109,109,111,116,104,44,84,45,82,101,120,44,68,111,117,103,104,44,83,104,97,100,111,119,44,86,101,110,111,109,44,71,97,115,44,83,112,105,114,105,116,44,84,105,103,101,114,44,89,101,116,105,44,77,97,103,110,101,116,44,75,105,116,115,117,110,101,44,67,111,110,116,114,111,108,44,68,114,97,103,111,110),
+local function quest(...)
+	local done,res=invoke(5,"ProQuestProgress",...)
+	return res,done
+end
+local function go(run,pos)
+	local root=getCharacterRoot()
+	if root and(root.Position-pos).Magnitude>6 then
+		Move.to(CFrame.new(pos),function()return stopped(run)end)
+		root=getCharacterRoot()
+	end
+	return not stopped(run)and root~=nil and(root.Position-pos).Magnitude<=15
+end
+local function touch(run,part)
+	if not part or not go(run,part.Position)then return end
+	Move.stop()
+	local root=getCharacterRoot()
+	Move.snap(part.CFrame+Vector3.new(0,3,0))
+	task.wait(0.3)
+	Move.snap(part.CFrame)
+	if firetouchinterest then
+		firetouchinterest(root,part,0)
+		task.wait(0.1)
+		firetouchinterest(root,part,1)
+	end
+	task.wait(0.7)
+end
+local function fight(run,name,fallback)
+	local mob=findThirdMob(name)
+	if not mob then
+		say("รอบอส "..name.." เกิด")
+		go(run,fallback)
+		return
+	end
+	say("กำลังตี "..name)
+	while not stopped(run)and isAlive(mob)do
+		local root,part=getCharacterRoot(),getHitPart(mob)
+		if not root or not part then break end
+		local goal=part.Position+farmOffset()
+		local near=(root.Position-goal).Magnitude<=6
+		L.AttackTarget=near and mob or nil
+		Combat.approach(CFrame.new(goal),6,function()return stopped(run)or not isAlive(mob)end)
+		if near then equipWeapon(mob)end
+		task.wait(0.1)
+	end
+	L.AttackTarget=nil
+end
+local function gone(btn)
+	return not btn.Parent or not btn:FindFirstChild("TouchInterest")
+end
+local function touchPlate(run,btn)
+	local root=getCharacterRoot()
+	if not root then return end
+	if(root.Position-btn.Position).Magnitude>6 then
+		Move.to(CFrame.new(btn.Position+Vector3.new(0,3,0)),function()return stopped(run)or gone(btn)end)
+		root=getCharacterRoot()
+	end
+	if stopped(run)or gone(btn)or not root then return end
+	Move.stop()
+	Move.snap(btn.CFrame+Vector3.new(0,3,0))
+	if firetouchinterest then
+		firetouchinterest(root,btn,0)
+		firetouchinterest(root,btn,1)
+	end
+	local t0=os.clock()
+	while not gone(btn)and not stopped(run)and os.clock()-t0<1 do
+		task.wait()
+	end
+end
+local function npcPosLike(keyword)
+	for _,rootFolder in ipairs({workspace,L.ReplicatedStorage})do
+		local folder=rootFolder:FindFirstChild("NPCs")
+		for _,npc in ipairs(folder and folder:GetChildren()or{})do
+			if string.find(string.lower(npc.Name),keyword,1,true)then
+				if npc:IsA("Model")then return npc:GetPivot().Position end
+				if npc:IsA("BasePart")then return npc.Position end
+			end
+		end
+	end
+	return nil
+end
+local CupPickup
+local function findCupPickup()
+	if CupPickup and CupPickup.Parent then return CupPickup end
+	local best,bestScore
+	local skip={L.LocalPlayer.Character,workspace:FindFirstChild("Enemies"),workspace:FindFirstChild("Characters")}
+	for _,d in ipairs(workspace:GetDescendants())do
+		local lname=string.lower(d.Name)
+		if(string.find(lname,"cup",1,true)or string.find(lname,"goblet",1,true))and(d:IsA("BasePart")or d:IsA("Model"))then
+			local bad=false
+			for _,f in ipairs(skip)do if f and d:IsDescendantOf(f)then bad=true break end end
+			if not bad then
+				local part=d:IsA("Model")and(d.PrimaryPart or d:FindFirstChildWhichIsA("BasePart",true))or d
+				if part then
+					local score=(d.Name=="Cup"and 0 or 5)
+					if d:FindFirstAncestor("Desert")then score=score-2 end
+					if not(d:FindFirstChildWhichIsA("ClickDetector",true)or d:FindFirstChildWhichIsA("ProximityPrompt",true)or d:FindFirstChildWhichIsA("TouchTransmitter",true))then score=score+3 end
+					if not bestScore or score<bestScore then best,bestScore=part,score end
+				end
+			end
+		end
+	end
+	CupPickup=best
+	warn("[Saber] ที่เก็บถ้วย:",best and best:GetFullName()or"ไม่พบ")
+	return best
+end
+local function grabCup(pickup)
+	local root=getCharacterRoot()
+	if not pickup or not root then return end
+	local holder=pickup:FindFirstAncestorOfClass("Model")or pickup
+	for _,d in ipairs(holder:GetDescendants())do
+		if d:IsA("ClickDetector")and fireclickdetector then pcall(fireclickdetector,d)
+		elseif d:IsA("ProximityPrompt")and fireproximityprompt then pcall(fireproximityprompt,d)
+		elseif d:IsA("TouchTransmitter")and firetouchinterest then
+			pcall(function()
+				firetouchinterest(root,d.Parent,0)
+				firetouchinterest(root,d.Parent,1)
+			end)
+		end
+	end
+end
+local function activate(part)
+	local root=getCharacterRoot()
+	if not part or not root then return end
+	local holder=part:FindFirstAncestorOfClass("Model")or part
+	for _,d in ipairs(holder:GetDescendants())do
+		if d:IsA("ClickDetector")and fireclickdetector then pcall(fireclickdetector,d)
+		elseif d:IsA("ProximityPrompt")and fireproximityprompt then pcall(fireproximityprompt,d)
+		elseif d:IsA("TouchTransmitter")and firetouchinterest then
+			pcall(function()
+				firetouchinterest(root,d.Parent,0)
+				firetouchinterest(root,d.Parent,1)
+			end)
+		end
+	end
+end
+local function findWaterSpot(near)
+	local map=workspace:FindFirstChild("Map")
+	local best,bestD
+	for _,d in ipairs(map and map:GetDescendants()or{})do
+		if d:IsA("BasePart")then
+			local n=string.lower(d.Name)
+			if string.find(n,"drip",1,true)or string.find(n,"water",1,true)then
+				local dist=near and(d.Position-near).Magnitude or 0
+				if(not near or dist<500)and(not bestD or dist<bestD)then best,bestD=d,dist end
+			end
+		end
+	end
+	return best
+end
+local function ramPart(run,part)
+	if not part or not part.Parent then return end
+	requestNpcStream(part.Position)
+	local root=getCharacterRoot()
+	if root and(root.Position-part.Position).Magnitude>8 then
+		Move.to(CFrame.new(part.Position+Vector3.new(0,4,0)),function()return stopped(run)or tool("Torch")~=nil end)
+	end
+	local t0=os.clock()
+	while not stopped(run)and part.Parent and not tool("Torch")and os.clock()-t0<2 do
+		root=getCharacterRoot()
+		if not root then break end
+		Move.snap(part.CFrame)
+		if firetouchinterest then
+			firetouchinterest(root,part,0)
+			firetouchinterest(root,part,1)
+		end
+		task.wait()
+	end
+end
+local function jabBurn(run,burn,burnPart)
+	local t0=os.clock()
+	while not stopped(run)and burnPart.Parent and burnPart.CanCollide and os.clock()-t0<3 do
+		local root=getCharacterRoot()
+		local held=tool("Torch")
+		local hum=getHumanoid()
+		if not root then break end
+		if held and held.Parent~=L.LocalPlayer.Character and hum then Equip.tool(held)end
+		local handle=held and held:FindFirstChild("Handle")
+		Move.snap(burnPart.CFrame)
+		if handle then
+			pcall(function()handle.CFrame=burnPart.CFrame end)
+			if firetouchinterest then
+				firetouchinterest(handle,burnPart,0)
+				firetouchinterest(handle,burnPart,1)
+				for _,d in ipairs(burn:GetDescendants())do
+					if d:IsA("BasePart")and d~=burnPart then
+						firetouchinterest(handle,d,0)
+						firetouchinterest(handle,d,1)
+					end
+				end
+			end
+		end
+		task.wait()
+	end
+end
+local CupFilled=false
+local function step(run)
+	if L.FarmEnabled or L.BossFarmEnabled or RaidEnabled then return say("ปิด auto farm ก่อน")end
+	if L.Sea~=1 then return say("ต้องอยู่ Sea 1")end
+	if getPlayerLevel()<200 then return say("ต้องเลเวล 200 ขึ้นไป")end
+	local map=workspace:FindFirstChild("Map")
+	local jungle=map and map:FindFirstChild("Jungle")
+	local final=jungle and jungle:FindFirstChild("Final")
+	local gate=final and final:FindFirstChild("Part")
+	if not gate then
+		say("กำลังไปเกาะ Jungle")
+		return go(run,Vector3.new(-1612,40,150))
+	end
+	if gate.Transparency>0 then return fight(run,"Saber Expert",Vector3.new(-1461,45,-51))end
+	local plates=jungle:FindFirstChild("QuestPlates")
+	local door=plates and plates:FindFirstChild("Door")
+	if door and door.CanCollide then
+		local pressed=false
+		for i=1,5 do
+			local plate=plates:FindFirstChild("Plate"..i)
+			local btn=plate and plate:FindFirstChild("Button")
+			if btn and btn:FindFirstChild("TouchInterest")then
+				pressed=true
+				touchPlate(run,btn)
+				if stopped(run)then return end
+			end
+		end
+		if not pressed then task.wait(0.2)end
+		return
+	end
+	local desert=map:FindFirstChild("Desert")
+	local burn=desert and desert:FindFirstChild("Burn")
+	local burnPart=burn and(burn:IsA("BasePart")and burn or burn:FindFirstChild("Part")or burn:FindFirstChildWhichIsA("BasePart",true))
+	if burnPart and burnPart.CanCollide then
+		if not equip("Torch")then
+			say("กำลังไปเก็บคบเพลิง")
+			local torch=jungle:FindFirstChild("Torch")or jungle:FindFirstChild("Torch",true)
+			local part=torch and(torch:IsA("BasePart")and torch or torch:FindFirstChildWhichIsA("BasePart",true))
+			if not part then return go(run,Vector3.new(-1610,12,163))end
+			ramPart(run,part)
+			return
+		end
+		say("กำลังจุดไฟที่ Desert")
+		if go(run,burnPart.Position)then
+			equip("Torch")
+			jabBurn(run,burn,burnPart)
+		end
+		return
+	end
+	local sick,done=quest("SickMan")
+	if not done then return say("เกมไม่ตอบ")end
+	if sick~=0 then
+		if not tool("Cup")then
+			CupFilled=false
+			local pickup=findCupPickup()
+			local pos=pickup and pickup.Position or npcPosLike("sick")
+			if pos then
+				requestNpcStream(pos)
+				go(run,pos+Vector3.new(0,3,0))
+				if stopped(run)then return end
+			end
+			activate(pickup)
+			local getRes,getDone=quest("GetCup")
+			warn("[Saber] GetCup ->",getDone,getRes)
+			local t0=os.clock()
+			while not tool("Cup")and not stopped(run)and os.clock()-t0<3 do task.wait(0.1)end
+			return
+		end
+		local cup=equip("Cup")
+		if not cup then return end
+		if not CupFilled then
+			local village=getIslandPosByName("Frozen Village")or npcPosLike("sick")
+			local spot=findWaterSpot(village)
+			local target=spot and spot.Position or village
+			if target then
+				requestNpcStream(target)
+				go(run,target+Vector3.new(0,3,0))
+				if stopped(run)then return end
+			end
+			activate(spot)
+			equip("Cup")
+			local fillRes,fillDone=quest("FillCup",cup)
+			warn("[Saber] FillCup ->",fillDone,fillRes)
+			task.wait(0.3)
+			CupFilled=true
+		end
+		local sp=npcPosLike("sick")
+		if sp then
+			requestNpcStream(sp)
+			go(run,sp+Vector3.new(0,3,0))
+			if stopped(run)then return end
+		end
+		local sickRes=quest("SickMan")
+		warn("[Saber] SickMan ->",sickRes)
+		return task.wait(0.3)
+	end
+	local son=quest("RichSon")
+	if son==nil then
+		quest("RichSon")
+	elseif son==0 then
+		return fight(run,"Mob Leader",Vector3.new(-2850,25,5355))
+	elseif son==1 then
+		say("กำลังเอา Relic ไปเปิดห้อง")
+		quest("RichSon")
+		task.wait(0.5)
+		if equip("Relic")and go(run,Vector3.new(-1404.9,30,3.8))then
+			equip("Relic")
+			task.wait(1)
+		end
+	end
+end
+local SaberOwned,SaberCheckAt=false,-math.huge
+local function hasSaber()
+	if SaberOwned or tool("Saber")then SaberOwned=true return true end
+	if os.clock()-SaberCheckAt>=5 then
+		SaberCheckAt=os.clock()
+		local ok,inv=invoke(5,"getInventory")
+		if ok and type(inv)=="table" then
+			for _,item in pairs(inv)do
+				if type(item)=="table" and item.Name=="Saber" then SaberOwned=true end
+			end
+		end
+	end
+	return SaberOwned
+end
+local function waitFight(run,name,fallback,timeout)
+	local t0=os.clock()
+	while not stopped(run)and os.clock()-t0<timeout do
+		if findThirdMob(name)then
+			fight(run,name,fallback)
+			return true
+		end
+		go(run,fallback)
+		task.wait(1)
+	end
+	return false
+end
+local function jungleParts()
+	local m=workspace:FindFirstChild("Map")
+	local j=m and m:FindFirstChild("Jungle")
+	local f=j and j:FindFirstChild("Final")
+	local gate=f and(f:FindFirstChild("Part")or f:FindFirstChildWhichIsA("BasePart",true))
+	local opened=f~=nil and f:FindFirstChild("Handle")~=nil
+	return m,j,gate,opened
+end
+local function findBurn()
+	local m=workspace:FindFirstChild("Map")
+	local d=m and m:FindFirstChild("Desert")
+	local b=d and d:FindFirstChild("Burn")
+	local p=b and(b:IsA("BasePart")and b or b:FindFirstChild("Part")or b:FindFirstChildWhichIsA("BasePart",true))
+	return b,p
+end
+local function runAll(run)
+	if hasSaber()then return end
+	if L.FarmEnabled or L.BossFarmEnabled or RaidEnabled then return end
+	if L.Sea~=1 then
+		if getPlayerLevel()>=200 then travelToSea(1)end
+		return
+	end
+	if getPlayerLevel()<200 then return end
+	local map,jungle,gate,opened=jungleParts()
+	if not jungle then
+		go(run,Vector3.new(-1612,40,150))
+		return
+	end
+	if not opened then
+		local plates=jungle:FindFirstChild("QuestPlates")
+		local door=plates and plates:FindFirstChild("Door")
+		if door and door.CanCollide then
+			for i=1,5 do
+				local plate=plates:FindFirstChild("Plate"..i)
+				local btn=plate and plate:FindFirstChild("Button")
+				if btn and btn:FindFirstChild("TouchInterest")then
+					touchPlate(run,btn)
+					if stopped(run)then return end
+				end
+			end
+			return
+		end
+		local burn,burnPart=findBurn()
+		if not burnPart and not tool("Torch")then
+			local dpos=getIslandPosByName("Desert")
+			if dpos then
+				requestNpcStream(dpos)
+				go(run,dpos)
+			end
+			local t0=os.clock()
+			while not burnPart and not stopped(run)and os.clock()-t0<8 do
+				task.wait(0.2)
+				burn,burnPart=findBurn()
+			end
+			if stopped(run)then return end
+		end
+		if burnPart and burnPart.CanCollide then
+			if not tool("Torch")then
+				local torch=jungle:FindFirstChild("Torch")or jungle:FindFirstChild("Torch",true)
+				local part=torch and(torch:IsA("BasePart")and torch or torch:FindFirstChildWhichIsA("BasePart",true))
+				if part then ramPart(run,part)else go(run,Vector3.new(-1610,12,163))end
+				return
+			end
+			requestNpcStream(burnPart.Position)
+			if go(run,burnPart.Position)then
+				equip("Torch")
+				jabBurn(run,burn,burnPart)
+			end
+			return
+		end
+		local sick,done=quest("SickMan")
+		if not done then return end
+		if sick~=0 then
+			if not tool("Cup")then
+				local pickup=findCupPickup()
+				local pos=pickup and pickup.Position or npcPosLike("sick")
+				if pos then
+					requestNpcStream(pos)
+					go(run,pos+Vector3.new(0,3,0))
+					if stopped(run)then return end
+				end
+				activate(pickup)
+				local getRes,getDone=quest("GetCup")
+				warn("[Saber] GetCup ->",getDone,getRes)
+				local t0=os.clock()
+				while not tool("Cup")and not stopped(run)and os.clock()-t0<3 do task.wait(0.1)end
+			end
+			local cup=equip("Cup")
+			if not cup then return end
+			if not CupFilled then
+				local village=getIslandPosByName("Frozen Village")or npcPosLike("sick")
+				local spot=findWaterSpot(village)
+				local target=spot and spot.Position or village
+				if target then
+					requestNpcStream(target)
+					go(run,target+Vector3.new(0,3,0))
+					if stopped(run)then return end
+				end
+				if not spot then
+					task.wait(0.5)
+					spot=findWaterSpot(village)
+					if spot then go(run,spot.Position+Vector3.new(0,3,0))end
+				end
+				activate(spot)
+				equip("Cup")
+				local fillRes,fillDone=quest("FillCup",cup)
+				warn("[Saber] FillCup ->",fillDone,fillRes)
+				task.wait(0.3)
+				CupFilled=true
+			end
+			local sp=npcPosLike("sick")
+			if sp then
+				requestNpcStream(sp)
+				go(run,sp+Vector3.new(0,3,0))
+				if stopped(run)then return end
+			end
+			warn("[Saber] SickMan ->",quest("SickMan"))
+			return
+		end
+		CupFilled=false
+		local son=quest("RichSon")
+		if son==nil then
+			quest("RichSon")
+			return
+		elseif son==0 then
+			waitFight(run,"Mob Leader",Vector3.new(-2850,25,5355),120)
+			return
+		elseif son==1 then
+			quest("RichSon")
+			task.wait(0.5)
+			local gatePos=gate and gate.Position or Vector3.new(-1404.9,30,3.8)
+			requestNpcStream(gatePos)
+			if equip("Relic")and go(run,gatePos)then
+				equip("Relic")
+				local t0=os.clock()
+				while not stopped(run)and os.clock()-t0<6 do
+					local _,_,_,isOpen=jungleParts()
+					if isOpen then break end
+					task.wait(0.2)
+				end
+			end
+			return
+		end
+		return
+	end
+	waitFight(run,"Saber Expert",Vector3.new(-1461,45,-51),120)
+end
+L.Logic.AutoSaber=function(v)
+	AutoSaberEnabled=v
+	SaberRun+=1
+	local run=SaberRun
+	if not v then
+		L.AttackTarget=nil
+		if not isAnyAutomationActive()then Move.stop()end
+		return
+	end
+	task.spawn(function()
+		while not stopped(run)do
+			if hasSaber()then
+				say("ได้ดาบ Saber แล้ว")
+				AutoSaberEnabled=false
+				L.AttackTarget=nil
+				Move.stop()
+				break
+			end
+			local ok=pcall(runAll,run)
+			task.wait(ok and 1 or 3)
+		end
+	end)
+end
+end)()
+L.Logic.AutoFactory=function(v)
+	AutoFactoryEnabled=v
+	AutoFactoryRun+=1
+	local run=AutoFactoryRun
+	if not v then endFactory()return end
+	if L.Sea~=2 then travelToSea(2)return end
+	task.spawn(function()
+		while AutoFactoryEnabled and run==AutoFactoryRun do
+			local ok,err=pcall(factoryStep,run)
+			if not ok then task.wait(2)end
+			task.wait(FactoryActive and 0 or 1)
+		end
+	end)
+end
+L.RarityNames={[0]="Common",[1]="Uncommon",[2]="Rare",[3]="Legendary",[4]="Mythical"}
+L.FruitsByRarity={
+	Common="Rocket,Spin,Blade,Spring,Bomb,Smoke,Spike",
+	Uncommon="Flame,Ice,Sand,Dark,Eagle,Diamond",
+	Rare="Light,Rubber,Ghost,Magma",
+	Legendary="Quake,Buddha,Love,Creation,Spider,Sound,Phoenix,Portal,Lightning,Pain,Blizzard",
+	Mythical="Gravity,Mammoth,T-Rex,Dough,Shadow,Venom,Gas,Spirit,Tiger,Yeti,Magnet,Kitsune,Control,Dragon",
 }
-function _0xED34.rarityOf(_0x3025)
-for _0xDDAD,_0x4B78 in pairs(_0xED34.FruitsByRarity)do
-for _0x880E in string.gmatch(_0x4B78,string.char(91,94,44,93,43))do
-if string.sub(_0x3025.Name,1,#_0x880E+1)==_0x880E..string.char(45)then return _0xDDAD end
+function L.rarityOf(item)
+	for rarity,names in pairs(L.FruitsByRarity)do
+		for name in string.gmatch(names,"[^,]+")do
+			if string.sub(item.Name,1,#name+1)==name.."-" then return rarity end
+		end
+	end
+	return L.RarityNames[tonumber(item.Rarity)or -1]
 end
+function L.heldChipFruit()
+	for _,t in ipairs(backpackFruits())do
+		local base=string.match(t.Name,"^(.-) Fruit$")
+		local name=t:GetAttribute("OriginalName")or(base and base.."-"..base)
+		local rarity=name and L.rarityOf({Name=name})
+		if rarity and table.find(ChipRarity,rarity)then return t,name end
+	end
 end
-return _0xED34.RarityNames[tonumber(_0x3025.Rarity)or -1]
+function L.tradeFruitChip(active)
+	local tool,pick=L.heldChipFruit()
+	if not tool then
+		storeFruits(fruitPrices()or{},function()return true end)
+		task.wait(0.5)
+		if #backpackFruits()>0 then
+			return 
+		end
+		local inv=readStoredFruits()
+		if not inv then return end
+		local best=math.huge
+		for _,item in ipairs(inv)do
+			local rarity=L.rarityOf(item)
+			local price=tonumber(item.Value)or tonumber(item.Price)or 0
+			if rarity and table.find(ChipRarity,rarity)and price<best then
+				pick,best=item.Name,price
+			end
+		end
+		if not pick then
+			return 
+		end
+		if not active()then return end
+		local done,res=invoke(8,"LoadFruit",pick)
+		local t0=os.clock()
+		while #backpackFruits()==0 and os.clock()-t0<5 do task.wait(0.2)end
+		tool=backpackFruits()[1]
+		if not tool then return end
+	end
+	local hum=getHumanoid()
+	if not hum or not active()then return end
+	Equip.tool(tool)
+	task.wait(0.5)
+	local _,res=invoke(5,"RaidsNpc","Select",RaidChip)
 end
-function _0xED34.heldChipFruit()
-for _0x9A4D,_0x5F2B in ipairs(backpackFruits())do
-local _0x0147=string.match(_0x5F2B.Name,string.char(94,40,46,45,41,32,70,114,117,105,116,36))
-local _0x880E=_0x5F2B:GetAttribute(string.char(79,114,105,103,105,110,97,108,78,97,109,101))or(_0x0147 and _0x0147..string.char(45)..base)
-local _0xDDAD=_0x880E and _0xED34.rarityOf({Name=_0x880E})
-if _0xDDAD and table.find(ChipRarity,_0xDDAD)then return _0x5F2B,_0x880E end
+L.Logic.AutoBuyChip=function(v)
+	RaidBuyEnabled=v
+	RaidBuyRun+=1
+	local run=RaidBuyRun
+	if not v then return end
+	local function active()return RaidBuyEnabled and run==RaidBuyRun end
+	local function tell(text)Notify("Auto Buy Chip",text,8)end
+	local function goScientist()
+		if L.FarmEnabled or L.BossFarmEnabled or L.AutoSecondSeaEnabled or AutoThirdSeaEnabled then return false end
+		local pos=getNpcPosByName("Mysterious Scientist")
+		if not pos then
+			local map=workspace:FindFirstChild("Map")
+			local base=map and map:FindFirstChild(L.Sea==3 and "Boat Castle" or "CircleIsland")
+			pos=base and base:GetPivot().Position
+		end
+		if not pos then return false end
+		ChipTravel=true
+		pcall(function()
+			Move.to(CFrame.new(pos+Vector3.new(0,4,0)),function()return not active()end)
+			task.wait(1)
+			local npc=getNpcPosByName("Mysterious Scientist")
+			if npc then
+				Move.to(CFrame.new(npc+Vector3.new(0,4,0)),function()return not active()end)
+				task.wait(0.5)
+			end
+		end)
+		ChipTravel=false
+		return active()
+	end
+	task.spawn(function()
+		local lastChip=-math.huge
+		while active()do
+			local delay=1
+			if raidIsland()and not hasRaidChip()and not RaidEnabled then
+				tell("ระบบเห็นว่าคุณอยู่ใกล้เกาะ Raid เลยยังไม่ซื้อ")
+				delay=30
+			end
+			if hasRaidChip()or raidIsland()then
+				lastChip=os.clock()
+			elseif os.clock()-lastChip>15 then
+				if active()and not hasRaidChip()then
+					local ok,res=invoke(5,"RaidsNpc","Select",RaidChip,"Beli")
+					task.wait(1)
+					if active()and not hasRaidChip()and goScientist()then
+						if active()and not hasRaidChip()then
+							ok,res=invoke(5,"RaidsNpc","Select",RaidChip,"Beli")
+							task.wait(1)
+						end
+						if not isAnyAutomationActive()then Move.stop()end
+					end
+					if active()and not hasRaidChip()then
+						tell("ซื้อชิป "..tostring(RaidChip).." ไม่ได้ เกมตอบ: "..(ok and tostring(res)or "ไม่ตอบกลับ"))
+					end
+				end
+				delay=8
+			end
+			task.wait(delay)
+		end
+	end)
 end
+function L.raidStep(run)
+	if ChipTravel then return end
+	if L.FarmEnabled or L.BossFarmEnabled or L.AutoSecondSeaEnabled or AutoThirdSeaEnabled then
+		return 
+	end
+	local root=getCharacterRoot()
+	local hum=getHumanoid()
+	if not root or not hum or hum.Health<=0 then return end
+	local function stopped()return not RaidEnabled or run~=RaidRun end
+	local island=raidIsland()
+	if not island then
+		L.AttackTarget=nil
+		
+		Move.stop()
+		if not hasRaidChip()or os.clock()-(RaidStartAt or -math.huge)<20 then return end
+		if not fireclickdetector then
+			RaidStartAt=os.clock()
+			Notify("Auto Farm Raid","ตัวรันนี้กดปุ่มเริ่มดันให้ไม่ได้ ต้องกดเอง",8)
+			return
+		end
+		local function findButton()
+			local map=workspace:FindFirstChild("Map")
+			local base=map and map:FindFirstChild(L.Sea==3 and "Boat Castle" or "CircleIsland")
+			local summon=base and base:FindFirstChild("RaidSummon2",true)
+			local click=summon and summon:FindFirstChildWhichIsA("ClickDetector",true)
+			local part=click and click.Parent
+			if part and part:IsA("BasePart")then return click,part.Position,base end
+			return nil,nil,base
+		end
+		local function goNear(pos)
+			Move.to(CFrame.new(pos+Vector3.new(0,4,0)),stopped)
+			task.wait(0.5)
+		end
+		local click,pos,base=findButton()
+		if not click then
+			-- ปุ่มยังไม่โหลด: บินไปแถว Scientist ก่อน
+			local near=getNpcPosByName("Mysterious Scientist")or(base and base:GetPivot().Position)
+			if near then goNear(near)end
+			click,pos=findButton()
+		end
+		if click and not stopped()and(root.Position-pos).Magnitude>12 then goNear(pos)end
+		Move.stop()
+		if stopped()or not hasRaidChip()then return end
+		RaidStartAt=os.clock()
+		if click then
+			fireclickdetector(click)
+		else
+			Notify("Auto Farm Raid","หาปุ่มเริ่มดันไม่เจอ",8)
+		end
+		return
+	end
+	setNoclip(true)
+	ensureHoverVelocity(root)
+	local useAura=KillAuraEnabled and(tonumber(string.match(island.Name,"%d+"))or 0)>=4
+	if useAura then killAuraMobs()end
+	local mob,best=nil,1000
+	local keep=L.AttackTarget
+	if keep and isEnemyMob(keep)and getHitPart(keep)and(getHitPart(keep).Position-island.Position).Magnitude<best then
+		mob,best=keep,0
+	end
+	local enemies=workspace:FindFirstChild("Enemies")
+	for _,m in ipairs(enemies and enemies:GetChildren() or {})do
+		local part=isAlive(m)and getHitPart(m)
+		if part then
+			local d=(part.Position-island.Position).Magnitude
+			if d<best then mob,best=m,d end
+		end
+	end
+	L.AttackTarget=mob
+	local part=mob and getHitPart(mob)
+	local goal=part and part.Position+farmOffset()
+		or island.Position+Vector3.new(0,60,0)
+	 -- Raid: ไม่รวมมอน
+	Combat.approach(CFrame.new(goal),4,function()
+		if useAura then killAuraMobs()end
+		return stopped()or(mob~=nil and not isAlive(mob))
+	end,Move.direct)
 end
-function _0xED34.tradeFruitChip(_0x46B6)
-local _0xCA6A,_0x7239=_0xED34.heldChipFruit()
-if not _0xCA6A then
-storeFruits(fruitPrices()or{},function()return true end)
-task.wait(0.5)
-if #backpackFruits()>0 then
-return
+L.Logic.AutoRaid=function(v)
+	RaidEnabled=v
+	RaidRun+=1
+	local run=RaidRun
+	if not v then
+		L.AttackTarget=nil
+		
+		if not isAnyAutomationActive()then Move.stop()setNoclip(false)end
+		return
+	end
+	if L.Sea==1 then travelToSea(2)return end
+	task.spawn(function()
+		while RaidEnabled and run==RaidRun do
+			local ok,err=pcall(L.raidStep,run)
+			if not ok then task.wait(2)end
+			task.wait() -- ไม่หน่วง: ตีทุกเฟรม
+		end
+	end)
 end
-local _0xC12C=readStoredFruits()
-if not _0xC12C then return end
-local _0x5188=math.huge
-for _0x9A4D,_0x3025 in ipairs(_0xC12C)do
-local _0xDDAD=_0xED34.rarityOf(_0x3025)
-local _0xE560=tonumber(_0x3025.Value)or tonumber(_0x3025.Price)or 0
-if _0xDDAD and table.find(ChipRarity,_0xDDAD)and _0xE560<_0x5188 then
-_0x7239,_0x5188=_0x3025.Name,_0xE560
+L.Logic.AutoSecondSea=function(v)
+	L.AutoSecondSeaEnabled=v
+	L.AutoSecondSeaRun+=1
+	local myRun=L.AutoSecondSeaRun
+	if not v then
+		L.AttackTarget=nil
+		L.SecondSeaBusyKey=false
+		if not L.FarmEnabled then
+			setFlyHighlight(false)
+			Move.stop()
+		end
+		return
+	end
+	if isSecondSeaQuestCompleted(true)then
+		L.AutoSecondSeaEnabled=false
+		pcall(function()
+			logOnly({
+				Title="Auto Second Sea",
+				Content="ทำเควสไปโลก 2 เสร็จแล้ว ข้ามการทำงาน",
+				Duration=3,
+				Type="info",
+			})
+		end)
+		return
+	end
+	task.spawn(function()
+		while L.AutoSecondSeaEnabled and myRun==L.AutoSecondSeaRun do
+			if isSecondSeaQuestCompleted(false)then
+				L.AutoSecondSeaEnabled=false
+				break
+			end
+			if not FactoryBusy and getPlayerLevel()>=700 then
+				if L.Sea~=1 then
+					travelToSea(1)
+				else
+					pcall(doSecondSeaQuest,myRun)
+				end
+			end
+			task.wait(3)
+		end
+	end)
 end
+L.StatBlock={}
+L.Logic.AutoStats=function(v)
+	L.AutoStatsEnabled=v
+	L.AutoStatsRun+=1
+	local myRun=L.AutoStatsRun
+	if not v then return end
+	task.spawn(function()
+		while L.AutoStatsEnabled and myRun==L.AutoStatsRun do
+			pcall(function() -- error รอบเดียวไม่ทำให้ลูปตาย
+			local points=getStatPoints()
+			if points>0 then
+				local list={}
+				for _,name in ipairs(L.SelectedStats)do
+					local arg=L.StatMap[name] or name
+					local blockedUntil=L.StatBlock[arg]
+					if not blockedUntil or os.clock()>=blockedUntil then
+						local lv=getStatLevel(arg)
+						if not lv or lv<L.MaxStat then
+							list[#list+1]={
+								arg=arg,
+								level=lv,
+								room=lv and(L.MaxStat - lv)or math.huge,
+							}
+						end
+					end
+				end
+				if #list>0 then
+					local per=math.floor(points/#list)
+					local remainder=points % #list
+					for i,s in ipairs(list)do
+						if not L.AutoStatsEnabled or myRun ~=L.AutoStatsRun then break end
+						local amount=math.min(per+(i<=remainder and 1 or 0),s.room)
+						if amount>0 then
+							invoke(3,"AddPoint",s.arg,amount)
+							task.wait(0.15)
+							local after=getStatLevel(s.arg)
+							if s.level and after and after<=s.level then
+								L.StatBlock[s.arg]=os.clock()+30
+							end
+						end
+					end
+					if getStatPoints()>=points then
+						for _,s in ipairs(list)do
+							if not s.level then
+								L.StatBlock[s.arg]=os.clock()+30
+							end
+						end
+					end
+				end
+			end
+			end)
+			task.wait(0.5)
+		end
+	end)
 end
-if not _0x7239 then
-return
-end
-if not _0x46B6()then return end
-local _0xA0AC,_0xB59A=invoke(8,string.char(76,111,97,100,70,114,117,105,116),_0x7239)
-local _0xACEF=os.clock()
-while #backpackFruits()==0 and os.clock()-_0xACEF<5 do task.wait(0.2)end
-_0xCA6A=backpackFruits()[1]
-if not _0xCA6A then return end
-end
-local _0x3201=getHumanoid()
-if not _0x3201 or not _0x46B6()then return end
-Equip.tool(_0xCA6A)
-task.wait(0.5)
-local _0x9A4D,_0xB59A=invoke(5,string.char(82,97,105,100,115,78,112,99),string.char(83,101,108,101,99,116),RaidChip)
-end
-_0xED34.Logic.AutoBuyChip=function(_0xBE4C)
-RaidBuyEnabled=_0xBE4C
-RaidBuyRun+=1
-local _0x438B=RaidBuyRun
-if not _0xBE4C then return end
-local function _0x46B6()return RaidBuyEnabled and _0x438B==RaidBuyRun end
-local function _0xCA4E(_0x42E7)Notify(string.char(65,117,116,111,32,66,117,121,32,67,104,105,112),_0x42E7,8)end
-local function _0xFA70()
-if _0xED34.FarmEnabled or _0xED34.BossFarmEnabled or _0xED34.AutoSecondSeaEnabled or AutoThirdSeaEnabled then return false end
-local _0xF7C3=getNpcPosByName(string.char(77,121,115,116,101,114,105,111,117,115,32,83,99,105,101,110,116,105,115,116))
-if not _0xF7C3 then
-local _0x084E=workspace:FindFirstChild(string.char(77,97,112))
-local _0x0147=_0x084E and _0x084E:FindFirstChild(_0xED34.Sea==3 andstring.char(66,111,97,116,32,67,97,115,116,108,101)orstring.char(67,105,114,99,108,101,73,115,108,97,110,100))
-_0xF7C3=_0x0147 and _0x0147:GetPivot().Position
-end
-if not _0xF7C3 then return false end
-ChipTravel=true
-pcall(function()
-Move.to(CFrame.new(_0xF7C3+Vector3.new(0,4,0)),function()return not _0x46B6()end)
-task.wait(1)
-local _0xB319=getNpcPosByName(string.char(77,121,115,116,101,114,105,111,117,115,32,83,99,105,101,110,116,105,115,116))
-if _0xB319 then
-Move.to(CFrame.new(_0xB319+Vector3.new(0,4,0)),function()return not _0x46B6()end)
-task.wait(0.5)
-end
-end)
-ChipTravel=false
-return _0x46B6()
-end
-task.spawn(function()
-local _0x9ED6=-math.huge
-while _0x46B6()do
-local _0x50ED=1
-if raidIsland()and not hasRaidChip()and not RaidEnabled then
-_0xCA4E(string.char(224,184,163,224,184,176,224,184,154,224,184,154,224,185,128,224,184,171,224,185,135,224,184,153,224,184,167,224,185,136,224,184,178,224,184,132,224,184,184,224,184,147,224,184,173,224,184,162,224,184,185,224,185,136,224,185,131,224,184,129,224,184,165,224,185,137,224,185,128,224,184,129,224,184,178,224,184,176,32,82,97,105,100,32,224,185,128,224,184,165,224,184,162,224,184,162,224,184,177,224,184,135,224,185,132,224,184,161,224,185,136,224,184,139,224,184,183,224,185,137,224,184,173))
-_0x50ED=30
-end
-if hasRaidChip()or raidIsland()then
-_0x9ED6=os.clock()
-elseif os.clock()-_0x9ED6>15 then
-if _0x46B6()and not hasRaidChip()then
-local _0x2B8C,_0xB59A=invoke(5,string.char(82,97,105,100,115,78,112,99),string.char(83,101,108,101,99,116),RaidChip,string.char(66,101,108,105))
-task.wait(1)
-if _0x46B6()and not hasRaidChip()and _0xFA70()then
-if _0x46B6()and not hasRaidChip()then
-_0x2B8C,_0xB59A=invoke(5,string.char(82,97,105,100,115,78,112,99),string.char(83,101,108,101,99,116),RaidChip,string.char(66,101,108,105))
-task.wait(1)
-end
-if not isAnyAutomationActive()then Move.stop()end
-end
-if _0x46B6()and not hasRaidChip()then
-_0xCA4E(string.char(224,184,139,224,184,183,224,185,137,224,184,173,224,184,138,224,184,180,224,184,155,32)..tostring(RaidChip)..string.char(32,224,185,132,224,184,161,224,185,136,224,185,132,224,184,148,224,185,137,32,224,185,128,224,184,129,224,184,161,224,184,149,224,184,173,224,184,154,58,32)..(_0x2B8C and tostring(_0xB59A)orstring.char(224,185,132,224,184,161,224,185,136,224,184,149,224,184,173,224,184,154,224,184,129,224,184,165,224,184,177,224,184,154)))
-end
-end
-_0x50ED=8
-end
-task.wait(_0x50ED)
-end
-end)
-end
-function _0xED34.raidStep(_0x438B)
-if ChipTravel then return end
-if _0xED34.FarmEnabled or _0xED34.BossFarmEnabled or _0xED34.AutoSecondSeaEnabled or AutoThirdSeaEnabled then
-return
-end
-local _0x397C=getCharacterRoot()
-local _0x3201=getHumanoid()
-if not _0x397C or not _0x3201 or _0x3201.Health<=0 then return end
-local function _0xE254()return not RaidEnabled or _0x438B~=RaidRun end
-local _0xB720=raidIsland()
-if not _0xB720 then
-_0xED34.AttackTarget=nil
-Move.stop()
-if not hasRaidChip()or os.clock()-(RaidStartAt or -math.huge)<20 then return end
-if not fireclickdetector then
-RaidStartAt=os.clock()
-Notify(string.char(65,117,116,111,32,70,97,114,109,32,82,97,105,100),string.char(224,184,149,224,184,177,224,184,167,224,184,163,224,184,177,224,184,153,224,184,153,224,184,181,224,185,137,224,184,129,224,184,148,224,184,155,224,184,184,224,185,136,224,184,161,224,185,128,224,184,163,224,184,180,224,185,136,224,184,161,224,184,148,224,184,177,224,184,153,224,185,131,224,184,171,224,185,137,224,185,132,224,184,161,224,185,136,224,185,132,224,184,148,224,185,137,32,224,184,149,224,185,137,224,184,173,224,184,135,224,184,129,224,184,148,224,185,128,224,184,173,224,184,135),8)
-return
-end
-local function _0x35AF()
-local _0x084E=workspace:FindFirstChild(string.char(77,97,112))
-local _0x0147=_0x084E and _0x084E:FindFirstChild(_0xED34.Sea==3 andstring.char(66,111,97,116,32,67,97,115,116,108,101)orstring.char(67,105,114,99,108,101,73,115,108,97,110,100))
-local _0x6BD7=_0x0147 and _0x0147:FindFirstChild(string.char(82,97,105,100,83,117,109,109,111,110,50),true)
-local _0xB628=_0x6BD7 and _0x6BD7:FindFirstChildWhichIsA(string.char(67,108,105,99,107,68,101,116,101,99,116,111,114),true)
-local _0x441D=_0xB628 and _0xB628.Parent
-if _0x441D and _0x441D:IsA(string.char(66,97,115,101,80,97,114,116))then return _0xB628,_0x441D.Position,_0x0147 end
-return nil,nil,_0x0147
-end
-local function _0x3AF6(_0xF7C3)
-Move.to(CFrame.new(_0xF7C3+Vector3.new(0,4,0)),_0xE254)
-task.wait(0.5)
-end
-local _0xB628,_0xF7C3,_0x0147=_0x35AF()
-if not _0xB628 thenlocal _0x4DDA=getNpcPosByName(string.char(77,121,115,116,101,114,105,111,117,115,32,83,99,105,101,110,116,105,115,116))or(_0x0147 and _0x0147:GetPivot().Position)
-if _0x4DDA then _0x3AF6(_0x4DDA)end
-_0xB628,_0xF7C3=_0x35AF()
-end
-if _0xB628 and not _0xE254()and(_0x397C.Position-_0xF7C3).Magnitude>12 then _0x3AF6(_0xF7C3)end
-Move.stop()
-if _0xE254()or not hasRaidChip()then return end
-RaidStartAt=os.clock()
-if _0xB628 then
-fireclickdetector(_0xB628)
-else
-Notify(string.char(65,117,116,111,32,70,97,114,109,32,82,97,105,100),string.char(224,184,171,224,184,178,224,184,155,224,184,184,224,185,136,224,184,161,224,185,128,224,184,163,224,184,180,224,185,136,224,184,161,224,184,148,224,184,177,224,184,153,224,185,132,224,184,161,224,185,136,224,185,128,224,184,136,224,184,173),8)
-end
-return
-end
-setNoclip(true)
-ensureHoverVelocity(_0x397C)
-local _0x2958=KillAuraEnabled and(tonumber(string.match(_0xB720.Name,string.char(37,100,43)))or 0)>=4
-if _0x2958 then killAuraMobs()end
-local _0x0352,_0x5188=nil,1000
-local _0x1318=_0xED34.AttackTarget
-if _0x1318 and isEnemyMob(_0x1318)and getHitPart(_0x1318)and(getHitPart(_0x1318).Position-_0xB720.Position).Magnitude<_0x5188 then
-_0x0352,_0x5188=_0x1318,0
-end
-local _0x268C=workspace:FindFirstChild(string.char(69,110,101,109,105,101,115))
-for _0x9A4D,_0x4312 in ipairs(_0x268C and _0x268C:GetChildren() or {})do
-local _0x441D=isAlive(_0x4312)and getHitPart(_0x4312)
-if _0x441D then
-local _0xA7B7=(_0x441D.Position-_0xB720.Position).Magnitude
-if _0xA7B7<_0x5188 then _0x0352,_0x5188=_0x4312,_0xA7B7 end
-end
-end
-_0xED34.AttackTarget=_0x0352
-local _0x441D=_0x0352 and getHitPart(_0x0352)
-local _0xC8BB=_0x441D and _0x441D.Position+farmOffset()
-or _0xB720.Position+Vector3.new(0,60,0)Combat.approach(CFrame.new(_0xC8BB),4,function()
-if _0x2958 then killAuraMobs()end
-return _0xE254()or(_0x0352~=nil and not isAlive(_0x0352))
-end,Move.direct)
-end
-_0xED34.Logic.AutoRaid=function(_0xBE4C)
-RaidEnabled=_0xBE4C
-RaidRun+=1
-local _0x438B=RaidRun
-if not _0xBE4C then
-_0xED34.AttackTarget=nil
-if not isAnyAutomationActive()then Move.stop()setNoclip(false)end
-return
-end
-if _0xED34.Sea==1 then travelToSea(2)return end
-task.spawn(function()
-while RaidEnabled and _0x438B==RaidRun do
-local _0x2B8C,_0x818C=pcall(_0xED34.raidStep,_0x438B)
-if not _0x2B8C then task.wait(2)end
-task.wait()end
-end)
-end
-_0xED34.Logic.AutoSecondSea=function(_0xBE4C)
-_0xED34.AutoSecondSeaEnabled=_0xBE4C
-_0xED34.AutoSecondSeaRun+=1
-local _0xC252=_0xED34.AutoSecondSeaRun
-if not _0xBE4C then
-_0xED34.AttackTarget=nil
-_0xED34.SecondSeaBusyKey=false
-if not _0xED34.FarmEnabled then
-setFlyHighlight(false)
-Move.stop()
-end
-return
-end
-if isSecondSeaQuestCompleted(true)then
-_0xED34.AutoSecondSeaEnabled=false
-pcall(function()
-logOnly({
-Title=string.char(65,117,116,111,32,83,101,99,111,110,100,32,83,101,97),
-Content=string.char(224,184,151,224,184,179,224,185,128,224,184,132,224,184,167,224,184,170,224,185,132,224,184,155,224,185,130,224,184,165,224,184,129,32,50,32,224,185,128,224,184,170,224,184,163,224,185,135,224,184,136,224,185,129,224,184,165,224,185,137,224,184,167,32,224,184,130,224,185,137,224,184,178,224,184,161,224,184,129,224,184,178,224,184,163,224,184,151,224,184,179,224,184,135,224,184,178,224,184,153),
-Duration=3,
-Type=string.char(105,110,102,111),
-})
-end)
-return
-end
-task.spawn(function()
-while _0xED34.AutoSecondSeaEnabled and _0xC252==_0xED34.AutoSecondSeaRun do
-if isSecondSeaQuestCompleted(false)then
-_0xED34.AutoSecondSeaEnabled=false
-break
-end
-if not FactoryBusy and getPlayerLevel()>=700 then
-if _0xED34.Sea~=1 then
-travelToSea(1)
-else
-pcall(doSecondSeaQuest,_0xC252)
-end
-end
-task.wait(3)
-end
-end)
-end
-_0xED34.StatBlock={}
-_0xED34.Logic.AutoStats=function(_0xBE4C)
-_0xED34.AutoStatsEnabled=_0xBE4C
-_0xED34.AutoStatsRun+=1
-local _0xC252=_0xED34.AutoStatsRun
-if not _0xBE4C then return end
-task.spawn(function()
-while _0xED34.AutoStatsEnabled and _0xC252==_0xED34.AutoStatsRun do
-pcall(function()local _0xA266=getStatPoints()
-if _0xA266>0 then
-local _0x9FF5={}
-for _0x9A4D,_0x880E in ipairs(_0xED34.SelectedStats)do
-local _0xA0D9=_0xED34.StatMap[_0x880E] or _0x880E
-local _0x04DC=_0xED34.StatBlock[_0xA0D9]
-if not _0x04DC or os.clock()>=_0x04DC then
-local _0x65F9=getStatLevel(_0xA0D9)
-if not _0x65F9 or _0x65F9<_0xED34.MaxStat then
-_0x9FF5[#_0x9FF5+1]={
-_0xA0D9=_0xA0D9,
-_0x48A6=_0x65F9,
-room=_0x65F9 and(_0xED34.MaxStat - _0x65F9)or math.huge,
+L.StyleInfo={
+	["Dark Step"]={"Black Leg",{"Dark Step Teacher"}},
+	["Electro"]={"Electro",{"Mad Scientist"}},
+	["Water Kung Fu"]={"Fishman Karate",{"Water Kung Fu Teacher","Water Kung-fu Teacher"}},
+	["Dragon Breath"]={"Dragon Claw",{"Sabi"}},
+	["Superhuman"]={"Superhuman",{"Martial Arts Master"}},
+	["Death Step"]={"Death Step",{"Phoeyu, the Reformed","Phoeyu the Reformed"}},
+	["Sharkman Karate"]={"Sharkman Karate",{"Sharkman Teacher","Daigrock, the Sharkman"}},
+	["Electric Claw"]={"Electric Claw",{"Previous Hero"}},
+	["Dragon Talon"]={"Dragon Talon",{"Uzoth"}},
+	["Godhuman"]={"Godhuman",{"Ancient Monk"}},
+	["Sanguine Art"]={"Sanguine Art",{"Shafi"}},
 }
+L.StyleInfo["Slingshot"]={"Slingshot",{"Weapon Dealer"}}
+L.StyleInfo["Musket"]={"Musket",{"Weapon Dealer"}}
+L.StyleInfo["Flintlock"]={"Flintlock",{"Weapon Dealer"}}
+L.StyleInfo["Refined Slingshot"]={"Refined Slingshot",{"Advanced Weapon Dealer"}}
+L.StyleInfo["Dual Flintlock"]={"Dual Flintlock",{"Advanced Weapon Dealer"}}
+L.StyleInfo["Cannon"]={"Cannon",{"Advanced Weapon Dealer"}}
+L.BuyingStyle=false
+function findStyleTool(name)
+	local names=name=="Electro" and{"Electro","Electric"}or{name}
+	for _,c in ipairs({L.LocalPlayer.Character,L.LocalPlayer:FindFirstChildOfClass("Backpack")})do
+		for _,n in ipairs(names)do
+			local t=c and c:FindFirstChild(n)
+			if t then return t end
+		end
+	end
+	return nil
 end
+L.Logic.BuyStyle=function(title,buy,check)
+	if L.StyleInfo[title]and not findStyleTool(L.StyleInfo[title][1])and notEnoughMoney(title)then return end
+	if title=="Electro" and RequestElectro then return RequestElectro()end
+	local notify=logOnly
+	if L.BuyingStyle then return notify("กำลังซื้ออยู่ รอสักครู่")end
+	L.BuyingStyle=true
+	local ok,err=pcall(function()
+		local tool,teachers=L.StyleInfo[title][1],L.StyleInfo[title][2]
+		local function owned()
+			return findStyleTool(tool)
+		end
+		local lastReply="ไม่มีคำตอบ"
+		local function tryBuy(limit)
+			local start=os.clock()
+			if check then invoke(limit or 5,table.unpack(check))end
+			local finished,result=invoke(limit or 5,table.unpack(buy))
+			if finished then lastReply=tostring(result)end
+			local t0=os.clock()
+			if limit then t0=start end
+			while not owned()and os.clock()- t0<(limit or 2)do task.wait(0.05)end
+			return owned()~=nil
+		end
+		if owned()then return notify("มีหมัดนี้อยู่แล้ว")end
+		if tryBuy(1)then return notify("ซื้อสำเร็จ","success")end
+		local npc,pos
+		for _,n in ipairs(teachers)do
+			pos=getNpcPosByName(n)
+			if pos then npc=n break end
+		end
+		if not npc then
+			return notify("ไม่พบครูสอนในทะเลนี้: " .. table.concat(teachers," / "),"error")
+		end
+		if L.FarmEnabled or L.BossFarmEnabled or L.AutoSecondSeaEnabled then
+			return notify("ปิดออโต้ฟาร์มก่อน แล้วกดซื้ออีกครั้ง","error")
+		end
+		notify("กำลังบินไปหา " .. npc)
+		SelectedNpc=npc
+		L.Logic.TeleportGo("npc",true)
+		local run,arrived=TeleportRun,false
+		local t0=os.clock()
+		while TeleportActive and TeleportRun==run and os.clock()- t0<180 do
+			local root=getCharacterRoot()
+			pos=getNpcPosByName(npc)or pos
+			if root and(root.Position - pos).Magnitude<=10 then arrived=true break end
+			if L.Zone.lock and L.Zone.of(pos)=="underwater" then L.Zone.lock=nil end
+			task.wait(0.2)
+		end
+		if TeleportRun ~=run then return end
+		local bought=arrived and tryBuy()
+		L.Logic.TeleportGo("npc",false)
+		if bought then
+			notify("ซื้อสำเร็จ","success")
+		elseif not arrived then
+			notify("บินไปไม่ถึงครูสอน","error")
+		else
+			notify("ซื้อไม่ได้: เช็กเงิน / Frag / Mastery / เควส (เกมตอบ: " .. lastReply .. ")","error")
+		end
+	end)
+	L.BuyingStyle=false
+	if not ok then end
 end
-end
-if #_0x9FF5>0 then
-local _0x394F=math.floor(_0xA266/#_0x9FF5)
-local _0xB50A=_0xA266 % #_0x9FF5
-for _0xD33D,s in ipairs(_0x9FF5)do
-if not _0xED34.AutoStatsEnabled or _0xC252 ~=_0xED34.AutoStatsRun then break end
-local _0xBA99=math.min(_0x394F+(_0xD33D<=_0xB50A and 1 or 0),s.room)
-if _0xBA99>0 then
-invoke(3,string.char(65,100,100,80,111,105,110,116),s.arg,_0xBA99)
-task.wait(0.15)
-local _0x47C6=getStatLevel(s.arg)
-if s.level and _0x47C6 and _0x47C6<=s.level then
-_0xED34.StatBlock[s.arg]=os.clock()+30
-end
-end
-end
-if getStatPoints()>=_0xA266 then
-for _0x9A4D,s in ipairs(_0x9FF5)do
-if not s.level then
-_0xED34.StatBlock[s.arg]=os.clock()+30
-end
-end
-end
-end
-end
-end)
-task.wait(0.5)
-end
-end)
-end
-_0xED34.StyleInfo={
-[string.char(68,97,114,107,32,83,116,101,112)]={string.char(66,108,97,99,107,32,76,101,103),{string.char(68,97,114,107,32,83,116,101,112,32,84,101,97,99,104,101,114)}},
-[string.char(69,108,101,99,116,114,111)]={string.char(69,108,101,99,116,114,111),{string.char(77,97,100,32,83,99,105,101,110,116,105,115,116)}},
-[string.char(87,97,116,101,114,32,75,117,110,103,32,70,117)]={string.char(70,105,115,104,109,97,110,32,75,97,114,97,116,101),{string.char(87,97,116,101,114,32,75,117,110,103,32,70,117,32,84,101,97,99,104,101,114),string.char(87,97,116,101,114,32,75,117,110,103,45,102,117,32,84,101,97,99,104,101,114)}},
-[string.char(68,114,97,103,111,110,32,66,114,101,97,116,104)]={string.char(68,114,97,103,111,110,32,67,108,97,119),{string.char(83,97,98,105)}},
-[string.char(83,117,112,101,114,104,117,109,97,110)]={string.char(83,117,112,101,114,104,117,109,97,110),{string.char(77,97,114,116,105,97,108,32,65,114,116,115,32,77,97,115,116,101,114)}},
-[string.char(68,101,97,116,104,32,83,116,101,112)]={string.char(68,101,97,116,104,32,83,116,101,112),{string.char(80,104,111,101,121,117,44,32,116,104,101,32,82,101,102,111,114,109,101,100),string.char(80,104,111,101,121,117,32,116,104,101,32,82,101,102,111,114,109,101,100)}},
-[string.char(83,104,97,114,107,109,97,110,32,75,97,114,97,116,101)]={string.char(83,104,97,114,107,109,97,110,32,75,97,114,97,116,101),{string.char(83,104,97,114,107,109,97,110,32,84,101,97,99,104,101,114),string.char(68,97,105,103,114,111,99,107,44,32,116,104,101,32,83,104,97,114,107,109,97,110)}},
-[string.char(69,108,101,99,116,114,105,99,32,67,108,97,119)]={string.char(69,108,101,99,116,114,105,99,32,67,108,97,119),{string.char(80,114,101,118,105,111,117,115,32,72,101,114,111)}},
-[string.char(68,114,97,103,111,110,32,84,97,108,111,110)]={string.char(68,114,97,103,111,110,32,84,97,108,111,110),{string.char(85,122,111,116,104)}},
-[string.char(71,111,100,104,117,109,97,110)]={string.char(71,111,100,104,117,109,97,110),{string.char(65,110,99,105,101,110,116,32,77,111,110,107)}},
-[string.char(83,97,110,103,117,105,110,101,32,65,114,116)]={string.char(83,97,110,103,117,105,110,101,32,65,114,116),{string.char(83,104,97,102,105)}},
+L.GunBuy={
+	["Kabucha"]={{"BlackbeardReward","Slingshot","1"},{"BlackbeardReward","Slingshot","2"}},
+	["Bizarre Rifle"]={{"Ectoplasm","Check"},{"Ectoplasm","Buy",1}},
+	["Skull Guitar"]={{"soulGuitarBuy"}},
 }
-_0xED34.StyleInfo[string.char(83,108,105,110,103,115,104,111,116)]={string.char(83,108,105,110,103,115,104,111,116),{string.char(87,101,97,112,111,110,32,68,101,97,108,101,114)}}
-_0xED34.StyleInfo[string.char(77,117,115,107,101,116)]={string.char(77,117,115,107,101,116),{string.char(87,101,97,112,111,110,32,68,101,97,108,101,114)}}
-_0xED34.StyleInfo[string.char(70,108,105,110,116,108,111,99,107)]={string.char(70,108,105,110,116,108,111,99,107),{string.char(87,101,97,112,111,110,32,68,101,97,108,101,114)}}
-_0xED34.StyleInfo[string.char(82,101,102,105,110,101,100,32,83,108,105,110,103,115,104,111,116)]={string.char(82,101,102,105,110,101,100,32,83,108,105,110,103,115,104,111,116),{string.char(65,100,118,97,110,99,101,100,32,87,101,97,112,111,110,32,68,101,97,108,101,114)}}
-_0xED34.StyleInfo[string.char(68,117,97,108,32,70,108,105,110,116,108,111,99,107)]={string.char(68,117,97,108,32,70,108,105,110,116,108,111,99,107),{string.char(65,100,118,97,110,99,101,100,32,87,101,97,112,111,110,32,68,101,97,108,101,114)}}
-_0xED34.StyleInfo[string.char(67,97,110,110,111,110)]={string.char(67,97,110,110,111,110),{string.char(65,100,118,97,110,99,101,100,32,87,101,97,112,111,110,32,68,101,97,108,101,114)}}
-_0xED34.BuyingStyle=false
-function findStyleTool(_0x880E)
-local _0x4B78=_0x880E==string.char(69,108,101,99,116,114,111)and{string.char(69,108,101,99,116,114,111),string.char(69,108,101,99,116,114,105,99)}or{_0x880E}
-for _0x9A4D,_0xF116 in ipairs({_0xED34.LocalPlayer.Character,_0xED34.LocalPlayer:FindFirstChildOfClass(string.char(66,97,99,107,112,97,99,107))})do
-for _0x9A4D,_0xD106 in ipairs(_0x4B78)do
-local _0x5F2B=_0xF116 and _0xF116:FindFirstChild(_0xD106)
-if _0x5F2B then return _0x5F2B end
+L.Logic.BuyGun=function(name)
+	if notEnoughMoney(name)then return end
+	if L.StyleInfo[name]then
+		task.spawn(function()
+			local tool=L.StyleInfo[name][1]
+			local function owned()
+				local bag=L.LocalPlayer:FindFirstChildOfClass("Backpack")
+				local char=L.LocalPlayer.Character
+				return(bag and bag:FindFirstChild(tool))or(char and char:FindFirstChild(tool))
+			end
+			if owned()then
+				return logOnly({Title="Buy "..name,Content="มีปืนนี้อยู่แล้ว"})
+			end
+			invoke(5,"BuyItem",name)
+			local t0=os.clock()
+			while not owned()and os.clock()-t0<1.5 do task.wait(0.1)end
+			if owned()then
+				return logOnly({Title="Buy "..name,Content="ซื้อสำเร็จ"})
+			end
+			L.Logic.BuyStyle(name,{"BuyItem",name})
+		end)
+		return
+	end
+	task.spawn(function()
+		local replied,result
+		for _,args in ipairs(L.GunBuy[name]or{{"BuyItem",name}})do
+			replied,result=invoke(5,table.unpack(args))
+		end
+		logOnly({Title="Buy "..name,Content=replied and("เกมตอบ: "..tostring(result))or "เซิร์ฟเวอร์ไม่ตอบกลับ"})
+	end)
 end
+L.Logic.BuyExtra=function(name,args)
+	if notEnoughMoney(name)then return end
+	task.spawn(function()
+		local done,res=invoke(5,table.unpack(args))
+	end)
 end
-return nil
-end
-_0xED34.Logic.BuyStyle=function(_0x6742,_0x948A,_0xB4BC)
-if _0xED34.StyleInfo[_0x6742]and not findStyleTool(_0xED34.StyleInfo[_0x6742][1])and notEnoughMoney(_0x6742)then return end
-if _0x6742==string.char(69,108,101,99,116,114,111)and RequestElectro then return RequestElectro()end
-local _0x6F8F=logOnly
-if _0xED34.BuyingStyle then return _0x6F8F(string.char(224,184,129,224,184,179,224,184,165,224,184,177,224,184,135,224,184,139,224,184,183,224,185,137,224,184,173,224,184,173,224,184,162,224,184,185,224,185,136,32,224,184,163,224,184,173,224,184,170,224,184,177,224,184,129,224,184,132,224,184,163,224,184,185,224,185,136))end
-_0xED34.BuyingStyle=true
-local _0x2B8C,_0x818C=pcall(function()
-local _0xCA6A,_0x6BB8=_0xED34.StyleInfo[_0x6742][1],_0xED34.StyleInfo[_0x6742][2]
-local function _0xD97D()
-return findStyleTool(_0xCA6A)
-end
-local _0x0053=string.char(224,185,132,224,184,161,224,185,136,224,184,161,224,184,181,224,184,132,224,184,179,224,184,149,224,184,173,224,184,154)local function _0xE703(_0x74F7)
-local _0x55C7=os.clock()
-if _0xB4BC then invoke(_0x74F7 or 5,table.unpack(_0xB4BC))end
-local _0xFB9C,_0x7B7B=invoke(_0x74F7 or 5,table.unpack(_0x948A))
-if _0xFB9C then _0x0053=tostring(_0x7B7B)end
-local _0xACEF=os.clock()
-if _0x74F7 then _0xACEF=_0x55C7 end
-while not _0xD97D()and os.clock()- _0xACEF<(_0x74F7 or 2)do task.wait(0.05)end
-return _0xD97D()~=nil
-end
-if _0xD97D()then return _0x6F8F(string.char(224,184,161,224,184,181,224,184,171,224,184,161,224,184,177,224,184,148,224,184,153,224,184,181,224,185,137,224,184,173,224,184,162,224,184,185,224,185,136,224,185,129,224,184,165,224,185,137,224,184,167))end
-if _0xE703(1)then return _0x6F8F(string.char(224,184,139,224,184,183,224,185,137,224,184,173,224,184,170,224,184,179,224,185,128,224,184,163,224,185,135,224,184,136),string.char(115,117,99,99,101,115,115))end
-local _0xB319,_0xF7C3
-for _0x9A4D,_0xD106 in ipairs(_0x6BB8)do
-_0xF7C3=getNpcPosByName(_0xD106)
-if _0xF7C3 then _0xB319=_0xD106 break end
-end
-if not _0xB319 then
-return _0x6F8F(string.char(224,185,132,224,184,161,224,185,136,224,184,158,224,184,154,224,184,132,224,184,163,224,184,185,224,184,170,224,184,173,224,184,153,224,185,131,224,184,153,224,184,151,224,184,176,224,185,128,224,184,165,224,184,153,224,184,181,224,185,137,58,32).. table.concat(_0x6BB8,string.char(32,47,32)),string.char(101,114,114,111,114))
-end
-if _0xED34.FarmEnabled or _0xED34.BossFarmEnabled or _0xED34.AutoSecondSeaEnabled then
-return _0x6F8F(string.char(224,184,155,224,184,180,224,184,148,224,184,173,224,184,173,224,185,130,224,184,149,224,185,137,224,184,159,224,184,178,224,184,163,224,185,140,224,184,161,224,184,129,224,185,136,224,184,173,224,184,153,32,224,185,129,224,184,165,224,185,137,224,184,167,224,184,129,224,184,148,224,184,139,224,184,183,224,185,137,224,184,173,224,184,173,224,184,181,224,184,129,224,184,132,224,184,163,224,184,177,224,185,137,224,184,135),string.char(101,114,114,111,114))
-end
-_0x6F8F(string.char(224,184,129,224,184,179,224,184,165,224,184,177,224,184,135,224,184,154,224,184,180,224,184,153,224,185,132,224,184,155,224,184,171,224,184,178,32).. _0xB319)
-SelectedNpc=_0xB319
-_0xED34.Logic.TeleportGo(string.char(110,112,99),true)
-local _0x438B,_0x5A23=TeleportRun,false
-local _0xACEF=os.clock()
-while TeleportActive and TeleportRun==_0x438B and os.clock()- _0xACEF<180 do
-local _0x397C=getCharacterRoot()
-_0xF7C3=getNpcPosByName(_0xB319)or _0xF7C3
-if _0x397C and(_0x397C.Position - _0xF7C3).Magnitude<=10 then _0x5A23=true break end
-if _0xED34.Zone.lock and _0xED34.Zone.of(_0xF7C3)==string.char(117,110,100,101,114,119,97,116,101,114)then _0xED34.Zone.lock=nil end
-task.wait(0.2)
-end
-if TeleportRun ~=_0x438B then return end
-local _0xFDEC=_0x5A23 and _0xE703()
-_0xED34.Logic.TeleportGo(string.char(110,112,99),false)
-if _0xFDEC then
-_0x6F8F(string.char(224,184,139,224,184,183,224,185,137,224,184,173,224,184,170,224,184,179,224,185,128,224,184,163,224,185,135,224,184,136),string.char(115,117,99,99,101,115,115))
-elseif not _0x5A23 then
-_0x6F8F(string.char(224,184,154,224,184,180,224,184,153,224,185,132,224,184,155,224,185,132,224,184,161,224,185,136,224,184,150,224,184,182,224,184,135,224,184,132,224,184,163,224,184,185,224,184,170,224,184,173,224,184,153),string.char(101,114,114,111,114))
-else
-_0x6F8F(string.char(224,184,139,224,184,183,224,185,137,224,184,173,224,185,132,224,184,161,224,185,136,224,185,132,224,184,148,224,185,137,58,32,224,185,128,224,184,138,224,185,135,224,184,129,224,185,128,224,184,135,224,184,180,224,184,153,32,47,32,70,114,97,103,32,47,32,77,97,115,116,101,114,121,32,47,32,224,185,128,224,184,132,224,184,167,224,184,170,32,40,224,185,128,224,184,129,224,184,161,224,184,149,224,184,173,224,184,154,58,32).. _0x0053 ..string.char(41),string.char(101,114,114,111,114))
-end
-end)
-_0xED34.BuyingStyle=false
-if not _0x2B8C then end
-end
-_0xED34.GunBuy={
-[string.char(75,97,98,117,99,104,97)]={{string.char(66,108,97,99,107,98,101,97,114,100,82,101,119,97,114,100),string.char(83,108,105,110,103,115,104,111,116),string.char(49)},{string.char(66,108,97,99,107,98,101,97,114,100,82,101,119,97,114,100),string.char(83,108,105,110,103,115,104,111,116),string.char(50)}},
-[string.char(66,105,122,97,114,114,101,32,82,105,102,108,101)]={{string.char(69,99,116,111,112,108,97,115,109),string.char(67,104,101,99,107)},{string.char(69,99,116,111,112,108,97,115,109),string.char(66,117,121),1}},
-[string.char(83,107,117,108,108,32,71,117,105,116,97,114)]={{string.char(115,111,117,108,71,117,105,116,97,114,66,117,121)}},
-}
-_0xED34.Logic.BuyGun=function(_0x880E)
-if notEnoughMoney(_0x880E)then return end
-if _0xED34.StyleInfo[_0x880E]then
-task.spawn(function()
-local _0xCA6A=_0xED34.StyleInfo[_0x880E][1]
-local function _0xD97D()
-local _0x2DAF=_0xED34.LocalPlayer:FindFirstChildOfClass(string.char(66,97,99,107,112,97,99,107))
-local _0x1FCC=_0xED34.LocalPlayer.Character
-return(_0x2DAF and _0x2DAF:FindFirstChild(_0xCA6A))or(_0x1FCC and _0x1FCC:FindFirstChild(_0xCA6A))
-end
-if _0xD97D()then
-return logOnly({Title=string.char(66,117,121,32)..name,Content=string.char(224,184,161,224,184,181,224,184,155,224,184,183,224,184,153,224,184,153,224,184,181,224,185,137,224,184,173,224,184,162,224,184,185,224,185,136,224,185,129,224,184,165,224,185,137,224,184,167)})
-end
-invoke(5,string.char(66,117,121,73,116,101,109),_0x880E)
-local _0xACEF=os.clock()
-while not _0xD97D()and os.clock()-_0xACEF<1.5 do task.wait(0.1)end
-if _0xD97D()then
-return logOnly({Title=string.char(66,117,121,32)..name,Content=string.char(224,184,139,224,184,183,224,185,137,224,184,173,224,184,170,224,184,179,224,185,128,224,184,163,224,185,135,224,184,136)})
-end
-_0xED34.Logic.BuyStyle(_0x880E,{string.char(66,117,121,73,116,101,109),_0x880E})
-end)
-return
-end
-task.spawn(function()
-local _0x64FF,_0x7B7B
-for _0x9A4D,_0x7E06 in ipairs(_0xED34.GunBuy[_0x880E]or{{string.char(66,117,121,73,116,101,109),_0x880E}})do
-_0x64FF,_0x7B7B=invoke(5,table.unpack(_0x7E06))
-end
-logOnly({Title=string.char(66,117,121,32)..name,Content=_0x64FF and(string.char(224,185,128,224,184,129,224,184,161,224,184,149,224,184,173,224,184,154,58,32)..tostring(_0x7B7B))orstring.char(224,185,128,224,184,139,224,184,180,224,184,163,224,185,140,224,184,159,224,185,128,224,184,167,224,184,173,224,184,163,224,185,140,224,185,132,224,184,161,224,185,136,224,184,149,224,184,173,224,184,154,224,184,129,224,184,165,224,184,177,224,184,154)})
-end)
-end
-_0xED34.Logic.BuyExtra=function(_0x880E,_0x7E06)
-if notEnoughMoney(_0x880E)then return end
-task.spawn(function()
-local _0xA0AC,_0xB59A=invoke(5,table.unpack(_0x7E06))
-end)
-end
-_0xED34.Logic.BuyHaki=function(_0x6742,_0xA0D9)
-if notEnoughMoney(_0x6742)then return end
-task.spawn(function()
-local _0x64FF=invoke(5,string.char(66,117,121,72,97,107,105),_0xA0D9)
-logOnly({
-Title=string.char(83,104,111,112),
-Content=_0x64FF and(string.char(224,184,170,224,185,136,224,184,135,224,184,132,224,184,179,224,184,170,224,184,177,224,185,136,224,184,135,224,184,139,224,184,183,224,185,137,224,184,173,32).. _0x6742 ..string.char(32,224,185,129,224,184,165,224,185,137,224,184,167))orstring.char(224,185,128,224,184,139,224,184,180,224,184,163,224,185,140,224,184,159,224,185,128,224,184,167,224,184,173,224,184,163,224,185,140,224,185,132,224,184,161,224,185,136,224,184,149,224,184,173,224,184,154,224,184,129,224,184,165,224,184,177,224,184,154),
-Duration=3,
-Type=_0x64FF andstring.char(115,117,99,99,101,115,115)orstring.char(101,114,114,111,114),
-})
-end)
+L.Logic.BuyHaki=function(title,arg)
+	if notEnoughMoney(title)then return end
+	task.spawn(function()
+		local replied=invoke(5,"BuyHaki",arg)
+		logOnly({
+			Title="Shop",
+			Content=replied and("ส่งคำสั่งซื้อ " .. title .. " แล้ว")or "เซิร์ฟเวอร์ไม่ตอบกลับ",
+			Duration=3,
+			Type=replied and "success" or "error",
+		})
+	end)
 end
 ;(function()
-local _0x7D40={[string.char(69,108,101,99,116,114,111)]={500000,0},
-[string.char(83,117,112,101,114,104,117,109,97,110)]={3000000,0},[string.char(68,101,97,116,104,32,83,116,101,112)]={2500000,5000},[string.char(83,104,97,114,107,109,97,110,32,75,97,114,97,116,101)]={2500000,5000},
-[string.char(69,108,101,99,116,114,105,99,32,67,108,97,119)]={3000000,5000},[string.char(68,114,97,103,111,110,32,84,97,108,111,110)]={3000000,5000},
-[string.char(71,111,100,104,117,109,97,110)]={5000000,5000},[string.char(83,97,110,103,117,105,110,101,32,65,114,116)]={5000000,5000},
-}
-local _0xA3D2={
-[string.char(69,108,101,99,116,114,111)]={},
-[string.char(83,117,112,101,114,104,117,109,97,110)]={{string.char(68,97,114,107,32,83,116,101,112),300},{string.char(69,108,101,99,116,114,111),300},{string.char(87,97,116,101,114,32,75,117,110,103,32,70,117),300},{string.char(68,114,97,103,111,110,32,66,114,101,97,116,104),300}},
-[string.char(68,101,97,116,104,32,83,116,101,112)]={{string.char(68,97,114,107,32,83,116,101,112),400}},
-[string.char(83,104,97,114,107,109,97,110,32,75,97,114,97,116,101)]={{string.char(87,97,116,101,114,32,75,117,110,103,32,70,117),400}},
-[string.char(69,108,101,99,116,114,105,99,32,67,108,97,119)]={{string.char(69,108,101,99,116,114,111),400}},
-[string.char(68,114,97,103,111,110,32,84,97,108,111,110)]={{string.char(68,114,97,103,111,110,32,66,114,101,97,116,104),400}},
-[string.char(71,111,100,104,117,109,97,110)]={{string.char(83,117,112,101,114,104,117,109,97,110),400},{string.char(68,101,97,116,104,32,83,116,101,112),400},{string.char(83,104,97,114,107,109,97,110,32,75,97,114,97,116,101),400},{string.char(69,108,101,99,116,114,105,99,32,67,108,97,119),400},{string.char(68,114,97,103,111,110,32,84,97,108,111,110),400}},
-[string.char(83,97,110,103,117,105,110,101,32,65,114,116)]={},
-}
-local _0x1F40={
-[string.char(68,97,114,107,32,83,116,101,112)]={{string.char(66,117,121,66,108,97,99,107,76,101,103)}},
-[string.char(69,108,101,99,116,114,111)]={{string.char(66,117,121,69,108,101,99,116,114,111)}},
-[string.char(87,97,116,101,114,32,75,117,110,103,32,70,117)]={{string.char(66,117,121,70,105,115,104,109,97,110,75,97,114,97,116,101)}},
-[string.char(68,114,97,103,111,110,32,66,114,101,97,116,104)]={{string.char(66,108,97,99,107,98,101,97,114,100,82,101,119,97,114,100),string.char(68,114,97,103,111,110,67,108,97,119),string.char(50)},{string.char(66,108,97,99,107,98,101,97,114,100,82,101,119,97,114,100),string.char(68,114,97,103,111,110,67,108,97,119),string.char(49)}},
-[string.char(83,117,112,101,114,104,117,109,97,110)]={{string.char(66,117,121,83,117,112,101,114,104,117,109,97,110)}},
-[string.char(68,101,97,116,104,32,83,116,101,112)]={{string.char(66,117,121,68,101,97,116,104,83,116,101,112)}},
-[string.char(83,104,97,114,107,109,97,110,32,75,97,114,97,116,101)]={{string.char(66,117,121,83,104,97,114,107,109,97,110,75,97,114,97,116,101)},{string.char(66,117,121,83,104,97,114,107,109,97,110,75,97,114,97,116,101),true}},
-[string.char(69,108,101,99,116,114,105,99,32,67,108,97,119)]={{string.char(66,117,121,69,108,101,99,116,114,105,99,67,108,97,119)}},
-[string.char(68,114,97,103,111,110,32,84,97,108,111,110)]={{string.char(66,117,121,68,114,97,103,111,110,84,97,108,111,110)},{string.char(66,117,121,68,114,97,103,111,110,84,97,108,111,110),true}},
-[string.char(71,111,100,104,117,109,97,110)]={{string.char(66,117,121,71,111,100,104,117,109,97,110)}},
-[string.char(83,97,110,103,117,105,110,101,32,65,114,116)]={{string.char(66,117,121,83,97,110,103,117,105,110,101,65,114,116)}},
-}
-local _0xDF66={
-[string.char(71,111,100,104,117,109,97,110)]={string.char(68,114,97,103,111,110,32,83,99,97,108,101),string.char(70,105,115,104,32,84,97,105,108),string.char(77,121,115,116,105,99,32,68,114,111,112,108,101,116),string.char(77,97,103,109,97,32,79,114,101)},
-[string.char(83,97,110,103,117,105,110,101,32,65,114,116)]={string.char(76,101,118,105,97,116,104,97,110,32,72,101,97,114,116),string.char(68,101,109,111,110,105,99,32,87,105,115,112),string.char(86,97,109,112,105,114,101,32,70,97,110,103),string.char(68,97,114,107,32,70,114,97,103,109,101,110,116)},
-}
-local _0x69BA=string.char(67,114,121,115,116,97,108,72,117,98,47,115,116,121,108,101,95)..L.LocalPlayer.UserId..string.char(46,106,115,111,110)local _0xB1A0=game:GetService(string.char(72,116,116,112,83,101,114,118,105,99,101))
-local _0x9589={_0xA53A={},_0x9701={}}
-pcall(function()
-local _0xA7B7=_0xB1A0:JSONDecode(readfile(_0x69BA))
-if type(_0xA7B7.mastery)==string.char(116,97,98,108,101)and type(_0xA7B7.got)==string.char(116,97,98,108,101)then _0x9589=_0xA7B7 end
-end)
-local function _0x9504()pcall(function()writefile(_0x69BA,_0xB1A0:JSONEncode(_0x9589))end)end
-local _0x5C57,_0xF3D1="",0
-local _0xC33E=logOnly
-local _0xDD1B=findStyleTool
-local function _0x48B8()
-for _0x880E in pairs(_0x1F40)do
-local _0xCA6A=_0xDD1B(_0xED34.StyleInfo[_0x880E][1])
-if _0xCA6A then
-local _0x65F9=_0xCA6A:FindFirstChild(string.char(76,101,118,101,108))
-local _0x4312=_0x65F9 and tonumber(_0x65F9.Value)
-if _0x4312 and _0x4312>(_0x9589.mastery[_0x880E]or 0)then _0x9589.mastery[_0x880E]=_0x4312 _0x9504()end
-if _0x7D40[_0x880E]and not _0x9589.got[_0x880E]then _0x9589.got[_0x880E]=true _0x9504()end
-end
-end
-end
-local function _0x4A11(_0x09D5)
-local _0x7A73=_0xED34.LocalPlayer:FindFirstChild(string.char(68,97,116,97))
-local _0xBE4C=_0x7A73 and _0x7A73:FindFirstChild(_0x09D5)
-return _0xBE4C and tonumber(_0xBE4C.Value)
-end
-local function _0x01C9()
-if FactoryActive then return false end
-if FactoryThread~=coroutine.running()or not FactoryBusy then
-FactoryThread=coroutine.running()
-FactoryBusy=true
-_0xED34.AttackTarget,_0xED34.NameM,_0xED34.PosMon=nil,nil,nil
-clearPullState()
-task.wait(0.3)
-end
-return true
-end
-local function _0xFEFE()
-if FactoryActive or FactoryThread~=coroutine.running()or not FactoryBusy then return end
-FactoryBusy=false
-_0xED34.AttackTarget=nil
-_0xED34.LastEquip=0
-if not isAnyAutomationActive()then Move.stop()end
-end
-local function _0xB6E7(_0x880E)return(StyleWant[_0x880E]==true or(_0x880E==string.char(69,108,101,99,116,114,111)and _0x9589.boltBuy~=nil))and not FactoryActive end
-local function _0xADCA(_0x880E,_0xF7C3,speed)
-if not _0x01C9()then return false end
-Move.to(CFrame.new(_0xF7C3),function()return not _0xB6E7(_0x880E)end,speed)
-local _0x397C=getCharacterRoot()
-return _0x397C~=nil and(_0x397C.Position-_0xF7C3).Magnitude<=15
-end
-local _0x7D1F={}
-local function _0x948A(_0x1597,_0xA1B1)
-local _0x81BB=_0xED34.StyleInfo[_0x1597][1]
-if _0xDD1B(_0x81BB)then return true end
-if notEnoughMoney(_0x1597,true)then return false end
-if os.clock()<(_0x7D1F[_0x1597]or 0)then return false end
-local _0x5641
-local function _0x6048(_0x74F7)
-local _0x55C7=os.clock()
-for _0x9A4D,_0x7E06 in ipairs(_0x1F40[_0x1597])do
-local _0xA0AC,_0xB59A=invoke(_0x74F7 or 5,table.unpack(_0x7E06))
-if _0xA0AC then _0x5641=_0xB59A end
-end
-local _0xACEF=_0x74F7 and _0x55C7 or os.clock()
-while not _0xDD1B(_0x81BB)and os.clock()-_0xACEF<(_0x74F7 or 1.5)do task.wait(0.05)end
-return _0xDD1B(_0x81BB)~=nil
-end
-if _0x6048(1)then return true end
-for _0x9A4D,teacher in ipairs(_0xED34.StyleInfo[_0x1597][2])do
-local _0xF7C3=getNpcPosByName(teacher)
-if _0xF7C3 then
-if _0xADCA(_0xA1B1,_0xF7C3+Vector3.new(0,4,0))and _0x6048()then return true end
-break
-end
-end
-_0x7D1F[_0x1597]=os.clock()+60
-_0xC33E(string.char(224,184,139,224,184,183,224,185,137,224,184,173,32)..style..string.char(32,224,184,162,224,184,177,224,184,135,224,185,132,224,184,161,224,185,136,224,185,132,224,184,148,224,185,137,32,40,224,185,128,224,184,129,224,184,161,224,184,149,224,184,173,224,184,154,58,32)..tostring(_0x5641)..string.char(41,32,224,185,128,224,184,138,224,185,135,224,184,129,224,185,128,224,184,135,224,184,180,224,184,153,47,70,114,97,103,32,224,184,171,224,184,163,224,184,183,224,184,173,224,184,173,224,184,178,224,184,136,224,184,149,224,185,137,224,184,173,224,184,135,224,185,132,224,184,155,224,185,130,224,184,165,224,184,129,224,184,151,224,184,181,224,185,136,224,184,161,224,184,181,224,184,132,224,184,163,224,184,185,224,184,170,224,184,173,224,184,153))
-return false
-end
-local function _0xCAEB(_0x880E)
-for _0x9A4D,_0x0C73 in ipairs({workspace:FindFirstChild(string.char(69,110,101,109,105,101,115)),_0xED34.ReplicatedStorage})do
-for _0x9A4D,_0x4312 in ipairs(_0x0C73 and _0x0C73:GetChildren()or{})do
-if _0x4312:IsA(string.char(77,111,100,101,108))and sameMobName(_0x4312.Name,_0x880E)and isAlive(_0x4312)then return _0x4312 end
-end
-end
-return nil
-end
-local function _0x0537(_0xA1B1,bossName,keyName)
-local _0xED32=_0xCAEB(bossName)
-if not _0xED32 or not _0x01C9()then return false end
-_0xC33E(string.char(224,185,132,224,184,155,224,184,149,224,184,181,32)..bossName..string.char(32,224,185,128,224,184,173,224,184,178,32)..keyName)
-local _0xACEF=os.clock()
-while _0xB6E7(_0xA1B1)and isAlive(_0xED32)and _0xED32.Parent and os.clock()-_0xACEF<180 and not _0xDD1B(keyName)do
-local _0x397C,_0x3201=getCharacterRoot(),getHumanoid()
-if not _0x397C or not _0x3201 or _0x3201.Health<=0 then break end
-local _0x4945=_0xED32.Parent==workspace:FindFirstChild(string.char(69,110,101,109,105,101,115))
-local _0x441D=_0x4945 and getHitPart(_0xED32)
-_0xED34.AttackTarget=_0x441D and _0xED32 or nil
-local _0xC8BB=(_0x441D and _0x441D.Position or _0xED32:GetPivot().Position)+farmOffset()
-if Combat.approach(CFrame.new(_0xC8BB),6,function()return not _0xB6E7(_0xA1B1)or not isAlive(_0xED32)end) and _0x441D then strikeBoss(_0xED32,_0x441D,_0x397C,_0x3201)end
-task.wait()end
-_0xED34.AttackTarget=nil
-return true
-end
-local function _0xBE87(_0xA1B1,keyName,_0xF7C3)
-local _0xCA6A,_0x3201=_0xDD1B(keyName),getHumanoid()
-if not _0xCA6A or not _0x3201 or not _0xADCA(_0xA1B1,_0xF7C3)then return end
-Equip.tool(_0xCA6A)
-task.wait(2)
-end
-local _0x45A5={}
-local function _0xCD52(_0x09D5,sec)
-if os.clock()-(_0x45A5[_0x09D5]or -math.huge)<sec then return false end
-_0x45A5[_0x09D5]=os.clock()
-return true
-end
-local function _0x4044(_0x880E)
-if _0x880E==string.char(68,101,97,116,104,32,83,116,101,112)or _0x880E==string.char(83,104,97,114,107,109,97,110,32,75,97,114,97,116,101)then
-local _0x401F=_0x880E==string.char(68,101,97,116,104,32,83,116,101,112)local _0x09D5=_0x401F andstring.char(76,105,98,114,97,114,121,32,75,101,121)orstring.char(87,97,116,101,114,32,75,101,121)local _0xED32=_0x401F andstring.char(65,119,97,107,101,110,101,100,32,73,99,101,32,65,100,109,105,114,97,108)orstring.char(84,105,100,101,32,75,101,101,112,101,114)if _0xDD1B(_0x09D5)then
-if _0x401F then
-_0xBE87(_0x880E,_0x09D5,Vector3.new(6371.2,296.63,-6841.18))
-else
-local _0x3201=getHumanoid()
-if _0x3201 then Equip.tool(_0xDD1B(_0x09D5))task.wait(1)end
-end
-_0x7D1F[_0x880E]=nil
-elseif _0xED34.Sea~=2 then
-_0xC33E(_0x880E..string.char(58,32,224,184,149,224,185,137,224,184,173,224,184,135,224,184,173,224,184,162,224,184,185,224,185,136,32,83,101,97,32,50))
-elseif not _0x0537(_0x880E,_0xED32,_0x09D5)then
-_0xC33E(string.char(224,184,163,224,184,173,224,184,154,224,184,173,224,184,170,32)..boss..string.char(32,224,185,128,224,184,129,224,184,180,224,184,148,32,40)..key..string.char(41))
-end
-elseif _0x880E==string.char(69,108,101,99,116,114,105,99,32,67,108,97,119)then
-if _0xED34.Sea~=3 then return _0xC33E(_0x880E..string.char(58,32,224,184,149,224,185,137,224,184,173,224,184,135,224,184,173,224,184,162,224,184,185,224,185,136,32,83,101,97,32,51))end
-if not _0xCD52(string.char(99,108,97,119),60)then return end
-local _0x26AC=getNpcPosByName(string.char(80,114,101,118,105,111,117,115,32,72,101,114,111))
-if not _0x26AC or not _0xADCA(_0x880E,_0x26AC+Vector3.new(0,4,0))then return _0xC33E(string.char(224,184,154,224,184,180,224,184,153,224,185,132,224,184,155,224,184,171,224,184,178,32,80,114,101,118,105,111,117,115,32,72,101,114,111,32,224,185,132,224,184,161,224,185,136,224,184,150,224,184,182,224,184,135))end
-invoke(5,string.char(66,117,121,69,108,101,99,116,114,105,99,67,108,97,119),string.char(83,116,97,114,116))
-_0xADCA(_0x880E,Vector3.new(-12550.53,336.22,-7510.42),400)
-task.wait(2)
-_0x7D1F[_0x880E]=nil
-elseif _0x880E==string.char(68,114,97,103,111,110,32,84,97,108,111,110)then
-if _0xED34.Sea~=3 then return _0xC33E(_0x880E..string.char(58,32,224,184,149,224,185,137,224,184,173,224,184,135,224,184,173,224,184,162,224,184,185,224,185,136,32,83,101,97,32,51))end
-if _0xCD52(string.char(98,111,110,101,115),30)then
-local _0x9A4D,_0xB59A=invoke(5,string.char(66,111,110,101,115),string.char(66,117,121),1,1)
-_0xC33E(string.char(224,184,170,224,184,184,224,185,136,224,184,161,32,66,111,110,101,115,32,224,184,171,224,184,178,32,70,105,114,101,32,69,115,115,101,110,99,101,58,32)..tostring(_0xB59A))
-_0x7D1F[_0x880E]=nil
-end
-else
-if not _0xCD52(_0x880E,60)then return end
-local _0x0FAE={}
-local _0xA0AC,_0xB59A=invoke(8,string.char(103,101,116,73,110,118,101,110,116,111,114,121))
-if _0xA0AC and type(_0xB59A)==string.char(116,97,98,108,101)then
-for _0x9A4D,_0x3025 in pairs(_0xB59A)do
-if type(_0x3025)==string.char(116,97,98,108,101)and _0x3025.Name then _0x0FAE[_0x3025.Name]=tonumber(_0x3025.Count)or 1 end
-end
-end
-local _0x2148={}
-for _0x9A4D,_0x4312 in ipairs(_0xDF66[_0x880E]or{})do _0x2148[#_0x2148+1]=_0x4312..string.char(32)..(_0x0FAE[_0x4312]or 0)end
-_0xC33E(_0x880E..string.char(32,224,184,162,224,184,177,224,184,135,224,185,132,224,184,161,224,185,136,224,185,132,224,184,148,224,185,137,32,224,184,130,224,184,173,224,184,135,224,184,151,224,184,181,224,185,136,224,184,161,224,184,181,58,32)..table.concat(_0x2148,string.char(44,32))..string.char(32,40,224,184,167,224,184,177,224,184,149,224,184,150,224,184,184,224,184,148,224,184,180,224,184,154,224,184,149,224,185,137,224,184,173,224,184,135,224,184,171,224,184,178,224,185,128,224,184,173,224,184,135,41))
-end
-end
-local _0xCA79=Vector3.new(-4839.53,716.37,-2619.44)
-local _0xE1E2=string.char(76,105,103,104,116,110,105,110,103,32,66,111,108,116)local _0xCD7C,_0x0D5F={},-math.huge
-local _0x9883=setmetatable({},{__mode=string.char(107)})
-local _0x0A47=setmetatable({},{__mode=string.char(107)})
-local _0x7DE6=setmetatable({},{__mode=string.char(107)})
-local _0xFB6A,_0x46B3,_0xB00D,_0x51D3=-math.huge,false,0,-math.huge
-local function _0x5F9E()
-BoltPending=false
-if _0x9589.bolt or _0x9589.boltBuy then _0x9589.bolt,_0x9589.boltBuy=nil,nil _0x9504()end
-end
-local _0x09EA=-math.huge
-local function _0xD0B3()
-if _0xDD1B(_0xE1E2)then return true end
-if os.clock()-_0xFB6A<5 then return _0x46B3 end
-_0xFB6A,_0x46B3=os.clock(),false
-local _0xA0AC,_0xB59A=invoke(8,string.char(103,101,116,73,110,118,101,110,116,111,114,121))
-if _0xA0AC and type(_0xB59A)==string.char(116,97,98,108,101)then
-for _0x9A4D,_0x3025 in pairs(_0xB59A)do
-if type(_0x3025)==string.char(116,97,98,108,101)and _0x3025.Name==_0xE1E2 then _0x46B3=true end
-end
-end
-return _0x46B3
-end
-local _0x5005=setmetatable({},{__mode=string.char(107)})
-local function _0xE2FB(_0x7C8B)
-if _0x5005[_0x7C8B]then return end
-_0x5005[_0x7C8B]=true
-_0x9883[_0x7C8B]=_0x7C8B.Color
-_0x7C8B:GetPropertyChangedSignal(string.char(67,111,108,111,114)):Connect(function()
-local _0xF116=_0x7C8B.Color
-if math.max(_0xF116.R,_0xF116.G,_0xF116.B)<0.5 then _0x0A47[_0x7C8B]=os.clock()end
-end)
-end
-local function _0xB615()
-if os.clock()-_0x0D5F>10 then
-_0x0D5F,_0xCD7C=os.clock(),{}
-for _0x9A4D,_0xA7B7 in ipairs(workspace:GetDescendants())do
-if _0xA7B7:IsA(string.char(66,97,115,101,80,97,114,116))then
-local _0xD106=string.lower(_0xA7B7.Name..string.char(32)..(_0xA7B7.Parent and _0xA7B7.Parent.Name or""))
-if(_0xD106:find(string.char(99,108,111,117,100))or _0xD106:find(string.char(115,116,111,114,109))or _0xD106:find(string.char(108,105,103,104,116,110,105,110,103)))
-and(_0xA7B7.Position-(getNpcPosByName(string.char(77,97,100,32,83,99,105,101,110,116,105,115,116))or _0xCA79)).Magnitude<3500 then
-_0xCD7C[#_0xCD7C+1]=_0xA7B7
-_0xE2FB(_0xA7B7)
-end
-end
-end
-end
-local _0x397C=getCharacterRoot()
-local _0x5188,_0xB9B4=nil,math.huge
-for _0x9A4D,_0x7C8B in ipairs(_0xCD7C)do
-if _0x7C8B.Parent and(_0x7DE6[_0x7C8B]or 0)<os.clock()then
-local _0xF116=_0x7C8B.Color
-local _0x1FCA=_0x9883[_0x7C8B]
-_0x9883[_0x7C8B]=_0xF116
-local _0x8927=math.max(_0xF116.R,_0xF116.G,_0xF116.B)<0.5
-if _0x1FCA and _0x1FCA~=_0xF116 then _0x0A47[_0x7C8B]=os.clock()end
-local _0xD106=string.lower(_0x7C8B.Name..string.char(32)..p.Parent.Name)
-if _0xD106:find(string.char(115,116,111,114,109))or os.clock()-(_0x0A47[_0x7C8B]or -math.huge)<3 then
-local _0xA7B7=_0x397C and(_0x7C8B.Position-_0x397C.Position).Magnitude or 0
-if _0xA7B7<_0xB9B4 then _0x5188,_0xB9B4=_0x7C8B,_0xA7B7 end
-end
-end
-end
-return _0x5188
-end
-local function _0xBD1D(_0x441D)
-local _0x397C=getCharacterRoot()
-if _0x397C and firetouchinterest then
-firetouchinterest(_0x397C,_0x441D,0)
-task.wait()
-firetouchinterest(_0x397C,_0x441D,1)
-end
-end
-local function _0xD9B2(_0xA1B1,_0xA25F)
-local _0xACEF=os.clock()
-local _0x8AB1=_0xACEF
-local _0xD33D=0
-while _0xB6E7(_0xA1B1)and _0xA25F.Parent and os.clock()-_0xACEF<4 and not _0xD0B3()do
-local _0x397C,_0x3201=getCharacterRoot(),getHumanoid()
-if not _0x397C or not _0x3201 or _0x3201.Health<=0 then return end
-local _0x8322=_0xA25F.Position-_0x397C.Position
-if _0x8322.Magnitude>12 then
-if not _0x01C9()then return end
-_0xED34.IsFlying=true
-setNoclip(true)
-ensureHoverVelocity(_0x397C)
-_0xED34.HoverBV.Velocity=_0x8322.Unit*200
-if os.clock()-_0x8AB1>25 then break end
-_0xACEF=os.clock()task.wait()
-continue
-else
-_0xED34.IsFlying=false
-Move.snap(CFrame.lookAt(_0xA25F.Position+Vector3.new(0,0,3),_0xA25F.Position))
-ensureHoverVelocity(_0x397C)
-local _0xCA6A=_0xED34.LocalPlayer.Character:FindFirstChildOfClass(string.char(84,111,111,108))
-if not _0xCA6A or _0xCA6A.ToolTip~=string.char(77,101,108,101,101)then
-_0xCA6A=Equip.byTooltip(string.char(77,101,108,101,101))or _0xCA6A
-end
-_0xBD1D(_0xA25F)
-pcall(function()_0xED34.RegisterAttack:FireServer(0,1)end)
-if _0xCA6A then pcall(function()_0xCA6A:Activate()end)end
-end
-task.wait(0.1)
-end
-_0xED34.IsFlying=false
-local _0xBEB6=_0xA25F.Position
-for _0x9A4D,_0x7C8B in ipairs(_0xCD7C)do
-if _0x7C8B==_0xA25F or(_0x7C8B.Position-_0xBEB6).Magnitude<60 then _0x7DE6[_0x7C8B]=os.clock()+45 end
-end
-end
-local function _0xC41E(_0xA1B1)
-local _0xF7C3=getNpcPosByName(string.char(77,97,100,32,83,99,105,101,110,116,105,115,116))
-if not _0xF7C3 or not _0xADCA(_0xA1B1,_0xF7C3+Vector3.new(0,3,0))then return false end
-for _0x9A4D,_0x397C in ipairs({workspace,_0xED34.ReplicatedStorage})do
-local _0x0C73=_0x397C:FindFirstChild(string.char(78,80,67,115))
-local _0xB319=_0x0C73 and _0x0C73:FindFirstChild(string.char(77,97,100,32,83,99,105,101,110,116,105,115,116))
-for _0x9A4D,_0xA7B7 in ipairs(_0xB319 and _0xB319:GetDescendants()or{})do
-if _0xA7B7:IsA(string.char(80,114,111,120,105,109,105,116,121,80,114,111,109,112,116))and fireproximityprompt then fireproximityprompt(_0xA7B7)
-elseif _0xA7B7:IsA(string.char(67,108,105,99,107,68,101,116,101,99,116,111,114))and fireclickdetector then fireclickdetector(_0xA7B7)end
-end
-end
-return true
-end
-local function _0x6935(_0x42E7)
-local _0x489B=_0xED34.LocalPlayer:FindFirstChildOfClass(string.char(80,108,97,121,101,114,71,117,105))
-if not _0x489B then return false end
-for _0x9A4D,_0xA7B7 in ipairs(_0x489B:GetDescendants())do
-if(_0xA7B7:IsA(string.char(84,101,120,116,66,117,116,116,111,110))or _0xA7B7:IsA(string.char(84,101,120,116,76,97,98,101,108)))
-and string.find(string.lower((_0xA7B7.Text:gsub(string.char(226,128,153),string.char(39)))),_0x42E7,1,true)then
-local _0x1E92,_0x585C=_0xA7B7.AbsoluteSize.X>0,_0xA7B7
-while _0x585C and _0x585C~=_0x489B do
-if(_0x585C:IsA(string.char(71,117,105,79,98,106,101,99,116))and not _0x585C.Visible)or(_0x585C:IsA(string.char(83,99,114,101,101,110,71,117,105))and not _0x585C.Enabled)then _0x1E92=false break end
-_0x585C=_0x585C.Parent
-end
-if _0x1E92 then
-if os.clock()-(ElectroHintAt or -math.huge)>15 then ElectroHintAt=os.clock() Notify(string.char(69,108,101,99,116,114,111),string.char(224,184,129,224,184,148,224,184,149,224,184,177,224,184,167,224,185,128,224,184,165,224,184,183,224,184,173,224,184,129,224,185,131,224,184,153,224,184,154,224,184,151,224,184,170,224,184,153,224,184,151,224,184,153,224,184,178,224,185,128,224,184,173,224,184,135),6) end
-return false
-end
-end
-end
-return false
-end
-local function _0xB99C(_0xA1B1,_0x42E7)
-if not _0xC41E(_0xA1B1)then return false end
-for _0x6048=1,8 do
-task.wait(0.5)
-if _0x6935(_0x42E7)then task.wait(1)return true end
-end
-return false
-end
-local function _0x13BB()
-invoke(5,string.char(66,117,121,69,108,101,99,116,114,111))
-task.wait(1.5)
-if findStyleTool(string.char(69,108,101,99,116,114,111))then
-_0x7D1F[string.char(69,108,101,99,116,114,111)]=nil
-_0x5F9E()
-_0xFEFE()
-_0xC33E(string.char(224,184,139,224,184,183,224,185,137,224,184,173,32,69,108,101,99,116,114,111,32,224,184,170,224,184,179,224,185,128,224,184,163,224,185,135,224,184,136))
-return true
-end
-return false
-end
-local function _0x5176(_0xA1B1,_0xA25F)
-while _0xA25F and _0xB6E7(_0xA1B1)do
-_0xD9B2(_0xA1B1,_0xA25F)
-task.wait(0.8)_0xFB6A=-math.huge
-if _0xD0B3()then
-if _0xC41E(_0xA1B1)then
-for _0x9A4D=1,2 doinvoke(5,string.char(66,117,121,69,108,101,99,116,114,111))
-task.wait(1.5)
-if _0xDD1B(string.char(69,108,101,99,116,114,111))then break end
-end
-_0x7D1F[string.char(69,108,101,99,116,114,111)]=nil
-if not _0xDD1B(string.char(69,108,101,99,116,114,111))then _0xC33E(string.char(224,184,170,224,185,136,224,184,135,224,184,130,224,184,173,224,184,135,224,184,162,224,184,177,224,184,135,224,185,132,224,184,161,224,185,136,224,184,170,224,184,179,224,185,128,224,184,163,224,185,135,224,184,136,32,224,184,129,224,184,148,224,184,132,224,184,184,224,184,162,224,184,129,224,184,177,224,184,154,32,77,97,100,32,83,99,105,101,110,116,105,115,116,32,224,185,128,224,184,173,224,184,135,32,49,32,224,184,132,224,184,163,224,184,177,224,185,137,224,184,135))end
-end
-return
-end
-_0xA25F=_0xB615()
-end
-end
-local function _0x72DF(_0xA1B1)
-local _0x5D36=_0x4A11(string.char(66,101,108,105))
-if _0x5D36 and _0x5D36<500000 then
-BoltPending=false
-_0xC33E(string.char(69,108,101,99,116,114,111,32,224,184,149,224,185,137,224,184,173,224,184,135,224,184,161,224,184,181,32,53,48,48,44,48,48,48,32,66,101,108,105))
-return false
-end
-BoltPending=true
-if not _0x9589.bolt then _0x9589.bolt=true _0x9504()end
-if findStyleTool(string.char(69,108,101,99,116,114,111))then _0x5F9E()_0xFEFE()return true end
-local _0x9701=_0xD0B3()
-if _0x9701 or _0x9589.boltDone then
-if _0xED34.Sea==1 and _0x9701 then
-_0xC33E(string.char(224,185,132,224,184,148,224,185,137,32,76,105,103,104,116,110,105,110,103,32,66,111,108,116,32,224,185,129,224,184,165,224,185,137,224,184,167,32,224,184,129,224,184,165,224,184,177,224,184,154,224,185,132,224,184,155,224,184,170,224,185,136,224,184,135,224,185,128,224,184,132,224,184,167,224,184,170))
-if _0xB99C(_0xA1B1,string.char(104,97,110,100,32,105,116,32,111,118,101,114))then
-_0x9589.boltDone=true _0x9504()
-_0xFB6A,_0x46B3=-math.huge,false
-if not _0x13BB()then _0xC33E(string.char(224,184,170,224,185,136,224,184,135,224,185,128,224,184,132,224,184,167,224,184,170,224,185,129,224,184,165,224,185,137,224,184,167,32,224,184,129,224,184,179,224,184,165,224,184,177,224,184,135,224,184,165,224,184,173,224,184,135,224,184,139,224,184,183,224,185,137,224,184,173,224,185,131,224,184,171,224,184,161,224,185,136))end
-elseif not _0x13BB()then
-_0xC33E(string.char(224,184,171,224,184,178,224,184,155,224,184,184,224,185,136,224,184,161,32,72,97,110,100,32,105,116,32,111,118,101,114,32,224,185,132,224,184,161,224,185,136,224,185,128,224,184,136,224,184,173,32,224,184,129,224,184,148,224,184,132,224,184,184,224,184,162,224,184,170,224,185,136,224,184,135,224,184,130,224,184,173,224,184,135,224,185,128,224,184,173,224,184,135,32,49,32,224,184,132,224,184,163,224,184,177,224,185,137,224,184,135))
-task.wait(3)
-end
-return true
-elseif not _0x9701 then
-if _0xC41E(_0xA1B1)and not _0x13BB()then task.wait(3)end
-return true
-end
-end
-if _0xED34.Sea~=1 then
-_0xFEFE()
-_0xC33E(string.char(224,185,128,224,184,132,224,184,167,224,184,170,32,76,105,103,104,116,110,105,110,103,32,66,111,108,116,32,224,184,149,224,185,137,224,184,173,224,184,135,224,184,173,224,184,162,224,184,185,224,185,136,32,83,101,97,32,49))
-return true
-end
-local _0x8187=workspace:FindFirstChild(_0xE1E2)
-if _0x8187 then
-local _0x441D=_0x8187:IsA(string.char(66,97,115,101,80,97,114,116))and _0x8187 or _0x8187:FindFirstChildWhichIsA(string.char(66,97,115,101,80,97,114,116),true)
-if _0x441D and _0xADCA(_0xA1B1,_0x441D.Position)then _0xBD1D(_0x441D)end
-_0xFB6A=-math.huge
-return true
-end
-if _0x51D3<0 then
-if not _0xB99C(_0xA1B1,string.char(103,101,116,32,121,111,117,32,111,110,101))then
-_0xC33E(string.char(224,184,150,224,185,137,224,184,178,224,184,162,224,184,177,224,184,135,224,185,132,224,184,161,224,185,136,224,185,132,224,184,148,224,185,137,224,184,163,224,184,177,224,184,154,224,184,135,224,184,178,224,184,153,32,224,185,131,224,184,171,224,185,137,224,184,129,224,184,148,224,184,132,224,184,184,224,184,162,224,184,129,224,184,177,224,184,154,32,77,97,100,32,83,99,105,101,110,116,105,115,116,32,224,185,128,224,184,173,224,184,135))
-task.wait(3)
-end
-_0x51D3=os.clock()
-return true
-end
-local _0xA25F=_0xB615()
-if _0xA25F then
-_0x5176(_0xA1B1,_0xA25F)
-else
-_0xC33E(string.char(224,184,162,224,184,183,224,184,153,224,184,163,224,184,173,224,185,128,224,184,161,224,184,134,224,184,148,224,184,179))
-local _0xF7C3=getNpcPosByName(string.char(77,97,100,32,83,99,105,101,110,116,105,115,116))
-local _0x397C=getCharacterRoot()
-if _0xF7C3 and _0x397C then
-if(_0x397C.Position-(_0xF7C3+Vector3.new(0,3,0))).Magnitude>8 then
-_0xADCA(_0xA1B1,_0xF7C3+Vector3.new(0,3,0))
-else
-ensureHoverVelocity(_0x397C)
-end
-end
-local _0xACEF=os.clock()
-while _0xB6E7(_0xA1B1)and os.clock()-_0xACEF<15 do
-task.wait()
-local _0xC4FB=_0xB615()
-if _0xC4FB then
-_0x5176(_0xA1B1,_0xC4FB)
-break
-end
-end
-end
-return true
-end
-function RequestElectro()
-if findStyleTool(string.char(69,108,101,99,116,114,111))then return _0xC33E(string.char(224,184,161,224,184,181,32,69,108,101,99,116,114,111,32,224,184,173,224,184,162,224,184,185,224,185,136,224,185,129,224,184,165,224,185,137,224,184,167))end
-if _0x9589.boltBuy then
-_0x5F9E()
-_0xFEFE()
-return _0xC33E(string.char(224,184,162,224,184,129,224,185,128,224,184,165,224,184,180,224,184,129,224,185,128,224,184,132,224,184,167,224,184,170,32,69,108,101,99,116,114,111))
-end
-task.spawn(function()
-local _0x9A4D,_0xB59A=invoke(5,string.char(66,117,121,69,108,101,99,116,114,111))
-task.wait(1.5)
-if findStyleTool(string.char(69,108,101,99,116,114,111))then return _0xC33E(string.char(224,185,132,224,184,148,224,185,137,32,69,108,101,99,116,114,111,32,224,185,129,224,184,165,224,185,137,224,184,167))end
-_0x9589.boltBuy=os.time()
-_0x9504()
-end)
-end
-if _0x9589.boltBuy and os.time()-_0x9589.boltBuy>1800 then _0x9589.boltBuy=nil end
-BoltPending=_0x9589.bolt==true
-local _0xE76E,_0x3994=false,nil
-local function _0x542E()
-_0xFEFE()
-if _0x3994==nil then _0x3994=_0xED34.SelectedToolTip end
-if _0xED34.SelectedToolTip~=string.char(77,101,108,101,101)then _0xED34.SelectedToolTip=string.char(77,101,108,101,101)_0xED34.LastEquip=0 end
-if not _0xED34.FarmEnabled and not RaidEnabled then
-_0xE76E=true
-StyleFarming=true
-_0xED34.Logic.FarmToggle(true)
-end
-end
-local function _0x88A9()
-_0xFEFE()
-if _0x3994 then _0xED34.SelectedToolTip=_0x3994 _0x3994=nil _0xED34.LastEquip=0 end
-if _0xE76E then
-_0xE76E=false
-StyleFarming=false
-_0xED34.Logic.FarmToggle(false)
-end
-end
-local function _0xBC71()
-_0x48B8()
-if findStyleTool(string.char(69,108,101,99,116,114,111))and(BoltPending or _0x9589.boltBuy)then
-_0x5F9E()
-_0xFEFE()
-end
-if _0x9589.boltBuy then
-if not FactoryActive then _0x72DF(string.char(69,108,101,99,116,114,111))end
-return
-end
-local _0x880E
-for _0x9A4D,_0xD106 in ipairs(StyleList)do
-if StyleWant[_0xD106]then
-if not _0x9589.got[_0xD106]then _0x880E=_0xD106 break end
-_0xC33E(string.char(224,184,161,224,184,181,32)..n..string.char(32,224,185,129,224,184,165,224,185,137,224,184,167))
-end
-end
-StyleSea2=_0x880E==string.char(83,117,112,101,114,104,117,109,97,110)if not _0x880E then _0x5F9E()return _0x88A9()end
-if FactoryActive then return end
-for _0x9A4D,_0x5CA0 in ipairs(_0xA3D2[_0x880E])do
-local _0x1597,_0x7318=_0x5CA0[1],_0x5CA0[2]
-if(_0x9589.mastery[_0x1597]or 0)<_0x7318 then
-if _0x1597~=string.char(69,108,101,99,116,114,111)and BoltPending then _0x5F9E()end
-if _0x948A(_0x1597,_0x880E)then
-_0x48B8()
-if(_0x9589.mastery[_0x1597]or 0)<_0x7318 then
-_0xC33E(_0x880E..string.char(58,32,224,184,159,224,184,178,224,184,163,224,185,140,224,184,161,32)..style..string.char(32)..(_0x9589.mastery[_0x1597]or 0)..string.char(47)..target)
-_0x542E()
-end
-elseif not(_0x1597==string.char(69,108,101,99,116,114,111)and _0x72DF(_0x880E))then
-_0x542E()
-end
-return
-end
-end
-if notEnoughMoney(_0x880E,true)then
-return _0x542E()
-end
-if _0x948A(_0x880E,_0x880E)then
-_0x48B8()
-_0xC33E(string.char(224,185,132,224,184,148,224,185,137,32)..name..string.char(32,224,185,129,224,184,165,224,185,137,224,184,167))
-_0xFEFE()
-return
-end
-if _0x880E==string.char(69,108,101,99,116,114,111)then
-if _0x72DF(_0x880E)then return end
-else
-_0x4044(_0x880E)
-end
-if _0xB6E7(_0x880E)then _0x542E()end
-end
-_0xED34.env.CrystalStyleLoop=(_0xED34.env.CrystalStyleLoop or 0)+1
-local _0x4BE3=_0xED34.env.CrystalStyleLoop
-task.spawn(function()
-while _0xED34.env.CrystalStyleLoop==_0x4BE3 do
-local _0x2803=StyleKick
-local _0x2B8C,_0x818C=pcall(_0xBC71)
-if not _0x2B8C then task.wait(3)end
-local _0xACEF=os.clock()
-while StyleKick==_0x2803 and os.clock()-_0xACEF<2 do task.wait(0.05)end
-if StyleKick~=_0x2803 then
-table.clear(_0x7D1F)
-_0xED34.LastSeaTravelAttempt=0
-end
-end
-end)
+	local Price={ -- {Beli,Fragments}
+		["Electro"]={500000,0},
+		["Superhuman"]={3000000,0},["Death Step"]={2500000,5000},["Sharkman Karate"]={2500000,5000},
+		["Electric Claw"]={3000000,5000},["Dragon Talon"]={3000000,5000},
+		["Godhuman"]={5000000,5000},["Sanguine Art"]={5000000,5000},
+	}
+	local Need={
+		["Electro"]={},
+		["Superhuman"]={{"Dark Step",300},{"Electro",300},{"Water Kung Fu",300},{"Dragon Breath",300}},
+		["Death Step"]={{"Dark Step",400}},
+		["Sharkman Karate"]={{"Water Kung Fu",400}},
+		["Electric Claw"]={{"Electro",400}},
+		["Dragon Talon"]={{"Dragon Breath",400}},
+		["Godhuman"]={{"Superhuman",400},{"Death Step",400},{"Sharkman Karate",400},{"Electric Claw",400},{"Dragon Talon",400}},
+		["Sanguine Art"]={},
+	}
+	local Buy={
+		["Dark Step"]={{"BuyBlackLeg"}},
+		["Electro"]={{"BuyElectro"}},
+		["Water Kung Fu"]={{"BuyFishmanKarate"}},
+		["Dragon Breath"]={{"BlackbeardReward","DragonClaw","2"},{"BlackbeardReward","DragonClaw","1"}},
+		["Superhuman"]={{"BuySuperhuman"}},
+		["Death Step"]={{"BuyDeathStep"}},
+		["Sharkman Karate"]={{"BuySharkmanKarate"},{"BuySharkmanKarate",true}},
+		["Electric Claw"]={{"BuyElectricClaw"}},
+		["Dragon Talon"]={{"BuyDragonTalon"},{"BuyDragonTalon",true}},
+		["Godhuman"]={{"BuyGodhuman"}},
+		["Sanguine Art"]={{"BuySanguineArt"}},
+	}
+	local Materials={
+		["Godhuman"]={"Dragon Scale","Fish Tail","Mystic Droplet","Magma Ore"},
+		["Sanguine Art"]={"Leviathan Heart","Demonic Wisp","Vampire Fang","Dark Fragment"},
+	}
+	local file="CrystalHub/style_"..L.LocalPlayer.UserId..".json"
+	local Http=game:GetService("HttpService")
+	local Save={mastery={},got={}}
+	pcall(function()
+		local d=Http:JSONDecode(readfile(file))
+		if type(d.mastery)=="table" and type(d.got)=="table" then Save=d end
+	end)
+	local function save()pcall(function()writefile(file,Http:JSONEncode(Save))end)end
+
+	local said,saidAt="",0
+	local say=logOnly
+	local findTool=findStyleTool
+	local function record()
+		for name in pairs(Buy)do
+			local tool=findTool(L.StyleInfo[name][1])
+			if tool then
+				local lv=tool:FindFirstChild("Level")
+				local m=lv and tonumber(lv.Value)
+				if m and m>(Save.mastery[name]or 0)then Save.mastery[name]=m save()end
+				if Price[name]and not Save.got[name]then Save.got[name]=true save()end
+			end
+		end
+	end
+	local function money(key)
+		local data=L.LocalPlayer:FindFirstChild("Data")
+		local v=data and data:FindFirstChild(key)
+		return v and tonumber(v.Value)
+	end
+
+	local function lock()
+		if FactoryActive then return false end
+		if FactoryThread~=coroutine.running()or not FactoryBusy then
+			FactoryThread=coroutine.running()
+			FactoryBusy=true
+			L.AttackTarget,L.NameM,L.PosMon=nil,nil,nil
+			clearPullState()
+			task.wait(0.3)
+		end
+		return true
+	end
+	local function unlock()
+		if FactoryActive or FactoryThread~=coroutine.running()or not FactoryBusy then return end
+		FactoryBusy=false
+		L.AttackTarget=nil
+		L.LastEquip=0
+		if not isAnyAutomationActive()then Move.stop()end
+	end
+	local function wanted(name)return(StyleWant[name]==true or(name=="Electro" and Save.boltBuy~=nil))and not FactoryActive end
+	local function flyNear(name,pos,speed)
+		if not lock()then return false end
+		Move.to(CFrame.new(pos),function()return not wanted(name)end,speed)
+		local root=getCharacterRoot()
+		return root~=nil and(root.Position-pos).Magnitude<=15
+	end
+
+	local BuyWait={}
+	local function buy(style,current)
+		local toolName=L.StyleInfo[style][1]
+		if findTool(toolName)then return true end
+		if notEnoughMoney(style,true)then return false end
+		if os.clock()<(BuyWait[style]or 0)then return false end
+		local reply
+		local function try(limit)
+			local start=os.clock()
+			for _,args in ipairs(Buy[style])do
+				local done,res=invoke(limit or 5,table.unpack(args))
+				if done then reply=res end
+			end
+			local t0=limit and start or os.clock()
+			while not findTool(toolName)and os.clock()-t0<(limit or 1.5)do task.wait(0.05)end
+			return findTool(toolName)~=nil
+		end
+		if try(1)then return true end
+		for _,teacher in ipairs(L.StyleInfo[style][2])do
+			local pos=getNpcPosByName(teacher)
+			if pos then
+				if flyNear(current,pos+Vector3.new(0,4,0))and try()then return true end
+				break
+			end
+		end
+		BuyWait[style]=os.clock()+60
+		say("ซื้อ "..style.." ยังไม่ได้ (เกมตอบ: "..tostring(reply)..") เช็กเงิน/Frag หรืออาจต้องไปโลกที่มีครูสอน")
+		return false
+	end
+
+	local function findBoss(name)
+		for _,folder in ipairs({workspace:FindFirstChild("Enemies"),L.ReplicatedStorage})do
+			for _,m in ipairs(folder and folder:GetChildren()or{})do
+				if m:IsA("Model")and sameMobName(m.Name,name)and isAlive(m)then return m end
+			end
+		end
+		return nil
+	end
+	local function fightBoss(current,bossName,keyName)
+		local boss=findBoss(bossName)
+		if not boss or not lock()then return false end
+		say("ไปตี "..bossName.." เอา "..keyName)
+		local t0=os.clock()
+		while wanted(current)and isAlive(boss)and boss.Parent and os.clock()-t0<180 and not findTool(keyName)do
+			local root,hum=getCharacterRoot(),getHumanoid()
+			if not root or not hum or hum.Health<=0 then break end
+			local loaded=boss.Parent==workspace:FindFirstChild("Enemies")
+			local part=loaded and getHitPart(boss)
+			L.AttackTarget=part and boss or nil
+			local goal=(part and part.Position or boss:GetPivot().Position)+farmOffset()
+			if Combat.approach(CFrame.new(goal),6,function()return not wanted(current)or not isAlive(boss)end) and part then strikeBoss(boss,part,root,hum)end
+			task.wait() -- ไม่หน่วง: ตีทุกเฟรม
+		end
+		L.AttackTarget=nil
+		return true
+	end
+	local function useKey(current,keyName,pos)
+		local tool,hum=findTool(keyName),getHumanoid()
+		if not tool or not hum or not flyNear(current,pos)then return end
+		Equip.tool(tool)
+		task.wait(2)
+	end
+
+	local LastSpecial={}
+	local function every(key,sec)
+		if os.clock()-(LastSpecial[key]or -math.huge)<sec then return false end
+		LastSpecial[key]=os.clock()
+		return true
+	end
+	local function special(name)
+		if name=="Death Step" or name=="Sharkman Karate" then
+			local ds=name=="Death Step"
+			local key=ds and "Library Key" or "Water Key"
+			local boss=ds and "Awakened Ice Admiral" or "Tide Keeper"
+			if findTool(key)then
+				if ds then
+					useKey(name,key,Vector3.new(6371.2,296.63,-6841.18))
+				else
+					local hum=getHumanoid()
+					if hum then Equip.tool(findTool(key))task.wait(1)end
+				end
+				BuyWait[name]=nil
+			elseif L.Sea~=2 then
+				say(name..": ต้องอยู่ Sea 2")
+			elseif not fightBoss(name,boss,key)then
+				say("รอบอส "..boss.." เกิด ("..key..")")
+			end
+		elseif name=="Electric Claw" then
+			if L.Sea~=3 then return say(name..": ต้องอยู่ Sea 3")end
+			if not every("claw",60)then return end
+			local hero=getNpcPosByName("Previous Hero")
+			if not hero or not flyNear(name,hero+Vector3.new(0,4,0))then return say("บินไปหา Previous Hero ไม่ถึง")end
+			invoke(5,"BuyElectricClaw","Start")
+			flyNear(name,Vector3.new(-12550.53,336.22,-7510.42),400)
+			task.wait(2)
+			BuyWait[name]=nil
+		elseif name=="Dragon Talon" then
+			if L.Sea~=3 then return say(name..": ต้องอยู่ Sea 3")end
+			if every("bones",30)then
+				local _,res=invoke(5,"Bones","Buy",1,1)
+				say("สุ่ม Bones หา Fire Essence: "..tostring(res))
+				BuyWait[name]=nil
+			end
+		else
+			if not every(name,60)then return end
+			local count={}
+			local done,res=invoke(8,"getInventory")
+			if done and type(res)=="table" then
+				for _,item in pairs(res)do
+					if type(item)=="table" and item.Name then count[item.Name]=tonumber(item.Count)or 1 end
+				end
+			end
+			local parts={}
+			for _,m in ipairs(Materials[name]or{})do parts[#parts+1]=m.." "..(count[m]or 0)end
+			say(name.." ยังไม่ได้ ของที่มี: "..table.concat(parts,", ").." (วัตถุดิบต้องหาเอง)")
+		end
+	end
+
+	local SkyAnchor=Vector3.new(-4839.53,716.37,-2619.44)
+	local BoltName="Lightning Bolt"
+	local cloudList,cloudListAt={},-math.huge
+	local cloudColor=setmetatable({},{__mode="k"})
+	local cloudFlash=setmetatable({},{__mode="k"})
+	local cloudSkip=setmetatable({},{__mode="k"})
+	local boltChecked,boltHave,patrol,scientistAt=-math.huge,false,0,-math.huge
+	local function endQuest()
+		BoltPending=false
+		if Save.bolt or Save.boltBuy then Save.bolt,Save.boltBuy=nil,nil save()end
+	end
+	local travelAt=-math.huge
+	local function hasBolt()
+		if findTool(BoltName)then return true end
+		if os.clock()-boltChecked<5 then return boltHave end
+		boltChecked,boltHave=os.clock(),false
+		local done,res=invoke(8,"getInventory")
+		if done and type(res)=="table" then
+			for _,item in pairs(res)do
+				if type(item)=="table" and item.Name==BoltName then boltHave=true end
+			end
+		end
+		return boltHave
+	end
+	local watched=setmetatable({},{__mode="k"})
+	local function watchCloud(p)
+		if watched[p]then return end
+		watched[p]=true
+		cloudColor[p]=p.Color
+		p:GetPropertyChangedSignal("Color"):Connect(function()
+			local c=p.Color
+			if math.max(c.R,c.G,c.B)<0.5 then cloudFlash[p]=os.clock()end
+		end)
+	end
+	local function findCloud()
+		if os.clock()-cloudListAt>10 then
+			cloudListAt,cloudList=os.clock(),{}
+			for _,d in ipairs(workspace:GetDescendants())do
+				if d:IsA("BasePart")then
+					local n=string.lower(d.Name.." "..(d.Parent and d.Parent.Name or ""))
+					if(n:find("cloud")or n:find("storm")or n:find("lightning"))
+					and(d.Position-(getNpcPosByName("Mad Scientist")or SkyAnchor)).Magnitude<3500 then
+						cloudList[#cloudList+1]=d
+						watchCloud(d)
+					end
+				end
+			end
+		end
+		local root=getCharacterRoot()
+		local best,bestDist=nil,math.huge
+		for _,p in ipairs(cloudList)do
+			if p.Parent and(cloudSkip[p]or 0)<os.clock()then
+				local c=p.Color
+				local old=cloudColor[p]
+				cloudColor[p]=c
+				local dark=math.max(c.R,c.G,c.B)<0.5
+				if old and old~=c then cloudFlash[p]=os.clock()end
+				local n=string.lower(p.Name.." "..p.Parent.Name)
+				if n:find("storm")or os.clock()-(cloudFlash[p]or -math.huge)<3 then
+					local d=root and(p.Position-root.Position).Magnitude or 0
+					if d<bestDist then best,bestDist=p,d end
+				end
+			end
+		end
+		return best
+	end
+	local function touch(part)
+		local root=getCharacterRoot()
+		if root and firetouchinterest then
+			firetouchinterest(root,part,0)
+			task.wait()
+			firetouchinterest(root,part,1)
+		end
+	end
+	local function hitCloud(current,cloud)
+		local t0=os.clock()
+		local started=t0
+		local i=0
+		while wanted(current)and cloud.Parent and os.clock()-t0<4 and not hasBolt()do
+			local root,hum=getCharacterRoot(),getHumanoid()
+			if not root or not hum or hum.Health<=0 then return end
+			local gap=cloud.Position-root.Position
+			if gap.Magnitude>12 then
+				if not lock()then return end
+				L.IsFlying=true
+				setNoclip(true)
+				ensureHoverVelocity(root)
+				L.HoverBV.Velocity=gap.Unit*200
+				if os.clock()-started>25 then break end
+				t0=os.clock() -- เวลาตีเริ่มนับตอนไปถึงเมฆ
+				task.wait()
+				continue
+			else
+				L.IsFlying=false
+				Move.snap(CFrame.lookAt(cloud.Position+Vector3.new(0,0,3),cloud.Position))
+				ensureHoverVelocity(root)
+				local tool=L.LocalPlayer.Character:FindFirstChildOfClass("Tool")
+				if not tool or tool.ToolTip~="Melee" then
+					tool=Equip.byTooltip("Melee")or tool
+				end
+				touch(cloud)
+				pcall(function()L.RegisterAttack:FireServer(0,1)end)
+				if tool then pcall(function()tool:Activate()end)end
+			end
+			task.wait(0.1)
+		end
+		L.IsFlying=false
+		local center=cloud.Position
+		for _,p in ipairs(cloudList)do
+			if p==cloud or(p.Position-center).Magnitude<60 then cloudSkip[p]=os.clock()+45 end
+		end
+	end
+	local function toScientist(current)
+		local pos=getNpcPosByName("Mad Scientist")
+		if not pos or not flyNear(current,pos+Vector3.new(0,3,0))then return false end
+		for _,root in ipairs({workspace,L.ReplicatedStorage})do
+			local folder=root:FindFirstChild("NPCs")
+			local npc=folder and folder:FindFirstChild("Mad Scientist")
+			for _,d in ipairs(npc and npc:GetDescendants()or{})do
+				if d:IsA("ProximityPrompt")and fireproximityprompt then fireproximityprompt(d)
+				elseif d:IsA("ClickDetector")and fireclickdetector then fireclickdetector(d)end
+			end
+		end
+		return true
+	end
+	local function pressChoice(text)
+		local gui=L.LocalPlayer:FindFirstChildOfClass("PlayerGui")
+		if not gui then return false end
+		for _,d in ipairs(gui:GetDescendants())do
+			if(d:IsA("TextButton")or d:IsA("TextLabel"))
+			and string.find(string.lower((d.Text:gsub("’","'"))),text,1,true)then
+				local shown,o=d.AbsoluteSize.X>0,d
+				while o and o~=gui do
+					if(o:IsA("GuiObject")and not o.Visible)or(o:IsA("ScreenGui")and not o.Enabled)then shown=false break end
+					o=o.Parent
+				end
+				if shown then
+					if os.clock()-(ElectroHintAt or -math.huge)>15 then ElectroHintAt=os.clock() Notify("Electro","กดตัวเลือกในบทสนทนาเอง",6) end
+					return false
+				end
+			end
+		end
+		return false
+	end
+	local function talk(current,text)
+		if not toScientist(current)then return false end
+		for try=1,8 do
+			task.wait(0.5)
+			if pressChoice(text)then task.wait(1)return true end
+		end
+		return false
+	end
+	local function buyElectro()
+		invoke(5,"BuyElectro")
+		task.wait(1.5)
+		if findStyleTool("Electro")then
+			BuyWait["Electro"]=nil
+			endQuest()
+			unlock()
+			say("ซื้อ Electro สำเร็จ")
+			return true
+		end
+		return false
+	end
+	local function sweepClouds(current,cloud)
+		while cloud and wanted(current)do
+			hitCloud(current,cloud)
+			task.wait(0.8) -- รอของเข้ากระเป๋า
+			boltChecked=-math.huge
+			if hasBolt()then
+				if toScientist(current)then
+					for _=1,2 do -- ครั้งแรกส่งของ ครั้งที่สองซื้อ
+						invoke(5,"BuyElectro")
+						task.wait(1.5)
+						if findTool("Electro")then break end
+					end
+					BuyWait["Electro"]=nil
+					if not findTool("Electro")then say("ส่งของยังไม่สำเร็จ กดคุยกับ Mad Scientist เอง 1 ครั้ง")end
+				end
+				return
+			end
+			cloud=findCloud()
+		end
+	end
+	local function electroQuest(current)
+		local beli=money("Beli")
+		if beli and beli<500000 then
+			BoltPending=false
+			say("Electro ต้องมี 500,000 Beli")
+			return false
+		end
+		BoltPending=true
+		if not Save.bolt then Save.bolt=true save()end
+		if findStyleTool("Electro")then endQuest()unlock()return true end
+		local got=hasBolt()
+		if got or Save.boltDone then
+			if L.Sea==1 and got then
+				say("ได้ Lightning Bolt แล้ว กลับไปส่งเควส")
+				if talk(current,"hand it over")then
+					Save.boltDone=true save()
+					boltChecked,boltHave=-math.huge,false
+					if not buyElectro()then say("ส่งเควสแล้ว กำลังลองซื้อใหม่")end
+				elseif not buyElectro()then
+					say("หาปุ่ม Hand it over ไม่เจอ กดคุยส่งของเอง 1 ครั้ง")
+					task.wait(3)
+				end
+				return true
+			elseif not got then
+				if toScientist(current)and not buyElectro()then task.wait(3)end
+				return true
+			end
+		end
+		if L.Sea~=1 then
+			unlock()
+			say("เควส Lightning Bolt ต้องอยู่ Sea 1")
+			return true
+		end
+		local drop=workspace:FindFirstChild(BoltName)
+		if drop then
+			local part=drop:IsA("BasePart")and drop or drop:FindFirstChildWhichIsA("BasePart",true)
+			if part and flyNear(current,part.Position)then touch(part)end
+			boltChecked=-math.huge
+			return true
+		end
+		if scientistAt<0 then
+			if not talk(current,"get you one")then
+				say("ถ้ายังไม่ได้รับงาน ให้กดคุยกับ Mad Scientist เอง")
+				task.wait(3)
+			end
+			scientistAt=os.clock()
+			return true
+		end
+		local cloud=findCloud()
+		if cloud then
+			sweepClouds(current,cloud)
+		else
+			say("ยืนรอเมฆดำ")
+			local pos=getNpcPosByName("Mad Scientist")
+			local root=getCharacterRoot()
+			if pos and root then
+				if(root.Position-(pos+Vector3.new(0,3,0))).Magnitude>8 then
+					flyNear(current,pos+Vector3.new(0,3,0))
+				else
+					ensureHoverVelocity(root)
+				end
+			end
+			local t0=os.clock()
+			while wanted(current)and os.clock()-t0<15 do
+				task.wait()
+				local found=findCloud()
+				if found then
+					sweepClouds(current,found)
+					break
+				end
+			end
+		end
+		return true
+	end
+
+	function RequestElectro()
+		if findStyleTool("Electro")then return say("มี Electro อยู่แล้ว")end
+		if Save.boltBuy then
+			endQuest()
+			unlock()
+			return say("ยกเลิกเควส Electro")
+		end
+		task.spawn(function()
+			local _,res=invoke(5,"BuyElectro")
+			task.wait(1.5)
+			if findStyleTool("Electro")then return say("ได้ Electro แล้ว")end
+			Save.boltBuy=os.time()
+			save()
+		end)
+	end
+	if Save.boltBuy and os.time()-Save.boltBuy>1800 then Save.boltBuy=nil end
+	BoltPending=Save.bolt==true
+
+	local startedFarm,oldTip=false,nil
+	local function farm()
+		unlock()
+		if oldTip==nil then oldTip=L.SelectedToolTip end
+		if L.SelectedToolTip~="Melee" then L.SelectedToolTip="Melee" L.LastEquip=0 end
+		if not L.FarmEnabled and not RaidEnabled then
+			startedFarm=true
+			StyleFarming=true
+			L.Logic.FarmToggle(true)
+		end
+	end
+	local function rest()
+		unlock()
+		if oldTip then L.SelectedToolTip=oldTip oldTip=nil L.LastEquip=0 end
+		if startedFarm then
+			startedFarm=false
+			StyleFarming=false
+			L.Logic.FarmToggle(false)
+		end
+	end
+
+	local function step()
+		record()
+		if findStyleTool("Electro")and(BoltPending or Save.boltBuy)then
+			endQuest()
+			unlock()
+		end
+		if Save.boltBuy then
+			if not FactoryActive then electroQuest("Electro")end
+			return
+		end
+		local name
+		for _,n in ipairs(StyleList)do
+			if StyleWant[n]then
+				if not Save.got[n]then name=n break end
+				say("มี "..n.." แล้ว")
+			end
+		end
+		StyleSea2=name=="Superhuman"
+		if not name then endQuest()return rest()end
+		if FactoryActive then return end
+		for _,req in ipairs(Need[name])do
+			local style,target=req[1],req[2]
+			if(Save.mastery[style]or 0)<target then
+				if style~="Electro" and BoltPending then endQuest()end
+				if buy(style,name)then
+					record()
+					if(Save.mastery[style]or 0)<target then
+						say(name..": ฟาร์ม "..style.." "..(Save.mastery[style]or 0).."/"..target)
+						farm()
+					end
+				elseif not(style=="Electro" and electroQuest(name))then
+					farm()
+				end
+				return
+			end
+		end
+		if notEnoughMoney(name,true)then
+			return farm()
+		end
+		if buy(name,name)then
+			record()
+			say("ได้ "..name.." แล้ว")
+			unlock()
+			return
+		end
+		if name=="Electro" then
+			if electroQuest(name)then return end
+		else
+			special(name)
+		end
+		if wanted(name)then farm()end
+	end
+
+	L.env.CrystalStyleLoop=(L.env.CrystalStyleLoop or 0)+1
+	local loopId=L.env.CrystalStyleLoop
+	task.spawn(function()
+		while L.env.CrystalStyleLoop==loopId do
+			local kick=StyleKick
+			local ok,err=pcall(step)
+			if not ok then task.wait(3)end
+			local t0=os.clock()
+			while StyleKick==kick and os.clock()-t0<2 do task.wait(0.05)end
+			if StyleKick~=kick then
+				table.clear(BuyWait)
+				L.LastSeaTravelAttempt=0
+			end
+		end
+	end)
 end)()
 StatusStart=os.time()
 StatusCards={}
-StatusRemote={Elite=string.char(78,47,65),Cake=string.char(78,47,65),PullLever=false}
-function makeCard(_0x6742)
-local _0x2F4C
-for _0x9A4D,kind in ipairs({string.char(80,97,114,97,103,114,97,112,104),string.char(76,97,98,101,108)})do
-local _0x2B8C,_0xB59A=pcall(function()
-return _0xED34.StatusTab[kind](_0xED34.StatusTab,{Title=_0x6742,Desc=string.char(46,46,46)})
-end)
-if _0x2B8C and _0xB59A then _0x2F4C=_0xB59A break end
+StatusRemote={Elite="N/A",Cake="N/A",PullLever=false}
+function makeCard(title)
+	local obj
+	for _,kind in ipairs({"Paragraph","Label"})do
+		local ok,res=pcall(function()
+			return L.StatusTab[kind](L.StatusTab,{Title=title,Desc="..."})
+		end)
+		if ok and res then obj=res break end
+	end
+	StatusCards[title]={obj=obj}
 end
-StatusCards[_0x6742]={_0x2F4C=_0x2F4C}
+function setCard(title,value)
+	local c=StatusCards[title]
+	if not c or not c.obj or c.last==value then return end
+	c.last=value
+	for _,m in ipairs({"SetDesc","SetContent","Set","SetText"})do
+		local okf,fn=pcall(function()return c.obj[m] end)
+		if okf and type(fn)=="function" and pcall(fn,c.obj,value)then return end
+	end
 end
-function setCard(_0x6742,_0x59B4)
-local _0xF116=StatusCards[_0x6742]
-if not _0xF116 or not _0xF116.obj or _0xF116.last==_0x59B4 then return end
-_0xF116.last=_0x59B4
-for _0x9A4D,_0x4312 in ipairs({string.char(83,101,116,68,101,115,99),string.char(83,101,116,67,111,110,116,101,110,116),string.char(83,101,116),string.char(83,101,116,84,101,120,116)})do
-local _0xB1A1,_0x3148=pcall(function()return _0xF116.obj[_0x4312] end)
-if _0xB1A1 and type(_0x3148)==string.char(102,117,110,99,116,105,111,110)and pcall(_0x3148,_0xF116.obj,_0x59B4)then return end
-end
-end
-_0xED34.StatusTab:Section({Title=string.char(83,101,114,118,101,114,32,83,116,97,116,115)})
-for _0x9A4D,_0x5F2B in ipairs({string.char(80,108,97,99,101,32,73,100),string.char(83,101,115,115,105,111,110,32,84,105,109,101),string.char(83,101,114,118,101,114,32,65,103,101)})do makeCard(_0x5F2B)end
-_0xED34.StatusTab:Section({Title=string.char(76,111,99,97,108,32,83,116,97,116,115)})
-for _0x9A4D,_0x5F2B in ipairs({string.char(69,108,105,116,101,32,80,114,111,103,114,101,115,115),string.char(75,101,110,32,76,101,118,101,108),string.char(67,97,107,101,32,80,114,105,110,99,101),string.char(77,121,115,116,105,99,32,73,115,108,97,110,100),string.char(77,111,111,110,32,83,116,97,116,117,115),string.char(80,114,101,104,105,115,116,111,114,105,99,32,73,115,108,97,110,100),string.char(83,112,121,32,83,116,97,116,117,115),string.char(65,119,97,107,101,110,101,100,32,66,111,115,115,101,115),string.char(82,97,99,101,32,84,105,101,114),string.char(80,117,108,108,32,76,101,118,101,114)})do makeCard(_0x5F2B)end
+L.StatusTab:Section({Title="Server Stats"})
+for _,t in ipairs({"Place Id","Session Time","Server Age"})do makeCard(t)end
+L.StatusTab:Section({Title="Local Stats"})
+for _,t in ipairs({"Elite Progress","Ken Level","Cake Prince","Mystic Island","Moon Status",
+	"Prehistoric Island","Spy Status","Awakened Bosses","Race Tier","Pull Lever"})do makeCard(t)end
 function fmtSession(sec)
-return(string.char(37,100,32,77,105,110,117,116,101,40,115,41,44,32,37,100,32,83,101,99,111,110,100,40,115,41)):format(sec//60,sec % 60)
+	return("%d Minute(s), %d Second(s)"):format(sec//60,sec % 60)
 end
 function fmtAge(sec)
-return(string.char(37,100,32,72,114,40,115,41,44,32,37,100,32,77,105,110,40,115,41,44,32,37,100,32,83,101,99,40,115,41)):format(sec//3600,(sec % 3600)//60,sec % 60)
+	return("%d Hr(s), %d Min(s), %d Sec(s)"):format(sec//3600,(sec % 3600)//60,sec % 60)
 end
 function statusMoon()
-local _0x31AF=game:GetService(string.char(76,105,103,104,116,105,110,103))
-local _0xF7F3=_0x31AF:FindFirstChildOfClass(string.char(83,107,121))
-local _0xBD08=_0xF7F3 and tostring(_0xF7F3.MoonTextureId):match(string.char(37,100,43))orstring.char(63)local _0x01BE=(_0xBD08==string.char(57,55,48,57,49,52,57,52,51,49))andstring.char(56,47,56)or(string.char(63,47,56,32,40,105,100,32).. _0xBD08 ..string.char(41))
-local _0x5F2B=_0x31AF.ClockTime
-return(string.char(80,104,97,115,101,32,58,32,37,115,32,124,32,67,108,111,99,107,32,37,48,50,100,58,37,48,50,100)):format(_0x01BE,math.floor(_0x5F2B)% 24,math.floor((_0x5F2B % 1)*60))
+	local lighting=game:GetService("Lighting")
+	local sky=lighting:FindFirstChildOfClass("Sky")
+	local id=sky and tostring(sky.MoonTextureId):match("%d+")or "?"
+	local phase=(id=="9709149431")and "8/8" or("?/8 (id " .. id .. ")")
+	local t=lighting.ClockTime
+	return("Phase : %s | Clock %02d:%02d"):format(phase,math.floor(t)% 24,math.floor((t % 1)*60))
 end
 function statusRace()
-local _0x7A73=_0xED34.LocalPlayer:FindFirstChild(string.char(68,97,116,97))
-local _0x5682=_0x7A73 and _0x7A73:FindFirstChild(string.char(82,97,99,101))
-if not _0x5682 then returnstring.char(78,47,65)end
-return tostring(_0x5682.Value)..(_0x5682:FindFirstChild(string.char(69,118,111,108,118,101,100))andstring.char(32,86,50,43)orstring.char(32,86,49))
+	local data=L.LocalPlayer:FindFirstChild("Data")
+	local race=data and data:FindFirstChild("Race")
+	if not race then return "N/A" end
+	return tostring(race.Value)..(race:FindFirstChild("Evolved")and " V2+" or " V1")
 end
 function statusKen()
-local _0xBE4C=_0xED34.LocalPlayer:FindFirstChild(string.char(86,105,115,105,111,110,82,97,100,105,117,115))
-return _0xBE4C and tostring(_0xBE4C.Value)orstring.char(78,47,65)end
-function statusIsland(_0x4B78)
-if _0xED34.Sea ~=3 then returnstring.char(78,47,65)end
-local _0x084E=workspace:FindFirstChild(string.char(77,97,112))
-for _0x9A4D,_0xD106 in ipairs(_0x4B78)do
-if _0x084E and _0x084E:FindFirstChild(_0xD106)then returnstring.char(83,112,97,119,110,101,100)end
+	local v=L.LocalPlayer:FindFirstChild("VisionRadius")
+	return v and tostring(v.Value)or "N/A"
 end
-returnstring.char(78,111,116,32,115,112,97,119,110,101,100)end
+function statusIsland(names)
+	if L.Sea ~=3 then return "N/A" end
+	local map=workspace:FindFirstChild("Map")
+	for _,n in ipairs(names)do
+		if map and map:FindFirstChild(n)then return "Spawned" end
+	end
+	return "Not spawned"
+end
 function pollStatusRemotes()
-if _0xED34.Sea ~=3 then
-StatusRemote.Elite,StatusRemote.Cake,StatusRemote.PullLever=string.char(78,47,65),string.char(78,47,65),false
-return
+	if L.Sea ~=3 then
+		StatusRemote.Elite,StatusRemote.Cake,StatusRemote.PullLever="N/A","N/A",false
+		return
+	end
+	local ok,res=invoke(3,"EliteHunter","Progress")
+	if ok and res ~=nil then StatusRemote.Elite=tostring(res)end
+	ok,res=invoke(3,"CakePrinceSpawner")
+	if ok and res ~=nil then StatusRemote.Cake=tostring(res)end
+	ok,res=invoke(3,"CheckTempleDoor")
+	if ok then StatusRemote.PullLever=res==true end
 end
-local _0x2B8C,_0xB59A=invoke(3,string.char(69,108,105,116,101,72,117,110,116,101,114),string.char(80,114,111,103,114,101,115,115))
-if _0x2B8C and _0xB59A ~=nil then StatusRemote.Elite=tostring(_0xB59A)end
-_0x2B8C,_0xB59A=invoke(3,string.char(67,97,107,101,80,114,105,110,99,101,83,112,97,119,110,101,114))
-if _0x2B8C and _0xB59A ~=nil then StatusRemote.Cake=tostring(_0xB59A)end
-_0x2B8C,_0xB59A=invoke(3,string.char(67,104,101,99,107,84,101,109,112,108,101,68,111,111,114))
-if _0x2B8C then StatusRemote.PullLever=_0xB59A==true end
-end
-_0xED34.statusLoopId=(_0xED34.env.CrystalStatusLoop or 0)+1
-_0xED34.env.CrystalStatusLoop=_0xED34.statusLoopId
+L.statusLoopId=(L.env.CrystalStatusLoop or 0)+1
+L.env.CrystalStatusLoop=L.statusLoopId
 task.spawn(function()
-local _0xEEA9=-math.huge
-while _0xED34.env.CrystalStatusLoop==_0xED34.statusLoopId do
-pcall(function()
-if os.clock()- _0xEEA9>=10 then
-_0xEEA9=os.clock()
-task.spawn(pcall,pollStatusRemotes)
-end
-setCard(string.char(80,108,97,99,101,32,73,100),tostring(game.PlaceId))
-setCard(string.char(83,101,115,115,105,111,110,32,84,105,109,101),fmtSession(os.time()- StatusStart))
-setCard(string.char(83,101,114,118,101,114,32,65,103,101),fmtAge(math.floor(workspace.DistributedGameTime)))
-setCard(string.char(69,108,105,116,101,32,80,114,111,103,114,101,115,115),StatusRemote.Elite)
-setCard(string.char(75,101,110,32,76,101,118,101,108),statusKen())
-setCard(string.char(67,97,107,101,32,80,114,105,110,99,101),StatusRemote.Cake)
-setCard(string.char(77,121,115,116,105,99,32,73,115,108,97,110,100),statusIsland({string.char(77,121,115,116,105,99,73,115,108,97,110,100),string.char(77,121,115,116,105,99,32,73,115,108,97,110,100)}))
-setCard(string.char(77,111,111,110,32,83,116,97,116,117,115),statusMoon())
-setCard(string.char(80,114,101,104,105,115,116,111,114,105,99,32,73,115,108,97,110,100),statusIsland({string.char(80,114,101,104,105,115,116,111,114,105,99,73,115,108,97,110,100),string.char(80,114,101,104,105,115,116,111,114,105,99,32,73,115,108,97,110,100)}))
-setCard(string.char(83,112,121,32,83,116,97,116,117,115),string.char(78,47,65))
-setCard(string.char(65,119,97,107,101,110,101,100,32,66,111,115,115,101,115),string.char(78,111,116,32,115,117,112,112,111,114,116,101,100))
-setCard(string.char(82,97,99,101,32,84,105,101,114),statusRace())
-setCard(string.char(80,117,108,108,32,76,101,118,101,114),StatusRemote.PullLever andstring.char(226,156,147)orstring.char(226,156,151))
+	local lastPoll=-math.huge
+	while L.env.CrystalStatusLoop==L.statusLoopId do
+		pcall(function()
+			if os.clock()- lastPoll>=10 then
+				lastPoll=os.clock()
+				task.spawn(pcall,pollStatusRemotes)
+			end
+			setCard("Place Id",tostring(game.PlaceId))
+			setCard("Session Time",fmtSession(os.time()- StatusStart))
+			setCard("Server Age",fmtAge(math.floor(workspace.DistributedGameTime)))
+			setCard("Elite Progress",StatusRemote.Elite)
+			setCard("Ken Level",statusKen())
+			setCard("Cake Prince",StatusRemote.Cake)
+			setCard("Mystic Island",statusIsland({"MysticIsland","Mystic Island"}))
+			setCard("Moon Status",statusMoon())
+			setCard("Prehistoric Island",statusIsland({"PrehistoricIsland","Prehistoric Island"}))
+			setCard("Spy Status","N/A")
+			setCard("Awakened Bosses","Not supported")
+			setCard("Race Tier",statusRace())
+			setCard("Pull Lever",StatusRemote.PullLever and "✓" or "✗")
+		end)
+		task.wait(1)
+	end
 end)
-task.wait(1)
-end
-end)
-BossSeaId=({[2753915549]=1,[4442272183]=2,[7449423635]=3})[game.PlaceId] or _0xED34.Sea
+BossSeaId=({[2753915549]=1,[4442272183]=2,[7449423635]=3})[game.PlaceId] or L.Sea
 BossSeaList={
-[1]={
-{string.char(71,111,114,105,108,108,97,32,75,105,110,103),string.char(84,104,101,32,71,111,114,105,108,108,97,32,75,105,110,103)},{string.char(66,111,98,98,121)},{string.char(84,104,101,32,83,97,119),string.char(83,97,119)},{string.char(89,101,116,105)},
-{string.char(77,111,98,32,76,101,97,100,101,114)},{string.char(86,105,99,101,32,65,100,109,105,114,97,108)},{string.char(83,97,98,101,114,32,69,120,112,101,114,116)},{string.char(87,97,114,100,101,110)},{string.char(67,104,105,101,102,32,87,97,114,100,101,110)},
-{string.char(83,119,97,110)},{string.char(77,97,103,109,97,32,71,101,110,101,114,97,108),string.char(77,97,103,109,97,32,65,100,109,105,114,97,108)},{string.char(70,105,115,104,109,97,110,32,76,111,114,100)},
-{string.char(83,107,121,32,87,97,114,108,111,114,100),string.char(87,121,115,112,101,114)},{string.char(76,105,103,104,116,110,105,110,103,32,71,111,100),string.char(84,104,117,110,100,101,114,32,71,111,100)},{string.char(67,121,98,111,114,103)},
-},
-[2]={
-{string.char(68,105,97,109,111,110,100)},{string.char(74,101,114,101,109,121)},{string.char(70,97,106,105,116,97)},{string.char(68,111,110,32,83,119,97,110)},{string.char(83,109,111,107,101,32,65,100,109,105,114,97,108)},
-{string.char(65,119,97,107,101,110,101,100,32,73,99,101,32,65,100,109,105,114,97,108),string.char(73,99,101,32,65,100,109,105,114,97,108)},{string.char(84,105,100,101,32,75,101,101,112,101,114)},{string.char(67,117,114,115,101,100,32,67,97,112,116,97,105,110)},{string.char(68,97,114,107,98,101,97,114,100)},
-},
-[3]={
-{string.char(83,116,111,110,101)},{string.char(73,115,108,97,110,100,32,69,109,112,114,101,115,115)},{string.char(75,105,108,111,32,65,100,109,105,114,97,108)},{string.char(67,97,112,116,97,105,110,32,69,108,101,112,104,97,110,116)},
-{string.char(66,101,97,117,116,105,102,117,108,32,80,105,114,97,116,101)},{string.char(67,97,107,101,32,81,117,101,101,110)},{string.char(76,111,110,103,109,97)},
-},
+	[1]={
+		{"Gorilla King","The Gorilla King"},{"Bobby"},{"The Saw","Saw"},{"Yeti"},
+		{"Mob Leader"},{"Vice Admiral"},{"Saber Expert"},{"Warden"},{"Chief Warden"},
+		{"Swan"},{"Magma General","Magma Admiral"},{"Fishman Lord"},
+		{"Sky Warlord","Wysper"},{"Lightning God","Thunder God"},{"Cyborg"},
+	},
+	[2]={
+		{"Diamond"},{"Jeremy"},{"Fajita"},{"Don Swan"},{"Smoke Admiral"},
+		{"Awakened Ice Admiral","Ice Admiral"},{"Tide Keeper"},{"Cursed Captain"},{"Darkbeard"},
+	},
+	[3]={
+		{"Stone"},{"Island Empress"},{"Kilo Admiral"},{"Captain Elephant"},
+		{"Beautiful Pirate"},{"Cake Queen"},{"Longma"},
+	},
 }
 BossNames={}
-for _0x9A4D,entry in ipairs(BossSeaList[BossSeaId] or{})do BossNames[#BossNames+1]=entry[1] end
+for _,entry in ipairs(BossSeaList[BossSeaId] or{})do BossNames[#BossNames+1]=entry[1] end
 SelectedBosses={}
-function normBossName(_0xD106)
-return(cleanMobName(_0xD106):lower():gsub(string.char(94,116,104,101,37,115,43),""):gsub(string.char(37,115,42,37,91,46,45,37,93),""))
+function normBossName(n)
+	return(cleanMobName(n):lower():gsub("^the%s+",""):gsub("%s*%[.-%]",""))
 end
 function bossEntryFor(mobName)
-local _0x5FA3=normBossName(mobName)
-for _0x9A4D,entry in ipairs(BossSeaList[BossSeaId] or{})do
-if SelectedBosses[entry[1]] then
-for _0x9A4D,alias in ipairs(entry)do
-if normBossName(alias)==_0x5FA3 then return entry end
-end
-end
-end
-return nil
+	local want=normBossName(mobName)
+	for _,entry in ipairs(BossSeaList[BossSeaId] or{})do
+		if SelectedBosses[entry[1]] then
+			for _,alias in ipairs(entry)do
+				if normBossName(alias)==want then return entry end
+			end
+		end
+	end
+	return nil
 end
 function findSelectedBoss()
-local _0x397C=getCharacterRoot()
-local _0x268C=workspace:FindFirstChild(string.char(69,110,101,109,105,101,115))
-if not _0x397C or not _0x268C then return nil end
-local _0x5188,_0xB9B4=nil,math.huge
-for _0x9A4D,_0x0352 in ipairs(_0x268C:GetChildren())do
-if isEnemyMob(_0x0352)and bossEntryFor(_0x0352.Name)then
-local _0x441D=getHitPart(_0x0352)
-if _0x441D then
-local _0xA7B7=(_0x441D.Position - _0x397C.Position).Magnitude
-if _0xA7B7<_0xB9B4 then _0x5188,_0xB9B4=_0x0352,_0xA7B7 end
+	local root=getCharacterRoot()
+	local enemies=workspace:FindFirstChild("Enemies")
+	if not root or not enemies then return nil end
+	local best,bestDist=nil,math.huge
+	for _,mob in ipairs(enemies:GetChildren())do
+		if isEnemyMob(mob)and bossEntryFor(mob.Name)then
+			local part=getHitPart(mob)
+			if part then
+				local d=(part.Position - root.Position).Magnitude
+				if d<bestDist then best,bestDist=mob,d end
+			end
+		end
+	end
+	return best
 end
+function bossLoop(myRun)
+	local lastNotice=0
+	while L.BossFarmEnabled and myRun==L.BossRun do
+		local ok,err=pcall(function()
+			if FactoryBusy then task.wait(0.3)return end
+			if L.FarmEnabled then
+				if os.clock()- lastNotice>15 then
+					lastNotice=os.clock()
+				end
+				task.wait(0.5)
+				return
+			end
+			local boss=findSelectedBoss()
+			local root=getCharacterRoot()
+			local part=boss and getHitPart(boss)
+			if not(boss and part and root)then
+				L.AttackTarget=nil
+				if root then ensureHoverVelocity(root)end
+				task.wait(0.3)
+				return
+			end
+			L.AttackTarget=boss
+			L.NameM,L.PosMon=nil,nil
+			local hoverPos=part.Position+farmOffset()
+			local _,yaw,_=root.CFrame:ToEulerAnglesYXZ()
+			local hoverCF=CFrame.new(hoverPos)*CFrame.Angles(0,yaw,0)
+			Combat.approach(hoverCF,4,function()
+				return not L.BossFarmEnabled or myRun ~=L.BossRun or L.FarmEnabled or not isAlive(boss)
+			end)
+		end)
+		if not ok then task.wait(1)end
+		task.wait()
+	end
+	if myRun==L.BossRun then
+		if not L.FarmEnabled then L.AttackTarget=nil end
+		if not L.FarmEnabled and not L.AutoSecondSeaEnabled then
+			setFlyHighlight(false)
+			Move.stop()
+		end
+	end
 end
+L.Logic.BossFarm=function(v)
+	L.BossFarmEnabled=v
+	L.BossRun+=1
+	local myRun=L.BossRun
+	if not v then
+		if not L.FarmEnabled then L.AttackTarget=nil end
+		if not L.FarmEnabled and not L.AutoSecondSeaEnabled then
+			setFlyHighlight(false)
+			Move.stop()
+		end
+		return
+	end
+	task.spawn(bossLoop,myRun)
 end
-return _0x5188
-end
-function bossLoop(_0xC252)
-local _0x18B5=0
-while _0xED34.BossFarmEnabled and _0xC252==_0xED34.BossRun do
-local _0x2B8C,_0x818C=pcall(function()
-if FactoryBusy then task.wait(0.3)return end
-if _0xED34.FarmEnabled then
-if os.clock()- _0x18B5>15 then
-_0x18B5=os.clock()
-end
-task.wait(0.5)
-return
-end
-local _0xED32=findSelectedBoss()
-local _0x397C=getCharacterRoot()
-local _0x441D=_0xED32 and getHitPart(_0xED32)
-if not(_0xED32 and _0x441D and _0x397C)then
-_0xED34.AttackTarget=nil
-if _0x397C then ensureHoverVelocity(_0x397C)end
-task.wait(0.3)
-return
-end
-_0xED34.AttackTarget=_0xED32
-_0xED34.NameM,_0xED34.PosMon=nil,nil
-local _0x5987=_0x441D.Position+farmOffset()
-local _0x9A4D,_0x45A8,_0x9A4D=_0x397C.CFrame:ToEulerAnglesYXZ()
-local _0xA2A8=CFrame.new(_0x5987)*CFrame.Angles(0,_0x45A8,0)
-Combat.approach(_0xA2A8,4,function()
-return not _0xED34.BossFarmEnabled or _0xC252 ~=_0xED34.BossRun or _0xED34.FarmEnabled or not isAlive(_0xED32)
-end)
-end)
-if not _0x2B8C then task.wait(1)end
-task.wait()
-end
-if _0xC252==_0xED34.BossRun then
-if not _0xED34.FarmEnabled then _0xED34.AttackTarget=nil end
-if not _0xED34.FarmEnabled and not _0xED34.AutoSecondSeaEnabled then
-setFlyHighlight(false)
-Move.stop()
-end
-end
-end
-_0xED34.Logic.BossFarm=function(_0xBE4C)
-_0xED34.BossFarmEnabled=_0xBE4C
-_0xED34.BossRun+=1
-local _0xC252=_0xED34.BossRun
-if not _0xBE4C then
-if not _0xED34.FarmEnabled then _0xED34.AttackTarget=nil end
-if not _0xED34.FarmEnabled and not _0xED34.AutoSecondSeaEnabled then
-setFlyHighlight(false)
-Move.stop()
-end
-return
-end
-task.spawn(bossLoop,_0xC252)
-end
-function setBossSelection(_0x9FF5)
-SelectedBosses={}
-for _0x9A4D,_0x880E in ipairs(_0x9FF5)do
-for _0x9A4D,_0x94B2 in ipairs(BossNames)do
-if _0x94B2==_0x880E then SelectedBosses[_0x880E]=true end
-end
-end
+function setBossSelection(list)
+	SelectedBosses={}
+	for _,name in ipairs(list)do
+		for _,valid in ipairs(BossNames)do
+			if valid==name then SelectedBosses[name]=true end
+		end
+	end
 end
 BossDropdown=nil
 pcall(function()
-_0xED34.Main:Section({Title=string.char(66,111,115,115,32,40,83,101,97,32).. tostring(BossSeaId)..string.char(41)})
-BossDropdown=_0xED34.Main:Dropdown({
-Title=string.char(83,101,108,101,99,116,32,66,111,115,115),
-Values=BossNames,
-Value={},
-Multi=true,
-Flag=string.char(83,101,108,101,99,116,66,111,115,115),
-Callback=function(_0xBE4C)setBossSelection(normalizeMultiSelection(_0xBE4C))end,
-})
-_0xED34.Main:Button({
-Title=string.char(83,101,108,101,99,116,32,65,108,108),
-Callback=function()
-setBossSelection(BossNames)
-pcall(function()BossDropdown:Set(BossNames)end)
-logOnly({Title=string.char(66,111,115,115),Content=string.char(224,185,128,224,184,165,224,184,183,224,184,173,224,184,129,224,184,154,224,184,173,224,184,170,224,184,151,224,184,177,224,185,137,224,184,135,224,184,171,224,184,161,224,184,148,32).. #BossNames ..string.char(32,224,184,149,224,184,177,224,184,167),Duration=2,Type=string.char(115,117,99,99,101,115,115)})
-end,
-})
-_0xED34.Main:Button({
-Title=string.char(85,110,115,101,108,101,99,116,32,65,108,108),
-Callback=function()
-setBossSelection({})
-pcall(function()BossDropdown:Set({})end)
-logOnly({Title=string.char(66,111,115,115),Content=string.char(224,184,162,224,184,129,224,185,128,224,184,165,224,184,180,224,184,129,224,184,129,224,184,178,224,184,163,224,185,128,224,184,165,224,184,183,224,184,173,224,184,129,224,184,154,224,184,173,224,184,170,224,184,151,224,184,177,224,185,137,224,184,135,224,184,171,224,184,161,224,184,148,224,185,129,224,184,165,224,185,137,224,184,167),Duration=2,Type=string.char(115,117,99,99,101,115,115)})
-end,
-})
-_0xED34.Main:Toggle({
-Title=string.char(65,117,116,111,32,70,97,114,109,32,66,111,115,115),
-Default=false,
-Flag=string.char(65,117,116,111,70,97,114,109,66,111,115,115),
-Callback=function(_0xBE4C)_0xED34.Logic.BossFarm(_0xBE4C)end,
-})
+	L.Main:Section({Title="Boss (Sea " .. tostring(BossSeaId).. ")"})
+	BossDropdown=L.Main:Dropdown({
+		Title="Select Boss",
+		Values=BossNames,
+		Value={},
+		Multi=true,
+		Flag="SelectBoss",
+		Callback=function(v)setBossSelection(normalizeMultiSelection(v))end,
+	})
+	L.Main:Button({
+		Title="Select All",
+		Callback=function()
+			setBossSelection(BossNames)
+			pcall(function()BossDropdown:Set(BossNames)end)
+			logOnly({Title="Boss",Content="เลือกบอสทั้งหมด " .. #BossNames .. " ตัว",Duration=2,Type="success"})
+		end,
+	})
+	L.Main:Button({
+		Title="Unselect All",
+		Callback=function()
+			setBossSelection({})
+			pcall(function()BossDropdown:Set({})end)
+			logOnly({Title="Boss",Content="ยกเลิกการเลือกบอสทั้งหมดแล้ว",Duration=2,Type="success"})
+		end,
+	})
+	L.Main:Toggle({
+		Title="Auto Farm Boss",
+		Default=false,
+		Flag="AutoFarmBoss",
+		Callback=function(v)L.Logic.BossFarm(v)end,
+	})
 end)
 TeleportActive=false
 TeleportRun=0
 TeleportMode=nil
 SelectedNpc,SelectedIsland=nil,nil
 function listNpcNames()
-local _0xD984,_0x9FF5={},{}
-for _0x9A4D,_0x397C in ipairs({workspace,_0xED34.ReplicatedStorage})do
-local _0x0C73=_0x397C:FindFirstChild(string.char(78,80,67,115))
-for _0x9A4D,_0xB319 in ipairs(_0x0C73 and _0x0C73:GetChildren()or{})do
-if(_0xB319:IsA(string.char(77,111,100,101,108))or _0xB319:IsA(string.char(66,97,115,101,80,97,114,116)))and not _0xD984[_0xB319.Name] then
-_0xD984[_0xB319.Name]=true
-_0x9FF5[#_0x9FF5+1]=_0xB319.Name
-end
-end
-end
-table.sort(_0x9FF5)
-return _0x9FF5
+	local seen,list={},{}
+	for _,root in ipairs({workspace,L.ReplicatedStorage})do
+		local folder=root:FindFirstChild("NPCs")
+		for _,npc in ipairs(folder and folder:GetChildren()or{})do
+			if(npc:IsA("Model")or npc:IsA("BasePart"))and not seen[npc.Name] then
+				seen[npc.Name]=true
+				list[#list+1]=npc.Name
+			end
+		end
+	end
+	table.sort(list)
+	return list
 end
 function listIslandNames()
-local _0xD984,_0x9FF5={},{}
-local _0x948C=workspace:FindFirstChild(string.char(95,87,111,114,108,100,79,114,105,103,105,110))
-local _0xFA1F=_0x948C and _0x948C:FindFirstChild(string.char(76,111,99,97,116,105,111,110,115))
-for _0x9A4D,_0x2FB3 in ipairs(_0xFA1F and _0xFA1F:GetChildren()or{})do
-if _0x2FB3:IsA(string.char(66,97,115,101,80,97,114,116))and not _0xD984[_0x2FB3.Name] then
-_0xD984[_0x2FB3.Name]=true
-_0x9FF5[#_0x9FF5+1]=_0x2FB3.Name
+	local seen,list={},{}
+	local origin=workspace:FindFirstChild("_WorldOrigin")
+	local locations=origin and origin:FindFirstChild("Locations")
+	for _,loc in ipairs(locations and locations:GetChildren()or{})do
+		if loc:IsA("BasePart")and not seen[loc.Name] then
+			seen[loc.Name]=true
+			list[#list+1]=loc.Name
+		end
+	end
+	table.sort(list)
+	return list
 end
+function getNpcPosByName(name)
+	for _,root in ipairs({workspace,L.ReplicatedStorage})do
+		local folder=root:FindFirstChild("NPCs")
+		local npc=folder and folder:FindFirstChild(name)
+		if npc and npc:IsA("Model")and npc:GetPivot().Position.Y>-10000 then return npc:GetPivot().Position end
+		if npc and npc:IsA("BasePart")then return npc.Position end
+	end
+	return nil
 end
-table.sort(_0x9FF5)
-return _0x9FF5
-end
-function getNpcPosByName(_0x880E)
-for _0x9A4D,_0x397C in ipairs({workspace,_0xED34.ReplicatedStorage})do
-local _0x0C73=_0x397C:FindFirstChild(string.char(78,80,67,115))
-local _0xB319=_0x0C73 and _0x0C73:FindFirstChild(_0x880E)
-if _0xB319 and _0xB319:IsA(string.char(77,111,100,101,108))and _0xB319:GetPivot().Position.Y>-10000 then return _0xB319:GetPivot().Position end
-if _0xB319 and _0xB319:IsA(string.char(66,97,115,101,80,97,114,116))then return _0xB319.Position end
-end
-return nil
-end
-function getIslandPosByName(_0x880E)
-local _0x948C=workspace:FindFirstChild(string.char(95,87,111,114,108,100,79,114,105,103,105,110))
-local _0xFA1F=_0x948C and _0x948C:FindFirstChild(string.char(76,111,99,97,116,105,111,110,115))
-local _0x2FB3=_0xFA1F and _0xFA1F:FindFirstChild(_0x880E)
-if _0x2FB3 and _0x2FB3:IsA(string.char(66,97,115,101,80,97,114,116))then return _0x2FB3.Position+Vector3.new(0,60,0)end
-return nil
+function getIslandPosByName(name)
+	local origin=workspace:FindFirstChild("_WorldOrigin")
+	local locations=origin and origin:FindFirstChild("Locations")
+	local loc=locations and locations:FindFirstChild(name)
+	if loc and loc:IsA("BasePart")then return loc.Position+Vector3.new(0,60,0)end
+	return nil
 end
 function teleportGoal()
-if TeleportMode==string.char(110,112,99)and SelectedNpc then
-local _0xF7C3=getNpcPosByName(SelectedNpc)
-if _0xF7C3 then
-requestNpcStream(_0xF7C3)
-return _0xF7C3+Vector3.new(0,4,0)
+	if TeleportMode=="npc" and SelectedNpc then
+		local pos=getNpcPosByName(SelectedNpc)
+		if pos then
+			requestNpcStream(pos)
+			return pos+Vector3.new(0,4,0)
+		end
+	elseif TeleportMode=="island" and SelectedIsland then
+		return getIslandPosByName(SelectedIsland)
+	end
+	return nil
 end
-elseif TeleportMode==string.char(105,115,108,97,110,100)and SelectedIsland then
-return getIslandPosByName(SelectedIsland)
+function teleportLoop(myRun)
+	local lastWarn=0
+	while TeleportActive and myRun==TeleportRun do
+		pcall(function()
+			if FactoryBusy then task.wait(0.3)return end
+			if L.FarmEnabled or L.BossFarmEnabled or RaidEnabled then
+				if os.clock()- lastWarn>15 then
+					lastWarn=os.clock()
+				end
+				task.wait(0.5)
+				return
+			end
+			local goal,root=teleportGoal(),getCharacterRoot()
+			if not goal or not root then
+				if os.clock()- lastWarn>5 then
+					lastWarn=os.clock()
+				end
+				task.wait(0.5)
+				return
+			end
+			if(root.Position - goal).Magnitude>6 then
+				Move.to(CFrame.new(goal),function()
+					return not TeleportActive or myRun ~=TeleportRun or L.FarmEnabled or L.BossFarmEnabled
+				end)
+			else
+				ensureHoverVelocity(root)
+			end
+		end)
+		task.wait()
+	end
+	if myRun==TeleportRun and not(L.FarmEnabled or L.BossFarmEnabled or L.AutoSecondSeaEnabled)then
+		Move.stop()
+	end
 end
-return nil
-end
-function teleportLoop(_0xC252)
-local _0xF7BA=0
-while TeleportActive and _0xC252==TeleportRun do
-pcall(function()
-if FactoryBusy then task.wait(0.3)return end
-if _0xED34.FarmEnabled or _0xED34.BossFarmEnabled or RaidEnabled then
-if os.clock()- _0xF7BA>15 then
-_0xF7BA=os.clock()
-end
-task.wait(0.5)
-return
-end
-local _0xC8BB,_0x397C=teleportGoal(),getCharacterRoot()
-if not _0xC8BB or not _0x397C then
-if os.clock()- _0xF7BA>5 then
-_0xF7BA=os.clock()
-end
-task.wait(0.5)
-return
-end
-if(_0x397C.Position - _0xC8BB).Magnitude>6 then
-Move.to(CFrame.new(_0xC8BB),function()
-return not TeleportActive or _0xC252 ~=TeleportRun or _0xED34.FarmEnabled or _0xED34.BossFarmEnabled
-end)
-else
-ensureHoverVelocity(_0x397C)
-end
-end)
-task.wait()
-end
-if _0xC252==TeleportRun and not(_0xED34.FarmEnabled or _0xED34.BossFarmEnabled or _0xED34.AutoSecondSeaEnabled)then
-Move.stop()
-end
-end
-_0xED34.Logic.TeleportGo=function(_0x9B03,_0xBE4C)
-TeleportRun+=1
-local _0xC252=TeleportRun
-if not _0xBE4C then
-if TeleportMode==_0x9B03 then
-TeleportActive=false
-if not(_0xED34.FarmEnabled or _0xED34.BossFarmEnabled or _0xED34.AutoSecondSeaEnabled)then Move.stop()end
-end
-return
-end
-TeleportMode=_0x9B03
-TeleportActive=true
-task.spawn(teleportLoop,_0xC252)
+L.Logic.TeleportGo=function(mode,v)
+	TeleportRun+=1
+	local myRun=TeleportRun
+	if not v then
+		if TeleportMode==mode then
+			TeleportActive=false
+			if not(L.FarmEnabled or L.BossFarmEnabled or L.AutoSecondSeaEnabled)then Move.stop()end
+		end
+		return
+	end
+	TeleportMode=mode
+	TeleportActive=true
+	task.spawn(teleportLoop,myRun)
 end
 notifyTele=logOnly
 HopBusy=false
 HopBlacklist={}
 HopMaxPlayers=12
-HopDiag=""HopTotal=0
-function callTimeout(_0x9C7E,_0x3148,...)
-local _0x7E06=table.pack(...)
-local _0xA0AC,_0x2B8C,_0xB59A=false,false,nil
-task.spawn(function()
-_0x2B8C,_0xB59A=pcall(_0x3148,table.unpack(_0x7E06,1,_0x7E06.n))
-_0xA0AC=true
-end)
-local _0xACEF=os.clock()
-while not _0xA0AC and os.clock()- _0xACEF<_0x9C7E do task.wait(0.05)end
-if not _0xA0AC then return false,string.char(116,105,109,101,111,117,116)end
-return _0x2B8C,_0xB59A
+HopDiag=""
+HopTotal=0
+function callTimeout(timeout,fn,...)
+	local args=table.pack(...)
+	local done,ok,res=false,false,nil
+	task.spawn(function()
+		ok,res=pcall(fn,table.unpack(args,1,args.n))
+		done=true
+	end)
+	local t0=os.clock()
+	while not done and os.clock()- t0<timeout do task.wait(0.05)end
+	if not done then return false,"timeout" end
+	return ok,res
 end
 function findServerBrowser()
-local _0xFA12=_0xED34.ReplicatedStorage:FindFirstChild(string.char(95,95,83,101,114,118,101,114,66,114,111,119,115,101,114))
-if not _0xFA12 then _0xFA12=_0xED34.ReplicatedStorage:WaitForChild(string.char(95,95,83,101,114,118,101,114,66,114,111,119,115,101,114),3)end
-if not _0xFA12 then _0xFA12=_0xED34.ReplicatedStorage:FindFirstChild(string.char(95,95,83,101,114,118,101,114,66,114,111,119,115,101,114),true)end
-if _0xFA12 and _0xFA12:IsA(string.char(82,101,109,111,116,101,70,117,110,99,116,105,111,110))then return _0xFA12 end
-return nil
+	local b=L.ReplicatedStorage:FindFirstChild("__ServerBrowser")
+	if not b then b=L.ReplicatedStorage:WaitForChild("__ServerBrowser",3)end
+	if not b then b=L.ReplicatedStorage:FindFirstChild("__ServerBrowser",true)end
+	if b and b:IsA("RemoteFunction")then return b end
+	return nil
 end
-function collectHopServers(_0x897C,strict)
-local _0x9FF5,_0xD984={},{}
-local _0x74F7=strict and(HopMaxPlayers - 1)or HopMaxPlayers
-local _0xAFFA=os.clock()
-local _0xBC22=false
-HopTotal=0
-HopDiag=string.char(224,185,132,224,184,161,224,185,136,224,185,132,224,184,148,224,185,137,224,184,163,224,184,177,224,184,154,224,184,163,224,184,178,224,184,162,224,184,129,224,184,178,224,184,163,224,185,128,224,184,139,224,184,180,224,184,163,224,185,140,224,184,159)local _0x6FBC,_0xCD10={},{}
-for _0x9A4D=1,8 do
-local _0x8892=math.random(1,75)
-if not _0xCD10[_0x8892] then _0xCD10[_0x8892]=true _0x6FBC[#_0x6FBC+1]=_0x8892 end
-end
-for _0x8892=1,4 do
-if not _0xCD10[_0x8892] then _0xCD10[_0x8892]=true _0x6FBC[#_0x6FBC+1]=_0x8892 end
-end
-local _0xD572=0
-for _0x9A4D,page in ipairs(_0x6FBC)do
-local _0x2B8C,_0xDF89=callTimeout(8,function()return _0x897C:InvokeServer(page)end)
-if not _0x2B8C or type(_0xDF89)~=string.char(116,97,98,108,101)then
-_0xD572+=1
-HopDiag=(string.char(224,184,171,224,184,153,224,185,137,224,184,178,32,37,100,58,32,111,107,61,37,115,32,224,185,132,224,184,148,224,185,137,32,37,115,32,37,115)):format(page,tostring(_0x2B8C),type(_0xDF89),type(_0xDF89)==string.char(115,116,114,105,110,103)and _0xDF89 or"")
-if _0xD572>=3 then break end
-else
-for _0x09D5,_0xCC30 in pairs(_0xDF89)do
-HopTotal+=1
-if not _0xBC22 then
-_0xBC22=true
-local _0x8BB9={}
-if type(_0xCC30)==string.char(116,97,98,108,101)then
-for k in pairs(_0xCC30)do _0x8BB9[#_0x8BB9+1]=tostring(k)end
-end
-HopDiag=(string.char(224,184,149,224,184,177,224,184,167,224,184,173,224,184,162,224,185,136,224,184,178,224,184,135,32,107,101,121,61,37,115,32,105,110,102,111,61,37,115,32,102,105,101,108,100,115,61,37,115)):format(tostring(_0x09D5):sub(1,8),type(_0xCC30),table.concat(_0x8BB9,string.char(44)))
-end
-local _0xBD08=nil
-if type(_0x09D5)==string.char(115,116,114,105,110,103)and #_0x09D5>=16 then
-_0xBD08=_0x09D5
-elseif type(_0xCC30)==string.char(116,97,98,108,101)then
-_0xBD08=_0xCC30.JobId or _0xCC30.Id
-end
-if type(_0xBD08)==string.char(115,116,114,105,110,103)and _0xBD08 ~=game.JobId and not _0xD984[_0xBD08] then
-_0xD984[_0xBD08]=true
-local _0xC70D=HopBlacklist[_0xBD08]
-if not(_0xC70D and _0xAFFA - _0xC70D<120)then
-local _0x0FAE=type(_0xCC30)==string.char(116,97,98,108,101)and tonumber(_0xCC30.Count or _0xCC30.Players or _0xCC30.PlayerCount)or nil
-if not _0x0FAE or _0x0FAE<_0x74F7 then _0x9FF5[#_0x9FF5+1]=_0xBD08 end
-end
-end
-end
-end
-if #_0x9FF5>=10 then break end
-end
-return _0x9FF5
+function collectHopServers(browser,strict)
+	local list,seen={},{}
+	local limit=strict and(HopMaxPlayers - 1)or HopMaxPlayers
+	local now=os.clock()
+	local sampled=false
+	HopTotal=0
+	HopDiag="ไม่ได้รับรายการเซิร์ฟ"
+	local pages,usedPage={},{}
+	for _=1,8 do
+		local pg=math.random(1,75)
+		if not usedPage[pg] then usedPage[pg]=true pages[#pages+1]=pg end
+	end
+	for pg=1,4 do
+		if not usedPage[pg] then usedPage[pg]=true pages[#pages+1]=pg end
+	end
+	local hardFails=0
+	for _,page in ipairs(pages)do
+		local ok,servers=callTimeout(8,function()return browser:InvokeServer(page)end)
+		if not ok or type(servers)~="table" then
+			hardFails+=1
+			HopDiag=("หน้า %d: ok=%s ได้ %s %s"):format(page,tostring(ok),type(servers),type(servers)=="string" and servers or "")
+			if hardFails>=3 then break end
+		else
+			for key,info in pairs(servers)do
+				HopTotal+=1
+				if not sampled then
+					sampled=true
+					local keys={}
+					if type(info)=="table" then
+						for k in pairs(info)do keys[#keys+1]=tostring(k)end
+					end
+					HopDiag=("ตัวอย่าง key=%s info=%s fields=%s"):format(tostring(key):sub(1,8),type(info),table.concat(keys,","))
+				end
+				local id=nil
+				if type(key)=="string" and #key>=16 then
+					id=key
+				elseif type(info)=="table" then
+					id=info.JobId or info.Id
+				end
+				if type(id)=="string" and id ~=game.JobId and not seen[id] then
+					seen[id]=true
+					local failedAt=HopBlacklist[id]
+					if not(failedAt and now - failedAt<120)then
+						local count=type(info)=="table" and tonumber(info.Count or info.Players or info.PlayerCount)or nil
+						if not count or count<limit then list[#list+1]=id end
+					end
+				end
+			end
+		end
+		if #list>=10 then break end
+	end
+	return list
 end
 function watchTeleport()
-local _0xE03E=game:GetService(string.char(84,101,108,101,112,111,114,116,83,101,114,118,105,99,101))
-local _0xC519={_0xB8B3=nil}
-_0xC519.c1=_0xE03E.TeleportInitFailed:Connect(function(_0x9A4D,_0x7B7B,message)
-_0xC519.state=string.char(102,97,105,108,101,100)end)
-_0xC519.c2=_0xED34.LocalPlayer.OnTeleport:Connect(function(st)
-if st==Enum.TeleportState.Failed then
-_0xC519.state=string.char(102,97,105,108,101,100)elseif _0xC519.state ~=string.char(102,97,105,108,101,100)then
-_0xC519.state=string.char(115,116,97,114,116,101,100)end
-end)
-function _0xC519.stop()
-if _0xC519.c1 then _0xC519.c1:Disconnect()_0xC519.c1=nil end
-if _0xC519.c2 then _0xC519.c2:Disconnect()_0xC519.c2=nil end
+	local TeleportService=game:GetService("TeleportService")
+	local w={state=nil}
+	w.c1=TeleportService.TeleportInitFailed:Connect(function(_,result,message)
+		w.state="failed"
+	end)
+	w.c2=L.LocalPlayer.OnTeleport:Connect(function(st)
+		if st==Enum.TeleportState.Failed then
+			w.state="failed"
+		elseif w.state ~="failed" then
+			w.state="started"
+		end
+	end)
+	function w.stop()
+		if w.c1 then w.c1:Disconnect()w.c1=nil end
+		if w.c2 then w.c2:Disconnect()w.c2=nil end
+	end
+	return w
 end
-return _0xC519
+function waitWatch(w,timeout)
+	local t0=os.clock()
+	while not w.state and os.clock()- t0<timeout do task.wait(0.1)end
+	if w.state=="started" then
+		local t1=os.clock()
+		while w.state=="started" and os.clock()- t1<3 do task.wait(0.1)end
+	end
+	return w.state
 end
-function waitWatch(_0xC519,_0x9C7E)
-local _0xACEF=os.clock()
-while not _0xC519.state and os.clock()- _0xACEF<_0x9C7E do task.wait(0.1)end
-if _0xC519.state==string.char(115,116,97,114,116,101,100)then
-local _0x8F3E=os.clock()
-while _0xC519.state==string.char(115,116,97,114,116,101,100)and os.clock()- _0x8F3E<3 do task.wait(0.1)end
-end
-return _0xC519.state
-end
-HopApiDiag=""function httpGetBody(_0x00C1)
-local _0x5CA0=(syn and syn.request)or request or http_request or(http and http.request)or(fluxus and fluxus.request)
-if _0x5CA0 then
-local _0x2B8C,_0xB59A=pcall(_0x5CA0,{Url=_0x00C1,Method=string.char(71,69,84)})
-if _0x2B8C and type(_0xB59A)==string.char(116,97,98,108,101)then
-if _0xB59A.Body and(_0xB59A.StatusCode==200 or _0xB59A.Success==true)then return _0xB59A.Body end
-HopApiDiag=string.char(72,84,84,80,32).. tostring(_0xB59A.StatusCode or _0xB59A.StatusMessage)
-elseif not _0x2B8C then
-HopApiDiag=tostring(_0xB59A)
-end
-end
-local _0x410D,_0xE976=pcall(function()return game:HttpGet(_0x00C1)end)
-if _0x410D and type(_0xE976)==string.char(115,116,114,105,110,103)and #_0xE976>2 then return _0xE976 end
-return nil
+HopApiDiag=""
+function httpGetBody(url)
+	local req=(syn and syn.request)or request or http_request or(http and http.request)or(fluxus and fluxus.request)
+	if req then
+		local ok,res=pcall(req,{Url=url,Method="GET"})
+		if ok and type(res)=="table" then
+			if res.Body and(res.StatusCode==200 or res.Success==true)then return res.Body end
+			HopApiDiag="HTTP " .. tostring(res.StatusCode or res.StatusMessage)
+		elseif not ok then
+			HopApiDiag=tostring(res)
+		end
+	end
+	local ok2,body=pcall(function()return game:HttpGet(url)end)
+	if ok2 and type(body)=="string" and #body>2 then return body end
+	return nil
 end
 function fetchApiServers()
-local _0xD11F=game:GetService(string.char(72,116,116,112,83,101,114,118,105,99,101))
-local _0x9FF5,_0x103D={},nil
-local _0x242F=math.random(1,2)==1 andstring.char(65,115,99)orstring.char(68,101,115,99)local _0xAFFA=os.clock()
-HopApiDiag=string.char(224,185,132,224,184,161,224,185,136,224,185,132,224,184,148,224,185,137,224,184,130,224,185,137,224,184,173,224,184,161,224,184,185,224,184,165,224,184,136,224,184,178,224,184,129,32,65,80,73)for _0x9A4D=1,3 do
-local _0x00C1=(string.char(104,116,116,112,115,58,47,47,103,97,109,101,115,46,114,111,98,108,111,120,46,99,111,109,47,118,49,47,103,97,109,101,115,47,37,100,47,115,101,114,118,101,114,115,47,80,117,98,108,105,99,63,115,111,114,116,79,114,100,101,114,61,37,115,38,101,120,99,108,117,100,101,70,117,108,108,71,97,109,101,115,61,116,114,117,101,38,108,105,109,105,116,61,49,48,48)):format(game.PlaceId,_0x242F)
-if _0x103D then _0x00C1=_0x00C1 ..string.char(38,99,117,114,115,111,114,61).. _0x103D end
-local _0xE976=httpGetBody(_0x00C1)
-if not _0xE976 then break end
-local _0x2B8C,_0x7A73=pcall(function()return _0xD11F:JSONDecode(_0xE976)end)
-if not _0x2B8C or type(_0x7A73)~=string.char(116,97,98,108,101)or type(_0x7A73.data)~=string.char(116,97,98,108,101)then
-HopApiDiag=string.char(224,184,173,224,185,136,224,184,178,224,184,153,32,74,83,79,78,32,224,185,132,224,184,161,224,185,136,224,185,132,224,184,148,224,185,137)break
+	local HttpService=game:GetService("HttpService")
+	local list,cursor={},nil
+	local order=math.random(1,2)==1 and "Asc" or "Desc"
+	local now=os.clock()
+	HopApiDiag="ไม่ได้ข้อมูลจาก API"
+	for _=1,3 do
+		local url=("https://games.roblox.com/v1/games/%d/servers/Public?sortOrder=%s&excludeFullGames=true&limit=100"):format(game.PlaceId,order)
+		if cursor then url=url .. "&cursor=" .. cursor end
+		local body=httpGetBody(url)
+		if not body then break end
+		local ok,data=pcall(function()return HttpService:JSONDecode(body)end)
+		if not ok or type(data)~="table" or type(data.data)~="table" then
+			HopApiDiag="อ่าน JSON ไม่ได้"
+			break
+		end
+		for _,s in ipairs(data.data)do
+			if type(s)=="table" and type(s.id)=="string" and s.id ~=game.JobId then
+				local playing,maxP=tonumber(s.playing),tonumber(s.maxPlayers)
+				local failedAt=HopBlacklist[s.id]
+				if playing and maxP and playing<maxP and not(failedAt and now - failedAt<120)then
+					list[#list+1]=s.id
+				end
+			end
+		end
+		HopApiDiag=("API ได้ %d เซิร์ฟที่ว่าง"):format(#list)
+		cursor=data.nextPageCursor
+		if type(cursor)~="string" or #list>=20 then break end
+	end
+	return list
 end
-for _0x9A4D,s in ipairs(_0x7A73.data)do
-if type(s)==string.char(116,97,98,108,101)and type(s.id)==string.char(115,116,114,105,110,103)and s.id ~=game.JobId then
-local _0x411A,_0x7581=tonumber(s.playing),tonumber(s.maxPlayers)
-local _0xC70D=HopBlacklist[s.id]
-if _0x411A and _0x7581 and _0x411A<_0x7581 and not(_0xC70D and _0xAFFA - _0xC70D<120)then
-_0x9FF5[#_0x9FF5+1]=s.id
+function tryDirectTeleport(id)
+	local TeleportService=game:GetService("TeleportService")
+	local w=watchTeleport()
+	local ok=pcall(function()TeleportService:TeleportToPlaceInstance(game.PlaceId,id,L.LocalPlayer)end)
+	local state=ok and waitWatch(w,8)or "failed"
+	w.stop()
+	return state=="started"
 end
+function tryBrowserTeleport(browser,id)
+	local w=watchTeleport()
+	local ok,res=callTimeout(12,function()return browser:InvokeServer("teleport",id)end)
+	local state="failed"
+	if ok and res ~=false then state=waitWatch(w,10)end
+	w.stop()
+	return state=="started"
 end
-end
-HopApiDiag=(string.char(65,80,73,32,224,185,132,224,184,148,224,185,137,32,37,100,32,224,185,128,224,184,139,224,184,180,224,184,163,224,185,140,224,184,159,224,184,151,224,184,181,224,185,136,224,184,167,224,185,136,224,184,178,224,184,135)):format(#_0x9FF5)
-_0x103D=_0x7A73.nextPageCursor
-if type(_0x103D)~=string.char(115,116,114,105,110,103)or #_0x9FF5>=20 then break end
-end
-return _0x9FF5
-end
-function tryDirectTeleport(_0xBD08)
-local _0xE03E=game:GetService(string.char(84,101,108,101,112,111,114,116,83,101,114,118,105,99,101))
-local _0xC519=watchTeleport()
-local _0x2B8C=pcall(function()_0xE03E:TeleportToPlaceInstance(game.PlaceId,_0xBD08,_0xED34.LocalPlayer)end)
-local _0xB8B3=_0x2B8C and waitWatch(_0xC519,8)orstring.char(102,97,105,108,101,100)_0xC519.stop()
-return _0xB8B3==string.char(115,116,97,114,116,101,100)end
-function tryBrowserTeleport(_0x897C,_0xBD08)
-local _0xC519=watchTeleport()
-local _0x2B8C,_0xB59A=callTimeout(12,function()return _0x897C:InvokeServer(string.char(116,101,108,101,112,111,114,116),_0xBD08)end)
-local _0xB8B3=string.char(102,97,105,108,101,100)if _0x2B8C and _0xB59A ~=false then _0xB8B3=waitWatch(_0xC519,10)end
-_0xC519.stop()
-return _0xB8B3==string.char(115,116,97,114,116,101,100)end
-function tryJob(_0x897C,_0xBD08)
-if _0x897C and tryBrowserTeleport(_0x897C,_0xBD08)then return true end
-if tryDirectTeleport(_0xBD08)then return true end
-HopBlacklist[_0xBD08]=os.clock()
-return false
+function tryJob(browser,id)
+	if browser and tryBrowserTeleport(browser,id)then return true end
+	if tryDirectTeleport(id)then return true end
+	HopBlacklist[id]=os.clock()
+	return false
 end
 function browserHop()
-local _0x897C=findServerBrowser()
-local _0x9FF5={}
-if _0x897C then
-local _0x2B8C,_0xCEB4=pcall(function()
-local _0x083D=collectHopServers(_0x897C,true)
-if #_0x083D==0 then _0x083D=collectHopServers(_0x897C,false)end
-return _0x083D
-end)
-if _0x2B8C and type(_0xCEB4)==string.char(116,97,98,108,101)then _0x9FF5=_0xCEB4 end
-endif #_0x9FF5==0 then
-local _0x2B8C,_0xCEB4=pcall(fetchApiServers)
-if _0x2B8C and type(_0xCEB4)==string.char(116,97,98,108,101)then _0x9FF5=_0xCEB4 end
+	local browser=findServerBrowser()
+	local list={}
+	if browser then
+		local ok,l=pcall(function()
+			local r=collectHopServers(browser,true)
+			if #r==0 then r=collectHopServers(browser,false)end
+			return r
+		end)
+		if ok and type(l)=="table" then list=l end
+	end
+	-- ไม่มีรายชื่อจาก __ServerBrowser ให้ใช้ API แทน
+	if #list==0 then
+		local ok,l=pcall(fetchApiServers)
+		if ok and type(l)=="table" then list=l end
+	end
+	if #list==0 then
+		Notify("Hop Server","ไม่ได้รายชื่อเซิร์ฟ: "..HopDiag.." / "..HopApiDiag,8)
+		return false
+	end
+	for i=#list,2,-1 do
+		local j=math.random(1,i)
+		list[i],list[j]=list[j],list[i]
+	end
+	for i=1,math.min(#list,6)do
+		if tryJob(browser,list[i])then return true end
+	end
+	Notify("Hop Server","ย้ายเซิร์ฟไม่สำเร็จ",6)
+	return false
 end
-if #_0x9FF5==0 then
-Notify(string.char(72,111,112,32,83,101,114,118,101,114),string.char(224,185,132,224,184,161,224,185,136,224,185,132,224,184,148,224,185,137,224,184,163,224,184,178,224,184,162,224,184,138,224,184,183,224,185,136,224,184,173,224,185,128,224,184,139,224,184,180,224,184,163,224,185,140,224,184,159,58,32)..HopDiag..string.char(32,47,32)..HopApiDiag,8)
-return false
-end
-for _0xD33D=#_0x9FF5,2,-1 do
-local _0xB28A=math.random(1,_0xD33D)
-_0x9FF5[_0xD33D],_0x9FF5[_0xB28A]=_0x9FF5[_0xB28A],_0x9FF5[_0xD33D]
-end
-for _0xD33D=1,math.min(#_0x9FF5,6)do
-if tryJob(_0x897C,_0x9FF5[_0xD33D])then return true end
-end
-Notify(string.char(72,111,112,32,83,101,114,118,101,114),string.char(224,184,162,224,185,137,224,184,178,224,184,162,224,185,128,224,184,139,224,184,180,224,184,163,224,185,140,224,184,159,224,185,132,224,184,161,224,185,136,224,184,170,224,184,179,224,185,128,224,184,163,224,185,135,224,184,136),6)
-return false
-endfunction pauseForTeleport(_0x3148)
-if HopBusy then return false end
-HopBusy=true
-local _0x74E7=_0xED34.FarmEnabled
-if _0x74E7 then pcall(_0xED34.Logic.FarmToggle,false)end
-local _0x438B,_0xA0AC=_0xED34.FarmRun,false
-for _0x6048=1,2 do
-task.wait(_0x6048==1 and 3 or 12)local _0x87C6,_0x2B8C=pcall(_0x3148)
-_0xA0AC=_0x87C6 and _0x2B8C==true
-if _0xA0AC then break end
-warn(string.char(91,67,114,121,115,116,97,108,93,32,224,184,162,224,185,137,224,184,178,224,184,162,224,185,128,224,184,139,224,184,180,224,184,163,224,185,140,224,184,159,224,185,132,224,184,161,224,185,136,224,184,170,224,184,179,224,185,128,224,184,163,224,185,135,224,184,136,32,224,184,163,224,184,173,224,184,154,224,184,151,224,184,181,224,185,136,32)..try..(_0x87C6 and""or (string.char(58,32)..tostring(_0x2B8C))))
-end
-HopBusy=falseif _0x74E7 and not _0xA0AC and _0xED34.FarmRun==_0x438B then pcall(_0xED34.Logic.FarmToggle,true)end
-return _0xA0AC
+-- พักฟาร์มและหยุดตีระหว่างย้ายเซิร์ฟ ถ้าย้ายไม่สำเร็จค่อยเปิดฟาร์มกลับ
+function pauseForTeleport(fn)
+	if HopBusy then return false end
+	HopBusy=true
+	local wasFarm=L.FarmEnabled
+	if wasFarm then pcall(L.Logic.FarmToggle,false)end
+	local run,done=L.FarmRun,false
+	for try=1,2 do
+		task.wait(try==1 and 3 or 12) -- รอให้พ้นสถานะต่อสู้
+		local pok,ok=pcall(fn)
+		done=pok and ok==true
+		if done then break end
+		warn("[Crystal] ย้ายเซิร์ฟไม่สำเร็จ รอบที่ "..try..(pok and "" or (": "..tostring(ok))))
+	end
+	HopBusy=false
+	-- เปิดกลับเฉพาะถ้าระหว่างรอไม่มีใครกดเปิด/ปิดฟาร์มเอง
+	if wasFarm and not done and L.FarmRun==run then pcall(L.Logic.FarmToggle,true)end
+	return done
 end
 function hopServer()
-return pauseForTeleport(browserHop)
+	return pauseForTeleport(browserHop)
 end
 function rejoinCurrent()
-local _0xBD08=game.JobId
-if type(_0xBD08)~=string.char(115,116,114,105,110,103)or _0xBD08==""then return false end
-local _0x897C=findServerBrowser()
-return tryJob(_0x897C,_0xBD08)
+	local id=game.JobId
+	if type(id)~="string" or id=="" then return false end
+	local browser=findServerBrowser()
+	return tryJob(browser,id)
 end
 function rejoinServer()
-return pauseForTeleport(function()
-return rejoinCurrent()or browserHop()
-end)
+	return pauseForTeleport(function()
+		return rejoinCurrent()or browserHop()
+	end)
 end
-function safeValues(_0x9FF5)
-if type(_0x9FF5)~=string.char(116,97,98,108,101)or #_0x9FF5==0 then return{string.char(45)}end
-return _0x9FF5
+function safeValues(list)
+	if type(list)~="table" or #list==0 then return{"-"}end
+	return list
 end
-function singleValue(_0xBE4C)
-if type(_0xBE4C)==string.char(116,97,98,108,101)then _0xBE4C=_0xBE4C[1] end
-if type(_0xBE4C)==string.char(115,116,114,105,110,103)and _0xBE4C ~=string.char(45)then return _0xBE4C end
-return nil
+function singleValue(v)
+	if type(v)=="table" then v=v[1] end
+	if type(v)=="string" and v ~="-" then return v end
+	return nil
 end
 pcall(function()
-_0xED34.TeleportTab:Section({Title=string.char(78,80,67)})
-_0xED34.TeleportTab:Dropdown({
-Title=string.char(83,101,108,101,99,116,32,78,80,67),
-Values=safeValues(listNpcNames()),
-Flag=string.char(84,101,108,101,112,111,114,116,78,112,99),
-Callback=function(_0xBE4C)SelectedNpc=singleValue(_0xBE4C)end,
-})
-_0xED34.TeleportTab:Toggle({
-Title=string.char(71,111,32,84,111,32,78,80,67),
-Default=false,
-Flag=string.char(71,111,84,111,78,112,99),
-Callback=function(_0xBE4C)_0xED34.Logic.TeleportGo(string.char(110,112,99),_0xBE4C)end,
-})
+	L.TeleportTab:Section({Title="NPC"})
+	L.TeleportTab:Dropdown({
+		Title="Select NPC",
+		Values=safeValues(listNpcNames()),
+		Flag="TeleportNpc",
+		Callback=function(v)SelectedNpc=singleValue(v)end,
+	})
+	L.TeleportTab:Toggle({
+		Title="Go To NPC",
+		Default=false,
+		Flag="GoToNpc",
+		Callback=function(v)L.Logic.TeleportGo("npc",v)end,
+	})
 end)
 pcall(function()
-_0xED34.TeleportTab:Section({Title=string.char(73,115,108,97,110,100)})
-_0xED34.TeleportTab:Dropdown({
-Title=string.char(83,101,108,101,99,116,32,73,115,108,97,110,100),
-Values=safeValues(listIslandNames()),
-Flag=string.char(84,101,108,101,112,111,114,116,73,115,108,97,110,100),
-Callback=function(_0xBE4C)SelectedIsland=singleValue(_0xBE4C)end,
-})
-_0xED34.TeleportTab:Toggle({
-Title=string.char(71,111,32,84,111,32,73,115,108,97,110,100),
-Default=false,
-Flag=string.char(71,111,84,111,73,115,108,97,110,100),
-Callback=function(_0xBE4C)_0xED34.Logic.TeleportGo(string.char(105,115,108,97,110,100),_0xBE4C)end,
-})
+	L.TeleportTab:Section({Title="Island"})
+	L.TeleportTab:Dropdown({
+		Title="Select Island",
+		Values=safeValues(listIslandNames()),
+		Flag="TeleportIsland",
+		Callback=function(v)SelectedIsland=singleValue(v)end,
+	})
+	L.TeleportTab:Toggle({
+		Title="Go To Island",
+		Default=false,
+		Flag="GoToIsland",
+		Callback=function(v)L.Logic.TeleportGo("island",v)end,
+	})
 end)
-_0xED34.okServerUi,_0xED34.errServerUi=pcall(function()
-_0xED34.TeleportTab:Section({Title=string.char(83,101,97)})
-_0xED34.TeleportTab:Button({Title=string.char(83,101,97,32,49),Callback=function()task.spawn(invoke,5,string.char(84,114,97,118,101,108,77,97,105,110))end})
-_0xED34.TeleportTab:Button({Title=string.char(83,101,97,32,50),Callback=function()task.spawn(invoke,5,string.char(84,114,97,118,101,108,68,114,101,115,115,114,111,115,97))end})
-_0xED34.TeleportTab:Button({Title=string.char(83,101,97,32,51),Callback=function()task.spawn(invoke,5,string.char(84,114,97,118,101,108,90,111,117))end})
-_0xED34.TeleportTab:Section({Title=string.char(83,101,114,118,101,114)})
-_0xED34.TeleportTab:Button({Title=string.char(82,101,106,111,105,110),Callback=function()task.spawn(rejoinServer)end})
-_0xED34.TeleportTab:Button({Title=string.char(72,111,112,32,83,101,114,118,101,114),Callback=function()task.spawn(hopServer)end})
+L.okServerUi,L.errServerUi=pcall(function()
+	L.TeleportTab:Section({Title="Sea"})
+	L.TeleportTab:Button({Title="Sea 1",Callback=function()task.spawn(invoke,5,"TravelMain")end})
+	L.TeleportTab:Button({Title="Sea 2",Callback=function()task.spawn(invoke,5,"TravelDressrosa")end})
+	L.TeleportTab:Button({Title="Sea 3",Callback=function()task.spawn(invoke,5,"TravelZou")end})
+	L.TeleportTab:Section({Title="Server"})
+	L.TeleportTab:Button({Title="Rejoin",Callback=function()task.spawn(rejoinServer)end})
+	L.TeleportTab:Button({Title="Hop Server",Callback=function()task.spawn(hopServer)end})
 end)
-if not _0xED34.okServerUi then end
+if not L.okServerUi then end
 AutoThirdSeaRun=AutoThirdSeaRun or 0
 thirdNotify=logOnly
-function findThirdMob(_0x880E)
-for _0x9A4D,_0x0C73 in ipairs({workspace:FindFirstChild(string.char(69,110,101,109,105,101,115)),_0x880E~=string.char(114,105,112,95,105,110,100,114,97)and _0xED34.ReplicatedStorage or nil})do
-for _0x9A4D,_0x4312 in ipairs(_0x0C73 and _0x0C73:GetChildren() or {})do
-if _0x4312:IsA(string.char(77,111,100,101,108))and string.find(_0x4312.Name,_0x880E,1,true)and isAlive(_0x4312)and getHitPart(_0x4312)then return _0x4312 end
+function findThirdMob(name)
+	for _,folder in ipairs({workspace:FindFirstChild("Enemies"),name~="rip_indra" and L.ReplicatedStorage or nil})do
+		for _,m in ipairs(folder and folder:GetChildren() or {})do
+			if m:IsA("Model")and string.find(m.Name,name,1,true)and isAlive(m)and getHitPart(m)then return m end
+		end
+	end
+	return nil
 end
+function thirdFight(run,name)
+	local mob=findThirdMob(name)
+	if not mob then return false end
+	thirdNotify("กำลังตี "..name)
+	while AutoThirdSeaEnabled and run==AutoThirdSeaRun and isAlive(mob)do
+		local root,part=getCharacterRoot(),getHitPart(mob)
+		if not root or not part then break end
+		L.AttackTarget=mob
+		local goal=part.Position+farmOffset()
+		Combat.approach(CFrame.new(goal),6,function()return not AutoThirdSeaEnabled or not isAlive(mob)end)
+		task.wait(0.1)
+	end
+	L.AttackTarget=nil
+	return true
 end
-return nil
+function visitBartilo(run)
+	local goal=(findNpcPos({Npc="Bartilo"})or Vector3.new(-456.29,73.02,299.9))+Vector3.new(0,4,0)
+	Move.to(CFrame.new(goal),function()return not AutoThirdSeaEnabled end)
+	local root=getCharacterRoot()
+	if not root or(root.Position-goal).Magnitude>15 or not AutoThirdSeaEnabled then return false end
+	ensureHoverVelocity(root)
+	task.wait(1)
+	invoke(3,"BartiloQuestProgress","Bartilo")
+	return true
 end
-function thirdFight(_0x438B,_0x880E)
-local _0x0352=findThirdMob(_0x880E)
-if not _0x0352 then return false end
-thirdNotify(string.char(224,184,129,224,184,179,224,184,165,224,184,177,224,184,135,224,184,149,224,184,181,32)..name)
-while AutoThirdSeaEnabled and _0x438B==AutoThirdSeaRun and isAlive(_0x0352)do
-local _0x397C,_0x441D=getCharacterRoot(),getHitPart(_0x0352)
-if not _0x397C or not _0x441D then break end
-_0xED34.AttackTarget=_0x0352
-local _0xC8BB=_0x441D.Position+farmOffset()
-Combat.approach(CFrame.new(_0xC8BB),6,function()return not AutoThirdSeaEnabled or not isAlive(_0x0352)end)
-task.wait(0.1)
+function touchPlates(run)
+	local map=workspace:FindFirstChild("Map")
+	local area=map and map:FindFirstChild("Dressrosa")
+	local folder=area and area:FindFirstChild("BartiloPlates")
+	if not folder then return thirdNotify("ไม่พบ BartiloPlates")end
+	for i=1,8 do
+		local plate=folder:FindFirstChild("Plate"..i)
+		if not plate then return thirdNotify("ไม่พบ Plate"..i)end
+		local pos=plate:GetPivot().Position+Vector3.new(0,6,0)
+		thirdNotify("บินไป Plate"..i)
+		Move.to(CFrame.new(pos),function()return not AutoThirdSeaEnabled end)
+		local root=getCharacterRoot()
+		if not AutoThirdSeaEnabled or run~=AutoThirdSeaRun or not root or(root.Position-pos).Magnitude>10 then return end
+		local touch=plate:FindFirstChild("TouchInterest",true)
+		local part=touch and touch.Parent or plate
+		if not part:IsA("BasePart")then return thirdNotify("Plate"..i.." ไม่มีชิ้นให้แตะ")end
+		ensureHoverVelocity(root)
+		task.wait(0.5) -- ค้างให้นิ่งก่อนค่อยยิง
+		if not firetouchinterest then return thirdNotify("ตัวรันไม่มี firetouchinterest")end
+		for _=1,3 do
+			if not AutoThirdSeaEnabled or run~=AutoThirdSeaRun then return end
+			for _,limb in ipairs(L.LocalPlayer.Character:GetChildren())do
+				if limb:IsA("BasePart")then
+					firetouchinterest(limb,part,0)
+					task.wait()
+					firetouchinterest(limb,part,1)
+				end
+			end
+			task.wait(0.3)
+		end
+	end
 end
-_0xED34.AttackTarget=nil
-return true
-end
-function visitBartilo(_0x438B)
-local _0xC8BB=(findNpcPos({Npc=string.char(66,97,114,116,105,108,111)})or Vector3.new(-456.29,73.02,299.9))+Vector3.new(0,4,0)
-Move.to(CFrame.new(_0xC8BB),function()return not AutoThirdSeaEnabled end)
-local _0x397C=getCharacterRoot()
-if not _0x397C or(_0x397C.Position-_0xC8BB).Magnitude>15 or not AutoThirdSeaEnabled then return false end
-ensureHoverVelocity(_0x397C)
-task.wait(1)
-invoke(3,string.char(66,97,114,116,105,108,111,81,117,101,115,116,80,114,111,103,114,101,115,115),string.char(66,97,114,116,105,108,111))
-return true
-end
-function touchPlates(_0x438B)
-local _0x084E=workspace:FindFirstChild(string.char(77,97,112))
-local _0x75C0=_0x084E and _0x084E:FindFirstChild(string.char(68,114,101,115,115,114,111,115,97))
-local _0x0C73=_0x75C0 and _0x75C0:FindFirstChild(string.char(66,97,114,116,105,108,111,80,108,97,116,101,115))
-if not _0x0C73 then return thirdNotify(string.char(224,185,132,224,184,161,224,185,136,224,184,158,224,184,154,32,66,97,114,116,105,108,111,80,108,97,116,101,115))end
-for _0xD33D=1,8 do
-local _0x9508=_0x0C73:FindFirstChild(string.char(80,108,97,116,101)..i)
-if not _0x9508 then return thirdNotify(string.char(224,185,132,224,184,161,224,185,136,224,184,158,224,184,154,32,80,108,97,116,101)..i)end
-local _0xF7C3=_0x9508:GetPivot().Position+Vector3.new(0,6,0)
-thirdNotify(string.char(224,184,154,224,184,180,224,184,153,224,185,132,224,184,155,32,80,108,97,116,101)..i)
-Move.to(CFrame.new(_0xF7C3),function()return not AutoThirdSeaEnabled end)
-local _0x397C=getCharacterRoot()
-if not AutoThirdSeaEnabled or _0x438B~=AutoThirdSeaRun or not _0x397C or(_0x397C.Position-_0xF7C3).Magnitude>10 then return end
-local _0xBD1D=_0x9508:FindFirstChild(string.char(84,111,117,99,104,73,110,116,101,114,101,115,116),true)
-local _0x441D=_0xBD1D and _0xBD1D.Parent or _0x9508
-if not _0x441D:IsA(string.char(66,97,115,101,80,97,114,116))then return thirdNotify(string.char(80,108,97,116,101)..i..string.char(32,224,185,132,224,184,161,224,185,136,224,184,161,224,184,181,224,184,138,224,184,180,224,185,137,224,184,153,224,185,131,224,184,171,224,185,137,224,185,129,224,184,149,224,184,176))end
-ensureHoverVelocity(_0x397C)
-task.wait(0.5)if not firetouchinterest then return thirdNotify(string.char(224,184,149,224,184,177,224,184,167,224,184,163,224,184,177,224,184,153,224,185,132,224,184,161,224,185,136,224,184,161,224,184,181,32,102,105,114,101,116,111,117,99,104,105,110,116,101,114,101,115,116))end
-for _0x9A4D=1,3 do
-if not AutoThirdSeaEnabled or _0x438B~=AutoThirdSeaRun then return end
-for _0x9A4D,limb in ipairs(_0xED34.LocalPlayer.Character:GetChildren())do
-if limb:IsA(string.char(66,97,115,101,80,97,114,116))then
-firetouchinterest(limb,_0x441D,0)
-task.wait()
-firetouchinterest(limb,_0x441D,1)
-end
-end
-task.wait(0.3)
-end
-end
-end
-_0xED34.MythicFruits={string.char(84,45,82,101,120),string.char(77,97,109,109,111,116,104),string.char(68,111,117,103,104),string.char(83,104,97,100,111,119),string.char(86,101,110,111,109),string.char(71,97,115),string.char(67,111,110,116,114,111,108),string.char(83,112,105,114,105,116),string.char(84,105,103,101,114),string.char(76,101,111,112,97,114,100),string.char(89,101,116,105),string.char(75,105,116,115,117,110,101),string.char(68,114,97,103,111,110),string.char(71,114,97,118,105,116,121)}
-function isMythicFruit(_0x880E,_0xDDAD)
-if isLockedFruit(_0x880E)then return true end
-if (tonumber(_0xDDAD)or 0)>=4 then return true end
-for _0x9A4D,_0x4312 in ipairs(_0xED34.MythicFruits)do
-if string.find(_0x880E,_0x4312,1,true)then return true end
-end
-return false
+L.MythicFruits={"T-Rex","Mammoth","Dough","Shadow","Venom","Gas","Control","Spirit","Tiger","Leopard","Yeti","Kitsune","Dragon","Gravity"}
+function isMythicFruit(name,rarity)
+	if isLockedFruit(name)then return true end
+	if (tonumber(rarity)or 0)>=4 then return true end
+	for _,m in ipairs(L.MythicFruits)do
+		if string.find(name,m,1,true)then return true end
+	end
+	return false
 end
 function backpackFruits()
-local _0x9FF5={}
-for _0x9A4D,_0xF116 in ipairs({_0xED34.LocalPlayer.Character,_0xED34.LocalPlayer:FindFirstChild(string.char(66,97,99,107,112,97,99,107))})do
-for _0x9A4D,_0x5F2B in ipairs(_0xF116 and _0xF116:GetChildren() or {})do
-if _0x5F2B:IsA(string.char(84,111,111,108))and string.sub(_0x5F2B.Name,-6)==string.char(32,70,114,117,105,116)then _0x9FF5[#_0x9FF5+1]=_0x5F2B end
-end
-end
-return _0x9FF5
+	local list={}
+	for _,c in ipairs({L.LocalPlayer.Character,L.LocalPlayer:FindFirstChild("Backpack")})do
+		for _,t in ipairs(c and c:GetChildren() or {})do
+			if t:IsA("Tool")and string.sub(t.Name,-6)==" Fruit" then list[#list+1]=t end
+		end
+	end
+	return list
 end
 FruitFallback={
-{string.char(82,111,99,107,101,116),5000},
-{string.char(83,112,105,110),7500},
-{string.char(66,108,97,100,101),30000},
-{string.char(83,112,114,105,110,103),60000},
-{string.char(66,111,109,98),80000},
-{string.char(83,109,111,107,101),100000},
-{string.char(83,112,105,107,101),180000},
-{string.char(70,108,97,109,101),250000},
-{string.char(73,99,101),350000},
-{string.char(83,97,110,100),420000},
-{string.char(68,97,114,107),500000},
-{string.char(69,97,103,108,101),550000},
-{string.char(68,105,97,109,111,110,100),600000},
-{string.char(76,105,103,104,116),650000},
-{string.char(82,117,98,98,101,114),750000},
-{string.char(71,104,111,115,116),940000},
-{string.char(77,97,103,109,97),960000},
-{string.char(81,117,97,107,101),1000000},
-{string.char(66,117,100,100,104,97),1200000},
-{string.char(76,111,118,101),1300000},
-{string.char(67,114,101,97,116,105,111,110),1400000},
-{string.char(83,112,105,100,101,114),1500000},
-{string.char(83,111,117,110,100),1700000},
-{string.char(80,104,111,101,110,105,120),1800000},
-{string.char(80,111,114,116,97,108),1900000},
-{string.char(76,105,103,104,116,110,105,110,103),2100000},
-{string.char(80,97,105,110),2300000},
-{string.char(66,108,105,122,122,97,114,100),2400000},
-{string.char(71,114,97,118,105,116,121),2500000},
-{string.char(77,97,109,109,111,116,104),2700000},
-{string.char(84,45,82,101,120),2700000},
-{string.char(68,111,117,103,104),2800000},
-{string.char(83,104,97,100,111,119),2900000},
-{string.char(86,101,110,111,109),3000000},
-{string.char(71,97,115),3200000},
-{string.char(67,111,110,116,114,111,108),3200000},
-{string.char(83,112,105,114,105,116),3400000},
-{string.char(84,105,103,101,114),5000000},
-{string.char(89,101,116,105),5000000},
-{string.char(75,105,116,115,117,110,101),8000000},
-{string.char(68,114,97,103,111,110),15000000},
+	{"Rocket",5000},
+	{"Spin",7500},
+	{"Blade",30000},
+	{"Spring",60000},
+	{"Bomb",80000},
+	{"Smoke",100000},
+	{"Spike",180000},
+	{"Flame",250000},
+	{"Ice",350000},
+	{"Sand",420000},
+	{"Dark",500000},
+	{"Eagle",550000},
+	{"Diamond",600000},
+	{"Light",650000},
+	{"Rubber",750000},
+	{"Ghost",940000},
+	{"Magma",960000},
+	{"Quake",1000000},
+	{"Buddha",1200000},
+	{"Love",1300000},
+	{"Creation",1400000},
+	{"Spider",1500000},
+	{"Sound",1700000},
+	{"Phoenix",1800000},
+	{"Portal",1900000},
+	{"Lightning",2100000},
+	{"Pain",2300000},
+	{"Blizzard",2400000},
+	{"Gravity",2500000},
+	{"Mammoth",2700000},
+	{"T-Rex",2700000},
+	{"Dough",2800000},
+	{"Shadow",2900000},
+	{"Venom",3000000},
+	{"Gas",3200000},
+	{"Control",3200000},
+	{"Spirit",3400000},
+	{"Tiger",5000000},
+	{"Yeti",5000000},
+	{"Kitsune",8000000},
+	{"Dragon",15000000},
 }
-FruitAlias={Blade={string.char(67,104,111,112)},Eagle={string.char(70,97,108,99,111,110)},Creation={string.char(66,97,114,114,105,101,114)},Spider={string.char(83,116,114,105,110,103)},Portal={string.char(68,111,111,114)},Lightning={string.char(82,117,109,98,108,101)},Pain={string.char(80,97,119)},Tiger={string.char(76,101,111,112,97,114,100)}}
+FruitAlias={Blade={"Chop"},Eagle={"Falcon"},Creation={"Barrier"},Spider={"String"},Portal={"Door"},Lightning={"Rumble"},Pain={"Paw"},Tiger={"Leopard"}}
 function getFruitList()
-local _0x2B8C,_0xB59A=invoke(5,string.char(71,101,116,70,114,117,105,116,115),false)
-if _0x2B8C and type(_0xB59A)==string.char(116,97,98,108,101)and next(_0xB59A)~=nil then return _0xB59A end
-_0x2B8C,_0xB59A=invoke(5,string.char(71,101,116,70,114,117,105,116,115))
-if _0x2B8C and type(_0xB59A)==string.char(116,97,98,108,101)and next(_0xB59A)~=nil then return _0xB59A end
-if not FruitListWarned then
-FruitListWarned=true
-end
-return nil
+	local ok,res=invoke(5,"GetFruits",false)
+	if ok and type(res)=="table" and next(res)~=nil then return res end
+	ok,res=invoke(5,"GetFruits")
+	if ok and type(res)=="table" and next(res)~=nil then return res end
+	if not FruitListWarned then
+		FruitListWarned=true
+	end
+	return nil
 end
 function fruitPrices()
-local _0x1A61={}
-for _0x9A4D,_0x7113 in ipairs(FruitFallback)do
-_0x1A61[_0x7113[1]..string.char(45)..f[1]]=_0x7113[2]
-for _0x9A4D,a in ipairs(FruitAlias[_0x7113[1]]or {})do _0x1A61[a..string.char(45)..a]=_0x7113[2]end
+	local prices={}
+	for _,f in ipairs(FruitFallback)do
+		prices[f[1].."-"..f[1]]=f[2]
+		for _,a in ipairs(FruitAlias[f[1]]or {})do prices[a.."-"..a]=f[2]end
+	end
+	for _,f in pairs(getFruitList()or {})do
+		if type(f)=="table" and f.Name and tonumber(f.Price)then prices[f.Name]=tonumber(f.Price)end
+	end
+	return prices
 end
-for _0x9A4D,_0x7113 in pairs(getFruitList()or {})do
-if type(_0x7113)==string.char(116,97,98,108,101)and _0x7113.Name and tonumber(_0x7113.Price)then _0x1A61[_0x7113.Name]=tonumber(_0x7113.Price)end
-end
-return _0x1A61
-end
-function findTrevorTool(_0x1A61)
-for _0x9A4D,_0x5F2B in ipairs(backpackFruits())do
-local _0x0147=string.match(_0x5F2B.Name,string.char(94,40,46,45,41,32,70,114,117,105,116,36))
-local _0x880E=_0x5F2B:GetAttribute(string.char(79,114,105,103,105,110,97,108,78,97,109,101))or(_0x0147 and(_0x0147..string.char(45)..base))
-local _0xE560=_0x880E and _0x1A61[_0x880E]
-if _0xE560 and _0xE560>=1000000 and not isMythicFruit(_0x880E)then return _0x5F2B,_0x880E end
-end
-return nil
+function findTrevorTool(prices)
+	for _,t in ipairs(backpackFruits())do
+		local base=string.match(t.Name,"^(.-) Fruit$")
+		local name=t:GetAttribute("OriginalName")or(base and(base.."-"..base))
+		local price=name and prices[name]
+		if price and price>=1000000 and not isMythicFruit(name)then return t,name end
+	end
+	return nil
 end
 function rollFruit()
-if os.clock()-(GachaAt or -math.huge)<600 then return false end
-GachaAt=os.clock()
-local _0xBE18=_0xED34.Net:FindFirstChild(string.char(82,70,47,71,97,99,104,97,78,101,116,119,111,114,107,82,70))
-if not _0xBE18 then
-thirdNotify(string.char(224,185,132,224,184,161,224,185,136,224,184,158,224,184,154,32,71,97,99,104,97,78,101,116,119,111,114,107,82,70))
-return false
+	if os.clock()-(GachaAt or -math.huge)<600 then return false end
+	GachaAt=os.clock()
+	local rf=L.Net:FindFirstChild("RF/GachaNetworkRF")
+	if not rf then
+		thirdNotify("ไม่พบ GachaNetworkRF")
+		return false
+	end
+	thirdNotify("ไม่มีผล 1M+ กำลังสุ่มผล")
+	local ok,res=callTimeout(8,function()return rf:InvokeServer({Context="Purchase",BoxName="ZiolesGacha"})end)
+	task.wait(2)
+	return true
 end
-thirdNotify(string.char(224,185,132,224,184,161,224,185,136,224,184,161,224,184,181,224,184,156,224,184,165,32,49,77,43,32,224,184,129,224,184,179,224,184,165,224,184,177,224,184,135,224,184,170,224,184,184,224,185,136,224,184,161,224,184,156,224,184,165))
-local _0x2B8C,_0xB59A=callTimeout(8,function()return _0xBE18:InvokeServer({Context=string.char(80,117,114,99,104,97,115,101),BoxName=string.char(90,105,111,108,101,115,71,97,99,104,97)})end)
-task.wait(2)
-return true
-end
-StoreTried=setmetatable({},{__mode=string.char(107)})
-function storeFruits(_0x1A61,shouldStore)
-for _0x9A4D,_0x5F2B in ipairs(backpackFruits())do
-local _0x880E=_0x5F2B:GetAttribute(string.char(79,114,105,103,105,110,97,108,78,97,109,101))
-if _0x880E and shouldStore(_0x880E,_0x1A61[_0x880E]or 0)and os.clock()-(StoreTried[_0x5F2B]or -math.huge)>30 then
-StoreTried[_0x5F2B]=os.clock()
-local _0x2B8C,_0xB59A=invoke(5,string.char(83,116,111,114,101,70,114,117,105,116),_0x880E,_0x5F2B)
-end
-end
+StoreTried=setmetatable({},{__mode="k"})
+function storeFruits(prices,shouldStore)
+	for _,t in ipairs(backpackFruits())do
+		local name=t:GetAttribute("OriginalName")
+		if name and shouldStore(name,prices[name]or 0)and os.clock()-(StoreTried[t]or -math.huge)>30 then
+			StoreTried[t]=os.clock()
+			local ok,res=invoke(5,"StoreFruit",name,t)
+		end
+	end
 end
 function readStoredFruits()
-local _0x4620=false
-for _0x9A4D,cmd in ipairs({string.char(103,101,116,73,110,118,101,110,116,111,114,121),string.char(103,101,116,73,110,118,101,110,116,111,114,121,70,114,117,105,116,115)})do
-local _0xFB9C,_0xB59A=invoke(8,cmd)
-if type(_0xB59A)==string.char(116,97,98,108,101)then
-local _0x9FF5={}
-for _0x9A4D,_0x3025 in pairs(_0xB59A)do
-if type(_0x3025)==string.char(116,97,98,108,101)and _0x3025.Name and(cmd==string.char(103,101,116,73,110,118,101,110,116,111,114,121,70,114,117,105,116,115)or _0x3025.Type==string.char(66,108,111,120,32,70,114,117,105,116))then
-_0x9FF5[#_0x9FF5+1]=_0x3025
+	local answered=false
+	for _,cmd in ipairs({"getInventory","getInventoryFruits"})do
+		local finished,res=invoke(8,cmd)
+		if type(res)=="table" then
+			local list={}
+			for _,item in pairs(res)do
+				if type(item)=="table" and item.Name and(cmd=="getInventoryFruits" or item.Type=="Blox Fruit")then
+					list[#list+1]=item
+				end
+			end
+			answered=true
+			if #list>0 then return list end
+		end
+	end
+	if answered then return {}end
+	return nil
 end
+function giveTrevor(run)
+	local prices=fruitPrices()
+	if not prices then return thirdNotify("อ่านราคาผลไม่ได้")end
+	storeFruits(prices,function(name,price)return price<1000000 or isMythicFruit(name)end)
+	for _,t in ipairs(backpackFruits())do
+		if isMythicFruit(t:GetAttribute("OriginalName")or t.Name)then
+			return thirdNotify("มีผล Mythical ในกระเป๋า เก็บเข้าคลังก่อน กันเสียผิดลูก")
+		end
+	end
+	local tool,name=findTrevorTool(prices)
+	if not tool then
+		local inv=readStoredFruits()
+		if not inv then thirdNotify("อ่านคลังผลไม่ได้ ข้ามไปสุ่ม/บินเก็บ")end
+		local pick,best=nil,math.huge
+		for _,item in ipairs(inv or {})do
+			if item.Name then
+				local price=prices[item.Name]or tonumber(item.Value)
+				if price and price>=1000000 and price<best and not isMythicFruit(item.Name,item.Rarity)then
+					pick,best=item.Name,price
+				end
+			end
+		end
+		if not pick and not tool then
+			if rollFruit()then return end
+			thirdNotify("บินหาผลในแมพ")
+			collectWorldFruit(prices,run,function()return not AutoThirdSeaEnabled or run~=AutoThirdSeaRun end,1000000)
+			return
+		end
+		if not AutoThirdSeaEnabled or run~=AutoThirdSeaRun then return end
+		if pick then
+			thirdNotify("หยิบผล "..pick.." จากคลัง")
+			local _,loaded=invoke(5,"LoadFruit",pick)
+			local t0=os.clock()
+			repeat
+				task.wait(0.25)
+				tool,name=findTrevorTool(prices)
+			until tool or os.clock()-t0>5
+			if not tool then return thirdNotify("หยิบผลออกมาไม่สำเร็จ")end
+		end
+	end
+	local hum=getHumanoid()
+	if not hum or not AutoThirdSeaEnabled or run~=AutoThirdSeaRun then return end
+	local npcPos=findNpcPos({Npc="Trevor"})
+	if npcPos then
+		local goal=npcPos+Vector3.new(0,4,0)
+		thirdNotify("บินไปหา Trevor")
+		Move.to(CFrame.new(goal),function()return not AutoThirdSeaEnabled or run~=AutoThirdSeaRun end)
+		local root=getCharacterRoot()
+		if not root or(root.Position-goal).Magnitude>15 then return thirdNotify("บินไปไม่ถึง Trevor")end
+		ensureHoverVelocity(root)
+		task.wait(0.5)
+	else
+		thirdNotify("ไม่พบตำแหน่ง Trevor ลองส่งผลจากตรงนี้")
+	end
+	hum=getHumanoid()
+	if not hum or not tool.Parent or not AutoThirdSeaEnabled or run~=AutoThirdSeaRun then return end
+	Equip.tool(tool)
+	task.wait(0.5)
+	thirdNotify("ให้ผล "..name.." แก่ Trevor")
+	for _,step in ipairs({"1","2","3"})do
+		if not AutoThirdSeaEnabled or run~=AutoThirdSeaRun then return end
+		local _,res=invoke(5,"TalkTrevor",step)
+		task.wait(0.5)
+	end
 end
-_0x4620=true
-if #_0x9FF5>0 then return _0x9FF5 end
+function thirdStep(run)
+	if FactoryBusy then return end
+	if L.FarmEnabled or L.BossFarmEnabled or L.AutoSecondSeaEnabled then return thirdNotify("ปิด auto farm / boss / second sea ก่อน")end
+	if L.Sea==3 then return thirdNotify("อยู่ Sea 3 แล้ว")end
+	if L.Sea~=2 then
+		if getPlayerLevel()>=1500 then travelToSea(2)end
+		return
+	end
+	if getPlayerLevel()<1500 then return thirdNotify("ต้องเลเวล 1500 ขึ้นไป")end
+	local _,unlock=invoke(5,"GetUnlockables")
+	local _,bartilo=invoke(5,"BartiloQuestProgress","Bartilo")
+	if os.clock()-(ThirdStateAt or 0)>10 then
+		ThirdStateAt=os.clock()
+	end
+	if bartilo==3 then
+		if type(unlock)~="table" then return thirdNotify("เช็กว่าส่งผลให้ Trevor แล้วหรือยังไม่ได้")end
+		if not unlock.FlamingoAccess then return giveTrevor(run)end
+	end
+	if thirdFight(run,"rip_indra")then return end
+	local _,z=invoke(5,"ZQuestProgress","Check")
+	if z==1 then
+		thirdNotify("กำลังไป Sea 3")
+		invoke(5,"TravelZou")
+		return
+	end
+	if z==0 then
+		if not thirdFight(run,"rip_indra")then
+			thirdNotify("เริ่มสู้ rip_indra")
+			invoke(5,"ZQuestProgress","Begin")
+		end
+		return
+	end
+	local _,b=invoke(5,"BartiloQuestProgress","Bartilo")
+	if os.clock()-(ThirdDebugAt or 0)>15 then
+		ThirdDebugAt=os.clock()
+		local _,u=invoke(5,"GetUnlockables")
+	end
+	if b==0 then
+		local active=hasActiveQuest(true)
+		local text=readQuestWindowText()
+		if not(active and text and string.find(text,"swan pirate",1,true)and string.find(text,"50",1,true))and os.clock()-(BartiloAt or 0)>20 then
+			thirdNotify("บินไปรับเควสที่ Bartilo")
+			if not visitBartilo(run)then return end
+			if active then invoke(3,"AbandonQuest")end
+			invoke(3,"StartQuest","BartiloQuest",1)
+			invalidateQuestCache()
+			BartiloAt=os.clock()
+			return
+		end
+		if not thirdFight(run,"Swan Pirate")then
+			local pos=getPatrolPos("Swan Pirate")
+			if pos then Move.to(CFrame.new(pos),function()return not AutoThirdSeaEnabled or findThirdMob("Swan Pirate")~=nil end)end
+		end
+	elseif b==1 then
+		if BartiloSeen~=1 then
+			thirdNotify("กลับไปส่งเควส รับเควส Jeremy")
+			if visitBartilo(run)then BartiloSeen=1 end
+			return
+		end
+		if not thirdFight(run,"Jeremy")then
+			thirdNotify("รอบอส Jeremy เกิด")
+			local pos=getPatrolPos("Jeremy")
+			if pos then Move.to(CFrame.new(pos),function()return not AutoThirdSeaEnabled or findThirdMob("Jeremy")~=nil end)end
+		end
+	elseif b==2 then
+		if BartiloSeen~=2 then
+			thirdNotify("กลับไปส่งเควส Jeremy")
+			if visitBartilo(run)then BartiloSeen=2 end
+			return
+		end
+		local goal=Vector3.new(-1836,11,1714)
+		local root=getCharacterRoot()
+		if root and(root.Position-goal).Magnitude>8 then
+			Move.to(CFrame.new(goal),function()return not AutoThirdSeaEnabled end)
+		else
+			touchPlates(run)
+			if not AutoThirdSeaEnabled or run~=AutoThirdSeaRun then return end
+			task.wait(2)
+			local _,after=invoke(5,"BartiloQuestProgress","Bartilo")
+			if after==2 then
+				thirdNotify("ช่วยนักโทษแล้ว กลับไปส่งเควส")
+				visitBartilo(run)
+			end
+		end
+	elseif b==3 then
+		local _,u=invoke(5,"GetUnlockables")
+		if type(u)=="table" and not u.FlamingoAccess then
+			return giveTrevor(run)
+		end
+		if os.clock()-(IndraAt or 0)>20 then
+			IndraAt=os.clock()
+			local _,res=invoke(5,"ZQuestProgress","Begin")
+			task.wait(3)
+			if findThirdMob("rip_indra")then return end
+		end
+		if not thirdFight(run,"Don Swan")then
+			thirdNotify("รอบอส Don Swan เกิด")
+		end
+	else
+		thirdNotify("เช็กสถานะ Bartilo ไม่ได้")
+	end
 end
-end
-if _0x4620 then return {}end
-return nil
-end
-function giveTrevor(_0x438B)
-local _0x1A61=fruitPrices()
-if not _0x1A61 then return thirdNotify(string.char(224,184,173,224,185,136,224,184,178,224,184,153,224,184,163,224,184,178,224,184,132,224,184,178,224,184,156,224,184,165,224,185,132,224,184,161,224,185,136,224,185,132,224,184,148,224,185,137))end
-storeFruits(_0x1A61,function(_0x880E,_0xE560)return _0xE560<1000000 or isMythicFruit(_0x880E)end)
-for _0x9A4D,_0x5F2B in ipairs(backpackFruits())do
-if isMythicFruit(_0x5F2B:GetAttribute(string.char(79,114,105,103,105,110,97,108,78,97,109,101))or _0x5F2B.Name)then
-return thirdNotify(string.char(224,184,161,224,184,181,224,184,156,224,184,165,32,77,121,116,104,105,99,97,108,32,224,185,131,224,184,153,224,184,129,224,184,163,224,184,176,224,185,128,224,184,155,224,185,139,224,184,178,32,224,185,128,224,184,129,224,185,135,224,184,154,224,185,128,224,184,130,224,185,137,224,184,178,224,184,132,224,184,165,224,184,177,224,184,135,224,184,129,224,185,136,224,184,173,224,184,153,32,224,184,129,224,184,177,224,184,153,224,185,128,224,184,170,224,184,181,224,184,162,224,184,156,224,184,180,224,184,148,224,184,165,224,184,185,224,184,129))
-end
-end
-local _0xCA6A,_0x880E=findTrevorTool(_0x1A61)
-if not _0xCA6A then
-local _0xC12C=readStoredFruits()
-if not _0xC12C then thirdNotify(string.char(224,184,173,224,185,136,224,184,178,224,184,153,224,184,132,224,184,165,224,184,177,224,184,135,224,184,156,224,184,165,224,185,132,224,184,161,224,185,136,224,185,132,224,184,148,224,185,137,32,224,184,130,224,185,137,224,184,178,224,184,161,224,185,132,224,184,155,224,184,170,224,184,184,224,185,136,224,184,161,47,224,184,154,224,184,180,224,184,153,224,185,128,224,184,129,224,185,135,224,184,154))end
-local _0x7239,_0x5188=nil,math.huge
-for _0x9A4D,_0x3025 in ipairs(_0xC12C or {})do
-if _0x3025.Name then
-local _0xE560=_0x1A61[_0x3025.Name]or tonumber(_0x3025.Value)
-if _0xE560 and _0xE560>=1000000 and _0xE560<_0x5188 and not isMythicFruit(_0x3025.Name,_0x3025.Rarity)then
-_0x7239,_0x5188=_0x3025.Name,_0xE560
-end
-end
-end
-if not _0x7239 and not _0xCA6A then
-if rollFruit()then return end
-thirdNotify(string.char(224,184,154,224,184,180,224,184,153,224,184,171,224,184,178,224,184,156,224,184,165,224,185,131,224,184,153,224,185,129,224,184,161,224,184,158))
-collectWorldFruit(_0x1A61,_0x438B,function()return not AutoThirdSeaEnabled or _0x438B~=AutoThirdSeaRun end,1000000)
-return
-end
-if not AutoThirdSeaEnabled or _0x438B~=AutoThirdSeaRun then return end
-if _0x7239 then
-thirdNotify(string.char(224,184,171,224,184,162,224,184,180,224,184,154,224,184,156,224,184,165,32)..pick..string.char(32,224,184,136,224,184,178,224,184,129,224,184,132,224,184,165,224,184,177,224,184,135))
-local _0x9A4D,_0x4945=invoke(5,string.char(76,111,97,100,70,114,117,105,116),_0x7239)
-local _0xACEF=os.clock()
-repeat
-task.wait(0.25)
-_0xCA6A,_0x880E=findTrevorTool(_0x1A61)
-until _0xCA6A or os.clock()-_0xACEF>5
-if not _0xCA6A then return thirdNotify(string.char(224,184,171,224,184,162,224,184,180,224,184,154,224,184,156,224,184,165,224,184,173,224,184,173,224,184,129,224,184,161,224,184,178,224,185,132,224,184,161,224,185,136,224,184,170,224,184,179,224,185,128,224,184,163,224,185,135,224,184,136))end
-end
-end
-local _0x3201=getHumanoid()
-if not _0x3201 or not AutoThirdSeaEnabled or _0x438B~=AutoThirdSeaRun then return end
-local _0x351D=findNpcPos({Npc=string.char(84,114,101,118,111,114)})
-if _0x351D then
-local _0xC8BB=_0x351D+Vector3.new(0,4,0)
-thirdNotify(string.char(224,184,154,224,184,180,224,184,153,224,185,132,224,184,155,224,184,171,224,184,178,32,84,114,101,118,111,114))
-Move.to(CFrame.new(_0xC8BB),function()return not AutoThirdSeaEnabled or _0x438B~=AutoThirdSeaRun end)
-local _0x397C=getCharacterRoot()
-if not _0x397C or(_0x397C.Position-_0xC8BB).Magnitude>15 then return thirdNotify(string.char(224,184,154,224,184,180,224,184,153,224,185,132,224,184,155,224,185,132,224,184,161,224,185,136,224,184,150,224,184,182,224,184,135,32,84,114,101,118,111,114))end
-ensureHoverVelocity(_0x397C)
-task.wait(0.5)
-else
-thirdNotify(string.char(224,185,132,224,184,161,224,185,136,224,184,158,224,184,154,224,184,149,224,184,179,224,185,129,224,184,171,224,184,153,224,185,136,224,184,135,32,84,114,101,118,111,114,32,224,184,165,224,184,173,224,184,135,224,184,170,224,185,136,224,184,135,224,184,156,224,184,165,224,184,136,224,184,178,224,184,129,224,184,149,224,184,163,224,184,135,224,184,153,224,184,181,224,185,137))
-end
-_0x3201=getHumanoid()
-if not _0x3201 or not _0xCA6A.Parent or not AutoThirdSeaEnabled or _0x438B~=AutoThirdSeaRun then return end
-Equip.tool(_0xCA6A)
-task.wait(0.5)
-thirdNotify(string.char(224,185,131,224,184,171,224,185,137,224,184,156,224,184,165,32)..name..string.char(32,224,185,129,224,184,129,224,185,136,32,84,114,101,118,111,114))
-for _0x9A4D,_0xBC71 in ipairs({string.char(49),string.char(50),string.char(51)})do
-if not AutoThirdSeaEnabled or _0x438B~=AutoThirdSeaRun then return end
-local _0x9A4D,_0xB59A=invoke(5,string.char(84,97,108,107,84,114,101,118,111,114),_0xBC71)
-task.wait(0.5)
-end
-end
-function thirdStep(_0x438B)
-if FactoryBusy then return end
-if _0xED34.FarmEnabled or _0xED34.BossFarmEnabled or _0xED34.AutoSecondSeaEnabled then return thirdNotify(string.char(224,184,155,224,184,180,224,184,148,32,97,117,116,111,32,102,97,114,109,32,47,32,98,111,115,115,32,47,32,115,101,99,111,110,100,32,115,101,97,32,224,184,129,224,185,136,224,184,173,224,184,153))end
-if _0xED34.Sea==3 then return thirdNotify(string.char(224,184,173,224,184,162,224,184,185,224,185,136,32,83,101,97,32,51,32,224,185,129,224,184,165,224,185,137,224,184,167))end
-if _0xED34.Sea~=2 then
-if getPlayerLevel()>=1500 then travelToSea(2)end
-return
-end
-if getPlayerLevel()<1500 then return thirdNotify(string.char(224,184,149,224,185,137,224,184,173,224,184,135,224,185,128,224,184,165,224,185,128,224,184,167,224,184,165,32,49,53,48,48,32,224,184,130,224,184,182,224,185,137,224,184,153,224,185,132,224,184,155))end
-local _0x9A4D,_0xFEFE=invoke(5,string.char(71,101,116,85,110,108,111,99,107,97,98,108,101,115))
-local _0x9A4D,_0x4F41=invoke(5,string.char(66,97,114,116,105,108,111,81,117,101,115,116,80,114,111,103,114,101,115,115),string.char(66,97,114,116,105,108,111))
-if os.clock()-(ThirdStateAt or 0)>10 then
-ThirdStateAt=os.clock()
-end
-if _0x4F41==3 then
-if type(_0xFEFE)~=string.char(116,97,98,108,101)then return thirdNotify(string.char(224,185,128,224,184,138,224,185,135,224,184,129,224,184,167,224,185,136,224,184,178,224,184,170,224,185,136,224,184,135,224,184,156,224,184,165,224,185,131,224,184,171,224,185,137,32,84,114,101,118,111,114,32,224,185,129,224,184,165,224,185,137,224,184,167,224,184,171,224,184,163,224,184,183,224,184,173,224,184,162,224,184,177,224,184,135,224,185,132,224,184,161,224,185,136,224,185,132,224,184,148,224,185,137))end
-if not _0xFEFE.FlamingoAccess then return giveTrevor(_0x438B)end
-end
-if thirdFight(_0x438B,string.char(114,105,112,95,105,110,100,114,97))then return end
-local _0x9A4D,_0x3791=invoke(5,string.char(90,81,117,101,115,116,80,114,111,103,114,101,115,115),string.char(67,104,101,99,107))
-if _0x3791==1 then
-thirdNotify(string.char(224,184,129,224,184,179,224,184,165,224,184,177,224,184,135,224,185,132,224,184,155,32,83,101,97,32,51))
-invoke(5,string.char(84,114,97,118,101,108,90,111,117))
-return
-end
-if _0x3791==0 then
-if not thirdFight(_0x438B,string.char(114,105,112,95,105,110,100,114,97))then
-thirdNotify(string.char(224,185,128,224,184,163,224,184,180,224,185,136,224,184,161,224,184,170,224,184,185,224,185,137,32,114,105,112,95,105,110,100,114,97))
-invoke(5,string.char(90,81,117,101,115,116,80,114,111,103,114,101,115,115),string.char(66,101,103,105,110))
-end
-return
-end
-local _0x9A4D,_0xFA12=invoke(5,string.char(66,97,114,116,105,108,111,81,117,101,115,116,80,114,111,103,114,101,115,115),string.char(66,97,114,116,105,108,111))
-if os.clock()-(ThirdDebugAt or 0)>15 then
-ThirdDebugAt=os.clock()
-local _0x9A4D,_0x9A65=invoke(5,string.char(71,101,116,85,110,108,111,99,107,97,98,108,101,115))
-end
-if _0xFA12==0 then
-local _0x46B6=hasActiveQuest(true)
-local _0x42E7=readQuestWindowText()
-if not(_0x46B6 and _0x42E7 and string.find(_0x42E7,string.char(115,119,97,110,32,112,105,114,97,116,101),1,true)and string.find(_0x42E7,string.char(53,48),1,true))and os.clock()-(BartiloAt or 0)>20 then
-thirdNotify(string.char(224,184,154,224,184,180,224,184,153,224,185,132,224,184,155,224,184,163,224,184,177,224,184,154,224,185,128,224,184,132,224,184,167,224,184,170,224,184,151,224,184,181,224,185,136,32,66,97,114,116,105,108,111))
-if not visitBartilo(_0x438B)then return end
-if _0x46B6 then invoke(3,string.char(65,98,97,110,100,111,110,81,117,101,115,116))end
-invoke(3,string.char(83,116,97,114,116,81,117,101,115,116),string.char(66,97,114,116,105,108,111,81,117,101,115,116),1)
-invalidateQuestCache()
-BartiloAt=os.clock()
-return
-end
-if not thirdFight(_0x438B,string.char(83,119,97,110,32,80,105,114,97,116,101))then
-local _0xF7C3=getPatrolPos(string.char(83,119,97,110,32,80,105,114,97,116,101))
-if _0xF7C3 then Move.to(CFrame.new(_0xF7C3),function()return not AutoThirdSeaEnabled or findThirdMob(string.char(83,119,97,110,32,80,105,114,97,116,101))~=nil end)end
-end
-elseif _0xFA12==1 then
-if BartiloSeen~=1 then
-thirdNotify(string.char(224,184,129,224,184,165,224,184,177,224,184,154,224,185,132,224,184,155,224,184,170,224,185,136,224,184,135,224,185,128,224,184,132,224,184,167,224,184,170,32,224,184,163,224,184,177,224,184,154,224,185,128,224,184,132,224,184,167,224,184,170,32,74,101,114,101,109,121))
-if visitBartilo(_0x438B)then BartiloSeen=1 end
-return
-end
-if not thirdFight(_0x438B,string.char(74,101,114,101,109,121))then
-thirdNotify(string.char(224,184,163,224,184,173,224,184,154,224,184,173,224,184,170,32,74,101,114,101,109,121,32,224,185,128,224,184,129,224,184,180,224,184,148))
-local _0xF7C3=getPatrolPos(string.char(74,101,114,101,109,121))
-if _0xF7C3 then Move.to(CFrame.new(_0xF7C3),function()return not AutoThirdSeaEnabled or findThirdMob(string.char(74,101,114,101,109,121))~=nil end)end
-end
-elseif _0xFA12==2 then
-if BartiloSeen~=2 then
-thirdNotify(string.char(224,184,129,224,184,165,224,184,177,224,184,154,224,185,132,224,184,155,224,184,170,224,185,136,224,184,135,224,185,128,224,184,132,224,184,167,224,184,170,32,74,101,114,101,109,121))
-if visitBartilo(_0x438B)then BartiloSeen=2 end
-return
-end
-local _0xC8BB=Vector3.new(-1836,11,1714)
-local _0x397C=getCharacterRoot()
-if _0x397C and(_0x397C.Position-_0xC8BB).Magnitude>8 then
-Move.to(CFrame.new(_0xC8BB),function()return not AutoThirdSeaEnabled end)
-else
-touchPlates(_0x438B)
-if not AutoThirdSeaEnabled or _0x438B~=AutoThirdSeaRun then return end
-task.wait(2)
-local _0x9A4D,_0x47C6=invoke(5,string.char(66,97,114,116,105,108,111,81,117,101,115,116,80,114,111,103,114,101,115,115),string.char(66,97,114,116,105,108,111))
-if _0x47C6==2 then
-thirdNotify(string.char(224,184,138,224,185,136,224,184,167,224,184,162,224,184,153,224,184,177,224,184,129,224,185,130,224,184,151,224,184,169,224,185,129,224,184,165,224,185,137,224,184,167,32,224,184,129,224,184,165,224,184,177,224,184,154,224,185,132,224,184,155,224,184,170,224,185,136,224,184,135,224,185,128,224,184,132,224,184,167,224,184,170))
-visitBartilo(_0x438B)
-end
-end
-elseif _0xFA12==3 then
-local _0x9A4D,_0x9A65=invoke(5,string.char(71,101,116,85,110,108,111,99,107,97,98,108,101,115))
-if type(_0x9A65)==string.char(116,97,98,108,101)and not _0x9A65.FlamingoAccess then
-return giveTrevor(_0x438B)
-end
-if os.clock()-(IndraAt or 0)>20 then
-IndraAt=os.clock()
-local _0x9A4D,_0xB59A=invoke(5,string.char(90,81,117,101,115,116,80,114,111,103,114,101,115,115),string.char(66,101,103,105,110))
-task.wait(3)
-if findThirdMob(string.char(114,105,112,95,105,110,100,114,97))then return end
-end
-if not thirdFight(_0x438B,string.char(68,111,110,32,83,119,97,110))then
-thirdNotify(string.char(224,184,163,224,184,173,224,184,154,224,184,173,224,184,170,32,68,111,110,32,83,119,97,110,32,224,185,128,224,184,129,224,184,180,224,184,148))
-end
-else
-thirdNotify(string.char(224,185,128,224,184,138,224,185,135,224,184,129,224,184,170,224,184,150,224,184,178,224,184,153,224,184,176,32,66,97,114,116,105,108,111,32,224,185,132,224,184,161,224,185,136,224,185,132,224,184,148,224,185,137))
-end
-end
-_0xED34.Logic.AutoThirdSea=function(_0xBE4C)
-AutoThirdSeaEnabled=_0xBE4C
-AutoThirdSeaRun+=1
-BartiloSeen,BartiloAt,IndraAt=nil,nil,nil
-local _0x438B=AutoThirdSeaRun
-if not _0xBE4C then
-_0xED34.AttackTarget=nil
-if not isAnyAutomationActive()then Move.stop()end
-return
-end
-task.spawn(function()
-while AutoThirdSeaEnabled and _0x438B==AutoThirdSeaRun do
-local _0x2B8C,_0x818C=pcall(thirdStep,_0x438B)
-if not _0x2B8C then end
-task.wait(1)
-end
-end)
+L.Logic.AutoThirdSea=function(v)
+	AutoThirdSeaEnabled=v
+	AutoThirdSeaRun+=1
+	BartiloSeen,BartiloAt,IndraAt=nil,nil,nil
+	local run=AutoThirdSeaRun
+	if not v then
+		L.AttackTarget=nil
+		if not isAnyAutomationActive()then Move.stop()end
+		return
+	end
+	task.spawn(function()
+		while AutoThirdSeaEnabled and run==AutoThirdSeaRun do
+			local ok,err=pcall(thirdStep,run)
+			if not ok then end
+			task.wait(1)
+		end
+	end)
 end
 AutoFruitEnabled=false
 AutoChestEnabled=false
-_0xED34.AutoFruitRun=0
-_0xED34.FruitSkip=setmetatable({},{__mode=string.char(107)})
-function _0xED34.fruitPriceByName(_0x1A61,_0x880E)
-local _0x0147=string.match(_0x880E,string.char(94,40,46,45,41,32,70,114,117,105,116,36))
-if not _0x0147 or _0x0147==""then return nil end
-for _0x09D5,_0xE560 in pairs(_0x1A61)do
-if string.sub(_0x09D5,1,#_0x0147+1)==_0x0147..string.char(45)then return _0xE560 end
+L.AutoFruitRun=0
+L.FruitSkip=setmetatable({},{__mode="k"})
+function L.fruitPriceByName(prices,name)
+	local base=string.match(name,"^(.-) Fruit$")
+	if not base or base=="" then return nil end
+	for key,price in pairs(prices)do
+		if string.sub(key,1,#base+1)==base.."-" then return price end
+	end
+	return nil
 end
-return nil
+function L.findWorldFruit(prices,minPrice)
+	local root=getCharacterRoot()
+	if not root then return nil end
+	local best,bestDist=nil,math.huge
+	for _,obj in ipairs(workspace:GetChildren())do
+		if (obj:IsA("Tool")or obj:IsA("Model"))and string.find(obj.Name,"Fruit",1,true)
+		and not(L.FruitSkip[obj]and L.FruitSkip[obj]>os.clock())then
+			local handle=obj:FindFirstChild("Handle")
+			if handle and handle:IsA("BasePart")then
+				local price=L.fruitPriceByName(prices,obj.Name)
+				if not price or price>=minPrice then
+					local d=(handle.Position-root.Position).Magnitude
+					if d<bestDist then best,bestDist=obj,d end
+				end
+			end
+		end
+	end
+	return best
 end
-function _0xED34.findWorldFruit(_0x1A61,minPrice)
-local _0x397C=getCharacterRoot()
-if not _0x397C then return nil end
-local _0x5188,_0xB9B4=nil,math.huge
-for _0x9A4D,_0x2F4C in ipairs(workspace:GetChildren())do
-if (_0x2F4C:IsA(string.char(84,111,111,108))or _0x2F4C:IsA(string.char(77,111,100,101,108)))and string.find(_0x2F4C.Name,string.char(70,114,117,105,116),1,true)
-and not(_0xED34.FruitSkip[_0x2F4C]and _0xED34.FruitSkip[_0x2F4C]>os.clock())then
-local _0x0BE3=_0x2F4C:FindFirstChild(string.char(72,97,110,100,108,101))
-if _0x0BE3 and _0x0BE3:IsA(string.char(66,97,115,101,80,97,114,116))then
-local _0xE560=_0xED34.fruitPriceByName(_0x1A61,_0x2F4C.Name)
-if not _0xE560 or _0xE560>=minPrice then
-local _0xA7B7=(_0x0BE3.Position-_0x397C.Position).Magnitude
-if _0xA7B7<_0xB9B4 then _0x5188,_0xB9B4=_0x2F4C,_0xA7B7 end
+L.findChest=nil
+function L.stopFruitFly()
+	if L.FarmEnabled or L.AutoSecondSeaEnabled or AutoThirdSeaEnabled or L.BossFarmEnabled
+		or HopFruitEnabled or RaidEnabled or TeleportActive then return end
+	if AutoChestEnabled and L.findChest and L.findChest()then return end
+	if L.HoverBV or L.NoclipOn or L.IsFlying then
+		Move.stop()
+	end
 end
+L.collectWorldFruitInner=nil
+function collectWorldFruit(prices,runId,stopFn,minPrice)
+	local result=L.collectWorldFruitInner(prices,runId,stopFn,minPrice)
+	if not stopFn()then L.stopFruitFly()end
+	return result
 end
+function L.collectWorldFruitInner(prices,runId,stopFn,minPrice)
+	local fruit=L.findWorldFruit(prices,minPrice)
+	local handle=fruit and fruit:FindFirstChild("Handle")
+	if not handle then return false end
+	local function gone()
+		return stopFn()or fruit.Parent~=workspace
+	end
+	Move.to(CFrame.new(handle.Position),gone)
+	if zoneContinue(handle.Position)and not gone()then Move.to(CFrame.new(handle.Position),gone)end
+	local root=getCharacterRoot()
+	if gone()or not root or(root.Position-handle.Position).Magnitude>10 then return false end
+	Move.snap(handle.CFrame)
+	if firetouchinterest then
+		firetouchinterest(root,handle,0)
+		task.wait()
+		firetouchinterest(root,handle,1)
+	end
+	task.wait(1)
+	if fruit.Parent==workspace then L.FruitSkip[fruit]=os.clock()+30 end
+	return true
 end
+L.Logic.AutoFruit=function(v)
+	AutoFruitEnabled=v
+	L.AutoFruitRun+=1
+	local run=L.AutoFruitRun
+	if not v then
+		if not isAnyAutomationActive()then Move.stop()end
+		return
+	end
+	task.spawn(function()
+		local prices
+		local function stopped()return not AutoFruitEnabled or run~=L.AutoFruitRun end
+		while not stopped()do
+			local ok,err=pcall(function()
+				if FactoryBusy or HopFruitEnabled or RaidEnabled or TeleportActive or L.FarmEnabled or L.BossFarmEnabled or L.AutoSecondSeaEnabled or AutoThirdSeaEnabled then return end
+				prices=prices or fruitPrices()
+				if not prices then return end
+				collectWorldFruit(prices,run,stopped,0)
+			end)
+			if not ok then end
+			task.wait(1)
+		end
+	end)
 end
-return _0x5188
-end
-_0xED34.findChest=nil
-function _0xED34.stopFruitFly()
-if _0xED34.FarmEnabled or _0xED34.AutoSecondSeaEnabled or AutoThirdSeaEnabled or _0xED34.BossFarmEnabled
-or HopFruitEnabled or RaidEnabled or TeleportActive then return end
-if AutoChestEnabled and _0xED34.findChest and _0xED34.findChest()then return end
-if _0xED34.HoverBV or _0xED34.NoclipOn or _0xED34.IsFlying then
-Move.stop()
-end
-end
-_0xED34.collectWorldFruitInner=nil
-function collectWorldFruit(_0x1A61,runId,stopFn,minPrice)
-local _0x7B7B=_0xED34.collectWorldFruitInner(_0x1A61,runId,stopFn,minPrice)
-if not stopFn()then _0xED34.stopFruitFly()end
-return _0x7B7B
-end
-function _0xED34.collectWorldFruitInner(_0x1A61,runId,stopFn,minPrice)
-local _0x11A0=_0xED34.findWorldFruit(_0x1A61,minPrice)
-local _0x0BE3=_0x11A0 and _0x11A0:FindFirstChild(string.char(72,97,110,100,108,101))
-if not _0x0BE3 then return false end
-local function _0x7B36()
-return stopFn()or _0x11A0.Parent~=workspace
-end
-Move.to(CFrame.new(_0x0BE3.Position),_0x7B36)
-if zoneContinue(_0x0BE3.Position)and not _0x7B36()then Move.to(CFrame.new(_0x0BE3.Position),_0x7B36)end
-local _0x397C=getCharacterRoot()
-if _0x7B36()or not _0x397C or(_0x397C.Position-_0x0BE3.Position).Magnitude>10 then return false end
-Move.snap(_0x0BE3.CFrame)
-if firetouchinterest then
-firetouchinterest(_0x397C,_0x0BE3,0)
-task.wait()
-firetouchinterest(_0x397C,_0x0BE3,1)
-end
-task.wait(1)
-if _0x11A0.Parent==workspace then _0xED34.FruitSkip[_0x11A0]=os.clock()+30 end
-return true
-end
-_0xED34.Logic.AutoFruit=function(_0xBE4C)
-AutoFruitEnabled=_0xBE4C
-_0xED34.AutoFruitRun+=1
-local _0x438B=_0xED34.AutoFruitRun
-if not _0xBE4C then
-if not isAnyAutomationActive()then Move.stop()end
-return
-end
-task.spawn(function()
-local _0x1A61
-local function _0xE254()return not AutoFruitEnabled or _0x438B~=_0xED34.AutoFruitRun end
-while not _0xE254()do
-local _0x2B8C,_0x818C=pcall(function()
-if FactoryBusy or HopFruitEnabled or RaidEnabled or TeleportActive or _0xED34.FarmEnabled or _0xED34.BossFarmEnabled or _0xED34.AutoSecondSeaEnabled or AutoThirdSeaEnabled then return end
-_0x1A61=_0x1A61 or fruitPrices()
-if not _0x1A61 then return end
-collectWorldFruit(_0x1A61,_0x438B,_0xE254,0)
-end)
-if not _0x2B8C then end
-task.wait(1)
-end
-end)
-end
-_0xED34.FruitTab=_0xED34.Window:Tab({Title=string.char(70,114,117,105,116),Icon=string.char(115,104,111,112,112,105,110,103,45,99,97,114,116)})
-function openGameWindow(_0xE08B,exactNames,keywords)
-local _0x8892=_0xED34.LocalPlayer:FindFirstChild(string.char(80,108,97,121,101,114,71,117,105))
-if not _0x8892 then return false end
-local function _0xA7FC(_0x2F4C)
-if _0x2F4C:IsA(string.char(83,99,114,101,101,110,71,117,105))then
-_0x2F4C.Enabled=true
-elseif _0x2F4C:IsA(string.char(71,117,105,79,98,106,101,99,116))then
-_0x2F4C.Visible=true
-local _0x8C3F=_0x2F4C.Parent
-while _0x8C3F and _0x8C3F~=_0x8892 do
-if _0x8C3F:IsA(string.char(83,99,114,101,101,110,71,117,105))then _0x8C3F.Enabled=true
-elseif _0x8C3F:IsA(string.char(71,117,105,79,98,106,101,99,116))then _0x8C3F.Visible=true end
-_0x8C3F=_0x8C3F.Parent
-end
-end
-end
-for _0x9A4D,_0x880E in ipairs(exactNames)do
-local _0x2F4C=_0x8892:FindFirstChild(_0x880E,true)
-if _0x2F4C and(_0x2F4C:IsA(string.char(71,117,105,79,98,106,101,99,116))or _0x2F4C:IsA(string.char(83,99,114,101,101,110,71,117,105)))then
-_0xA7FC(_0x2F4C)
-return true
-end
-end
-local _0xF15B={}
-for _0x9A4D,_0x2F4C in ipairs(_0x8892:GetDescendants())do
-if _0x2F4C:IsA(string.char(71,117,105,79,98,106,101,99,116))or _0x2F4C:IsA(string.char(83,99,114,101,101,110,71,117,105))then
-local _0xCEB4=string.lower(_0x2F4C.Name)
-for _0x9A4D,kw in ipairs(keywords)do
-if string.find(_0xCEB4,kw,1,true)then _0xF15B[#_0xF15B+1]=_0x2F4C:GetFullName()break end
-end
-end
-end
-return false
+L.FruitTab=L.Window:Tab({Title="Fruit",Icon="shopping-cart"})
+function openGameWindow(label,exactNames,keywords)
+	local pg=L.LocalPlayer:FindFirstChild("PlayerGui")
+	if not pg then return false end
+	local function show(obj)
+		if obj:IsA("ScreenGui")then
+			obj.Enabled=true
+		elseif obj:IsA("GuiObject")then
+			obj.Visible=true
+			local up=obj.Parent
+			while up and up~=pg do
+				if up:IsA("ScreenGui")then up.Enabled=true
+				elseif up:IsA("GuiObject")then up.Visible=true end
+				up=up.Parent
+			end
+		end
+	end
+	for _,name in ipairs(exactNames)do
+		local obj=pg:FindFirstChild(name,true)
+		if obj and(obj:IsA("GuiObject")or obj:IsA("ScreenGui"))then
+			show(obj)
+			return true
+		end
+	end
+	local candidates={}
+	for _,obj in ipairs(pg:GetDescendants())do
+		if obj:IsA("GuiObject")or obj:IsA("ScreenGui")then
+			local l=string.lower(obj.Name)
+			for _,kw in ipairs(keywords)do
+				if string.find(l,kw,1,true)then candidates[#candidates+1]=obj:GetFullName()break end
+			end
+		end
+	end
+	return false
 end
 FruitShopRun=0
 function findFruitShopGui()
-local _0x8892=_0xED34.LocalPlayer:FindFirstChild(string.char(80,108,97,121,101,114,71,117,105))
-local _0x35FB=_0x8892 and _0x8892:FindFirstChild(string.char(70,114,117,105,116,83,104,111,112,65,110,100,68,101,97,108,101,114))
-local _0x6EB2=_0x35FB and _0x35FB:FindFirstChild(string.char(83,104,111,112))
-return _0x35FB,_0x6EB2
+	local pg=L.LocalPlayer:FindFirstChild("PlayerGui")
+	local holder=pg and pg:FindFirstChild("FruitShopAndDealer")
+	local shop=holder and holder:FindFirstChild("Shop")
+	return holder,shop
 end
 function showFruitShop()
-local _0x35FB,_0x6EB2=findFruitShopGui()
-if not _0x6EB2 then return false end
-if _0x35FB:IsA(string.char(83,99,114,101,101,110,71,117,105))then _0x35FB.Enabled=true end
-if _0x6EB2:IsA(string.char(71,117,105,79,98,106,101,99,116))then _0x6EB2.Visible=true end
-return true
+	local holder,shop=findFruitShopGui()
+	if not shop then return false end
+	if holder:IsA("ScreenGui")then holder.Enabled=true end
+	if shop:IsA("GuiObject")then shop.Visible=true end
+	return true
 end
 function findFruitDealerNpc()
-for _0x9A4D,_0x880E in ipairs({string.char(66,108,111,120,32,70,114,117,105,116,32,68,101,97,108,101,114),string.char(66,108,111,120,32,70,114,117,105,116,115,32,68,101,97,108,101,114),string.char(70,114,117,105,116,32,68,101,97,108,101,114),string.char(66,108,111,120,32,70,114,117,105,116,32,83,101,108,108,101,114)})do
-for _0x9A4D,_0x397C in ipairs({workspace,_0xED34.ReplicatedStorage})do
-local _0x0C73=_0x397C:FindFirstChild(string.char(78,80,67,115))
-local _0xB319=_0x0C73 and _0x0C73:FindFirstChild(_0x880E)
-if _0xB319 then return _0xB319,_0x880E end
-end
-end
-for _0x9A4D,_0x397C in ipairs({workspace,_0xED34.ReplicatedStorage})do
-local _0x0C73=_0x397C:FindFirstChild(string.char(78,80,67,115))
-for _0x9A4D,_0xB319 in ipairs(_0x0C73 and _0x0C73:GetChildren()or{})do
-if string.find(string.lower(_0xB319.Name),string.char(102,114,117,105,116),1,true)then return _0xB319,_0xB319.Name end
-end
-end
-return nil
+	for _,name in ipairs({"Blox Fruit Dealer","Blox Fruits Dealer","Fruit Dealer","Blox Fruit Seller"})do
+		for _,root in ipairs({workspace,L.ReplicatedStorage})do
+			local folder=root:FindFirstChild("NPCs")
+			local npc=folder and folder:FindFirstChild(name)
+			if npc then return npc,name end
+		end
+	end
+	for _,root in ipairs({workspace,L.ReplicatedStorage})do
+		local folder=root:FindFirstChild("NPCs")
+		for _,npc in ipairs(folder and folder:GetChildren()or{})do
+			if string.find(string.lower(npc.Name),"fruit",1,true)then return npc,npc.Name end
+		end
+	end
+	return nil
 end
 function openFruitShop()
-if showFruitShop()then return true end
-FruitShopRun+=1
-local _0x438B=FruitShopRun
-task.spawn(function()
-local function _0x0A7F()end
-local _0x2B8C,_0x818C=pcall(function()
-local _0xB319,_0x880E=findFruitDealerNpc()
-if not _0xB319 then
-notifyTele(string.char(224,185,132,224,184,161,224,185,136,224,184,158,224,184,154,32,78,80,67,32,224,184,130,224,184,178,224,184,162,224,184,156,224,184,165,224,185,131,224,184,153,224,185,129,224,184,161,224,184,158,224,184,153,224,184,181,224,185,137),string.char(101,114,114,111,114))
-return
+	if showFruitShop()then return true end
+	FruitShopRun+=1
+	local run=FruitShopRun
+	task.spawn(function()
+		local function finish()end
+		local ok,err=pcall(function()
+			local npc,name=findFruitDealerNpc()
+			if not npc then
+				notifyTele("ไม่พบ NPC ขายผลในแมพนี้","error")
+				return
+			end
+			local pos=getNpcPosByName(name)
+			if not pos then notifyTele("หาตำแหน่ง NPC ไม่เจอ","error")return end
+			local function aborted()return run~=FruitShopRun end
+			pcall(requestNpcStream,pos)
+			local t1=os.clock()
+			while not aborted()and os.clock()-t1<5 do
+				local live=workspace:FindFirstChild("NPCs")
+				live=live and live:FindFirstChild(name)or npc
+				for _,d in ipairs(live:GetDescendants())do
+					if d:IsA("ProximityPrompt")then
+						pcall(function()
+							d.MaxActivationDistance=math.huge
+							d.RequiresLineOfSight=false
+							d.HoldDuration=0
+						end)
+						if fireproximityprompt then pcall(fireproximityprompt,d)end
+					elseif d:IsA("ClickDetector")then
+						pcall(function()d.MaxActivationDistance=math.huge end)
+						if fireclickdetector then pcall(fireclickdetector,d,0)end
+					end
+				end
+				if showFruitShop()then
+					notifyTele("เปิดหน้าต่างซื้อผลแล้ว (ระยะไกล)","success")
+					return
+				end
+				task.wait(0.4)
+			end
+			if not aborted()then notifyTele("เปิด Shop จากระยะไกลไม่ได้ (เกมอาจเช็กระยะ)","error")end
+		end)
+		if not ok then warn("[Crystal] open fruit shop error:",err)end
+		finish()
+	end)
+	return false
 end
-local _0xF7C3=getNpcPosByName(_0x880E)
-if not _0xF7C3 then notifyTele(string.char(224,184,171,224,184,178,224,184,149,224,184,179,224,185,129,224,184,171,224,184,153,224,185,136,224,184,135,32,78,80,67,32,224,185,132,224,184,161,224,185,136,224,185,128,224,184,136,224,184,173),string.char(101,114,114,111,114))return end
-local function _0x5B74()return _0x438B~=FruitShopRun end
-pcall(requestNpcStream,_0xF7C3)
-local _0x8F3E=os.clock()
-while not _0x5B74()and os.clock()-_0x8F3E<5 do
-local _0x6DC6=workspace:FindFirstChild(string.char(78,80,67,115))
-_0x6DC6=_0x6DC6 and _0x6DC6:FindFirstChild(_0x880E)or _0xB319
-for _0x9A4D,_0xA7B7 in ipairs(_0x6DC6:GetDescendants())do
-if _0xA7B7:IsA(string.char(80,114,111,120,105,109,105,116,121,80,114,111,109,112,116))then
-pcall(function()
-_0xA7B7.MaxActivationDistance=math.huge
-_0xA7B7.RequiresLineOfSight=false
-_0xA7B7.HoldDuration=0
-end)
-if fireproximityprompt then pcall(fireproximityprompt,_0xA7B7)end
-elseif _0xA7B7:IsA(string.char(67,108,105,99,107,68,101,116,101,99,116,111,114))then
-pcall(function()_0xA7B7.MaxActivationDistance=math.huge end)
-if fireclickdetector then pcall(fireclickdetector,_0xA7B7,0)end
-end
-end
-if showFruitShop()then
-notifyTele(string.char(224,185,128,224,184,155,224,184,180,224,184,148,224,184,171,224,184,153,224,185,137,224,184,178,224,184,149,224,185,136,224,184,178,224,184,135,224,184,139,224,184,183,224,185,137,224,184,173,224,184,156,224,184,165,224,185,129,224,184,165,224,185,137,224,184,167,32,40,224,184,163,224,184,176,224,184,162,224,184,176,224,185,132,224,184,129,224,184,165,41),string.char(115,117,99,99,101,115,115))
-return
-end
-task.wait(0.4)
-end
-if not _0x5B74()then notifyTele(string.char(224,185,128,224,184,155,224,184,180,224,184,148,32,83,104,111,112,32,224,184,136,224,184,178,224,184,129,224,184,163,224,184,176,224,184,162,224,184,176,224,185,132,224,184,129,224,184,165,224,185,132,224,184,161,224,185,136,224,185,132,224,184,148,224,185,137,32,40,224,185,128,224,184,129,224,184,161,224,184,173,224,184,178,224,184,136,224,185,128,224,184,138,224,185,135,224,184,129,224,184,163,224,184,176,224,184,162,224,184,176,41),string.char(101,114,114,111,114))end
-end)
-if not _0x2B8C then warn(string.char(91,67,114,121,115,116,97,108,93,32,111,112,101,110,32,102,114,117,105,116,32,115,104,111,112,32,101,114,114,111,114,58),_0x818C)end
-_0x0A7F()
-end)
-return false
-end
-_0xED34.FruitTab:Section({Title=string.char(70,114,117,105,116)})
-_0xED34.FruitTab:Button({
-Title=string.char(79,112,101,110,32,98,108,111,120,32,102,114,117,105,116,32,100,101,97,108,101,114),
-Callback=function()openFruitShop()end,
+L.FruitTab:Section({Title="Fruit"})
+L.FruitTab:Button({
+	Title="Open blox fruit dealer",
+	Callback=function()openFruitShop()end,
 })
-_0xED34.FruitTab:Toggle({
-Title=string.char(65,117,116,111,32,67,111,108,108,101,99,116,32,70,114,117,105,116),
-Default=false,
-Flag=string.char(65,117,116,111,67,111,108,108,101,99,116,70,114,117,105,116),
-Callback=function(_0xBE4C)_0xED34.Logic.AutoFruit(_0xBE4C)end,
+L.FruitTab:Toggle({
+	Title="Auto Collect Fruit",
+	Default=false,
+	Flag="AutoCollectFruit",
+	Callback=function(v)L.Logic.AutoFruit(v)end,
 })
-_0xED34.AutoChestRun=0
-_0xED34.ChestSkip=setmetatable({},{__mode=string.char(107)})
-_0xED34.ChestTry=setmetatable({},{__mode=string.char(107)})
-_0xED34.lastChestWarn=0
-function _0xED34.chestPart(_0x2F4C)
-if _0x2F4C:IsA(string.char(66,97,115,101,80,97,114,116))then return _0x2F4C end
-if _0x2F4C:IsA(string.char(77,111,100,101,108))then
-return _0x2F4C.PrimaryPart or _0x2F4C:FindFirstChild(string.char(82,111,111,116,80,97,114,116))or _0x2F4C:FindFirstChildWhichIsA(string.char(66,97,115,101,80,97,114,116),true)
+
+L.AutoChestRun=0
+L.ChestSkip=setmetatable({},{__mode="k"})
+L.ChestTry=setmetatable({},{__mode="k"})
+L.lastChestWarn=0
+function L.chestPart(obj)
+	if obj:IsA("BasePart")then return obj end
+	if obj:IsA("Model")then
+		return obj.PrimaryPart or obj:FindFirstChild("RootPart")or obj:FindFirstChildWhichIsA("BasePart",true)
+	end
+	return nil
 end
-return nil
+L.findChest=function()
+	local root=getCharacterRoot()
+	if not root then return nil,0 end
+	local seen,list={},{}
+	local function consider(obj)
+		if not seen[obj]and(obj:IsA("BasePart")or obj:IsA("Model"))then
+			seen[obj]=true
+			list[#list+1]=obj
+		end
+	end
+	pcall(function()
+		for _,obj in ipairs(game:GetService("CollectionService"):GetTagged("_ChestTagged"))do consider(obj)end
+	end)
+	local models=workspace:FindFirstChild("ChestModels")
+	for _,container in ipairs({workspace,models})do
+		if container then
+			for _,obj in ipairs(container:GetChildren())do
+				if string.find(obj.Name,"Chest",1,true)then consider(obj)end
+			end
+		end
+	end
+	local best,bestDist=nil,math.huge
+	for _,obj in ipairs(list)do
+		local usable=obj.Parent~=nil and not obj:GetAttribute("IsDisabled")
+			and not(L.ChestSkip[obj]and L.ChestSkip[obj]>os.clock())
+		local part=usable and L.chestPart(obj)
+		if part then
+			local d=(part.Position-root.Position).Magnitude
+			if d<bestDist then best,bestDist=obj,d end
+		end
+	end
+	return best,#list
 end
-_0xED34.findChest=function()
-local _0x397C=getCharacterRoot()
-if not _0x397C then return nil,0 end
-local _0xD984,_0x9FF5={},{}
-local function _0x5F68(_0x2F4C)
-if not _0xD984[_0x2F4C]and(_0x2F4C:IsA(string.char(66,97,115,101,80,97,114,116))or _0x2F4C:IsA(string.char(77,111,100,101,108)))then
-_0xD984[_0x2F4C]=true
-_0x9FF5[#_0x9FF5+1]=_0x2F4C
+function L.collectChest(runId,stopFn)
+	local chest,total=L.findChest()
+	local part=chest and L.chestPart(chest)
+	if not part then return false,total end
+	local function gone()
+		return stopFn()or not chest.Parent
+	end
+	Move.to(CFrame.new(part.Position+Vector3.new(0,3,0)),gone)
+	if zoneContinue(part.Position)and not gone()then Move.to(CFrame.new(part.Position+Vector3.new(0,3,0)),gone)end
+	local root=getCharacterRoot()
+	if gone()or not root then return false,total end
+	if(root.Position-part.Position).Magnitude>12 then
+		L.ChestTry[chest]=(L.ChestTry[chest]or 0)+1
+		if L.ChestTry[chest]>=3 then L.ChestSkip[chest]=os.clock()+30 L.ChestTry[chest]=nil end
+		return false,total
+	end
+	Move.snap(part.CFrame)
+	if firetouchinterest then
+		firetouchinterest(root,part,0)
+		task.wait()
+		firetouchinterest(root,part,1)
+	end
+	task.wait()
+	L.ChestTry[chest]=nil
+	L.ChestSkip[chest]=os.clock()+20
+	return true,total
 end
+L.Logic.AutoChest=function(v)
+	AutoChestEnabled=v
+	L.AutoChestRun+=1
+	local run=L.AutoChestRun
+	if not v then
+		if not isAnyAutomationActive()then Move.stop()end
+		return
+	end
+	task.spawn(function()
+		local function stopped()return not AutoChestEnabled or run~=L.AutoChestRun end
+		local lastTook=false
+		while not stopped()do
+			lastTook=false
+			local ok,err=pcall(function()
+				if FactoryBusy or HopFruitEnabled or RaidEnabled or TeleportActive or L.FarmEnabled or L.BossFarmEnabled or L.AutoSecondSeaEnabled or AutoThirdSeaEnabled then return end
+				if AutoFruitEnabled and L.findWorldFruit({},0)then return end
+				local took,total=L.collectChest(run,stopped)
+				lastTook=took
+				if not took and not stopped()then
+					if total==0 and os.clock()-L.lastChestWarn>15 then
+						L.lastChestWarn=os.clock()
+					end
+					if not L.findChest()then L.stopFruitFly()end
+				end
+			end)
+			if not ok then end
+			if lastTook then task.wait()else task.wait(0.3)end
+		end
+	end)
 end
-pcall(function()
-for _0x9A4D,_0x2F4C in ipairs(game:GetService(string.char(67,111,108,108,101,99,116,105,111,110,83,101,114,118,105,99,101)):GetTagged(string.char(95,67,104,101,115,116,84,97,103,103,101,100)))do _0x5F68(_0x2F4C)end
-end)
-local _0xD216=workspace:FindFirstChild(string.char(67,104,101,115,116,77,111,100,101,108,115))
-for _0x9A4D,_0xEDDB in ipairs({workspace,_0xD216})do
-if _0xEDDB then
-for _0x9A4D,_0x2F4C in ipairs(_0xEDDB:GetChildren())do
-if string.find(_0x2F4C.Name,string.char(67,104,101,115,116),1,true)then _0x5F68(_0x2F4C)end
-end
-end
-end
-local _0x5188,_0xB9B4=nil,math.huge
-for _0x9A4D,_0x2F4C in ipairs(_0x9FF5)do
-local _0x8794=_0x2F4C.Parent~=nil and not _0x2F4C:GetAttribute(string.char(73,115,68,105,115,97,98,108,101,100))
-and not(_0xED34.ChestSkip[_0x2F4C]and _0xED34.ChestSkip[_0x2F4C]>os.clock())
-local _0x441D=_0x8794 and _0xED34.chestPart(_0x2F4C)
-if _0x441D then
-local _0xA7B7=(_0x441D.Position-_0x397C.Position).Magnitude
-if _0xA7B7<_0xB9B4 then _0x5188,_0xB9B4=_0x2F4C,_0xA7B7 end
-end
-end
-return _0x5188,#_0x9FF5
-end
-function _0xED34.collectChest(runId,stopFn)
-local _0xBFF7,_0x2089=_0xED34.findChest()
-local _0x441D=_0xBFF7 and _0xED34.chestPart(_0xBFF7)
-if not _0x441D then return false,_0x2089 end
-local function _0x7B36()
-return stopFn()or not _0xBFF7.Parent
-end
-Move.to(CFrame.new(_0x441D.Position+Vector3.new(0,3,0)),_0x7B36)
-if zoneContinue(_0x441D.Position)and not _0x7B36()then Move.to(CFrame.new(_0x441D.Position+Vector3.new(0,3,0)),_0x7B36)end
-local _0x397C=getCharacterRoot()
-if _0x7B36()or not _0x397C then return false,_0x2089 end
-if(_0x397C.Position-_0x441D.Position).Magnitude>12 then
-_0xED34.ChestTry[_0xBFF7]=(_0xED34.ChestTry[_0xBFF7]or 0)+1
-if _0xED34.ChestTry[_0xBFF7]>=3 then _0xED34.ChestSkip[_0xBFF7]=os.clock()+30 _0xED34.ChestTry[_0xBFF7]=nil end
-return false,_0x2089
-end
-Move.snap(_0x441D.CFrame)
-if firetouchinterest then
-firetouchinterest(_0x397C,_0x441D,0)
-task.wait()
-firetouchinterest(_0x397C,_0x441D,1)
-end
-task.wait()
-_0xED34.ChestTry[_0xBFF7]=nil
-_0xED34.ChestSkip[_0xBFF7]=os.clock()+20
-return true,_0x2089
-end
-_0xED34.Logic.AutoChest=function(_0xBE4C)
-AutoChestEnabled=_0xBE4C
-_0xED34.AutoChestRun+=1
-local _0x438B=_0xED34.AutoChestRun
-if not _0xBE4C then
-if not isAnyAutomationActive()then Move.stop()end
-return
-end
-task.spawn(function()
-local function _0xE254()return not AutoChestEnabled or _0x438B~=_0xED34.AutoChestRun end
-local _0x7320=false
-while not _0xE254()do
-_0x7320=false
-local _0x2B8C,_0x818C=pcall(function()
-if FactoryBusy or HopFruitEnabled or RaidEnabled or TeleportActive or _0xED34.FarmEnabled or _0xED34.BossFarmEnabled or _0xED34.AutoSecondSeaEnabled or AutoThirdSeaEnabled then return end
-if AutoFruitEnabled and _0xED34.findWorldFruit({},0)then return end
-local _0xC04B,_0x2089=_0xED34.collectChest(_0x438B,_0xE254)
-_0x7320=_0xC04B
-if not _0xC04B and not _0xE254()then
-if _0x2089==0 and os.clock()-_0xED34.lastChestWarn>15 then
-_0xED34.lastChestWarn=os.clock()
-end
-if not _0xED34.findChest()then _0xED34.stopFruitFly()end
-end
-end)
-if not _0x2B8C then end
-if _0x7320 then task.wait()else task.wait(0.3)end
-end
-end)
-end
-ItemsTab:Section({Title=string.char(65,117,116,111,32,66,117,121)})
+ItemsTab:Section({Title="Auto Buy"})
 do
-local function _0x5092(_0x6742,flag,_0x50ED,action)
-local _0x438B=0
-ItemsTab:Toggle({Title=_0x6742,Default=false,Flag=flag,Callback=function(_0xBE4C)
-_0x438B+=1
-local _0xDCF1=_0x438B
-if not _0xBE4C then return end
-task.spawn(function()
-while _0xDCF1==_0x438B do
-local _0x2B8C,_0x818C=pcall(action)
-if not _0x2B8C then end
-task.wait(_0x50ED)
+	local function loopToggle(title,flag,delay,action)
+		local run=0
+		ItemsTab:Toggle({Title=title,Default=false,Flag=flag,Callback=function(v)
+			run+=1
+			local my=run
+			if not v then return end
+			task.spawn(function()
+				while my==run do
+					local ok,err=pcall(action)
+					if not ok then end
+					task.wait(delay)
+				end
+			end)
+		end})
+	end
+	loopToggle("Auto Buy Haki Color","AutoHakiColor",10,function()
+		local found,offer=invoke(5,"ColorsDealer","1")
+		if not found or not offer then return end
+		local ok,res=invoke(5,"ColorsDealer","2")
+	end)
+	loopToggle("Auto Random Bone","AutoRandomBone",1,function()
+		local ok,have=invoke(5,"Bones","Check")
+		if ok and tonumber(have)and tonumber(have)<50 then return end
+		local done,res=invoke(5,"Bones","Buy",1,1)
+	end)
 end
-end)
-end})
-end
-_0x5092(string.char(65,117,116,111,32,66,117,121,32,72,97,107,105,32,67,111,108,111,114),string.char(65,117,116,111,72,97,107,105,67,111,108,111,114),10,function()
-local _0xC4FB,_0x31D2=invoke(5,string.char(67,111,108,111,114,115,68,101,97,108,101,114),string.char(49))
-if not _0xC4FB or not _0x31D2 then return end
-local _0x2B8C,_0xB59A=invoke(5,string.char(67,111,108,111,114,115,68,101,97,108,101,114),string.char(50))
-end)
-_0x5092(string.char(65,117,116,111,32,82,97,110,100,111,109,32,66,111,110,101),string.char(65,117,116,111,82,97,110,100,111,109,66,111,110,101),1,function()
-local _0x2B8C,_0x2DBB=invoke(5,string.char(66,111,110,101,115),string.char(67,104,101,99,107))
-if _0x2B8C and tonumber(_0x2DBB)and tonumber(_0x2DBB)<50 then return end
-local _0xA0AC,_0xB59A=invoke(5,string.char(66,111,110,101,115),string.char(66,117,121),1,1)
-end)
-end
-ItemsTab:Section({Title=string.char(67,104,101,115,116)})
+ItemsTab:Section({Title="Chest"})
 ItemsTab:Toggle({
-Title=string.char(65,117,116,111,32,67,111,108,108,101,99,116,32,67,104,101,115,116),
-Default=false,
-Flag=string.char(65,117,116,111,67,111,108,108,101,99,116,67,104,101,115,116),
-Callback=function(_0xBE4C)_0xED34.Logic.AutoChest(_0xBE4C)end,
+	Title="Auto Collect Chest",
+	Default=false,
+	Flag="AutoCollectChest",
+	Callback=function(v)L.Logic.AutoChest(v)end,
 })
 HopFruitEnabled=false
 HopFruitRun=0
-_0xED34.Logic.HopFruit=function(_0xBE4C)
-HopFruitEnabled=_0xBE4C
-HopFruitRun+=1
-local _0x438B=HopFruitRun
-if not _0xBE4C then
-if not isAnyAutomationActive()then Move.stop()end
-return
+L.Logic.HopFruit=function(v)
+	HopFruitEnabled=v
+	HopFruitRun+=1
+	local run=HopFruitRun
+	if not v then
+		if not isAnyAutomationActive()then Move.stop()end
+		return
+	end
+	task.spawn(function()
+		local function stopped()return not HopFruitEnabled or run~=HopFruitRun end
+		local prices
+		task.wait(8) -- รอแมพและผลโหลดหลังเข้าเซิร์ฟ
+		while not stopped()do
+			local ok,err=pcall(function()
+				if FactoryBusy or RaidEnabled or TeleportActive or L.FarmEnabled or L.BossFarmEnabled or L.AutoSecondSeaEnabled or AutoThirdSeaEnabled then return end
+				prices=prices or fruitPrices()
+				if L.findWorldFruit(prices or {},0)then
+					collectWorldFruit(prices or {},run,stopped,0)
+					return
+				end
+				for _,t in ipairs(backpackFruits())do StoreTried[t]=nil end
+				storeFruits({},function()return true end)
+				task.wait(2)
+				if #backpackFruits()>0 then
+					logOnly({Title="Hop Fruit",Content="ยังมีผลในกระเป๋าที่เก็บไม่ได้ จึงไม่ย้ายเซิร์ฟ"})
+					task.wait(10)
+					return
+				end
+				if not stopped()and not L.findWorldFruit(prices or {},0)then
+					hopServer()
+					task.wait(10)
+				end
+			end)
+			if not ok then end
+			task.wait(1)
+		end
+	end)
 end
-task.spawn(function()
-local function _0xE254()return not HopFruitEnabled or _0x438B~=HopFruitRun end
-local _0x1A61
-task.wait(8)while not _0xE254()do
-local _0x2B8C,_0x818C=pcall(function()
-if FactoryBusy or RaidEnabled or TeleportActive or _0xED34.FarmEnabled or _0xED34.BossFarmEnabled or _0xED34.AutoSecondSeaEnabled or AutoThirdSeaEnabled then return end
-_0x1A61=_0x1A61 or fruitPrices()
-if _0xED34.findWorldFruit(_0x1A61 or {},0)then
-collectWorldFruit(_0x1A61 or {},_0x438B,_0xE254,0)
-return
-end
-for _0x9A4D,_0x5F2B in ipairs(backpackFruits())do StoreTried[_0x5F2B]=nil end
-storeFruits({},function()return true end)
-task.wait(2)
-if #backpackFruits()>0 then
-logOnly({Title=string.char(72,111,112,32,70,114,117,105,116),Content=string.char(224,184,162,224,184,177,224,184,135,224,184,161,224,184,181,224,184,156,224,184,165,224,185,131,224,184,153,224,184,129,224,184,163,224,184,176,224,185,128,224,184,155,224,185,139,224,184,178,224,184,151,224,184,181,224,185,136,224,185,128,224,184,129,224,185,135,224,184,154,224,185,132,224,184,161,224,185,136,224,185,132,224,184,148,224,185,137,32,224,184,136,224,184,182,224,184,135,224,185,132,224,184,161,224,185,136,224,184,162,224,185,137,224,184,178,224,184,162,224,185,128,224,184,139,224,184,180,224,184,163,224,185,140,224,184,159)})
-task.wait(10)
-return
-end
-if not _0xE254()and not _0xED34.findWorldFruit(_0x1A61 or {},0)then
-hopServer()
-task.wait(10)
-end
-end)
-if not _0x2B8C then end
-task.wait(1)
-end
-end)
-end
-_0xED34.FruitTab:Toggle({
-Title=string.char(72,111,112,32,67,111,108,108,101,99,116,32,70,114,117,105,116),
-Default=false,
-Flag=string.char(72,111,112,67,111,108,108,101,99,116,70,114,117,105,116),
-Callback=function(_0xBE4C)_0xED34.Logic.HopFruit(_0xBE4C)end,
+L.FruitTab:Toggle({
+	Title="Hop Collect Fruit",
+	Default=false,
+	Flag="HopCollectFruit",
+	Callback=function(v)L.Logic.HopFruit(v)end,
 })
 do
-local _0xDEB9,_0x6F8F=false,false
-local _0xDE0A={}
-local _0xD984=setmetatable({},{__mode=string.char(107)})
-local _0x5BB0={}
-getgenv().FruitEspToken=_0x5BB0
-local function _0xF685(_0x2F4C)
-if _0xDE0A[_0x2F4C]then _0xDE0A[_0x2F4C]:Destroy()_0xDE0A[_0x2F4C]=nil end
-end
-local function _0x19D7(_0x0BE3)
-local _0x489B=Instance.new(string.char(66,105,108,108,98,111,97,114,100,71,117,105))
-_0x489B.Name=string.char(70,114,117,105,116,69,115,112)_0x489B.AlwaysOnTop=true
-_0x489B.Size=UDim2.fromOffset(200,36)
-_0x489B.StudsOffset=Vector3.new(0,3,0)
-local _0xE08B=Instance.new(string.char(84,101,120,116,76,97,98,101,108))
-_0xE08B.BackgroundTransparency=1
-_0xE08B.Size=UDim2.fromScale(1,1)
-_0xE08B.Font=Enum.Font.GothamBold
-_0xE08B.TextSize=14
-_0xE08B.TextColor3=Color3.fromRGB(255,220,80)
-_0xE08B.TextStrokeTransparency=0
-_0xE08B.Parent=_0x489B
-_0x489B.Parent=_0x0BE3
-return _0x489B
-end
-local function _0xCF1C()
-local _0x397C=getCharacterRoot()
-local _0xC4FB={}
-for _0x9A4D,_0x2F4C in ipairs(workspace:GetChildren())do
-if (_0x2F4C:IsA(string.char(84,111,111,108))or _0x2F4C:IsA(string.char(77,111,100,101,108)))and string.find(_0x2F4C.Name,string.char(70,114,117,105,116),1,true)then
-local _0x0BE3=_0x2F4C:FindFirstChild(string.char(72,97,110,100,108,101))
-if _0x0BE3 and _0x0BE3:IsA(string.char(66,97,115,101,80,97,114,116))then
-_0xC4FB[_0x2F4C]=true
-local _0x174F=_0x397C and math.floor((_0x0BE3.Position-_0x397C.Position).Magnitude)
-local _0x42E7=_0x2F4C.Name..(_0x174F and (string.char(10)..dist..string.char(32,115,116,117,100,115))or"")
-if _0xDEB9 then
-if not _0xDE0A[_0x2F4C]or _0xDE0A[_0x2F4C].Parent~=_0x0BE3 then
-_0xF685(_0x2F4C)
-_0xDE0A[_0x2F4C]=_0x19D7(_0x0BE3)
-end
-_0xDE0A[_0x2F4C].TextLabel.Text=_0x42E7
-end
-if _0x6F8F and not _0xD984[_0x2F4C]then
-local _0x2B8C=Notify(string.char(224,184,158,224,184,154,224,184,156,224,184,165,224,185,132,224,184,161,224,185,137),_0x2F4C.Name..(_0x174F and (string.char(32,40)..dist..string.char(32,115,116,117,100,115,41))or""),8)
-if _0x2B8C then _0xD984[_0x2F4C]=true end
-end
-end
-end
-end
-for _0x2F4C in pairs(_0xDE0A)do
-if not _0xDEB9 or not _0xC4FB[_0x2F4C]then _0xF685(_0x2F4C)end
-end
-end
-task.spawn(function()
-while getgenv().FruitEspToken==_0x5BB0 do
-if _0xDEB9 or _0x6F8F or next(_0xDE0A)then pcall(_0xCF1C)end
-task.wait(0.5)
-end
-for _0x2F4C in pairs(_0xDE0A)do _0xF685(_0x2F4C)end
-end)
-_0xED34.FruitTab:Toggle({
-Title=string.char(69,83,80,32,70,114,117,105,116),
-Default=false,
-Flag=string.char(70,114,117,105,116,69,115,112),
-Callback=function(_0xBE4C)_0xDEB9=_0xBE4C end,
-})
-_0xED34.FruitTab:Toggle({
-Title=string.char(70,114,117,105,116,32,83,112,97,119,110,32,78,111,116,105,102,121),
-Default=false,
-Flag=string.char(70,114,117,105,116,78,111,116,105,102,121),
-Callback=function(_0xBE4C)
-_0x6F8F=_0xBE4C
-if not _0xBE4C then table.clear(_0xD984)end
-end,
-})
+	local esp,notify=false,false
+	local marks={}
+	local seen=setmetatable({},{__mode="k"})
+	local token={}
+	getgenv().FruitEspToken=token
+	local function clearMark(obj)
+		if marks[obj]then marks[obj]:Destroy()marks[obj]=nil end
+	end
+	local function makeMark(handle)
+		local gui=Instance.new("BillboardGui")
+		gui.Name="FruitEsp"
+		gui.AlwaysOnTop=true
+		gui.Size=UDim2.fromOffset(200,36)
+		gui.StudsOffset=Vector3.new(0,3,0)
+		local label=Instance.new("TextLabel")
+		label.BackgroundTransparency=1
+		label.Size=UDim2.fromScale(1,1)
+		label.Font=Enum.Font.GothamBold
+		label.TextSize=14
+		label.TextColor3=Color3.fromRGB(255,220,80)
+		label.TextStrokeTransparency=0
+		label.Parent=gui
+		gui.Parent=handle
+		return gui
+	end
+	local function scan()
+		local root=getCharacterRoot()
+		local found={}
+		for _,obj in ipairs(workspace:GetChildren())do
+			if (obj:IsA("Tool")or obj:IsA("Model"))and string.find(obj.Name,"Fruit",1,true)then
+				local handle=obj:FindFirstChild("Handle")
+				if handle and handle:IsA("BasePart")then
+					found[obj]=true
+					local dist=root and math.floor((handle.Position-root.Position).Magnitude)
+					local text=obj.Name..(dist and ("\n"..dist.." studs")or "")
+					if esp then
+						if not marks[obj]or marks[obj].Parent~=handle then
+							clearMark(obj)
+							marks[obj]=makeMark(handle)
+						end
+						marks[obj].TextLabel.Text=text
+					end
+					if notify and not seen[obj]then
+						local ok=Notify("พบผลไม้",obj.Name..(dist and (" ("..dist.." studs)")or ""),8)
+						if ok then seen[obj]=true end
+					end
+				end
+			end
+		end
+		for obj in pairs(marks)do
+			if not esp or not found[obj]then clearMark(obj)end
+		end
+	end
+	task.spawn(function()
+		while getgenv().FruitEspToken==token do
+			if esp or notify or next(marks)then pcall(scan)end
+			task.wait(0.5)
+		end
+		for obj in pairs(marks)do clearMark(obj)end
+	end)
+	L.FruitTab:Toggle({
+		Title="ESP Fruit",
+		Default=false,
+		Flag="FruitEsp",
+		Callback=function(v)esp=v end,
+	})
+	L.FruitTab:Toggle({
+		Title="Fruit Spawn Notify",
+		Default=false,
+		Flag="FruitNotify",
+		Callback=function(v)
+			notify=v
+			if not v then table.clear(seen)end
+		end,
+	})
 end
 AutoStoreEnabled=false
 AutoStoreRun=0
-_0xED34.Logic.AutoStore=function(_0xBE4C)
-AutoStoreEnabled=_0xBE4C
-AutoStoreRun+=1
-local _0x438B=AutoStoreRun
-if not _0xBE4C then return end
-task.spawn(function()
-while AutoStoreEnabled and _0x438B==AutoStoreRun do
-local _0x2B8C,_0x818C=pcall(function()
-if not AutoThirdSeaEnabled then storeFruits({},function()return true end)end
-end)
-if not _0x2B8C then end
-task.wait(1)
-end
-end)
+L.Logic.AutoStore=function(v)
+	AutoStoreEnabled=v
+	AutoStoreRun+=1
+	local run=AutoStoreRun
+	if not v then return end
+	task.spawn(function()
+		while AutoStoreEnabled and run==AutoStoreRun do
+			local ok,err=pcall(function()
+				if not AutoThirdSeaEnabled then storeFruits({},function()return true end)end
+			end)
+			if not ok then end
+			task.wait(1)
+		end
+	end)
 end
 AutoRandomEnabled,AutoRandomRun=false,0
-_0xED34.Logic.AutoRandomFruit=function(_0xBE4C)
-AutoRandomEnabled=_0xBE4C
-AutoRandomRun+=1
-local _0x438B=AutoRandomRun
-if not _0xBE4C then return end
-task.spawn(function()
-while AutoRandomEnabled and _0x438B==AutoRandomRun do
-local _0x2B8C,_0x818C=pcall(function()
-local _0xBE18=_0xED34.Net:FindFirstChild(string.char(82,70,47,71,97,99,104,97,78,101,116,119,111,114,107,82,70))
-if not _0xBE18 then
-task.wait(15)
-return
+L.Logic.AutoRandomFruit=function(v)
+	AutoRandomEnabled=v
+	AutoRandomRun+=1
+	local run=AutoRandomRun
+	if not v then return end
+	task.spawn(function()
+		while AutoRandomEnabled and run==AutoRandomRun do
+			local ok,err=pcall(function()
+				local rf=L.Net:FindFirstChild("RF/GachaNetworkRF")
+				if not rf then
+					task.wait(15)
+					return
+				end
+				local done,res=callTimeout(8,function()
+					return rf:InvokeServer({Context="Purchase",BoxName="ZiolesGacha"})
+				end)
+			end)
+			if not ok then end
+			for _=1,30 do
+				if not(AutoRandomEnabled and run==AutoRandomRun)then break end
+				task.wait(1)
+			end
+		end
+	end)
 end
-local _0xA0AC,_0xB59A=callTimeout(8,function()
-return _0xBE18:InvokeServer({Context=string.char(80,117,114,99,104,97,115,101),BoxName=string.char(90,105,111,108,101,115,71,97,99,104,97)})
-end)
-end)
-if not _0x2B8C then end
-for _0x9A4D=1,30 do
-if not(AutoRandomEnabled and _0x438B==AutoRandomRun)then break end
-task.wait(1)
-end
-end
-end)
-end
-_0xED34.FruitTab:Toggle({
-Title=string.char(65,117,116,111,32,114,97,110,100,111,109,32,102,114,117,105,116),
-Default=false,
-Flag=string.char(65,117,116,111,82,97,110,100,111,109,70,114,117,105,116),
-Callback=function(_0xBE4C)fire(string.char(65,117,116,111,82,97,110,100,111,109,70,114,117,105,116),_0xBE4C)end,
+L.FruitTab:Toggle({
+	Title="Auto random fruit",
+	Default=false,
+	Flag="AutoRandomFruit",
+	Callback=function(v)fire("AutoRandomFruit",v)end,
 })
-_0xED34.FruitTab:Toggle({
-Title=string.char(65,117,116,111,32,83,116,111,114,101),
-Default=false,
-Flag=string.char(65,117,116,111,83,116,111,114,101,70,114,117,105,116),
-Callback=function(_0xBE4C)_0xED34.Logic.AutoStore(_0xBE4C)end,
+L.FruitTab:Toggle({
+	Title="Auto Store",
+	Default=false,
+	Flag="AutoStoreFruit",
+	Callback=function(v)L.Logic.AutoStore(v)end,
 })
 SnipeSelected={}
 AutoSnipeEnabled=false
 AutoSnipeRun=0
 function snipeFruitNames()
-local _0x9FF5={}
-for _0x9A4D,_0x7113 in ipairs(FruitFallback)do _0x9FF5[#_0x9FF5+1]=_0x7113[1] end
-return _0x9FF5
+	local list={}
+	for _,f in ipairs(FruitFallback)do list[#list+1]=f[1] end
+	return list
 end
-function isSnipeTarget(_0x880E)
-for display in pairs(SnipeSelected)do
-local _0x8BB9={display}
-for _0x9A4D,a in ipairs(FruitAlias[display]or {})do _0x8BB9[#_0x8BB9+1]=a end
-for _0x9A4D,k in ipairs(_0x8BB9)do
-if string.sub(_0x880E,1,#k+1)==k..string.char(45)or string.find(_0x880E,string.char(58,32)..k,1,true)then return true end
+function isSnipeTarget(name)
+	for display in pairs(SnipeSelected)do
+		local keys={display}
+		for _,a in ipairs(FruitAlias[display]or {})do keys[#keys+1]=a end
+		for _,k in ipairs(keys)do
+			if string.sub(name,1,#k+1)==k.."-" or string.find(name,": "..k,1,true)then return true end
+		end
+	end
+	return false
 end
+L.Logic.AutoSnipe=function(v)
+	AutoSnipeEnabled=v
+	AutoSnipeRun+=1
+	local run=AutoSnipeRun
+	if not v then return end
+	task.spawn(function()
+		local function active()return AutoSnipeEnabled and run==AutoSnipeRun end
+		while active()do
+			local bought=false
+			local ok,err=pcall(function()
+				local stock=getFruitList()
+				if not stock or not active()then return end
+				for _,f in pairs(stock)do
+					if type(f)=="table" and f.OnSale and f.Name and isSnipeTarget(f.Name)then
+						local replied,res=invoke(5,"PurchaseRawFruit",f.Name)
+						if replied and res~=false and res~=nil then
+							bought=true
+							logOnly({Title="Auto Snipe",Content="ส่งคำสั่งซื้อ "..f.Name.." แล้ว หยุด snipe (ปิดแล้วเปิดใหม่ถ้าจะซื้ออีก)",Duration=8})
+							return
+						end
+					end
+				end
+			end)
+			if not ok then end
+			if bought then
+				AutoSnipeEnabled=false
+				break
+			end
+			local t0=os.clock()
+			while active()and os.clock()-t0<30 do task.wait(0.5)end
+		end
+	end)
 end
-return false
-end
-_0xED34.Logic.AutoSnipe=function(_0xBE4C)
-AutoSnipeEnabled=_0xBE4C
-AutoSnipeRun+=1
-local _0x438B=AutoSnipeRun
-if not _0xBE4C then return end
-task.spawn(function()
-local function _0x46B6()return AutoSnipeEnabled and _0x438B==AutoSnipeRun end
-while _0x46B6()do
-local _0xFDEC=false
-local _0x2B8C,_0x818C=pcall(function()
-local _0x7220=getFruitList()
-if not _0x7220 or not _0x46B6()then return end
-for _0x9A4D,_0x7113 in pairs(_0x7220)do
-if type(_0x7113)==string.char(116,97,98,108,101)and _0x7113.OnSale and _0x7113.Name and isSnipeTarget(_0x7113.Name)then
-local _0x64FF,_0xB59A=invoke(5,string.char(80,117,114,99,104,97,115,101,82,97,119,70,114,117,105,116),_0x7113.Name)
-if _0x64FF and _0xB59A~=false and _0xB59A~=nil then
-_0xFDEC=true
-logOnly({Title=string.char(65,117,116,111,32,83,110,105,112,101),Content=string.char(224,184,170,224,185,136,224,184,135,224,184,132,224,184,179,224,184,170,224,184,177,224,185,136,224,184,135,224,184,139,224,184,183,224,185,137,224,184,173,32)..f.Name..string.char(32,224,185,129,224,184,165,224,185,137,224,184,167,32,224,184,171,224,184,162,224,184,184,224,184,148,32,115,110,105,112,101,32,40,224,184,155,224,184,180,224,184,148,224,185,129,224,184,165,224,185,137,224,184,167,224,185,128,224,184,155,224,184,180,224,184,148,224,185,131,224,184,171,224,184,161,224,185,136,224,184,150,224,185,137,224,184,178,224,184,136,224,184,176,224,184,139,224,184,183,224,185,137,224,184,173,224,184,173,224,184,181,224,184,129,41),Duration=8})
-return
-end
-end
-end
-end)
-if not _0x2B8C then end
-if _0xFDEC then
-AutoSnipeEnabled=false
-break
-end
-local _0xACEF=os.clock()
-while _0x46B6()and os.clock()-_0xACEF<30 do task.wait(0.5)end
-end
-end)
-end
-_0xED34.FruitTab:Section({Title=string.char(83,110,105,112,101)})
-_0xED34.FruitTab:Dropdown({
-Title=string.char(83,101,108,101,99,116,32,83,110,105,112,101),
-Values=snipeFruitNames(),
-Value={},
-Multi=true,
-Flag=string.char(83,110,105,112,101,70,114,117,105,116),
-Callback=function(_0xBE4C)
-SnipeSelected={}
-for _0x9A4D,_0x880E in ipairs(normalizeMultiSelection(_0xBE4C))do SnipeSelected[_0x880E]=true end
-end,
+L.FruitTab:Section({Title="Snipe"})
+L.FruitTab:Dropdown({
+	Title="Select Snipe",
+	Values=snipeFruitNames(),
+	Value={},
+	Multi=true,
+	Flag="SnipeFruit",
+	Callback=function(v)
+		SnipeSelected={}
+		for _,name in ipairs(normalizeMultiSelection(v))do SnipeSelected[name]=true end
+	end,
 })
-_0xED34.FruitTab:Toggle({
-Title=string.char(65,117,116,111,32,83,110,105,112,101),
-Default=false,
-Flag=string.char(65,117,116,111,83,110,105,112,101,70,114,117,105,116),
-Callback=function(_0xBE4C)_0xED34.Logic.AutoSnipe(_0xBE4C)end,
+L.FruitTab:Toggle({
+	Title="Auto Snipe",
+	Default=false,
+	Flag="AutoSnipeFruit",
+	Callback=function(v)L.Logic.AutoSnipe(v)end,
 })
-for _0x880E,a in pairs(_0xED34.Pending)do
-local _0x3148=_0xED34.Logic[_0x880E]
-if _0x3148 then pcall(_0x3148,table.unpack(a,1,a.n))end
+for name,a in pairs(L.Pending)do
+	local fn=L.Logic[name]
+	if fn then pcall(fn,table.unpack(a,1,a.n))end
 end
-table.clear(_0xED34.Pending)
-_0xED34.Stopped=false
+table.clear(L.Pending)
+L.Stopped=false
 function StopAll()
-if _0xED34.Stopped then return end
-_0xED34.Stopped=true
-AutoFruitEnabled=false
-HopFruitEnabled=false
-AutoFactoryEnabled,FactoryBusy,FactoryActive=false,false,false
-table.clear(StyleWant)
-table.clear(SwordWant)
-BoltPending=false
-_0xED34.env.CrystalStyleLoop=(_0xED34.env.CrystalStyleLoop or 0)+1
-AutoFactoryRun+=1
-MasteryEnabled=false
-RaidBuyEnabled,KillAuraEnabled,RaidEnabled=false,false,false
-AutoStoreEnabled=false
-AutoSnipeEnabled=false
-_0xED34.FarmEnabled=false
-_0xED34.FarmRun+=1
-_0xED34.BossFarmEnabled=false
-_0xED34.BossRun+=1
-TeleportActive=false
-TeleportRun=(TeleportRun or 0)+1
-_0xED34.AutoSecondSeaEnabled=false
-_0xED34.AutoSecondSeaRun+=1
-AutoThirdSeaEnabled=false
-AutoThirdSeaRun+=1
-_0xED34.AutoStatsEnabled=false
-_0xED34.AutoStatsRun+=1
-_0xED34.AutoHakiEnabled=false
-_0xED34.AutoHakiRun+=1
-_0xED34.BringMobEnabled=false
-_0xED34.SecondSeaBusyKey=false
-_0xED34.AttackTarget=nil
-_0xED34.NameM=nil
-_0xED34.PosMon=nil
-clearPullState()
-_0xED34.env.CrystalAttackLoop=(_0xED34.env.CrystalAttackLoop or 0)+1
-_0xED34.env.CrystalBringLoop=(_0xED34.env.CrystalBringLoop or 0)+1
-_0xED34.env.CrystalStatusLoop=(_0xED34.env.CrystalStatusLoop or 0)+1
-_0xED34.env.CrystalSimLoop=(_0xED34.env.CrystalSimLoop or 0)+1
-for _0x9A4D,_0x09D5 in ipairs({string.char(67,114,121,115,116,97,108,77,111,98,72,111,108,100),string.char(67,114,121,115,116,97,108,77,111,98,78,111,99,108,105,112),string.char(67,114,121,115,116,97,108,79,119,110,67,111,110,110),string.char(67,114,121,115,116,97,108,83,105,116,67,111,110,110),string.char(67,114,121,115,116,97,108,70,111,108,108,111,119,67,111,110,110),string.char(67,114,121,115,116,97,108,90,111,110,101,67,111,110,110)})do
-if _0xED34.env[_0x09D5]then _0xED34.env[_0x09D5]:Disconnect()_0xED34.env[_0x09D5]=nil end
+	if L.Stopped then return end
+	L.Stopped=true
+	AutoFruitEnabled=false
+	HopFruitEnabled=false
+	AutoFactoryEnabled,FactoryBusy,FactoryActive=false,false,false
+	table.clear(StyleWant)
+	table.clear(SwordWant)
+	BoltPending=false
+	L.env.CrystalStyleLoop=(L.env.CrystalStyleLoop or 0)+1
+	AutoFactoryRun+=1
+	MasteryEnabled=false
+	RaidBuyEnabled,KillAuraEnabled,RaidEnabled=false,false,false
+	AutoStoreEnabled=false
+	AutoSnipeEnabled=false
+	L.FarmEnabled=false
+	L.FarmRun+=1
+	L.BossFarmEnabled=false
+	L.BossRun+=1
+	TeleportActive=false
+	TeleportRun=(TeleportRun or 0)+1
+	L.AutoSecondSeaEnabled=false
+	L.AutoSecondSeaRun+=1
+	AutoThirdSeaEnabled=false
+	AutoThirdSeaRun+=1
+	L.AutoStatsEnabled=false
+	L.AutoStatsRun+=1
+	L.AutoHakiEnabled=false
+	L.AutoHakiRun+=1
+	L.BringMobEnabled=false
+	L.SecondSeaBusyKey=false
+	L.AttackTarget=nil
+	L.NameM=nil
+	L.PosMon=nil
+	clearPullState()
+	L.env.CrystalAttackLoop=(L.env.CrystalAttackLoop or 0)+1
+	L.env.CrystalBringLoop=(L.env.CrystalBringLoop or 0)+1
+	L.env.CrystalStatusLoop=(L.env.CrystalStatusLoop or 0)+1
+	L.env.CrystalSimLoop=(L.env.CrystalSimLoop or 0)+1
+	for _,key in ipairs({"CrystalMobHold","CrystalMobNoclip","CrystalOwnConn","CrystalSitConn","CrystalFollowConn","CrystalZoneConn"})do
+		if L.env[key]then L.env[key]:Disconnect()L.env[key]=nil end
+	end
+	for _,c in ipairs(L.env.CrystalSpawnConns or{})do pcall(function()c:Disconnect()end)end
+	if L.env.CrystalSimConn then L.env.CrystalSimConn:Disconnect()end
+	if L.AntiAfkConn then L.AntiAfkConn:Disconnect()L.AntiAfkConn=nil end
+	if L.env.CrystalFlyUiConn then L.env.CrystalFlyUiConn:Disconnect()L.env.CrystalFlyUiConn=nil end
+	pcall(setFlyHighlight,false)
+	pcall(Move.stop)
+	pcall(setNoclip,false)
+	pcall(setDisableFx,false)
+	pcall(function()
+		local g=guiParents()[1]:FindFirstChild("CrystalKaitunSplash")
+		if g then g:Destroy()end
+	end)
+	if L.CharAddedConn then L.CharAddedConn:Disconnect()end
+	if L.PartAddedConn then
+		L.PartAddedConn:Disconnect()
+		L.PartAddedConn=nil
+	end
 end
-for _0x9A4D,_0xF116 in ipairs(_0xED34.env.CrystalSpawnConns or{})do pcall(function()_0xF116:Disconnect()end)end
-if _0xED34.env.CrystalSimConn then _0xED34.env.CrystalSimConn:Disconnect()end
-if _0xED34.AntiAfkConn then _0xED34.AntiAfkConn:Disconnect()_0xED34.AntiAfkConn=nil end
-if _0xED34.env.CrystalFlyUiConn then _0xED34.env.CrystalFlyUiConn:Disconnect()_0xED34.env.CrystalFlyUiConn=nil end
-pcall(setFlyHighlight,false)
-pcall(Move.stop)
-pcall(setNoclip,false)
-pcall(setDisableFx,false)
 pcall(function()
-local _0xE9F8=guiParents()[1]:FindFirstChild(string.char(67,114,121,115,116,97,108,75,97,105,116,117,110,83,112,108,97,115,104))
-if _0xE9F8 then _0xE9F8:Destroy()end
+	local origDestroy=L.Window.Destroy
+	if type(origDestroy)=="function" then
+		L.Window.Destroy=function(self,...)
+			StopAll()
+			return origDestroy(self,...)
+		end
+	end
 end)
-if _0xED34.CharAddedConn then _0xED34.CharAddedConn:Disconnect()end
-if _0xED34.PartAddedConn then
-_0xED34.PartAddedConn:Disconnect()
-_0xED34.PartAddedConn=nil
+L.env.CrystalHubCleanup=function()
+	StopAll()
+	pcall(function()L.Window:Destroy()end)
 end
-end
-pcall(function()
-local _0x0A1C=_0xED34.Window.Destroy
-if type(_0x0A1C)==string.char(102,117,110,99,116,105,111,110)then
-_0xED34.Window.Destroy=function(self,...)
-StopAll()
-return _0x0A1C(self,...)
-end
-end
-end)
-_0xED34.env.CrystalHubCleanup=function()
-StopAll()
-pcall(function()_0xED34.Window:Destroy()end)
-end
-function watchGui(_0xE9F8)
-_0xE9F8.Destroying:Connect(StopAll)
-_0xE9F8.AncestryChanged:Connect(function(_0x9A4D,newParent)
-if newParent==nil then StopAll()end
-end)
+function watchGui(g)
+	g.Destroying:Connect(StopAll)
+	g.AncestryChanged:Connect(function(_,newParent)
+		if newParent==nil then StopAll()end
+	end)
 end
 task.spawn(function()
-local _0x5188,_0xB016,_0x2551=nil,0,nil
-for _0x9A4D=1,24 do
-task.wait(0.5)
-if _0xED34.Stopped then return end
-for _0x9A4D,_0xECBC in ipairs(guiParents())do
-local _0x2B8C,_0xC6F7=pcall(function()return _0xECBC:GetChildren()end)
-if _0x2B8C then
-for _0x9A4D,_0xE9F8 in ipairs(_0xC6F7)do
-if _0xE9F8:IsA(string.char(83,99,114,101,101,110,71,117,105))and not _0xED34.GuiBefore[_0xE9F8] then
-pcall(function()
-local _0x1474=_0xE9F8:GetDescendants()
-local _0x1830=false
-for _0x9A4D,_0xA7B7 in ipairs(_0x1474)do
-if _0xA7B7:IsA(string.char(84,101,120,116,76,97,98,101,108))and string.find(_0xA7B7.Text,string.char(67,114,121,115,116,97,108,32,72,117,98),1,true)then
-_0x1830=true
-break
-end
-end
-if _0x1830 and #_0x1474>_0xB016 then
-_0x5188,_0xB016=_0xE9F8,#_0x1474
-_0x2551=_0x2551 or os.clock()
-end
+	local best,bestCount,foundAt=nil,0,nil
+	for _=1,24 do
+		task.wait(0.5)
+		if L.Stopped then return end
+		for _,parent in ipairs(guiParents())do
+			local ok,kids=pcall(function()return parent:GetChildren()end)
+			if ok then
+				for _,g in ipairs(kids)do
+					if g:IsA("ScreenGui")and not L.GuiBefore[g] then
+						pcall(function()
+							local descendants=g:GetDescendants()
+							local ours=false
+							for _,d in ipairs(descendants)do
+								if d:IsA("TextLabel")and string.find(d.Text,"Crystal Hub",1,true)then
+									ours=true
+									break
+								end
+							end
+							if ours and #descendants>bestCount then
+								best,bestCount=g,#descendants
+								foundAt=foundAt or os.clock()
+							end
+						end)
+					end
+				end
+			end
+		end
+		if foundAt and os.clock()- foundAt>=2 then break end
+	end
+	if best then
+		watchGui(best)
+	else
+	end
 end)
-end
-end
-end
-end
-if _0x2551 and os.clock()- _0x2551>=2 then break end
-end
-if _0x5188 then
-watchGui(_0x5188)
-else
-end
-end)
-_0xED34.Window:SelectTab(3)
+L.Window:SelectTab(3)
 task.delay(3,function()
-if not HakiTouched then fire(string.char(65,117,116,111,72,97,107,105),true)end
+	if not HakiTouched then fire("AutoHaki",true)end
 end)
+
 do
-local _0x438B=(_0xED34.env.CrystalSwordLoop or 0)+1
-_0xED34.env.CrystalSwordLoop=_0x438B
-local _0xD3FD,_0x8F4A={},-math.huge
-local function _0xD97D(_0x880E)
-for _0x9A4D,box in ipairs({_0xED34.LocalPlayer.Character,_0xED34.LocalPlayer:FindFirstChild(string.char(66,97,99,107,112,97,99,107))})do
-if box and box:FindFirstChild(_0x880E)then return true end
-end
-if os.clock()-_0x8F4A>=15 then
-_0x8F4A=os.clock()
-local _0x2B8C,_0xC12C=invoke(5,string.char(103,101,116,73,110,118,101,110,116,111,114,121))
-if _0x2B8C and type(_0xC12C)==string.char(116,97,98,108,101)then
-table.clear(_0xD3FD)
-for _0x9A4D,_0x3025 in pairs(_0xC12C)do
-if type(_0x3025)==string.char(116,97,98,108,101)and _0x3025.Name then _0xD3FD[_0x3025.Name]=_0x3025 end
-end
-end
-end
-return _0xD3FD[_0x880E]~=nil
-end
-local function _0xCAEB(_0x4B78)
-for _0x9A4D,_0x0C73 in ipairs({workspace:FindFirstChild(string.char(69,110,101,109,105,101,115)),_0xED34.ReplicatedStorage})do
-for _0x9A4D,_0x4312 in ipairs(_0x0C73 and _0x0C73:GetChildren()or{})do
-for _0x9A4D,_0xD106 in ipairs(_0x4B78)do
-if _0x4312:IsA(string.char(77,111,100,101,108))and sameMobName(_0x4312.Name,_0xD106)and isAlive(_0x4312)and getHitPart(_0x4312)then return _0x4312 end
-end
-end
-end
-return nil
-end
-local _0xC1A1
-local function _0xC07B(on)
-if on then
-if not _0xC1A1 then _0xC1A1=_0xED34.SelectedToolTip end
-_0xED34.SelectedToolTip=string.char(83,119,111,114,100)elseif _0xC1A1 then
-_0xED34.SelectedToolTip,_0xC1A1=_0xC1A1,nil
-end
-end
-local function _0x7A08()
-_0xC07B(false)
-if not SwordActive then return end
-SwordActive=false
-_0xED34.AttackTarget=nil
-if not isAnyAutomationActive()then Move.stop()end
-end
-local _0x6E2B,_0xA35B,_0x9A4D,_0xDA13,_0xA419=-math.huge,-math.huge,-math.huge,-math.huge,-math.huge
-local _0x858E=0
-local _0xD747={string.char(68,105,97,98,108,111),string.char(68,101,97,110,100,114,101),string.char(85,114,98,97,110)}
-local function _0xAA7D(...)
-local _0xD58C=workspace:FindFirstChild(string.char(77,97,112))
-for _0x9A4D,_0xD106 in ipairs({...})do
-_0xD58C=_0xD58C and _0xD58C:FindFirstChild(_0xD106)
-end
-return _0xD58C
-end
-local _0x9048,_0x971B=os.clock(),-math.huge
-local _0x77E8={}
-local function _0x579E(_0x880E,_0x42E7)
-local _0x8E35=_0x77E8[_0x880E]
-if _0x8E35 and _0x8E35.text==_0x42E7 and os.clock()-_0x8E35.at<120 then return end
-_0x77E8[_0x880E]={_0x42E7=_0x42E7,at=os.clock()}
-Notify(_0x880E,_0x42E7,5)
-end
-local _0x7128={[string.char(67,111,111,107,105,101,32,67,114,97,102,116,101,114)]=true,[string.char(67,97,107,101,32,71,117,97,114,100)]=true,[string.char(66,97,107,105,110,103,32,83,116,97,102,102)]=true,[string.char(72,101,97,100,32,66,97,107,101,114)]=true}
-local _0x20D5=-math.huge
-local function _0xB8AD(_0x5FA3,_0xE08B)
-local _0x397C=getCharacterRoot()
-if not _0x397C then return end
-local function _0xE254()
-return _0xED34.env.CrystalSwordLoop~=_0x438B or not SwordWant[_0x5FA3]
-end
-local _0x0352,_0x5188=nil,math.huge
-local _0x0C73=workspace:FindFirstChild(string.char(69,110,101,109,105,101,115))
-for _0x9A4D,_0x4312 in ipairs(_0x0C73 and _0x0C73:GetChildren()or{})do
-local _0x441D=_0x7128[cleanMobName(_0x4312.Name)]and isAlive(_0x4312)and getHitPart(_0x4312)
-if _0x441D then
-local _0xA7B7=(_0x441D.Position-_0x397C.Position).Magnitude
-if _0xA7B7<_0x5188 then _0x0352,_0x5188=_0x4312,_0xA7B7 end
-end
-end
-SwordActive=true
-_0x579E(_0x5FA3,_0xE08B)
-if not _0x0352 then
-_0xED34.AttackTarget=nil
-local _0x1AD3=getPatrolPos(string.char(67,111,111,107,105,101,32,67,114,97,102,116,101,114))
-Move.to(CFrame.new(_0x1AD3 or Vector3.new(-2021.32,57.8,-12028.73)),_0xE254)
-return
-end
-local _0xC8BB=getHitPart(_0x0352).Position+farmOffset()
-_0xED34.AttackTarget=_0x0352
-Combat.approach(CFrame.new(_0xC8BB),6,function()return _0xE254()or not isAlive(_0x0352)end)
-if _0xE254()or not isAlive(_0x0352)then return end
-equipWeapon(_0x0352)
-local _0xF7DA={}
-for _0x9A4D,_0x5F2B in ipairs(collectTargets(nil,true)or{})do
-if _0x7128[cleanMobName(_0x5F2B.mob.Name)]then _0xF7DA[#_0xF7DA+1]=_0x5F2B end
-end
-if #_0xF7DA>0 then swing(_0xF7DA)end
-end
-local _0xF860,_0x852D,_0x926D=1,nil,-math.huge
-local function _0xBD1D(_0x441D)
-local _0x397C=getCharacterRoot()
-if not _0x397C then return end
-Move.snap(_0x441D.CFrame)
-if firetouchinterest then
-firetouchinterest(_0x397C,_0x441D,0)
-task.wait()
-firetouchinterest(_0x397C,_0x441D,1)
-end
-end
-local function _0x4DDA(_0xF7C3,_0xE254)
-SwordActive=true
-_0xED34.AttackTarget=nil
-Move.to(CFrame.new(_0xF7C3),_0xE254)
-local _0x397C=getCharacterRoot()
-return not _0xE254()and _0x397C and(_0x397C.Position-_0xF7C3).Magnitude<=10
-end
-local function _0xB5E3(_0x880E)
-local _0x1FCC,_0x2DAF=_0xED34.LocalPlayer.Character,_0xED34.LocalPlayer:FindFirstChild(string.char(66,97,99,107,112,97,99,107))
-return _0x1FCC and _0x1FCC:FindFirstChild(_0x880E)or _0x2DAF and _0x2DAF:FindFirstChild(_0x880E)
-end
-local _0x8BA5={[string.char(79,121,115,116,101,114)]=string.char(83,110,111,119,32,87,104,105,116,101),[string.char(72,111,116,32,112,105,110,107)]=string.char(87,105,110,116,101,114,32,83,107,121),[string.char(82,101,97,108,108,121,32,114,101,100)]=string.char(80,117,114,101,32,82,101,100)}
-local _0xF2AE={}
-local function _0x7CD8(_0x245F,_0xE254)
-local _0x2206=_0xAA7D(string.char(66,111,97,116,32,67,97,115,116,108,101),string.char(83,117,109,109,111,110,101,114),string.char(67,105,114,99,108,101))
-local _0xE98A=_0xAA7D(string.char(66,111,97,116,32,67,97,115,116,108,101),string.char(83,117,109,109,111,110,101,114),string.char(68,101,116,101,99,116,105,111,110))
-if not _0x2206 or not _0xE98A then
-_0x579E(string.char(84,117,115,104,105,116,97),string.char(224,184,171,224,184,178,224,185,129,224,184,151,224,185,136,224,184,153,224,185,128,224,184,163,224,184,181,224,184,162,224,184,129,32,114,105,112,95,105,110,100,114,97,32,224,185,132,224,184,161,224,185,136,224,185,128,224,184,136,224,184,173))
-local _0xD8E0=_0xAA7D(string.char(66,111,97,116,32,67,97,115,116,108,101))
-if _0xD8E0 then _0x4DDA(_0xD8E0:GetPivot().Position,_0xE254)end
-return
-end
-for _0x9A4D,button in ipairs(_0x2206:GetChildren())do
-local _0x425F=button:IsA(string.char(66,97,115,101,80,97,114,116))and _0x8BA5[button.BrickColor.Name]
-local _0x02BD=_0x425F and button:FindFirstChild(string.char(80,97,114,116))
-if _0x02BD and _0x02BD.BrickColor.Name~=string.char(76,105,109,101,32,103,114,101,101,110)then
-if (_0xF2AE[_0x425F]or 0)>=3 then
-_0x579E(string.char(84,117,115,104,105,116,97),string.char(224,184,129,224,184,148,224,184,155,224,184,184,224,185,136,224,184,161,224,184,170,224,184,181,32)..color..string.char(32,224,185,132,224,184,161,224,185,136,224,184,149,224,184,180,224,184,148,32,40,224,184,173,224,184,178,224,184,136,224,184,162,224,184,177,224,184,135,224,185,132,224,184,161,224,185,136,224,184,161,224,184,181,224,184,170,224,184,181,224,184,153,224,184,181,224,185,137,41))
-if os.clock()-(_0xF2AE.at or 0)>=60 then table.clear(_0xF2AE)end
-return
-end
-_0x579E(string.char(84,117,115,104,105,116,97),string.char(224,184,129,224,184,179,224,184,165,224,184,177,224,184,135,224,184,129,224,184,148,224,184,155,224,184,184,224,185,136,224,184,161,224,184,170,224,184,181,32)..color)
-invoke(5,string.char(97,99,116,105,118,97,116,101,67,111,108,111,114),_0x425F)
-if _0x4DDA(button.Position,_0xE254)then
-_0xBD1D(button)
-task.wait(1)
-_0xF2AE[_0x425F]=(_0xF2AE[_0x425F]or 0)+1
-_0xF2AE.at=os.clock()
-end
-return
-end
-end
-_0x579E(string.char(84,117,115,104,105,116,97),string.char(224,184,167,224,184,178,224,184,135,32,71,111,100,39,115,32,67,104,97,108,105,99,101,32,224,185,128,224,184,163,224,184,181,224,184,162,224,184,129,32,114,105,112,95,105,110,100,114,97))
-local _0x3201=getHumanoid()
-if _0x3201 then Equip.tool(_0x245F)end
-if _0x4DDA(_0xE98A.Position,_0xE254)then _0xBD1D(_0xE98A)task.wait(2)end
-end
-local _0x3C02=0
-local function _0xF4D2(_0x9B26,_0xE254)
-local _0x397C=getCharacterRoot()
-if not _0x397C then return end
-local _0x0C73=workspace:FindFirstChild(string.char(69,110,101,109,105,101,115))
-for _0x9A4D,_0x4312 in ipairs(_0x0C73 and _0x0C73:GetChildren()or{})do
-local _0x441D=string.find(_0x4312.Name,string.char(71,104,111,115,116),1,true)and isAlive(_0x4312)and getHitPart(_0x4312)
-if _0x441D and(_0x441D.Position-_0x9B26.Position).Magnitude<=300 then
-_0x579E(string.char(84,117,115,104,105,116,97),string.char(224,184,129,224,184,179,224,184,165,224,184,177,224,184,135,224,185,128,224,184,132,224,184,165,224,184,181,224,184,162,224,184,163,224,185,140,224,184,156,224,184,181))
-SwordActive=true
-_0xED34.AttackTarget=_0x4312
-local _0xC8BB=_0x441D.Position+farmOffset()
-Combat.approach(CFrame.new(_0xC8BB),6,function()return _0xE254()or not isAlive(_0x4312)end)
-if _0xE254()or not isAlive(_0x4312)then return end
-equipWeapon(_0x4312)
-Combat.strike(_0x4312)
-return
-end
-end
-if not _0x4DDA(_0x9B26.Position,_0xE254)then return end
-_0xBD1D(_0x9B26)
-task.wait(2)
-if _0xB5E3(string.char(72,111,108,121,32,84,111,114,99,104))then _0x3C02=0 return end
-_0x3C02+=1
-if _0x3C02<2 then return end
-_0x579E(string.char(84,117,115,104,105,116,97),string.char(224,184,155,224,184,163,224,184,176,224,184,149,224,184,185,224,184,162,224,184,177,224,184,135,224,184,155,224,184,180,224,184,148,32,224,184,129,224,184,148,224,184,170,224,184,129,224,184,180,224,184,165,224,184,158,224,184,177,224,184,135,224,184,129,224,184,179,224,185,129,224,184,158,224,184,135,224,185,128,224,184,173,224,184,135))
-_0x397C=getCharacterRoot()
-if not _0x397C then return end
-Equip.byTooltip(_0xED34.SelectedToolTip)
-Move.snap(CFrame.lookAt(_0x9B26.Position+_0x9B26.CFrame.LookVector*15,_0x9B26.Position))
-task.wait(5)
-endlocal function _0x3D2B(_0xE254)
-if os.clock()-_0x926D>=5 then
-_0x926D=os.clock()
-local _0x2B8C,_0xB59A=invoke(5,string.char(84,117,115,104,105,116,97,80,114,111,103,114,101,115,115))
-_0x852D=_0x2B8C and type(_0xB59A)==string.char(116,97,98,108,101)and _0xB59A or nil
-end
-if _0x852D and _0x852D.OpenedDoor then returnstring.char(102,105,103,104,116)end
-local _0x1FCC,_0x2DAF,_0x3201=_0xED34.LocalPlayer.Character,_0xED34.LocalPlayer:FindFirstChild(string.char(66,97,99,107,112,97,99,107)),getHumanoid()
-local _0xD4CC=_0x1FCC and _0x1FCC:FindFirstChild(string.char(72,111,108,121,32,84,111,114,99,104))or _0x2DAF and _0x2DAF:FindFirstChild(string.char(72,111,108,121,32,84,111,114,99,104))
-if _0xD4CC and _0x3201 then
-local _0x0C73=_0xAA7D(string.char(84,117,114,116,108,101),string.char(81,117,101,115,116,84,111,114,99,104,101,115))
-local _0x7318=_0x0C73 and _0x0C73:FindFirstChild(string.char(84,111,114,99,104)..torchNext)
-if not _0x7318 then
-_0x579E(string.char(84,117,115,104,105,116,97),string.char(224,184,171,224,184,178,224,184,132,224,184,154,224,185,128,224,184,158,224,184,165,224,184,180,224,184,135,224,184,136,224,184,184,224,184,148,224,184,151,224,184,181,224,185,136,32)..torchNext..string.char(32,224,185,132,224,184,161,224,185,136,224,185,128,224,184,136,224,184,173))
-returnstring.char(98,117,115,121)end
-_0x579E(string.char(84,117,115,104,105,116,97),string.char(224,184,136,224,184,184,224,184,148,224,184,132,224,184,154,224,185,128,224,184,158,224,184,165,224,184,180,224,184,135,32)..torchNext..string.char(47,53))
-Equip.tool(_0xD4CC)
-local _0x441D=_0x7318:IsA(string.char(66,97,115,101,80,97,114,116))and _0x7318 or _0x7318:FindFirstChildWhichIsA(string.char(66,97,115,101,80,97,114,116),true)
-if _0x441D and _0x4DDA(_0x441D.Position,_0xE254)then
-_0xBD1D(_0x441D)
-task.wait(1)
-_0xF860=_0xF860%5+1
-_0x926D=-math.huge
-end
-returnstring.char(98,117,115,121)end
-_0xF860=1
-local _0x268C=workspace:FindFirstChild(string.char(69,110,101,109,105,101,115))
-local _0x83A8=false
-for _0x9A4D,_0x0C73 in ipairs({_0x268C,_0xED34.ReplicatedStorage})do
-for _0x9A4D,_0x4312 in ipairs(_0x0C73 and _0x0C73:GetChildren()or{})do
-if _0x4312:IsA(string.char(77,111,100,101,108))and string.find(_0x4312.Name,string.char(114,105,112,95,105,110,100,114,97),1,true)and isAlive(_0x4312)then _0x83A8=true end
-end
-end
-if _0x83A8 then
-local _0x9B26=_0xAA7D(string.char(87,97,116,101,114,102,97,108,108),string.char(83,101,99,114,101,116,82,111,111,109),string.char(82,111,111,109),string.char(68,111,111,114),string.char(68,111,111,114),string.char(72,105,116,98,111,120))
-if not _0x9B26 then
-_0x579E(string.char(84,117,115,104,105,116,97),string.char(224,184,171,224,184,178,224,184,155,224,184,163,224,184,176,224,184,149,224,184,185,224,184,165,224,184,177,224,184,154,224,185,132,224,184,161,224,185,136,224,185,128,224,184,136,224,184,173,32,224,185,128,224,184,130,224,185,137,224,184,178,224,184,155,224,184,163,224,184,176,224,184,149,224,184,185,224,185,128,224,184,173,224,184,135,224,185,129,224,184,165,224,185,137,224,184,167,224,184,163,224,184,176,224,184,154,224,184,154,224,184,136,224,184,176,224,184,136,224,184,184,224,184,148,224,184,132,224,184,154,224,185,128,224,184,158,224,184,165,224,184,180,224,184,135,224,184,149,224,185,136,224,184,173))
-returnstring.char(98,117,115,121)end
-_0xF4D2(_0x9B26,_0xE254)
-returnstring.char(98,117,115,121)end
-local _0x245F=_0xB5E3(string.char(71,111,100,39,115,32,67,104,97,108,105,99,101))
-if _0x245F then
-_0x7CD8(_0x245F,_0xE254)
-returnstring.char(98,117,115,121)end
-if _0x852D then
-_0x579E(string.char(84,117,115,104,105,116,97),string.char(224,184,163,224,184,173,32,114,105,112,95,105,110,100,114,97,32,224,185,128,224,184,129,224,184,180,224,184,148,32,40,224,184,150,224,185,137,224,184,178,224,184,136,224,184,176,224,185,128,224,184,163,224,184,181,224,184,162,224,184,129,224,185,128,224,184,173,224,184,135,224,184,149,224,185,137,224,184,173,224,184,135,224,184,161,224,184,181,32,71,111,100,39,115,32,67,104,97,108,105,99,101,41))
-returnstring.char(119,97,105,116)end
-returnstring.char(102,105,103,104,116)end
-local function _0xBC71()
-if FactoryBusy or _0xED34.FarmEnabled or _0xED34.BossFarmEnabled or RaidEnabled or AutoRengokuEnabled then return _0x7A08()end
-local _0x0480,_0xC52F,_0x2432=false,false,nil
-for _0x9A4D,sw in ipairs(SwordList)do
-local _0x880E,_0x6DAB,_0x4230=sw[1],sw[2],sw[3]
-if not SwordWant[_0x880E] then
-_0x77E8[_0x880E]=nil
-elseif _0xD97D(_0x880E)then
-_0x579E(_0x880E,string.char(224,184,161,224,184,181,224,184,148,224,184,178,224,184,154,224,184,153,224,184,181,224,185,137,224,185,129,224,184,165,224,185,137,224,184,167))
-elseif _0xED34.Sea~=_0x6DAB then
-_0x579E(_0x880E,string.char(224,184,149,224,185,137,224,184,173,224,184,135,224,184,173,224,184,162,224,184,185,224,185,136,224,185,130,224,184,165,224,184,129,32)..sea)
-else
-local function _0xE254()return _0xED34.env.CrystalSwordLoop~=_0x438B or not SwordWant[_0x880E] end
-if _0x880E==string.char(89,97,109,97)then
-if os.clock()-_0xA35B>=15 then
-_0xA35B=os.clock()
-local _0x2B8C,_0x0FAE=invoke(5,string.char(69,108,105,116,101,72,117,110,116,101,114),string.char(80,114,111,103,114,101,115,115))
-if _0x2B8C then _0x858E=tonumber(_0x0FAE)or _0x858E end
-end
-if _0x858E<30 then
-_0x4230=_0xD747
-if _0xCAEB(_0xD747)and os.clock()-_0xDA13>=15 then
-_0xDA13=os.clock()
-invoke(5,string.char(69,108,105,116,101,72,117,110,116,101,114))
-end
-else
-local _0x0BE3=_0xAA7D(string.char(87,97,116,101,114,102,97,108,108),string.char(83,101,97,108,101,100,75,97,116,97,110,97),string.char(72,97,110,100,108,101))
-local _0xB628=_0x0BE3 and _0x0BE3:FindFirstChild(string.char(67,108,105,99,107,68,101,116,101,99,116,111,114))
-local _0xFB46=_0xAA7D(string.char(87,97,116,101,114,102,97,108,108))
-local _0x1AD3=_0x0BE3 and _0x0BE3.Position or _0xFB46 and _0xFB46:GetPivot().Position
-local _0x397C=getCharacterRoot()
-if _0x1AD3 and _0x397C then
-if(_0x397C.Position-_0x1AD3).Magnitude>10 then
-SwordActive=true
-Move.to(CFrame.new(_0x1AD3),_0xE254)
-elseif _0xB628 and fireclickdetector then
-fireclickdetector(_0xB628)
-end
-return
-end
-end
-end
-if _0x880E==string.char(84,114,117,101,32,84,114,105,112,108,101,32,75,97,116,97,110,97)then
-if os.clock()-_0x6E2B>=30 then
-_0x6E2B=os.clock()
-for _0x9A4D,_0xD33D in ipairs({string.char(49),string.char(50),string.char(51)})do invoke(5,string.char(76,101,103,101,110,100,97,114,121,83,119,111,114,100,68,101,97,108,101,114),_0xD33D)end
-invoke(5,string.char(77,121,115,116,101,114,105,111,117,115,77,97,110),string.char(49))
-invoke(5,string.char(77,121,115,116,101,114,105,111,117,115,77,97,110),string.char(50))
-end
-elseif _0x4230 then
-if _0x880E==string.char(67,117,114,115,101,100,32,68,117,97,108,32,75,97,116,97,110,97)then
-local _0x5738=true
-for _0x9A4D,_0x8852 in ipairs({string.char(89,97,109,97),string.char(84,117,115,104,105,116,97)})do
-if not _0xD97D(_0x8852)then
-_0x579E(_0x880E,string.char(224,184,149,224,185,137,224,184,173,224,184,135,224,184,161,224,184,181,32)..sword..string.char(32,224,184,129,224,185,136,224,184,173,224,184,153))
-_0x5738=false
-break
-end
-local _0x3025=_0xD3FD[_0x8852]
-local _0xA53A=_0x3025 and tonumber(_0x3025.Mastery)
-if _0xA53A and _0xA53A<350 then
-_0x2432=_0x2432 or _0x8852
-_0x5738=false
-break
-end
-end
-if not _0x5738 then
-_0x4230={}
-elseif not _0xCAEB(_0x4230)then
-_0x579E(_0x880E,string.char(77,97,115,116,101,114,121,32,224,184,132,224,184,163,224,184,154,224,185,129,224,184,165,224,185,137,224,184,167,32,224,184,151,224,184,179,32,54,32,224,185,128,224,184,132,224,184,167,224,184,170,224,184,151,224,184,181,224,185,136,32,67,114,121,112,116,32,77,97,115,116,101,114,32,224,185,128,224,184,173,224,184,135))
-_0x4230={}
-end
-end
-if _0x880E==string.char(84,117,115,104,105,116,97)then
-local _0xB8B3=_0x3D2B(_0xE254)
-if _0xB8B3==string.char(98,117,115,121)then return end
-if _0xB8B3==string.char(119,97,105,116)then _0x4230,_0x0480={},true end
-end
-if _0x880E==string.char(72,97,108,108,111,119,32,83,99,121,116,104,101)and not _0xCAEB(_0x4230)then
-local _0x2DAF=_0xED34.LocalPlayer:FindFirstChild(string.char(66,97,99,107,112,97,99,107))
-local _0x1FCC=_0xED34.LocalPlayer.Character
-local _0xFF55=_0x1FCC and _0x1FCC:FindFirstChild(string.char(72,97,108,108,111,119,32,69,115,115,101,110,99,101))or _0x2DAF and _0x2DAF:FindFirstChild(string.char(72,97,108,108,111,119,32,69,115,115,101,110,99,101))
-if not _0xFF55 then
-if os.clock()-_0xA419>=10 then
-_0xA419=os.clock()
-invoke(5,string.char(66,111,110,101,115),string.char(66,117,121),1,1)
-end
-else
-local _0xE98A=_0xAA7D(string.char(72,97,117,110,116,101,100,32,67,97,115,116,108,101),string.char(83,117,109,109,111,110,101,114),string.char(68,101,116,101,99,116,105,111,110))
-local _0xD8E0=_0xAA7D(string.char(72,97,117,110,116,101,100,32,67,97,115,116,108,101))
-local _0x1AD3=_0xE98A and _0xE98A.Position or _0xD8E0 and _0xD8E0:GetPivot().Position
-local _0x3201=getHumanoid()
-if _0x1AD3 and _0x3201 then
-SwordActive=true
-Equip.tool(_0xFF55)
-Move.to(CFrame.new(_0x1AD3),_0xE254)
-return
-end
-end
-end
-local _0xED32=_0xCAEB(_0x4230)
-local _0x397C=getCharacterRoot()
-if _0xED32 and _0x397C then
-SwordActive=true
-_0xC07B(_0x880E==string.char(67,117,114,115,101,100,32,68,117,97,108,32,75,97,116,97,110,97))
-local _0x441D=getHitPart(_0xED32)
-local _0xC8BB=_0x441D.Position+farmOffset()
-_0xED34.AttackTarget=_0xED32
-Combat.approach(CFrame.new(_0xC8BB),6,function()return _0xE254()or not isAlive(_0xED32)end)
-if not _0xE254()and isAlive(_0xED32)then
-equipWeapon(_0xED32)
-Combat.strike(_0xED32)
-end
-return
-end
-if _0x880E==string.char(83,112,105,107,101,121,32,84,114,105,100,101,110,116)then
-_0xC52F=true
-elseif #_0x4230>0 then
-if _0x880E~=string.char(83,104,97,114,107,32,65,110,99,104,111,114)and _0x880E~=string.char(67,117,114,115,101,100,32,68,117,97,108,32,75,97,116,97,110,97)then _0x0480=true end
-_0x579E(_0x880E,string.char(224,184,154,224,184,173,224,184,170,224,184,162,224,184,177,224,184,135,224,185,132,224,184,161,224,185,136,224,185,128,224,184,129,224,184,180,224,184,148))
-end
-end
-end
-end
-if _0x2432 then
-_0xC07B(true)
-local _0x1FCC,_0x2DAF=_0xED34.LocalPlayer.Character,_0xED34.LocalPlayer:FindFirstChild(string.char(66,97,99,107,112,97,99,107))
-if not(_0x1FCC and _0x1FCC:FindFirstChild(_0x2432)or _0x2DAF and _0x2DAF:FindFirstChild(_0x2432))then
-if os.clock()-_0x20D5>=5 then
-_0x20D5=os.clock()
-invoke(5,string.char(76,111,97,100,73,116,101,109),_0x2432)
-end
-return
-end
-return _0xB8AD(string.char(67,117,114,115,101,100,32,68,117,97,108,32,75,97,116,97,110,97),string.char(224,184,159,224,184,178,224,184,163,224,185,140,224,184,161,32,77,97,115,116,101,114,121,32)..train..string.char(32,224,185,131,224,184,171,224,185,137,224,184,150,224,184,182,224,184,135,32,51,53,48))
-end
-if _0xC52F then
-_0xC07B(false)
-return _0xB8AD(string.char(83,112,105,107,101,121,32,84,114,105,100,101,110,116),string.char(224,184,159,224,184,178,224,184,163,224,185,140,224,184,161,224,184,161,224,185,135,224,184,173,224,184,154,224,185,128,224,184,132,224,185,137,224,184,129,224,185,128,224,184,163,224,184,181,224,184,162,224,184,129,224,184,154,224,184,173,224,184,170))
-end
-_0x7A08()
-local _0x1FCC,_0x2DAF=_0xED34.LocalPlayer.Character,_0xED34.LocalPlayer:FindFirstChild(string.char(66,97,99,107,112,97,99,107))
-local _0x9484=_0x1FCC and _0x1FCC:FindFirstChild(string.char(71,111,100,39,115,32,67,104,97,108,105,99,101))or _0x2DAF and _0x2DAF:FindFirstChild(string.char(71,111,100,39,115,32,67,104,97,108,105,99,101))
-if _0x0480 and not _0x9484 and SwordHop and not next(EventWant)and not TeleportActive
-and os.clock()-_0x9048>=15 and os.clock()-_0x971B>=20 then
-_0x971B=os.clock()
-hopServer()
-end
-end
-task.spawn(function()
-while _0xED34.env.CrystalSwordLoop==_0x438B do
-local _0x2B8C=true
-if next(SwordWant)then _0x2B8C=pcall(_0xBC71)else _0x7A08()end
-task.wait(not _0x2B8C and 2 or SwordActive and 0.12 or 1)
-end
-end)
-end
+	local run=(L.env.CrystalSwordLoop or 0)+1
+	L.env.CrystalSwordLoop=run
+	local inventory,inventoryAt={},-math.huge
+	local function owned(name)
+		for _,box in ipairs({L.LocalPlayer.Character,L.LocalPlayer:FindFirstChild("Backpack")})do
+			if box and box:FindFirstChild(name)then return true end
+		end
+		if os.clock()-inventoryAt>=15 then
+			inventoryAt=os.clock()
+			local ok,inv=invoke(5,"getInventory")
+			if ok and type(inv)=="table" then
+				table.clear(inventory)
+				for _,item in pairs(inv)do
+					if type(item)=="table" and item.Name then inventory[item.Name]=item end
+				end
+			end
+		end
+		return inventory[name]~=nil
+	end
+	local function findBoss(names)
+		for _,folder in ipairs({workspace:FindFirstChild("Enemies"),L.ReplicatedStorage})do
+			for _,m in ipairs(folder and folder:GetChildren()or{})do
+				for _,n in ipairs(names)do
+					if m:IsA("Model")and sameMobName(m.Name,n)and isAlive(m)and getHitPart(m)then return m end
+				end
+			end
+		end
+		return nil
+	end
+	local oldToolTip
+	local function useSword(on)
+		if on then
+			if not oldToolTip then oldToolTip=L.SelectedToolTip end
+			L.SelectedToolTip="Sword"
+		elseif oldToolTip then
+			L.SelectedToolTip,oldToolTip=oldToolTip,nil
+		end
+	end
+	local function stop()
+		useSword(false)
+		if not SwordActive then return end
+		SwordActive=false
+		L.AttackTarget=nil
+		if not isAnyAutomationActive()then Move.stop()end
+	end
+	local lastBuy,lastYama,_,lastElite,lastRoll=-math.huge,-math.huge,-math.huge,-math.huge,-math.huge
+	local eliteCount=0
+	local ELITES={"Diablo","Deandre","Urban"}
+	local function mapPart(...)
+		local node=workspace:FindFirstChild("Map")
+		for _,n in ipairs({...})do
+			node=node and node:FindFirstChild(n)
+		end
+		return node
+	end
+	local joined,lastHop=os.clock(),-math.huge
+	local told={}
+	local function status(name,text)
+		local last=told[name]
+		if last and last.text==text and os.clock()-last.at<120 then return end
+		told[name]={text=text,at=os.clock()}
+		Notify(name,text,5)
+	end
+	local CAKE={["Cookie Crafter"]=true,["Cake Guard"]=true,["Baking Staff"]=true,["Head Baker"]=true}
+	local lastLoad=-math.huge
+	local function farmCake(want,label)
+		local root=getCharacterRoot()
+		if not root then return end
+		local function stopped()
+			return L.env.CrystalSwordLoop~=run or not SwordWant[want]
+		end
+		local mob,best=nil,math.huge
+		local folder=workspace:FindFirstChild("Enemies")
+		for _,m in ipairs(folder and folder:GetChildren()or{})do
+			local part=CAKE[cleanMobName(m.Name)]and isAlive(m)and getHitPart(m)
+			if part then
+				local d=(part.Position-root.Position).Magnitude
+				if d<best then mob,best=m,d end
+			end
+		end
+		SwordActive=true
+		status(want,label)
+		if not mob then
+			L.AttackTarget=nil
+			local spot=getPatrolPos("Cookie Crafter")
+			Move.to(CFrame.new(spot or Vector3.new(-2021.32,57.8,-12028.73)),stopped)
+			return
+		end
+		local goal=getHitPart(mob).Position+farmOffset()
+		L.AttackTarget=mob
+		Combat.approach(CFrame.new(goal),6,function()return stopped()or not isAlive(mob)end)
+		if stopped()or not isAlive(mob)then return end
+		equipWeapon(mob)
+		local mine={}
+		for _,t in ipairs(collectTargets(nil,true)or{})do
+			if CAKE[cleanMobName(t.mob.Name)]then mine[#mine+1]=t end
+		end
+		if #mine>0 then swing(mine)end
+	end
+	local torchNext,progress,progressAt=1,nil,-math.huge
+	local function touch(part)
+		local root=getCharacterRoot()
+		if not root then return end
+		Move.snap(part.CFrame)
+		if firetouchinterest then
+			firetouchinterest(root,part,0)
+			task.wait()
+			firetouchinterest(root,part,1)
+		end
+	end
+	local function near(pos,stopped)
+		SwordActive=true
+		L.AttackTarget=nil
+		Move.to(CFrame.new(pos),stopped)
+		local root=getCharacterRoot()
+		return not stopped()and root and(root.Position-pos).Magnitude<=10
+	end
+	local function held(name)
+		local char,bag=L.LocalPlayer.Character,L.LocalPlayer:FindFirstChild("Backpack")
+		return char and char:FindFirstChild(name)or bag and bag:FindFirstChild(name)
+	end
+	local BUTTON={["Oyster"]="Snow White",["Hot pink"]="Winter Sky",["Really red"]="Pure Red"}
+	local tries={}
+	local function summonIndra(chalice,stopped)
+		local circle=mapPart("Boat Castle","Summoner","Circle")
+		local altar=mapPart("Boat Castle","Summoner","Detection")
+		if not circle or not altar then
+			status("Tushita","หาแท่นเรียก rip_indra ไม่เจอ")
+			local castle=mapPart("Boat Castle")
+			if castle then near(castle:GetPivot().Position,stopped)end
+			return
+		end
+		for _,button in ipairs(circle:GetChildren())do
+			local color=button:IsA("BasePart")and BUTTON[button.BrickColor.Name]
+			local lamp=color and button:FindFirstChild("Part")
+			if lamp and lamp.BrickColor.Name~="Lime green" then
+				if (tries[color]or 0)>=3 then
+					status("Tushita","กดปุ่มสี "..color.." ไม่ติด (อาจยังไม่มีสีนี้)")
+					if os.clock()-(tries.at or 0)>=60 then table.clear(tries)end
+					return
+				end
+				status("Tushita","กำลังกดปุ่มสี "..color)
+				invoke(5,"activateColor",color)
+				if near(button.Position,stopped)then
+					touch(button)
+					task.wait(1)
+					tries[color]=(tries[color]or 0)+1
+					tries.at=os.clock()
+				end
+				return
+			end
+		end
+		status("Tushita","วาง God's Chalice เรียก rip_indra")
+		local hum=getHumanoid()
+		if hum then Equip.tool(chalice)end
+		if near(altar.Position,stopped)then touch(altar)task.wait(2)end
+	end
+	local doorTries=0
+	local function openWay(door,stopped)
+		local root=getCharacterRoot()
+		if not root then return end
+		local folder=workspace:FindFirstChild("Enemies")
+		for _,m in ipairs(folder and folder:GetChildren()or{})do
+			local part=string.find(m.Name,"Ghost",1,true)and isAlive(m)and getHitPart(m)
+			if part and(part.Position-door.Position).Magnitude<=300 then
+				status("Tushita","กำลังเคลียร์ผี")
+				SwordActive=true
+				L.AttackTarget=m
+				local goal=part.Position+farmOffset()
+				Combat.approach(CFrame.new(goal),6,function()return stopped()or not isAlive(m)end)
+				if stopped()or not isAlive(m)then return end
+				equipWeapon(m)
+				Combat.strike(m)
+				return
+			end
+		end
+		if not near(door.Position,stopped)then return end
+		touch(door)
+		task.wait(2)
+		if held("Holy Torch")then doorTries=0 return end
+		doorTries+=1
+		if doorTries<2 then return end
+		status("Tushita","ประตูยังปิด กดสกิลพังกำแพงเอง")
+		root=getCharacterRoot()
+		if not root then return end
+		Equip.byTooltip(L.SelectedToolTip)
+		Move.snap(CFrame.lookAt(door.Position+door.CFrame.LookVector*15,door.Position))
+		task.wait(5)
+	end
+	-- คืน "busy" = กำลังทำปริศนา, "wait" = รอเงื่อนไข, "fight" = ไปตี Longma ได้
+	local function tushita(stopped)
+		if os.clock()-progressAt>=5 then
+			progressAt=os.clock()
+			local ok,res=invoke(5,"TushitaProgress")
+			progress=ok and type(res)=="table" and res or nil
+		end
+		if progress and progress.OpenedDoor then return "fight" end
+		local char,bag,hum=L.LocalPlayer.Character,L.LocalPlayer:FindFirstChild("Backpack"),getHumanoid()
+		local torch=char and char:FindFirstChild("Holy Torch")or bag and bag:FindFirstChild("Holy Torch")
+		if torch and hum then
+			local folder=mapPart("Turtle","QuestTorches")
+			local target=folder and folder:FindFirstChild("Torch"..torchNext)
+			if not target then
+				status("Tushita","หาคบเพลิงจุดที่ "..torchNext.." ไม่เจอ")
+				return "busy"
+			end
+			status("Tushita","จุดคบเพลิง "..torchNext.."/5")
+			Equip.tool(torch)
+			local part=target:IsA("BasePart")and target or target:FindFirstChildWhichIsA("BasePart",true)
+			if part and near(part.Position,stopped)then
+				touch(part)
+				task.wait(1)
+				torchNext=torchNext%5+1
+				progressAt=-math.huge
+			end
+			return "busy"
+		end
+		torchNext=1
+		local enemies=workspace:FindFirstChild("Enemies")
+		local indra=false
+		for _,folder in ipairs({enemies,L.ReplicatedStorage})do
+			for _,m in ipairs(folder and folder:GetChildren()or{})do
+				if m:IsA("Model")and string.find(m.Name,"rip_indra",1,true)and isAlive(m)then indra=true end
+			end
+		end
+		if indra then
+			local door=mapPart("Waterfall","SecretRoom","Room","Door","Door","Hitbox")
+			if not door then
+				status("Tushita","หาประตูลับไม่เจอ เข้าประตูเองแล้วระบบจะจุดคบเพลิงต่อ")
+				return "busy"
+			end
+			openWay(door,stopped)
+			return "busy"
+		end
+		local chalice=held("God's Chalice")
+		if chalice then
+			summonIndra(chalice,stopped)
+			return "busy"
+		end
+		if progress then
+			status("Tushita","รอ rip_indra เกิด (ถ้าจะเรียกเองต้องมี God's Chalice)")
+			return "wait"
+		end
+		return "fight"
+	end
+	local function step()
+		if FactoryBusy or L.FarmEnabled or L.BossFarmEnabled or RaidEnabled or AutoRengokuEnabled then return stop()end
+		local waiting,needCake,train=false,false,nil
+		for _,sw in ipairs(SwordList)do
+			local name,sea,bosses=sw[1],sw[2],sw[3]
+			if not SwordWant[name] then
+				told[name]=nil
+			elseif owned(name)then
+				status(name,"มีดาบนี้แล้ว")
+			elseif L.Sea~=sea then
+				status(name,"ต้องอยู่โลก "..sea)
+			else
+				local function stopped()return L.env.CrystalSwordLoop~=run or not SwordWant[name] end
+				if name=="Yama" then
+					if os.clock()-lastYama>=15 then
+						lastYama=os.clock()
+						local ok,count=invoke(5,"EliteHunter","Progress")
+						if ok then eliteCount=tonumber(count)or eliteCount end
+					end
+					if eliteCount<30 then
+						bosses=ELITES
+						if findBoss(ELITES)and os.clock()-lastElite>=15 then
+							lastElite=os.clock()
+							invoke(5,"EliteHunter")
+						end
+					else
+						local handle=mapPart("Waterfall","SealedKatana","Handle")
+						local click=handle and handle:FindFirstChild("ClickDetector")
+						local water=mapPart("Waterfall")
+						local spot=handle and handle.Position or water and water:GetPivot().Position
+						local root=getCharacterRoot()
+						if spot and root then
+							if(root.Position-spot).Magnitude>10 then
+								SwordActive=true
+								Move.to(CFrame.new(spot),stopped)
+							elseif click and fireclickdetector then
+								fireclickdetector(click)
+							end
+							return
+						end
+					end
+				end
+				if name=="True Triple Katana" then
+					if os.clock()-lastBuy>=30 then
+						lastBuy=os.clock()
+						for _,i in ipairs({"1","2","3"})do invoke(5,"LegendarySwordDealer",i)end
+						invoke(5,"MysteriousMan","1")
+						invoke(5,"MysteriousMan","2")
+					end
+				elseif bosses then
+					if name=="Cursed Dual Katana" then
+						local ready=true
+						for _,sword in ipairs({"Yama","Tushita"})do
+							if not owned(sword)then
+								status(name,"ต้องมี "..sword.." ก่อน")
+								ready=false
+								break
+							end
+							local item=inventory[sword]
+							local mastery=item and tonumber(item.Mastery)
+							if mastery and mastery<350 then
+								train=train or sword
+								ready=false
+								break
+							end
+						end
+						if not ready then
+							bosses={}
+						elseif not findBoss(bosses)then
+							status(name,"Mastery ครบแล้ว ทำ 6 เควสที่ Crypt Master เอง")
+							bosses={}
+						end
+					end
+					if name=="Tushita" then
+						local state=tushita(stopped)
+						if state=="busy" then return end
+						if state=="wait" then bosses,waiting={},true end
+					end
+					if name=="Hallow Scythe" and not findBoss(bosses)then
+						local bag=L.LocalPlayer:FindFirstChild("Backpack")
+						local char=L.LocalPlayer.Character
+						local essence=char and char:FindFirstChild("Hallow Essence")or bag and bag:FindFirstChild("Hallow Essence")
+						if not essence then
+							if os.clock()-lastRoll>=10 then
+								lastRoll=os.clock()
+								invoke(5,"Bones","Buy",1,1)
+							end
+						else
+							local altar=mapPart("Haunted Castle","Summoner","Detection")
+							local castle=mapPart("Haunted Castle")
+							local spot=altar and altar.Position or castle and castle:GetPivot().Position
+							local hum=getHumanoid()
+							if spot and hum then
+								SwordActive=true
+								Equip.tool(essence)
+								Move.to(CFrame.new(spot),stopped)
+								return
+							end
+						end
+					end
+					local boss=findBoss(bosses)
+					local root=getCharacterRoot()
+					if boss and root then
+						SwordActive=true
+						useSword(name=="Cursed Dual Katana")
+						local part=getHitPart(boss)
+						local goal=part.Position+farmOffset()
+						L.AttackTarget=boss
+						Combat.approach(CFrame.new(goal),6,function()return stopped()or not isAlive(boss)end)
+						if not stopped()and isAlive(boss)then
+							equipWeapon(boss)
+							Combat.strike(boss)
+						end
+						return
+					end
+					if name=="Spikey Trident" then
+						needCake=true
+					elseif #bosses>0 then
+						if name~="Shark Anchor" and name~="Cursed Dual Katana" then waiting=true end
+						status(name,"บอสยังไม่เกิด")
+					end
+				end
+			end
+		end
+		if train then
+			useSword(true)
+			local char,bag=L.LocalPlayer.Character,L.LocalPlayer:FindFirstChild("Backpack")
+			if not(char and char:FindFirstChild(train)or bag and bag:FindFirstChild(train))then
+				if os.clock()-lastLoad>=5 then
+					lastLoad=os.clock()
+					invoke(5,"LoadItem",train)
+				end
+				return
+			end
+			return farmCake("Cursed Dual Katana","ฟาร์ม Mastery "..train.." ให้ถึง 350")
+		end
+		if needCake then
+			useSword(false)
+			return farmCake("Spikey Trident","ฟาร์มม็อบเค้กเรียกบอส")
+		end
+		stop()
+		local char,bag=L.LocalPlayer.Character,L.LocalPlayer:FindFirstChild("Backpack")
+		local holding=char and char:FindFirstChild("God's Chalice")or bag and bag:FindFirstChild("God's Chalice")
+		if waiting and not holding and SwordHop and not next(EventWant)and not TeleportActive
+			and os.clock()-joined>=15 and os.clock()-lastHop>=20 then
+			lastHop=os.clock()
+			hopServer()
+		end
+	end
+	task.spawn(function()
+		while L.env.CrystalSwordLoop==run do
+			local ok=true
+			if next(SwordWant)then ok=pcall(step)else stop()end
+			task.wait(not ok and 2 or SwordActive and 0.12 or 1)
+		end
+	end)
+end
+
 ;(function()
-EventActive=false
-local _0xBD08=(_0xED34.env.CrystalEventLoop or 0)+1
-_0xED34.env.CrystalEventLoop=_0xBD08
-local _0x9048=os.clock()
-local _0xDA13,_0xA419,_0x971B=-math.huge,-math.huge,-math.huge
-local _0xB938=false
-local _0xD747={string.char(68,105,97,98,108,111),string.char(68,101,97,110,100,114,101),string.char(85,114,98,97,110)}
-local function _0xBFF7(_0xBE4C)
-if _0xB938==_0xBE4C then return end
-if _0xBE4C and AutoChestEnabled then return end
-_0xB938=_0xBE4C
-_0xED34.Logic.AutoChest(_0xBE4C)
-end
-local function _0x7A08()
-if not EventActive then return end
-EventActive=false
-_0xED34.AttackTarget=nil
-if not isAnyAutomationActive()then Move.stop()end
-end
-local function _0xCAEB(_0x4B78)
-for _0x9A4D,_0x0C73 in ipairs({workspace:FindFirstChild(string.char(69,110,101,109,105,101,115)),_0xED34.ReplicatedStorage})do
-for _0x9A4D,_0x4312 in ipairs(_0x0C73 and _0x0C73:GetChildren()or{})do
-for _0x9A4D,_0xD106 in ipairs(_0x4B78)do
-if _0x4312:IsA(string.char(77,111,100,101,108))and sameMobName(_0x4312.Name,_0xD106)and isAlive(_0x4312)and getHitPart(_0x4312)then return _0x4312 end
-end
-end
-end
-end
-local function _0x3025(_0x880E)
-local _0x1FCC,_0x2DAF=_0xED34.LocalPlayer.Character,_0xED34.LocalPlayer:FindFirstChild(string.char(66,97,99,107,112,97,99,107))
-return _0x1FCC and _0x1FCC:FindFirstChild(_0x880E)or _0x2DAF and _0x2DAF:FindFirstChild(_0x880E)
-end
-local function _0xA869(...)
-local _0xD58C=workspace:FindFirstChild(string.char(77,97,112))
-for _0x9A4D,_0xD106 in ipairs({...})do _0xD58C=_0xD58C and _0xD58C:FindFirstChild(_0xD106)end
-return _0xD58C
-end
-local function _0xC7B4(_0xED32,_0x07E8)
-local _0x397C=getCharacterRoot()
-if not _0x397C then return end
-EventActive=true
-local _0xC8BB=getHitPart(_0xED32).Position+farmOffset()
-_0xED34.AttackTarget=_0xED32
-Combat.approach(CFrame.new(_0xC8BB),6,function()return _0x07E8()or not isAlive(_0xED32)end)
-if _0x07E8()or not isAlive(_0xED32)then return end
-equipWeapon(_0xED32)
-Combat.strike(_0xED32)
-end
-local function _0x6BD7(_0xCA6A,_0x1AD3,_0x07E8)
-local _0x397C,_0x3201=getCharacterRoot(),getHumanoid()
-if not _0x397C or not _0x3201 or not _0x1AD3 then return end
-EventActive=true
-Equip.tool(_0xCA6A)
-if(_0x397C.Position-_0x1AD3.Position).Magnitude>5 then
-Move.to(CFrame.new(_0x1AD3.Position),_0x07E8)
-end
-end
-local function _0x0EF2()
-if os.clock()-_0x9048<15 or os.clock()-_0x971B<20 then return end
-_0x971B=os.clock()
-_0x7A08()
-hopServer()
-end
-local function _0xBC71()
-if not(EventWant.DarkChest and _0xED34.Sea==2)then _0xBFF7(false)end
-if FactoryBusy or _0xED34.FarmEnabled or _0xED34.BossFarmEnabled or RaidEnabled or AutoRengokuEnabled or TeleportActive or SwordActive then
-_0xBFF7(false)
-return _0x7A08()
-end
-local function _0x07E8(...)
-local _0x8BB9={...}
-return function()
-if _0xED34.env.CrystalEventLoop~=_0xBD08 then return true end
-for _0x9A4D,k in ipairs(_0x8BB9)do if EventWant[k]then return false end end
-return true
-end
-end
-if _0xED34.Sea==2 then
-if not(EventWant.DarkFarm or EventWant.DarkChest or EventWant.DarkHop)then return _0x7A08()end
-local _0xED32=_0xCAEB({string.char(68,97,114,107,98,101,97,114,100)})
-local _0xA7AC=_0x3025(string.char(70,105,115,116,32,111,102,32,68,97,114,107,110,101,115,115))
-if _0xED32 then
-_0xBFF7(false)
-return _0xC7B4(_0xED32,_0x07E8(string.char(68,97,114,107,70,97,114,109),string.char(68,97,114,107,67,104,101,115,116),string.char(68,97,114,107,72,111,112)))
-end
-if EventWant.DarkChest then
-if _0xA7AC then
-_0xBFF7(false)
-return _0x6BD7(_0xA7AC,_0xA869(string.char(68,97,114,107,98,101,97,114,100,65,114,101,110,97),string.char(83,117,109,109,111,110,101,114),string.char(68,101,116,101,99,116,105,111,110)),_0x07E8(string.char(68,97,114,107,67,104,101,115,116)))
-end
-_0x7A08()
-_0xBFF7(true)
-if EventWant.DarkHop and os.clock()-_0x9048>180 then _0xBFF7(false)_0x0EF2()end
-return
-end
-_0x7A08()
-if EventWant.DarkHop and not _0xA7AC then _0x0EF2()end
-return
-end
-if _0xED34.Sea~=3 then return _0x7A08()end
-if EventWant.EliteFarm or EventWant.EliteHop then
-local _0xED6B=_0xCAEB(_0xD747)
-if _0xED6B then
-if os.clock()-_0xDA13>=15 then
-_0xDA13=os.clock()
-invoke(5,string.char(69,108,105,116,101,72,117,110,116,101,114))
-end
-return _0xC7B4(_0xED6B,_0x07E8(string.char(69,108,105,116,101,70,97,114,109),string.char(69,108,105,116,101,72,111,112)))
-end
-end
-if EventWant.ReaperFarm or EventWant.ReaperSpawn or EventWant.ReaperHop then
-local _0x61E8=_0xCAEB({string.char(83,111,117,108,32,82,101,97,112,101,114)})
-if _0x61E8 and(EventWant.ReaperFarm or EventWant.ReaperHop)then
-return _0xC7B4(_0x61E8,_0x07E8(string.char(82,101,97,112,101,114,70,97,114,109),string.char(82,101,97,112,101,114,72,111,112)))
-end
-if not _0x61E8 and EventWant.ReaperSpawn then
-local _0xFF55=_0x3025(string.char(72,97,108,108,111,119,32,69,115,115,101,110,99,101))
-if _0xFF55 then
-return _0x6BD7(_0xFF55,_0xA869(string.char(72,97,117,110,116,101,100,32,67,97,115,116,108,101),string.char(83,117,109,109,111,110,101,114),string.char(68,101,116,101,99,116,105,111,110)),_0x07E8(string.char(82,101,97,112,101,114,83,112,97,119,110)))
-end
-if os.clock()-_0xA419>=10 then
-_0xA419=os.clock()
-invoke(5,string.char(66,111,110,101,115),string.char(66,117,121),1,1)
-end
-end
-end
-if EventWant.CastleRaid then
-local _0xD8E0,_0x397C=_0xA869(string.char(66,111,97,116,32,67,97,115,116,108,101)),getCharacterRoot()
-if _0xD8E0 and _0x397C then
-local _0xBEB6=_0xD8E0:GetPivot().Position
-local _0x268C=workspace:FindFirstChild(string.char(69,110,101,109,105,101,115))
-local _0x0352,_0x5188=nil,math.huge
-for _0x9A4D,_0x4312 in ipairs(_0x268C and _0x268C:GetChildren()or{})do
-local _0x441D=isAlive(_0x4312)and getHitPart(_0x4312)
-if _0x441D and(_0x441D.Position-_0xBEB6).Magnitude<1000 then
-local _0xA7B7=(_0x441D.Position-_0x397C.Position).Magnitude
-if _0xA7B7<_0x5188 then _0x0352,_0x5188=_0x4312,_0xA7B7 end
-end
-end
-if _0x0352 then return _0xC7B4(_0x0352,_0x07E8(string.char(67,97,115,116,108,101,82,97,105,100)))end
-if(_0x397C.Position-_0xBEB6).Magnitude>300 then
-EventActive=true
-Move.to(CFrame.new(_0xBEB6+Vector3.new(0,60,0)),_0x07E8(string.char(67,97,115,116,108,101,82,97,105,100)))
-return
-end
-end
-end
-_0x7A08()
-local _0x9484=EventWant.StopChalice and _0x3025(string.char(71,111,100,39,115,32,67,104,97,108,105,99,101))
-if not _0x9484 and(EventWant.EliteHop or EventWant.ReaperHop)then _0x0EF2()end
-end
-task.spawn(function()
-while _0xED34.env.CrystalEventLoop==_0xBD08 do
-local _0x2B8C=true
-if next(EventWant)then
-_0x2B8C=pcall(_0xBC71)
-else
-_0xBFF7(false)
-_0x7A08()
-end
-task.wait(not _0x2B8C and 2 or EventActive and 0.12 or 1)
-end
-end)
+	EventActive=false
+	local id=(L.env.CrystalEventLoop or 0)+1
+	L.env.CrystalEventLoop=id
+	local joined=os.clock()
+	local lastElite,lastRoll,lastHop=-math.huge,-math.huge,-math.huge
+	local chestOn=false
+	local ELITES={"Diablo","Deandre","Urban"}
+	local function chest(v)
+		if chestOn==v then return end
+		if v and AutoChestEnabled then return end
+		chestOn=v
+		L.Logic.AutoChest(v)
+	end
+	local function stop()
+		if not EventActive then return end
+		EventActive=false
+		L.AttackTarget=nil
+		if not isAnyAutomationActive()then Move.stop()end
+	end
+	local function findBoss(names)
+		for _,folder in ipairs({workspace:FindFirstChild("Enemies"),L.ReplicatedStorage})do
+			for _,m in ipairs(folder and folder:GetChildren()or{})do
+				for _,n in ipairs(names)do
+					if m:IsA("Model")and sameMobName(m.Name,n)and isAlive(m)and getHitPart(m)then return m end
+				end
+			end
+		end
+	end
+	local function item(name)
+		local char,bag=L.LocalPlayer.Character,L.LocalPlayer:FindFirstChild("Backpack")
+		return char and char:FindFirstChild(name)or bag and bag:FindFirstChild(name)
+	end
+	local function mapNode(...)
+		local node=workspace:FindFirstChild("Map")
+		for _,n in ipairs({...})do node=node and node:FindFirstChild(n)end
+		return node
+	end
+	local function fight(boss,off)
+		local root=getCharacterRoot()
+		if not root then return end
+		EventActive=true
+		local goal=getHitPart(boss).Position+farmOffset()
+		L.AttackTarget=boss
+		Combat.approach(CFrame.new(goal),6,function()return off()or not isAlive(boss)end)
+		if off()or not isAlive(boss)then return end
+		equipWeapon(boss)
+		Combat.strike(boss)
+	end
+	local function summon(tool,spot,off)
+		local root,hum=getCharacterRoot(),getHumanoid()
+		if not root or not hum or not spot then return end
+		EventActive=true
+		Equip.tool(tool)
+		if(root.Position-spot.Position).Magnitude>5 then
+			Move.to(CFrame.new(spot.Position),off)
+		end
+	end
+	local function hop()
+		if os.clock()-joined<15 or os.clock()-lastHop<20 then return end
+		lastHop=os.clock()
+		stop()
+		hopServer()
+	end
+	local function step()
+		if not(EventWant.DarkChest and L.Sea==2)then chest(false)end
+		if FactoryBusy or L.FarmEnabled or L.BossFarmEnabled or RaidEnabled or AutoRengokuEnabled or TeleportActive or SwordActive then
+			chest(false)
+			return stop()
+		end
+		local function off(...)
+			local keys={...}
+			return function()
+				if L.env.CrystalEventLoop~=id then return true end
+				for _,k in ipairs(keys)do if EventWant[k]then return false end end
+				return true
+			end
+		end
+		if L.Sea==2 then
+			if not(EventWant.DarkFarm or EventWant.DarkChest or EventWant.DarkHop)then return stop()end
+			local boss=findBoss({"Darkbeard"})
+			local fist=item("Fist of Darkness")
+			if boss then
+				chest(false)
+				return fight(boss,off("DarkFarm","DarkChest","DarkHop"))
+			end
+			if EventWant.DarkChest then
+				if fist then
+					chest(false)
+					return summon(fist,mapNode("DarkbeardArena","Summoner","Detection"),off("DarkChest"))
+				end
+				stop()
+				chest(true)
+				if EventWant.DarkHop and os.clock()-joined>180 then chest(false)hop()end
+				return
+			end
+			stop()
+			if EventWant.DarkHop and not fist then hop()end
+			return
+		end
+		if L.Sea~=3 then return stop()end
+		if EventWant.EliteFarm or EventWant.EliteHop then
+			local elite=findBoss(ELITES)
+			if elite then
+				if os.clock()-lastElite>=15 then
+					lastElite=os.clock()
+					invoke(5,"EliteHunter")
+				end
+				return fight(elite,off("EliteFarm","EliteHop"))
+			end
+		end
+		if EventWant.ReaperFarm or EventWant.ReaperSpawn or EventWant.ReaperHop then
+			local reaper=findBoss({"Soul Reaper"})
+			if reaper and(EventWant.ReaperFarm or EventWant.ReaperHop)then
+				return fight(reaper,off("ReaperFarm","ReaperHop"))
+			end
+			if not reaper and EventWant.ReaperSpawn then
+				local essence=item("Hallow Essence")
+				if essence then
+					return summon(essence,mapNode("Haunted Castle","Summoner","Detection"),off("ReaperSpawn"))
+				end
+				if os.clock()-lastRoll>=10 then
+					lastRoll=os.clock()
+					invoke(5,"Bones","Buy",1,1)
+				end
+			end
+		end
+		if EventWant.CastleRaid then
+			local castle,root=mapNode("Boat Castle"),getCharacterRoot()
+			if castle and root then
+				local center=castle:GetPivot().Position
+				local enemies=workspace:FindFirstChild("Enemies")
+				local mob,best=nil,math.huge
+				for _,m in ipairs(enemies and enemies:GetChildren()or{})do
+					local part=isAlive(m)and getHitPart(m)
+					if part and(part.Position-center).Magnitude<1000 then
+						local d=(part.Position-root.Position).Magnitude
+						if d<best then mob,best=m,d end
+					end
+				end
+				if mob then return fight(mob,off("CastleRaid"))end
+				if(root.Position-center).Magnitude>300 then
+					EventActive=true
+					Move.to(CFrame.new(center+Vector3.new(0,60,0)),off("CastleRaid"))
+					return
+				end
+			end
+		end
+		stop()
+		local holding=EventWant.StopChalice and item("God's Chalice")
+		if not holding and(EventWant.EliteHop or EventWant.ReaperHop)then hop()end
+	end
+	task.spawn(function()
+		while L.env.CrystalEventLoop==id do
+			local ok=true
+			if next(EventWant)then
+				ok=pcall(step)
+			else
+				chest(false)
+				stop()
+			end
+			task.wait(not ok and 2 or EventActive and 0.12 or 1)
+		end
+	end)
 end)()
-if _0xED34.Kaitun thenpcall(function()
-local _0xECBC=guiParents()[1]
-local _0x1FCA=_0xECBC:FindFirstChild(string.char(67,114,121,115,116,97,108,75,97,105,116,117,110,83,112,108,97,115,104))
-if _0x1FCA then _0x1FCA:Destroy()end
-local _0x489B=Instance.new(string.char(83,99,114,101,101,110,71,117,105))
-_0x489B.Name=string.char(67,114,121,115,116,97,108,75,97,105,116,117,110,83,112,108,97,115,104)_0x489B.ResetOnSpawn=false
-_0x489B.IgnoreGuiInset=true
-_0x489B.DisplayOrder=999
-_0xED34.GuiBefore[_0x489B]=true
-local _0x7118=Instance.new(string.char(73,109,97,103,101,76,97,98,101,108))
-_0x7118.AnchorPoint=Vector2.new(0.5,0.5)
-_0x7118.Position=UDim2.new(0.5,0,0.5,-30)
-_0x7118.Size=UDim2.fromOffset(120,120)
-_0x7118.BackgroundTransparency=1
-_0x7118.Image=string.char(114,98,120,116,104,117,109,98,58,47,47,116,121,112,101,61,65,115,115,101,116,38,105,100,61,49,48,51,54,53,51,53,50,48,54,56,50,54,55,48,38,119,61,52,50,48,38,104,61,52,50,48)_0x7118.Parent=_0x489B
-local _0x6742=Instance.new(string.char(84,101,120,116,76,97,98,101,108))
-_0x6742.AnchorPoint=Vector2.new(0.5,0.5)
-_0x6742.Position=UDim2.new(0.5,0,0.5,55)
-_0x6742.Size=UDim2.fromOffset(300,40)
-_0x6742.BackgroundTransparency=1
-_0x6742.Font=Enum.Font.FredokaOne
-_0x6742.Text=string.char(67,114,121,115,116,97,108,32,72,117,98)_0x6742.TextSize=32
-_0x6742.TextColor3=Color3.new(1,1,1)
-_0x6742.TextStrokeTransparency=0.3
-_0x6742.Parent=_0x489B
-_0x489B.Parent=_0xECBC
-end)
-task.spawn(function()
-local _0xBD08=(_0xED34.env.CrystalKaitunLoop or 0)+1
-_0xED34.env.CrystalKaitunLoop=_0xBD08
-local _0x9B6F=_G.OneClickSettings or{}
-local _0xA53A=_0x9B6F[string.char(70,97,114,109,32,83,119,111,114,100,32,77,97,115,116,101,114,121)]or{}
-local _0xA1B1,_0x030A=nil,0
-local _0x924F,_0x4E12,_0x43B8,_0xA0D8,_0xA59F,_0xDEE0=0,0,0,-math.huge,0,0
-local _0xD3FD={}
-local _0x282E,_0x7B2C=0,0
-local function _0x5CE6(_0x880E)
-if _0xA1B1==_0x880E then return end
-if _0xA1B1==string.char(65,117,116,111,82,97,105,100)then fire(string.char(65,117,116,111,66,117,121,67,104,105,112),false)end
-if _0xA1B1 then fire(_0xA1B1,false)end
-_0xA1B1,_0x030A=_0x880E,os.clock()
-if _0x880E then fire(_0x880E,true)end
+
+if L.Kaitun then
+	-- ไอคอนและชื่อ Crystal Hub กลางจอ
+	pcall(function()
+		local parent=guiParents()[1]
+		local old=parent:FindFirstChild("CrystalKaitunSplash")
+		if old then old:Destroy()end
+		local gui=Instance.new("ScreenGui")
+		gui.Name="CrystalKaitunSplash"
+		gui.ResetOnSpawn=false
+		gui.IgnoreGuiInset=true
+		gui.DisplayOrder=999
+		L.GuiBefore[gui]=true
+		local icon=Instance.new("ImageLabel")
+		icon.AnchorPoint=Vector2.new(0.5,0.5)
+		icon.Position=UDim2.new(0.5,0,0.5,-30)
+		icon.Size=UDim2.fromOffset(120,120)
+		icon.BackgroundTransparency=1
+		icon.Image="rbxthumb://type=Asset&id=103653520682670&w=420&h=420"
+		icon.Parent=gui
+		local title=Instance.new("TextLabel")
+		title.AnchorPoint=Vector2.new(0.5,0.5)
+		title.Position=UDim2.new(0.5,0,0.5,55)
+		title.Size=UDim2.fromOffset(300,40)
+		title.BackgroundTransparency=1
+		title.Font=Enum.Font.FredokaOne
+		title.Text="Crystal Hub"
+		title.TextSize=32
+		title.TextColor3=Color3.new(1,1,1)
+		title.TextStrokeTransparency=0.3
+		title.Parent=gui
+		gui.Parent=parent
+	end)
+	task.spawn(function()
+		local id=(L.env.CrystalKaitunLoop or 0)+1
+		L.env.CrystalKaitunLoop=id
+		local cfg=_G.OneClickSettings or{}
+		local mastery=cfg["Farm Sword Mastery"]or{}
+		local current,since=nil,0
+		local saberRetry,thirdRetry,fruitAt,invAt,swordRetry,guitarAt=0,0,0,-math.huge,0,0
+		local inventory={}
+		local warpAt,warpTries=0,0
+
+		local function switch(name)
+			if current==name then return end
+			if current=="AutoRaid" then fire("AutoBuyChip",false)end
+			if current then fire(current,false)end
+			current,since=name,os.clock()
+			if name then fire(name,true)end
+		end
+		local function data(key)
+			local d=L.LocalPlayer:FindFirstChild("Data")
+			local v=d and d:FindFirstChild(key)
+			return v and v.Value
+		end
+		local function refresh()
+			if os.clock()-invAt<30 then return end
+			local ok,inv=invoke(5,"getInventory")
+			if ok and type(inv)=="table" then inventory,invAt=inv,os.clock()end
+		end
+		local function owned(name)
+			for _,item in pairs(inventory)do
+				if type(item)=="table" and item.Name==name then return true end
+			end
+			return false
+		end
+
+		-- ซื้อผลจาก NPC (ซื้อแล้วได้พลังเลย) MainFruits มาก่อน
+		local function fruits()
+			if os.clock()-fruitAt<60 then return end
+			fruitAt=os.clock()
+			local have=data("DevilFruit")or ""
+			local main=cfg.MainFruits or{}
+			if table.find(main,have)or isLockedFruit(have)then return end
+			local function try(list)
+				for _,name in ipairs(list or{})do
+					local ok,res=invoke(5,"PurchaseRawFruit",name)
+					if ok and res and data("DevilFruit")==name then return true end
+				end
+			end
+			if not try(main)and have=="" then try(cfg.RegularFruits)end
+		end
+
+		-- ดาบที่ยังไม่ตัน (Mastery < 600) ตามเงื่อนไขที่ตั้ง
+		local function nextSword()
+			if not mastery.Enabled then return nil end
+			for _,item in pairs(inventory)do
+				if type(item)=="table" and item.Type=="Sword" and(tonumber(item.Mastery)or 0)<600 then
+					local want
+					if mastery.Mode=="Selected" then
+						want=table.find(mastery.Swords or{},item.Name)
+					else
+						want=(tonumber(item.Rarity)or 0)>=(mastery.MinRarity or 3)
+					end
+					if want then return item.Name end
+				end
+			end
+		end
+
+		-- งานเก็บของหลังเลเวลพร้อม แต่ละงานคืน true ถ้ารอบนี้มีงานทำ
+		local status="กำลังเตรียมระบบ"
+		local tasks={}
+		function tasks.Saber(level,now)
+			if not(cfg.Saber and level>=200 and not owned("Saber")and now>=saberRetry)then return false end
+			status="ทำเควส Saber"
+			if L.Sea~=1 then travelToSea(1)return true end
+			if current~="AutoSaber" then switch("AutoSaber")return true end
+			if now-since<600 then return true end
+			saberRetry=now+1200
+			return false
+		end
+		function tasks.BossSword()
+			for _,sw in ipairs({{"Cursed Dual Katana","Cursed Dual Katana"},{"Farm Shark Anchor","Shark Anchor"}})do
+				local name=sw[2]
+				if cfg[sw[1]]and L.Sea==3 and not owned(name)and os.clock()>=swordRetry then
+					status="หาดาบ "..name
+					switch(nil)
+					SwordWant[name]=true
+					task.wait(10)
+					if SwordActive then return true end
+					SwordWant[name]=nil
+					swordRetry=os.clock()+300 -- บอสยังไม่เกิด
+				end
+			end
+			return false
+		end
+		function tasks.Guitar(level,now)
+			if cfg["Skull Guitar"]and L.Sea==3 and not owned("Skull Guitar")and now>=guitarAt then
+				guitarAt=now+300
+				fire("BuyGun","Skull Guitar") -- ได้เมื่อวัตถุดิบ/เควสครบแล้ว
+			end
+			return false
+		end
+		function tasks.Raid(level,now)
+			local frags=tonumber(data("Fragments"))or 0
+			if not(L.Sea~=1 and level>=1100 and frags<(cfg.FragmentsCap or 0))then return false end
+			status=("ลงเรด หา Fragments %d/%d"):format(frags,cfg.FragmentsCap or 0)
+			if current~="AutoRaid" then
+				RaidChip,ChipRarity="Flame",{} -- ซื้อชิปด้วย Beli ไม่เอาผลไปแลก
+				switch(nil)
+				fire("AutoBuyChip",true)
+				current,since="AutoRaid",now
+				fire("AutoRaid",true)
+			end
+			return true
+		end
+		function tasks.Mastery()
+			local sword=nextSword()
+			if not sword then return false end
+			status="ฟาร์มมาสดาบ "..sword
+			if not(L.LocalPlayer.Backpack:FindFirstChild(sword)or L.LocalPlayer.Character and L.LocalPlayer.Character:FindFirstChild(sword))then
+				invoke(5,"LoadItem",sword)
+			end
+			MasteryType="Sword"
+			switch("AutoMastery")
+			return true
+		end
+		local function extras(level,now)
+			-- เปลี่ยนลำดับได้ด้วย _G.OneClickSettings.TaskOrder
+			for _,key in ipairs(cfg.TaskOrder or{"Saber","BossSword","Guitar","Raid","Mastery"})do
+				if tasks[key]and tasks[key](level,now)then return true end
+			end
+			if current=="AutoRaid" then switch(nil)end
+			return false
+		end
+
+		-- หน้าจอบอกสถานะ
+		local gui=Instance.new("ScreenGui")
+		gui.Name="CrystalKaitunStatus"
+		gui.ResetOnSpawn=false
+		gui.DisplayOrder=999
+		local label=Instance.new("TextLabel")
+		label.AnchorPoint=Vector2.new(0.5,0)
+		label.Position=UDim2.new(0.5,0,0.16,0)
+		label.Size=UDim2.fromOffset(300,48)
+		label.BackgroundColor3=Color3.fromRGB(20,15,35)
+		label.BackgroundTransparency=0.25
+		label.TextColor3=Color3.new(1,1,1)
+		label.Font=Enum.Font.GothamBold
+		label.TextSize=14
+		label.TextWrapped=true
+		label.Parent=gui
+		Instance.new("UICorner",label).CornerRadius=UDim.new(0,8)
+		local parent=(gethui and gethui())or L.LocalPlayer:WaitForChild("PlayerGui")
+		local old=parent:FindFirstChild(gui.Name)
+		if old then old:Destroy()end
+		gui.Parent=parent
+		task.spawn(function()
+			local started=os.clock()
+			while L.env.CrystalKaitunLoop==id and not L.Stopped and gui.Parent do
+				local t=math.floor(os.clock()-started)
+				label.Text=("ไก่ตัน: %s\nLv.%s | โลก %s | %02d:%02d:%02d"):format(
+					status,tostring(getPlayerLevel()),tostring(L.Sea),t//3600,t//60%60,t%60)
+				task.wait(1)
+			end
+			gui:Destroy()
+		end)
+
+		-- โหมดลื่น: ตีเร็ว ปิดเอฟเฟกต์ ลดกราฟิก
+		local function lowGfx(o)
+			pcall(function()
+				if o:IsA("BasePart")then
+					o.Material=Enum.Material.SmoothPlastic
+					o.Reflectance=0
+					o.CastShadow=false
+				elseif o:IsA("Decal")then
+					o.Transparency=1
+				elseif o:IsA("PostEffect")then
+					o.Enabled=false
+				end
+			end)
+		end
+		L.AttackCfg.Fast=true
+		setDisableFx(true)
+		pcall(function()settings().Rendering.QualityLevel=Enum.QualityLevel.Level01 end)
+		local lighting=game:GetService("Lighting")
+		pcall(function()lighting.GlobalShadows=false lighting.FogEnd=9e9 end)
+		pcall(function()
+			local t=workspace.Terrain
+			t.WaterWaveSize,t.WaterWaveSpeed,t.WaterReflectance=0,0,0
+		end)
+		local gfxConn=workspace.DescendantAdded:Connect(lowGfx)
+		for _,root in ipairs({workspace,lighting})do
+			for i,o in ipairs(root:GetDescendants())do
+				lowGfx(o)
+				if i%500==0 then task.wait()end
+			end
+		end
+
+		task.wait(3)
+		if cfg.blackscreen then game:GetService("RunService"):Set3dRenderingEnabled(false)end
+		L.SelectedStats={"Melee"}
+		fire("AutoStats",true)
+
+		while L.env.CrystalKaitunLoop==id and not L.Stopped do
+			pcall(function()
+				local level,now=getPlayerLevel(),os.clock()
+				-- อัพหมัดให้ตันก่อน แล้วค่อยอัพป้องกัน
+				local melee=getStatLevel("Melee")
+				local meleeFull=(melee and melee>=L.MaxStat)or os.clock()<(L.StatBlock.Melee or 0)
+				L.SelectedStats={meleeFull and "Defense" or "Melee"}
+				refresh()
+				fruits()
+				if cfg.Godhuman and level>=1500 and not StyleWant["Godhuman"]then
+					StyleWant["Godhuman"]=true
+					StyleKick=(StyleKick or 0)+1
+				end
+
+				-- เลเวลถึงแล้วแต่อยู่โลกต่ำกว่า: วาปตรงไปโลกนั้นก่อน (ได้เฉพาะโลกที่ปลดแล้ว)
+				local want=getExpectedSeaForLevel(level)
+				local saberJob=(not cfg.MainIsFarmLevel or level>=(cfg.MaxLevel or 2800))and cfg.Saber and not owned("Saber")and now>=saberRetry
+				if L.Sea<want and warpTries<3 and not saberJob then
+					switch(nil)
+					status="วาปไปโลก "..want
+					if now>=warpAt then
+						warpAt=now+20
+						warpTries+=1
+						travelToSea(want)
+					end
+					return
+				end
+
+				if L.Sea==1 and level>=200 and level<700 and not owned("Saber")and now>=saberRetry then
+					status="ทำเควส Saber"
+					if current~="AutoSaber" then switch("AutoSaber")return end
+					if now-since<600 then return end
+					saberRetry=now+1200
+				end
+				if L.Sea==1 and level>=700 then
+					status="ปลดโลก 2"
+					switch("AutoSecondSea")
+					if not L.AutoSecondSeaEnabled then travelToSea(2)end
+					return
+				end
+				if L.Sea==2 and level>=1500 and now>=thirdRetry then
+					status="ปลดโลก 3"
+					if current~="AutoThirdSea" then switch("AutoThirdSea")return end
+					if now-since<600 then return end
+					thirdRetry=now+1200
+				end
+
+				-- MainIsFarmLevel = ฟาร์มเวลให้ถึง MaxLevel ก่อนค่อยเก็บของ
+				local ready=not cfg.MainIsFarmLevel or level>=(cfg.MaxLevel or 2800)
+				if ready and extras(level,now)then return end
+				status="ฟาร์มเวล"
+				switch("FarmToggle")
+			end)
+			task.wait(5)
+		end
+		gfxConn:Disconnect()
+	end)
 end
-local function _0x7A73(_0x09D5)
-local _0xA7B7=_0xED34.LocalPlayer:FindFirstChild(string.char(68,97,116,97))
-local _0xBE4C=_0xA7B7 and _0xA7B7:FindFirstChild(_0x09D5)
-return _0xBE4C and _0xBE4C.Value
-end
-local function _0x1EFB()
-if os.clock()-_0xA0D8<30 then return end
-local _0x2B8C,_0xC12C=invoke(5,string.char(103,101,116,73,110,118,101,110,116,111,114,121))
-if _0x2B8C and type(_0xC12C)==string.char(116,97,98,108,101)then _0xD3FD,_0xA0D8=_0xC12C,os.clock()end
-end
-local function _0xD97D(_0x880E)
-for _0x9A4D,_0x3025 in pairs(_0xD3FD)do
-if type(_0x3025)==string.char(116,97,98,108,101)and _0x3025.Name==_0x880E then return true end
-end
-return false
-endlocal function _0x7F83()
-if os.clock()-_0x43B8<60 then return end
-_0x43B8=os.clock()
-local _0x2DBB=_0x7A73(string.char(68,101,118,105,108,70,114,117,105,116))or""local _0xCD5A=_0x9B6F.MainFruits or{}
-if table.find(_0xCD5A,_0x2DBB)or isLockedFruit(_0x2DBB)then return end
-local function _0x6048(_0x9FF5)
-for _0x9A4D,_0x880E in ipairs(_0x9FF5 or{})do
-local _0x2B8C,_0xB59A=invoke(5,string.char(80,117,114,99,104,97,115,101,82,97,119,70,114,117,105,116),_0x880E)
-if _0x2B8C and _0xB59A and _0x7A73(string.char(68,101,118,105,108,70,114,117,105,116))==_0x880E then return true end
-end
-end
-if not _0x6048(_0xCD5A)and _0x2DBB==""then _0x6048(_0x9B6F.RegularFruits)end
-endlocal function _0x28A0()
-if not _0xA53A.Enabled then return nil end
-for _0x9A4D,_0x3025 in pairs(_0xD3FD)do
-if type(_0x3025)==string.char(116,97,98,108,101)and _0x3025.Type==string.char(83,119,111,114,100)and(tonumber(_0x3025.Mastery)or 0)<600 then
-local _0x5FA3
-if _0xA53A.Mode==string.char(83,101,108,101,99,116,101,100)then
-_0x5FA3=table.find(_0xA53A.Swords or{},_0x3025.Name)
-else
-_0x5FA3=(tonumber(_0x3025.Rarity)or 0)>=(_0xA53A.MinRarity or 3)
-end
-if _0x5FA3 then return _0x3025.Name end
-end
-end
-endlocal _0x579E=string.char(224,184,129,224,184,179,224,184,165,224,184,177,224,184,135,224,185,128,224,184,149,224,184,163,224,184,181,224,184,162,224,184,161,224,184,163,224,184,176,224,184,154,224,184,154)local _0x703A={}
-function _0x703A.Saber(_0x48A6,_0xAFFA)
-if not(_0x9B6F.Saber and _0x48A6>=200 and not _0xD97D(string.char(83,97,98,101,114))and _0xAFFA>=_0x924F)then return false end
-_0x579E=string.char(224,184,151,224,184,179,224,185,128,224,184,132,224,184,167,224,184,170,32,83,97,98,101,114)if _0xED34.Sea~=1 then travelToSea(1)return true end
-if _0xA1B1~=string.char(65,117,116,111,83,97,98,101,114)then _0x5CE6(string.char(65,117,116,111,83,97,98,101,114))return true end
-if _0xAFFA-_0x030A<600 then return true end
-_0x924F=_0xAFFA+1200
-return false
-end
-function _0x703A.BossSword()
-for _0x9A4D,sw in ipairs({{string.char(67,117,114,115,101,100,32,68,117,97,108,32,75,97,116,97,110,97),string.char(67,117,114,115,101,100,32,68,117,97,108,32,75,97,116,97,110,97)},{string.char(70,97,114,109,32,83,104,97,114,107,32,65,110,99,104,111,114),string.char(83,104,97,114,107,32,65,110,99,104,111,114)}})do
-local _0x880E=sw[2]
-if _0x9B6F[sw[1]]and _0xED34.Sea==3 and not _0xD97D(_0x880E)and os.clock()>=_0xA59F then
-_0x579E=string.char(224,184,171,224,184,178,224,184,148,224,184,178,224,184,154,32)..name
-_0x5CE6(nil)
-SwordWant[_0x880E]=true
-task.wait(10)
-if SwordActive then return true end
-SwordWant[_0x880E]=nil
-_0xA59F=os.clock()+300end
-end
-return false
-end
-function _0x703A.Guitar(_0x48A6,_0xAFFA)
-if _0x9B6F[string.char(83,107,117,108,108,32,71,117,105,116,97,114)]and _0xED34.Sea==3 and not _0xD97D(string.char(83,107,117,108,108,32,71,117,105,116,97,114))and _0xAFFA>=_0xDEE0 then
-_0xDEE0=_0xAFFA+300
-fire(string.char(66,117,121,71,117,110),string.char(83,107,117,108,108,32,71,117,105,116,97,114))end
-return false
-end
-function _0x703A.Raid(_0x48A6,_0xAFFA)
-local _0x558E=tonumber(_0x7A73(string.char(70,114,97,103,109,101,110,116,115)))or 0
-if not(_0xED34.Sea~=1 and _0x48A6>=1100 and _0x558E<(_0x9B6F.FragmentsCap or 0))then return false end
-_0x579E=(string.char(224,184,165,224,184,135,224,185,128,224,184,163,224,184,148,32,224,184,171,224,184,178,32,70,114,97,103,109,101,110,116,115,32,37,100,47,37,100)):format(_0x558E,_0x9B6F.FragmentsCap or 0)
-if _0xA1B1~=string.char(65,117,116,111,82,97,105,100)then
-RaidChip,ChipRarity=string.char(70,108,97,109,101),{}_0x5CE6(nil)
-fire(string.char(65,117,116,111,66,117,121,67,104,105,112),true)
-_0xA1B1,_0x030A=string.char(65,117,116,111,82,97,105,100),_0xAFFA
-fire(string.char(65,117,116,111,82,97,105,100),true)
-end
-return true
-end
-function _0x703A.Mastery()
-local _0x8852=_0x28A0()
-if not _0x8852 then return false end
-_0x579E=string.char(224,184,159,224,184,178,224,184,163,224,185,140,224,184,161,224,184,161,224,184,178,224,184,170,224,184,148,224,184,178,224,184,154,32)..sword
-if not(_0xED34.LocalPlayer.Backpack:FindFirstChild(_0x8852)or _0xED34.LocalPlayer.Character and _0xED34.LocalPlayer.Character:FindFirstChild(_0x8852))then
-invoke(5,string.char(76,111,97,100,73,116,101,109),_0x8852)
-end
-MasteryType=string.char(83,119,111,114,100)_0x5CE6(string.char(65,117,116,111,77,97,115,116,101,114,121))
-return true
-end
-local function _0x9658(_0x48A6,_0xAFFA)for _0x9A4D,_0x09D5 in ipairs(_0x9B6F.TaskOrder or{string.char(83,97,98,101,114),string.char(66,111,115,115,83,119,111,114,100),string.char(71,117,105,116,97,114),string.char(82,97,105,100),string.char(77,97,115,116,101,114,121)})do
-if _0x703A[_0x09D5]and _0x703A[_0x09D5](_0x48A6,_0xAFFA)then return true end
-end
-if _0xA1B1==string.char(65,117,116,111,82,97,105,100)then _0x5CE6(nil)end
-return false
-endlocal _0x489B=Instance.new(string.char(83,99,114,101,101,110,71,117,105))
-_0x489B.Name=string.char(67,114,121,115,116,97,108,75,97,105,116,117,110,83,116,97,116,117,115)_0x489B.ResetOnSpawn=false
-_0x489B.DisplayOrder=999
-local _0xE08B=Instance.new(string.char(84,101,120,116,76,97,98,101,108))
-_0xE08B.AnchorPoint=Vector2.new(0.5,0)
-_0xE08B.Position=UDim2.new(0.5,0,0.16,0)
-_0xE08B.Size=UDim2.fromOffset(300,48)
-_0xE08B.BackgroundColor3=Color3.fromRGB(20,15,35)
-_0xE08B.BackgroundTransparency=0.25
-_0xE08B.TextColor3=Color3.new(1,1,1)
-_0xE08B.Font=Enum.Font.GothamBold
-_0xE08B.TextSize=14
-_0xE08B.TextWrapped=true
-_0xE08B.Parent=_0x489B
-Instance.new(string.char(85,73,67,111,114,110,101,114),_0xE08B).CornerRadius=UDim.new(0,8)
-local _0xECBC=(gethui and gethui())or _0xED34.LocalPlayer:WaitForChild(string.char(80,108,97,121,101,114,71,117,105))
-local _0x1FCA=_0xECBC:FindFirstChild(_0x489B.Name)
-if _0x1FCA then _0x1FCA:Destroy()end
-_0x489B.Parent=_0xECBC
-task.spawn(function()
-local _0x8AB1=os.clock()
-while _0xED34.env.CrystalKaitunLoop==_0xBD08 and not _0xED34.Stopped and _0x489B.Parent do
-local _0x5F2B=math.floor(os.clock()-_0x8AB1)
-_0xE08B.Text=(string.char(224,185,132,224,184,129,224,185,136,224,184,149,224,184,177,224,184,153,58,32,37,115,10,76,118,46,37,115,32,124,32,224,185,130,224,184,165,224,184,129,32,37,115,32,124,32,37,48,50,100,58,37,48,50,100,58,37,48,50,100)):format(
-_0x579E,tostring(getPlayerLevel()),tostring(_0xED34.Sea),_0x5F2B//3600,_0x5F2B//60%60,_0x5F2B%60)
-task.wait(1)
-end
-_0x489B:Destroy()
-end)local function _0x88EA(_0x585C)
-pcall(function()
-if _0x585C:IsA(string.char(66,97,115,101,80,97,114,116))then
-_0x585C.Material=Enum.Material.SmoothPlastic
-_0x585C.Reflectance=0
-_0x585C.CastShadow=false
-elseif _0x585C:IsA(string.char(68,101,99,97,108))then
-_0x585C.Transparency=1
-elseif _0x585C:IsA(string.char(80,111,115,116,69,102,102,101,99,116))then
-_0x585C.Enabled=false
-end
-end)
-end
-_0xED34.AttackCfg.Fast=true
-setDisableFx(true)
-pcall(function()settings().Rendering.QualityLevel=Enum.QualityLevel.Level01 end)
-local _0x31AF=game:GetService(string.char(76,105,103,104,116,105,110,103))
-pcall(function()_0x31AF.GlobalShadows=false _0x31AF.FogEnd=9e9 end)
-pcall(function()
-local _0x5F2B=workspace.Terrain
-_0x5F2B.WaterWaveSize,_0x5F2B.WaterWaveSpeed,_0x5F2B.WaterReflectance=0,0,0
-end)
-local _0xB3EC=workspace.DescendantAdded:Connect(_0x88EA)
-for _0x9A4D,_0x397C in ipairs({workspace,_0x31AF})do
-for _0xD33D,_0x585C in ipairs(_0x397C:GetDescendants())do
-_0x88EA(_0x585C)
-if _0xD33D%500==0 then task.wait()end
-end
-end
-task.wait(3)
-if _0x9B6F.blackscreen then game:GetService(string.char(82,117,110,83,101,114,118,105,99,101)):Set3dRenderingEnabled(false)end
-_0xED34.SelectedStats={string.char(77,101,108,101,101)}
-fire(string.char(65,117,116,111,83,116,97,116,115),true)
-while _0xED34.env.CrystalKaitunLoop==_0xBD08 and not _0xED34.Stopped do
-pcall(function()
-local _0x48A6,_0xAFFA=getPlayerLevel(),os.clock()local _0x08E7=getStatLevel(string.char(77,101,108,101,101))
-local _0xC1B4=(_0x08E7 and _0x08E7>=_0xED34.MaxStat)or os.clock()<(_0xED34.StatBlock.Melee or 0)
-_0xED34.SelectedStats={_0xC1B4 andstring.char(68,101,102,101,110,115,101)orstring.char(77,101,108,101,101)}
-_0x1EFB()
-_0x7F83()
-if _0x9B6F.Godhuman and _0x48A6>=1500 and not StyleWant[string.char(71,111,100,104,117,109,97,110)]then
-StyleWant[string.char(71,111,100,104,117,109,97,110)]=true
-StyleKick=(StyleKick or 0)+1
-endlocal _0x5FA3=getExpectedSeaForLevel(_0x48A6)
-local _0xB318=(not _0x9B6F.MainIsFarmLevel or _0x48A6>=(_0x9B6F.MaxLevel or 2800))and _0x9B6F.Saber and not _0xD97D(string.char(83,97,98,101,114))and _0xAFFA>=_0x924F
-if _0xED34.Sea<_0x5FA3 and _0x7B2C<3 and not _0xB318 then
-_0x5CE6(nil)
-_0x579E=string.char(224,184,167,224,184,178,224,184,155,224,185,132,224,184,155,224,185,130,224,184,165,224,184,129,32)..want
-if _0xAFFA>=_0x282E then
-_0x282E=_0xAFFA+20
-_0x7B2C+=1
-travelToSea(_0x5FA3)
-end
-return
-end
-if _0xED34.Sea==1 and _0x48A6>=200 and _0x48A6<700 and not _0xD97D(string.char(83,97,98,101,114))and _0xAFFA>=_0x924F then
-_0x579E=string.char(224,184,151,224,184,179,224,185,128,224,184,132,224,184,167,224,184,170,32,83,97,98,101,114)if _0xA1B1~=string.char(65,117,116,111,83,97,98,101,114)then _0x5CE6(string.char(65,117,116,111,83,97,98,101,114))return end
-if _0xAFFA-_0x030A<600 then return end
-_0x924F=_0xAFFA+1200
-end
-if _0xED34.Sea==1 and _0x48A6>=700 then
-_0x579E=string.char(224,184,155,224,184,165,224,184,148,224,185,130,224,184,165,224,184,129,32,50)_0x5CE6(string.char(65,117,116,111,83,101,99,111,110,100,83,101,97))
-if not _0xED34.AutoSecondSeaEnabled then travelToSea(2)end
-return
-end
-if _0xED34.Sea==2 and _0x48A6>=1500 and _0xAFFA>=_0x4E12 then
-_0x579E=string.char(224,184,155,224,184,165,224,184,148,224,185,130,224,184,165,224,184,129,32,51)if _0xA1B1~=string.char(65,117,116,111,84,104,105,114,100,83,101,97)then _0x5CE6(string.char(65,117,116,111,84,104,105,114,100,83,101,97))return end
-if _0xAFFA-_0x030A<600 then return end
-_0x4E12=_0xAFFA+1200
-endlocal _0x5738=not _0x9B6F.MainIsFarmLevel or _0x48A6>=(_0x9B6F.MaxLevel or 2800)
-if _0x5738 and _0x9658(_0x48A6,_0xAFFA)then return end
-_0x579E=string.char(224,184,159,224,184,178,224,184,163,224,185,140,224,184,161,224,185,128,224,184,167,224,184,165)_0x5CE6(string.char(70,97,114,109,84,111,103,103,108,101))
-end)
-task.wait(5)
-end
-_0xB3EC:Disconnect()
-end)
-endif not _0xED34.Kaitun then
-local _0x9EA4 = _0xED34.Window:Tab({ Title =string.char(83,101,116,116,105,110,103,115), Icon =string.char(115,108,105,100,101,114,115,45,104,111,114,105,122,111,110,116,97,108)})
-_0x9EA4:Section({ Title =string.char(84,104,101,109,101)})
-local _0xA346 = _0x9EA4:Dropdown({
-Title =string.char(83,101,108,101,99,116,32,84,104,101,109,101),
-Values = _0xED34.CrystalUI.ThemeNames,
-Value = _0xED34.CrystalUI.CurrentTheme,
-Callback = function(_0x880E) _0xED34.Window:SetTheme(_0x880E) end,
-})
-local _0xD134 = _0x9EA4:Dropdown({
-Title =string.char(70,111,110,116),
-Values = _0xED34.CrystalUI.FontNames,
-Value = _0xED34.CrystalUI.CurrentFont,
-Callback = function(_0x880E) _0xED34.CrystalUI:SetFont(_0x880E) end,
-})
-_0x9EA4:Colorpicker({
-Title =string.char(67,117,115,116,111,109,32,65,99,99,101,110,116),
-Default = Color3.fromRGB(152, 108, 226),
-Callback = function(_0xF116) _0xED34.Window:SetTheme({ Purple = _0xF116, Pink = _0xF116 }) end,
-})
-_0x9EA4:Section({ Title =string.char(67,111,110,102,105,103)})
-local _0xD11F = game:GetService(string.char(72,116,116,112,83,101,114,118,105,99,101))
-local _0x3640 =string.char(67,114,121,115,116,97,108,72,117,98)local _0x1305 = writefile and readfile and isfile and isfolder and makefolder and listfileslocal _0x0019 = { UITheme = _0xA346, UIFont = _0xD134 }
-for _0x09D5, _0x2F4C in pairs(CfgSaved) do _0x0019[_0x09D5] = _0x2F4C end
-local function _0x6E29(_0x42E7, kind)
-_0xED34.Window:Notify({ Title =string.char(67,111,110,102,105,103), Content = _0x42E7, Duration = 3, Type = kind orstring.char(115,117,99,99,101,115,115)})
-end
-local function _0x7A48()
-local _0x4B78 = {}
-if _0x1305 and isfolder(_0x3640) then
-for _0x9A4D, path in ipairs(listfiles(_0x3640)) do
-local _0x880E = path:match(string.char(40,91,94,47,92,93,43,41,37,46,106,115,111,110,36))
-if _0x880E then table.insert(_0x4B78, _0x880E) end
-end
-end
-table.sort(_0x4B78)
-return _0x4B78
-end
-local _0xA299 = _0x9EA4:Input({ Title =string.char(67,111,110,102,105,103,32,78,97,109,101), Placeholder =string.char(100,101,102,97,117,108,116)})
-local _0xAFEB = _0x9EA4:Dropdown({ Title =string.char(83,101,108,101,99,116,32,67,111,110,102,105,103), Values = _0x7A48() })
-local function _0x84AE(_0x880E)
-return _0x3640 ..string.char(47).. _0x880E ..string.char(46,106,115,111,110)end
-local function _0x4D4E()
-local _0x7A73 = {}
-for _0x09D5, _0x2F4C in pairs(_0x0019) do
-pcall(function()
-local _0xBE4C = _0x2F4C:Get()
-if typeof(_0xBE4C) ==string.char(67,111,108,111,114,51)then
-_0xBE4C = { _0x425F = { _0xBE4C.R, _0xBE4C.G, _0xBE4C.B } }
-elseif typeof(_0xBE4C) ==string.char(69,110,117,109,73,116,101,109)then
-_0xBE4C = _0xBE4C.Name
-end
-_0x7A73[_0x09D5] = _0xBE4C
-end)
-end
-return _0xD11F:JSONEncode(_0x7A73)
-end
-local function _0xA178(_0x880E, _0x5082)
-return (pcall(function()
-if not isfolder(_0x3640) then makefolder(_0x3640) end
-writefile(_0x84AE(_0x880E), _0x5082 or _0x4D4E())
-end))
-end
-local function _0xC58C(_0x880E)
-return (pcall(function()
-local _0x7A73 = _0xD11F:JSONDecode(readfile(_0x84AE(_0x880E)))for _0x9A4D, toggles in ipairs({ false, true }) do
-for _0x09D5, _0x2F4C in pairs(_0x0019) do
-local _0xBE4C = _0x7A73[_0x09D5]
-if _0xBE4C ~= nil and (type(_0xBE4C) ==string.char(98,111,111,108,101,97,110)) == toggles then
-if type(_0xBE4C) ==string.char(116,97,98,108,101)and _0xBE4C.color then _0xBE4C = Color3.new(table.unpack(_0xBE4C.color)) end
-pcall(function() _0x2F4C:Set(_0xBE4C, true) end)
-end
-end
-end
-end))
-end
-local function _0xC00F()
-if not _0x1305 then return _0x6E29(string.char(224,184,149,224,184,177,224,184,167,224,184,163,224,184,177,224,184,153,224,184,153,224,184,181,224,185,137,224,185,132,224,184,161,224,185,136,224,184,163,224,184,173,224,184,135,224,184,163,224,184,177,224,184,154,224,184,129,224,184,178,224,184,163,224,184,154,224,184,177,224,184,153,224,184,151,224,184,182,224,184,129,224,185,132,224,184,159,224,184,165,224,185,140),string.char(101,114,114,111,114)) end
-local _0x880E = _0xA299:Get():gsub(string.char(91,94,37,119,95,37,45,32,93),"")
-if _0x880E ==""then _0x880E = _0xAFEB:Get() orstring.char(100,101,102,97,117,108,116)end
-if not _0xA178(_0x880E) then return _0x6E29(string.char(224,184,154,224,184,177,224,184,153,224,184,151,224,184,182,224,184,129,224,185,132,224,184,161,224,185,136,224,184,170,224,184,179,224,185,128,224,184,163,224,185,135,224,184,136),string.char(101,114,114,111,114)) end
-_0xAFEB:Refresh(_0x7A48())
-_0xAFEB:Set(_0x880E, false)
-_0x6E29(string.char(224,184,154,224,184,177,224,184,153,224,184,151,224,184,182,224,184,129,32).. _0x880E ..string.char(32,224,185,129,224,184,165,224,185,137,224,184,167))
-end
-local function _0xEA7E()
-local _0x880E = _0xAFEB:Get()
-if not _0x1305 or not _0x880E or not isfile(_0x84AE(_0x880E)) then return _0x6E29(string.char(224,185,128,224,184,165,224,184,183,224,184,173,224,184,129,32,99,111,110,102,105,103,32,224,184,129,224,185,136,224,184,173,224,184,153),string.char(119,97,114,110,105,110,103)) end
-if not _0xC58C(_0x880E) then return _0x6E29(string.char(224,185,132,224,184,159,224,184,165,224,185,140,32,99,111,110,102,105,103,32,224,185,128,224,184,170,224,184,181,224,184,162),string.char(101,114,114,111,114)) end
-_0x6E29(string.char(224,185,130,224,184,171,224,184,165,224,184,148,32).. _0x880E ..string.char(32,224,185,129,224,184,165,224,185,137,224,184,167))
-end
-_0x9EA4:Button({ Title =string.char(83,97,118,101,32,67,111,110,102,105,103), Callback = _0xC00F })
-_0x9EA4:Button({ Title =string.char(76,111,97,100,32,67,111,110,102,105,103), Callback = _0xEA7E })
-_0x9EA4:Button({ Title =string.char(82,101,102,114,101,115,104,32,76,105,115,116), Callback = function() _0xAFEB:Refresh(_0x7A48()) end })local _0xD5C9 = tostring(_0xED34.Options.autoconfig or""):gsub(string.char(91,94,37,119,95,37,45,32,93),"")
-if _0xD5C9 ~=""and _0x1305 then
-local _0xCAB2 = isfile(_0x84AE(_0xD5C9))
-if _0xCAB2 and not _0xC58C(_0xD5C9) then
-_0x6E29(string.char(224,185,130,224,184,171,224,184,165,224,184,148,32).. _0xD5C9 ..string.char(32,224,185,132,224,184,161,224,185,136,224,185,132,224,184,148,224,185,137,32,224,184,136,224,184,182,224,184,135,224,184,155,224,184,180,224,184,148,224,184,173,224,184,173,224,185,130,224,184,149,224,185,137,224,185,128,224,184,139,224,184,159,224,185,128,224,184,158,224,184,183,224,185,136,224,184,173,224,185,132,224,184,161,224,185,136,224,185,131,224,184,171,224,185,137,224,184,151,224,184,177,224,184,154,224,185,132,224,184,159,224,184,165,224,185,140),string.char(101,114,114,111,114))
-else
-local _0xBA38 = true
-local _0xFB94 = _0xED34.Window.Destroy
-function _0xED34.Window:Destroy(...)
-if _0xBA38 then
-_0xBA38 = false
-_0xA178(_0xD5C9)
-end
-return _0xFB94(self, ...)
-end
-task.spawn(function()
-local _0x8E35 = _0xCAB2 and _0x4D4E() or nil
-while _0xBA38 do
-local _0x5082 = _0x4D4E()
-if _0x5082 ~= _0x8E35 and _0xA178(_0xD5C9, _0x5082) then
-_0x8E35 = _0x5082
-_0xAFEB:Refresh(_0x7A48())
-end
-task.wait(1)
-end
-end)
-end
-elseif _0xD5C9 ~=""then
-_0x6E29(string.char(224,184,149,224,184,177,224,184,167,224,184,163,224,184,177,224,184,153,224,184,153,224,184,181,224,185,137,224,185,132,224,184,161,224,185,136,224,184,163,224,184,173,224,184,135,224,184,163,224,184,177,224,184,154,224,184,173,224,184,173,224,185,130,224,184,149,224,185,137,224,185,128,224,184,139,224,184,159),string.char(101,114,114,111,114))
-end
+
+-- Settings / AutoConfig
+if not L.Kaitun then
+	local Settings = L.Window:Tab({ Title = "Settings", Icon = "sliders-horizontal" })
+
+	Settings:Section({ Title = "Theme" })
+
+	local ThemeDrop = Settings:Dropdown({
+		Title = "Select Theme",
+		Values = L.CrystalUI.ThemeNames,
+		Value = L.CrystalUI.CurrentTheme,
+		Callback = function(name) L.Window:SetTheme(name) end,
+	})
+
+	local FontDrop = Settings:Dropdown({
+		Title = "Font",
+		Values = L.CrystalUI.FontNames,
+		Value = L.CrystalUI.CurrentFont,
+		Callback = function(name) L.CrystalUI:SetFont(name) end,
+	})
+
+	Settings:Colorpicker({
+		Title = "Custom Accent",
+		Default = Color3.fromRGB(152, 108, 226),
+		Callback = function(c) L.Window:SetTheme({ Purple = c, Pink = c }) end,
+	})
+
+	Settings:Section({ Title = "Config" })
+
+	local HttpService = game:GetService("HttpService")
+	local FOLDER = "CrystalHub"
+	local canSave = writefile and readfile and isfile and isfolder and makefolder and listfiles
+
+	-- บันทึกทุกปุ่ม/ค่าที่สร้างในแท็บอื่น (เก็บจาก CfgSaved อัตโนมัติ)
+	local Saved = { UITheme = ThemeDrop, UIFont = FontDrop }
+	for key, obj in pairs(CfgSaved) do Saved[key] = obj end
+
+	local function Say(text, kind)
+		L.Window:Notify({ Title = "Config", Content = text, Duration = 3, Type = kind or "success" })
+	end
+
+	local function ListConfigs()
+		local names = {}
+		if canSave and isfolder(FOLDER) then
+			for _, path in ipairs(listfiles(FOLDER)) do
+				local name = path:match("([^/\\]+)%.json$")
+				if name then table.insert(names, name) end
+			end
+		end
+		table.sort(names)
+		return names
+	end
+
+	local NameInput = Settings:Input({ Title = "Config Name", Placeholder = "default" })
+
+	local ConfigDrop = Settings:Dropdown({ Title = "Select Config", Values = ListConfigs() })
+
+	local function PathOf(name)
+		return FOLDER .. "/" .. name .. ".json"
+	end
+
+	local function Encode()
+		local data = {}
+		for key, obj in pairs(Saved) do
+			pcall(function()
+				local v = obj:Get()
+				if typeof(v) == "Color3" then
+					v = { color = { v.R, v.G, v.B } }
+				elseif typeof(v) == "EnumItem" then
+					v = v.Name
+				end
+				data[key] = v
+			end)
+		end
+		return HttpService:JSONEncode(data)
+	end
+
+	local function WriteConfig(name, json)
+		return (pcall(function()
+			if not isfolder(FOLDER) then makefolder(FOLDER) end
+			writefile(PathOf(name), json or Encode())
+		end))
+	end
+
+	local function ReadConfig(name)
+		return (pcall(function()
+			local data = HttpService:JSONDecode(readfile(PathOf(name)))
+			-- ตั้งค่าตัวเลือกก่อน แล้วค่อยเปิด Toggle
+			for _, toggles in ipairs({ false, true }) do
+				for key, obj in pairs(Saved) do
+					local v = data[key]
+					if v ~= nil and (type(v) == "boolean") == toggles then
+						if type(v) == "table" and v.color then v = Color3.new(table.unpack(v.color)) end
+						pcall(function() obj:Set(v, true) end)
+					end
+				end
+			end
+		end))
+	end
+
+	local function SaveConfig()
+		if not canSave then return Say("ตัวรันนี้ไม่รองรับการบันทึกไฟล์", "error") end
+		local name = NameInput:Get():gsub("[^%w_%- ]", "")
+		if name == "" then name = ConfigDrop:Get() or "default" end
+
+		if not WriteConfig(name) then return Say("บันทึกไม่สำเร็จ", "error") end
+		ConfigDrop:Refresh(ListConfigs())
+		ConfigDrop:Set(name, false)
+		Say("บันทึก " .. name .. " แล้ว")
+	end
+
+	local function LoadConfig()
+		local name = ConfigDrop:Get()
+		if not canSave or not name or not isfile(PathOf(name)) then return Say("เลือก config ก่อน", "warning") end
+		if not ReadConfig(name) then return Say("ไฟล์ config เสีย", "error") end
+		Say("โหลด " .. name .. " แล้ว")
+	end
+
+	Settings:Button({ Title = "Save Config", Callback = SaveConfig })
+	Settings:Button({ Title = "Load Config", Callback = LoadConfig })
+	Settings:Button({ Title = "Refresh List", Callback = function() ConfigDrop:Refresh(ListConfigs()) end })
+
+	-- ออโต้โหลดตอนเปิด แล้วออโต้เซฟเมื่อค่าเปลี่ยน
+	local autoName = tostring(L.Options.autoconfig or ""):gsub("[^%w_%- ]", "")
+	if autoName ~= "" and canSave then
+		local exists = isfile(PathOf(autoName))
+		if exists and not ReadConfig(autoName) then
+			Say("โหลด " .. autoName .. " ไม่ได้ จึงปิดออโต้เซฟเพื่อไม่ให้ทับไฟล์", "error")
+		else
+			local running = true
+			local destroy = L.Window.Destroy
+			function L.Window:Destroy(...)
+				if running then
+					running = false
+					WriteConfig(autoName)
+				end
+				return destroy(self, ...)
+			end
+
+			task.spawn(function()
+				local last = exists and Encode() or nil
+				while running do
+					local json = Encode()
+					if json ~= last and WriteConfig(autoName, json) then
+						last = json
+						ConfigDrop:Refresh(ListConfigs())
+					end
+					task.wait(1)
+				end
+			end)
+		end
+	elseif autoName ~= "" then
+		Say("ตัวรันนี้ไม่รองรับออโต้เซฟ", "error")
+	end
 end
