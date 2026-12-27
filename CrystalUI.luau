@@ -728,7 +728,6 @@ function CrystalUI:CreateWindow(opts)
     WindowCount += 1
 
     local function SetFlag(flag, v) if flag then Win.Flags[flag] = v end end
-    local function Register() end
 
     Win.UIMode = "float"
     local vp = ScreenSize()
@@ -756,7 +755,7 @@ function CrystalUI:CreateWindow(opts)
     }, RootGui)
     Corner(Main, 8)
     local TogglerRef
-    local mainStroke = Stroke(Main, Theme.Stroke, 1)
+    Stroke(Main, Theme.Stroke, 1)
     local useLoading = opts.Loading == true
     local loadingActive = useLoading
     local LoadWrap, loadConn, loadFinishing = nil, nil, false
@@ -818,7 +817,7 @@ function CrystalUI:CreateWindow(opts)
                 AnchorPoint = Vector2.new(0.5, top and 0 or 1), Position = UDim2.new(0.5, 0, top and 0 or 1, 0),
                 Size = UDim2.new(0.55, 0, 0, 2), BackgroundColor3 = Theme.Purple, BorderSizePixel = 0, ZIndex = 202,
             }, LoadCard)
-            local eg = New("UIGradient", {
+            New("UIGradient", {
                 Transparency = NumberSequence.new({
                     NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.1), NumberSequenceKeypoint.new(1, 1),
                 }),
@@ -956,13 +955,6 @@ function CrystalUI:CreateWindow(opts)
     Panes.Root.Position = UDim2.fromOffset(SIDE_W + 8, TITLE_H + 8)
     Panes.Root.Size = UDim2.new(1, -(SIDE_W + 16), 1, -(TITLE_H + 16))
 
-    -- fit a row to its parent's width (colour picker / pickers)
-    function Fx.FitRow(g, _, sc)
-        g.AnchorPoint = Vector2.new(0, 0)
-        g.Position = UDim2.new(0, 0, g.Position.Y.Scale, g.Position.Y.Offset)
-        g.Size = UDim2.new(0, math.floor(g.Parent.AbsoluteSize.X / sc), g.Size.Y.Scale, g.Size.Y.Offset)
-    end
-
     local function Dot(icon, glyph, anchorX, offsetX)
         local d = New("TextButton", {
             Size = UDim2.fromOffset(22, 22), AnchorPoint = Vector2.new(anchorX, 0.5), Position = UDim2.new(anchorX, offsetX, 0.5, 0),
@@ -977,9 +969,6 @@ function CrystalUI:CreateWindow(opts)
     local DestroyBtn = Dot("x", "×", 1, -8)
     local HideBtn = Dot("minus", "–", 1, -34)
 
-    local function CloseSearch() end
-
-    function Win:SetTitle(t) TitleLbl.Text = tostring(t) end
 
     local Toggler = New("TextButton", {
         Name = "CrystalToggle", AnchorPoint = Vector2.new(0.5, 0),
@@ -1036,9 +1025,8 @@ function CrystalUI:CreateWindow(opts)
     task.delay(0.6, function()
         if not destroyed and readyHold == 0 then Win:SetReady(true) end
     end)
-    local baseSetTitle = Win.SetTitle
     function Win:SetTitle(t)
-        if baseSetTitle then baseSetTitle(Win, t) end
+        TitleLbl.Text = tostring(t)
         pillName.Text = tostring(t)
     end
 
@@ -1084,11 +1072,6 @@ function CrystalUI:CreateWindow(opts)
     Win.AddIslandStat = Win.AddInfoStat
 
     local function Num(v) return tostring(math.floor((tonumber(v) or 0) + 0.5)) end
-    local function FmtTime(sec)
-        sec = math.max(0, math.floor(sec))
-        return string.format("%02d:%02d:%02d", sec // 3600, (sec % 3600) // 60, sec % 60)
-    end
-
     local function FmtShort(sec)
         sec = math.max(0, math.floor(sec))
         if sec >= 3600 then return string.format("%dh%02d", sec // 3600, (sec % 3600) // 60) end
@@ -1380,7 +1363,7 @@ function CrystalUI:CreateWindow(opts)
         local ActionHolder = New("Frame", {Position = UDim2.fromOffset(10, 32), Size = UDim2.new(1, -20, 1, -42), BackgroundTransparency = 1}, cAct)
         New("UIGridLayout", {CellSize = UDim2.new(1 / 3, -6, 1, 0), CellPadding = UDim2.fromOffset(8, 0), SortOrder = Enum.SortOrder.LayoutOrder}, ActionHolder)
 
-        -- center nametag pill
+        -- center hub card
         local heroBtn = New("TextButton", {
             AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(CW / 2, 144), Size = UDim2.fromOffset(168, 104),
             BackgroundColor3 = Theme.Card, BackgroundTransparency = 0.1, BorderSizePixel = 0, Text = "", AutoButtonColor = false, ZIndex = 3,
@@ -1517,9 +1500,8 @@ function CrystalUI:CreateWindow(opts)
             for plr, r in pairs(rows) do
                 if not shown[plr] then r.frame:Destroy() rows[plr] = nil end
             end
-            local users = Win.GetNametagUsers and Win:GetNametagUsers() or {}
             local extra = #list > MAX_ROWS and ("+" .. (#list - MAX_ROWS) .. " more  ") or ""
-            plNames.Text = extra .. (#users > 0 and (#users .. " using " .. tostring(opts.Title or "this hub")) or (#names > 0 and table.concat(names, ", ") or "Only you here"))
+            plNames.Text = extra .. (#names > 0 and table.concat(names, ", ") or "Only you here")
             plCount.Text = #list .. " / " .. Players.MaxPlayers
         end
 
@@ -1731,7 +1713,6 @@ function CrystalUI:CreateWindow(opts)
         if hidden or busy or destroyed or loadingActive or Fx.Opening then return end
         if infoOpen and not infoBusy then Win:CloseInfo() end
         hidden, busy = true, true
-        CloseSearch()
         PlayClose(function()
             busy = false
             if Fx.PillShow then Fx.PillShow() end
@@ -1765,7 +1746,6 @@ function CrystalUI:CreateWindow(opts)
     function Win:Destroy()
         if destroyed then return end
         destroyed = true
-        CloseSearch()
         WindowCount -= 1
         Safe(opts.OnDestroy)
         if Main then Main:Destroy() end
@@ -2210,7 +2190,6 @@ function CrystalUI:CreateWindow(opts)
                 end
                 function kb.Set(_, k) SetKey(k, true) end
                 function kb.Get() return key end
-                Register(flag, function(v) SetKey(v, true) end)
 
                 local function StopListening()
                     if listening then
@@ -2328,7 +2307,6 @@ function CrystalUI:CreateWindow(opts)
                 function obj:Set(v) Set(v, true) end
                 function obj:Get() return state end
                 SetFlag(o.Flag, state)
-                Register(o.Flag, function(v) Set(v, true) end)
                 row.MouseButton1Click:Connect(function() Set(not state, true) end)
                 local kb = AttachKeybind(row, o, 44, function() Set(not state, true) end)
                 if kb then obj.SetKey, obj.GetKey = kb.Set, kb.Get end
@@ -2411,7 +2389,6 @@ function CrystalUI:CreateWindow(opts)
                 end
                 function obj:Set(v) Set(v, true) end
                 function obj:Get() return val end
-                Register(o.Flag, function(v) Set(v, true) end)
                 valBox.FocusLost:Connect(function()
                     local n = tonumber(valBox.Text:match("-?%d+%.?%d*"))
                     if n then Set(n, true) else Visual(false) end
@@ -2548,7 +2525,6 @@ function CrystalUI:CreateWindow(opts)
                     SetFlag(o.Flag, box.Text)
                     if fire then Safe(o.Callback, box.Text, false) end
                 end
-                Register(o.Flag, function(v) obj:Set(v, true) end)
                 box:GetPropertyChangedSignal("Text"):Connect(function()
                     if o.Numeric then
                         local cleaned = (box.Text:gsub("[^%d%.%-]", ""))
@@ -2592,7 +2568,7 @@ function CrystalUI:CreateWindow(opts)
                 local cur = Shrink(Txt({Size = UDim2.new(1, -34, 0, 18), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 26, 0.5, 0), Font = Fonts.Medium, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Center}, header))
                 local Pop = New("Frame", {Size = UDim2.fromOffset(100, 100), BackgroundColor3 = Theme.Card, BorderSizePixel = 0, Active = true, Visible = false, ZIndex = 200}, RootGui)
                 Corner(Pop, 12)
-                local popStroke = Stroke(Pop, Theme.Purple, 1)
+                Stroke(Pop, Theme.Purple, 1)
                 Themed(Pop, function() Pop.BackgroundColor3 = Theme.Card end)
                 local searchIcon = MakeIcon(Pop, "search", 14, Theme.Muted, {AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(9, 17)}, "⌕")
                 local sBox = New("TextBox", {
@@ -2600,7 +2576,7 @@ function CrystalUI:CreateWindow(opts)
                     TextSize = 12, TextColor3 = Theme.Text, PlaceholderText = "Select option", PlaceholderColor3 = Theme.Muted,
                     TextXAlignment = Enum.TextXAlignment.Left, ClearTextOnFocus = false, Text = "",
                 }, Pop)
-                local divider = New("Frame", {Size = UDim2.new(1, -12, 0, 1), Position = UDim2.fromOffset(6, 34), BackgroundColor3 = Theme.Stroke, BorderSizePixel = 0}, Pop)
+                New("Frame", {Size = UDim2.new(1, -12, 0, 1), Position = UDim2.fromOffset(6, 34), BackgroundColor3 = Theme.Stroke, BorderSizePixel = 0}, Pop)
                 local list = New("ScrollingFrame", {
                     Size = UDim2.new(1, -12, 1, -42), Position = UDim2.fromOffset(6, 38), BackgroundTransparency = 1, BorderSizePixel = 0,
                     ScrollBarThickness = 2, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(),
@@ -2748,7 +2724,6 @@ function CrystalUI:CreateWindow(opts)
                     Build()
                     SetFlag(o.Flag, Value())
                 end
-                Register(o.Flag, function(v) obj:Set(v, true) end)
                 header.MouseButton1Click:Connect(function()
                     open = not open
                     if open then sBox.Text = "" end
@@ -2814,7 +2789,6 @@ function CrystalUI:CreateWindow(opts)
                 end
                 function obj:Set(k) SetKey(k, true) end
                 function obj:Get() return key end
-                Register(o.Flag, function(v) SetKey(v, true) end)
 
                 local function StopListening()
                     if listening then
@@ -2917,7 +2891,6 @@ function CrystalUI:CreateWindow(opts)
                     h, s, v = c:ToHSV()
                     Apply(fire ~= false)
                 end
-                Register(o.Flag, function(c) obj:Set(c, true) end)
 
                 for _, col in ipairs(presets) do
                     local sw = New("TextButton", {Size = UDim2.fromOffset(18, 18), BackgroundColor3 = col, Text = "", AutoButtonColor = false}, presetRow)
@@ -3073,7 +3046,6 @@ function CrystalUI:CreateWindow(opts)
         end
 
         local Tab = {}
-        function Tab:Select() Select() end
         function Tab:CreateSection(title, side) return NewSection(title, side) end
         function Tab:Section(o, side)
             if type(o) == "table" then return NewSection(o.Title or o.Name, o.Side or side) end
@@ -3114,206 +3086,6 @@ function CrystalUI:CreateWindow(opts)
     function Win:SetTheme(t)
         if type(t) == "string" then return CrystalUI:SetThemePreset(t) end
         CrystalUI:SetTheme(t)
-    end
-
-    -- ===== Nametag: shows hub icon + hub name above other players using the same hub =====
-    -- No chat, no remotes. Detection goes through the Animator: animation tracks played by a
-    -- client on its OWN character replicate to every other client (a Folder/Attribute created
-    -- on the client does NOT replicate, which is why the old marker never worked).
-    -- Signature = two specific Roblox default animations playing together at ~zero weight,
-    -- chosen from a pool by the NametagId/Title hash (so different hubs don't mix).
-    local NT = {Show = opts.Nametag ~= false, Self = opts.MyNametag ~= false, Tagged = {}, Gui = {}, Miss = {}}
-    local function NtDrop(plr)
-        NT.Tagged[plr] = nil
-        NT.Miss[plr] = nil
-        local g = NT.Gui[plr]
-        if g then pcall(function() g:Destroy() end) NT.Gui[plr] = nil end
-    end
-    Connect(Players.PlayerRemoving, function(p) NtDrop(p) end)
-
-    local NtId = tostring(opts.NametagId or opts.Title or "CrystalUI")
-    local NtGroup = 0
-    for i = 1, #NtId do NtGroup = (NtGroup * 33 + NtId:byte(i)) % 1048576 end
-
-    -- Roblox default R15 animations (public, loadable in any game)
-    local NtPool = {507770239, 507770453, 507770677, 507770818, 507771019, 507776043, 507777268}
-    local NtIdA, NtIdB
-    do
-        local n = #NtPool
-        local i = NtGroup % n
-        local k = (math.floor(NtGroup / n) % (n - 1)) + 1
-        local j = (i + k) % n
-        NtIdA, NtIdB = NtPool[i + 1], NtPool[j + 1]
-    end
-
-    local function NtIdOf(track)
-        local anim = track and track.Animation
-        return anim and tonumber(tostring(anim.AnimationId):match("%d+"))
-    end
-
-    local NtLocal = {Char = nil, Animator = nil, Tracks = {}}
-    local function NtStopLocal()
-        for _, t in ipairs(NtLocal.Tracks) do pcall(function() t:Stop(0) t:Destroy() end) end
-        NtLocal.Tracks, NtLocal.Char, NtLocal.Animator = {}, nil, nil
-    end
-
-    local function NtPlantLocal()
-        if destroyed or not localPlayer then return end
-        local char = localPlayer.Character
-        local hum = char and char:FindFirstChildOfClass("Humanoid")
-        if not hum or hum.Health <= 0 then return end
-        local animator = hum:FindFirstChildOfClass("Animator")
-        if not animator then animator = Instance.new("Animator") animator.Parent = hum end
-        if NtLocal.Char == char and NtLocal.Animator == animator and #NtLocal.Tracks == 2 then
-            local alive = true
-            for _, t in ipairs(NtLocal.Tracks) do if not t.IsPlaying then alive = false end end
-            if alive then return end
-        end
-        NtStopLocal()
-        for _, id in ipairs({NtIdA, NtIdB}) do
-            local anim = Instance.new("Animation")
-            anim.AnimationId = "rbxassetid://" .. id
-            local ok, track = pcall(function() return animator:LoadAnimation(anim) end)
-            if ok and track then
-                track.Priority = Enum.AnimationPriority.Core -- lowest: never overrides real animations
-                track.Looped = true
-                pcall(function() track:Play(0, 0.001, 1) end)
-                NtLocal.Tracks[#NtLocal.Tracks + 1] = track
-            end
-        end
-        NtLocal.Char, NtLocal.Animator = char, animator
-    end
-
-    local function NtHasMarker(plr)
-        local ch = plr and plr.Character
-        local hum = ch and ch:FindFirstChildOfClass("Humanoid")
-        local animator = hum and hum:FindFirstChildOfClass("Animator")
-        if not animator then return false end
-        local okA, okB = false, false
-        for _, tr in ipairs(animator:GetPlayingAnimationTracks()) do
-            local id = NtIdOf(tr)
-            if id == NtIdA then okA = true elseif id == NtIdB then okB = true end
-        end
-        return okA and okB
-    end
-
-    if localPlayer then
-        Connect(localPlayer.CharacterAdded, function()
-            task.delay(0.5, NtPlantLocal)
-        end)
-        task.defer(NtPlantLocal)
-        -- keep the signature alive (respawn / another script stopping tracks)
-        task.spawn(function()
-            while not destroyed do
-                pcall(NtPlantLocal)
-                task.wait(1)
-            end
-        end)
-    end
-
-    local function NtScan()
-        for _, plr in ipairs(Players:GetPlayers()) do
-            if plr ~= localPlayer then
-                if NtHasMarker(plr) then
-                    NT.Tagged[plr] = true
-                    NT.Miss[plr] = 0
-                elseif NT.Tagged[plr] then
-                    -- tolerate a few missed scans (respawn / animator reload) before dropping
-                    NT.Miss[plr] = (NT.Miss[plr] or 0) + 1
-                    if NT.Miss[plr] >= 4 then NtDrop(plr) end
-                end
-            end
-        end
-    end
-
-    local function NtMake(plr)
-        local ch = plr.Character
-        local head = ch and ch:FindFirstChild("Head")
-        if not head then return end
-        local g = NT.Gui[plr]
-        if g and g.Parent and g.Adornee == head then return end
-        if g then pcall(function() g:Destroy() end) end
-        g = New("BillboardGui", {
-            Name = "CrystalNametag", Adornee = head, AlwaysOnTop = true, Size = UDim2.fromOffset(220, 30),
-            StudsOffset = Vector3.new(0, tonumber(opts.NametagOffset) or 4, 0), LightInfluence = 0, ResetOnSpawn = false,
-        }, GuiParent)
-        local pill = New("Frame", {
-            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(0, 26),
-            AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.35, BorderSizePixel = 0,
-        }, g)
-        Corner(pill, 16)
-        Stroke(pill, Theme.Purple, 1, 0.35)
-        New("UIPadding", {PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 12)}, pill)
-        New("UIListLayout", {FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder}, pill)
-        MakeIcon(pill, opts.Icon or "gem", 16, Color3.new(1, 1, 1), {LayoutOrder = 1}, "*")
-        Txt({Size = UDim2.fromOffset(0, 26), AutomaticSize = Enum.AutomaticSize.X, Text = tostring(opts.NametagText or "Crystal User"), Font = Fonts.Bold, TextSize = 13, TextColor3 = Color3.new(1, 1, 1), LayoutOrder = 2}, pill)
-        NT.Gui[plr] = g
-    end
-
-    task.spawn(function()
-        while not destroyed do
-            NtScan()
-            for plr in pairs(NT.Tagged) do
-                if plr.Parent then
-                    if NT.Show then
-                        local ok = pcall(NtMake, plr)
-                        if not ok then NT.Gui[plr] = nil end
-                    elseif NT.Gui[plr] then
-                        pcall(function() NT.Gui[plr]:Destroy() end)
-                        NT.Gui[plr] = nil
-                    end
-                else
-                    NtDrop(plr)
-                end
-            end
-            -- your own tag (only you can see it)
-            if localPlayer then
-                if NT.Self then
-                    local ok = pcall(NtMake, localPlayer)
-                    if not ok then NT.Gui[localPlayer] = nil end
-                elseif NT.Gui[localPlayer] then
-                    pcall(function() NT.Gui[localPlayer]:Destroy() end)
-                    NT.Gui[localPlayer] = nil
-                end
-            end
-            task.wait(1)
-        end
-    end)
-
-    local function NtCleanup()
-        for p in pairs(NT.Gui) do NtDrop(p) end
-        -- stop our signature tracks so others stop tagging us
-        NtStopLocal()
-    end
-    table.insert(Connections, {Disconnect = NtCleanup})
-    local baseDestroy = Win.Destroy
-    function Win:Destroy()
-        NtCleanup()
-        baseDestroy(Win)
-    end
-
-    function Win:SetNametag(show, mine)
-        if show ~= nil then
-            NT.Show = show and true or false
-            if not NT.Show then
-                for p, g in pairs(NT.Gui) do
-                    if p ~= localPlayer then pcall(function() g:Destroy() end) NT.Gui[p] = nil end
-                end
-            end
-        end
-        if mine ~= nil then
-            NT.Self = mine and true or false
-            if not NT.Self and NT.Gui[localPlayer] then
-                pcall(function() NT.Gui[localPlayer]:Destroy() end)
-                NT.Gui[localPlayer] = nil
-            end
-        end
-    end
-    function Win:RegisterNametagUser(plr) if plr and plr ~= localPlayer then NT.Tagged[plr] = true end end
-    function Win:GetNametagUsers()
-        local out = {}
-        for p in pairs(NT.Tagged) do if p.Parent then out[#out + 1] = p end end
-        return out
     end
 
     function Win:SetPerformance(key, value)
