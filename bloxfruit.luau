@@ -1,4 +1,14 @@
 local L = {}
+L.FlyUsers={} -- ปุ่มอื่นที่ต้องใช้การบิน
+do -- แจ้ง error แบบกันสแปม (จุดละไม่เกิน 1 ครั้งใน 10 วิ)
+	local last={}
+	function L.warnErr(tag,err)
+		local now=os.clock()
+		if last[tag] and now-last[tag]<10 then return end
+		last[tag]=now
+		warn("[Crystal Hub]["..tag.."] "..tostring(err))
+	end
+end
 if not game:IsLoaded()then game.Loaded:Wait()end
 do
 	local plr=game:GetService("Players").LocalPlayer
@@ -113,7 +123,7 @@ function gameInventory()
 				local key=tostring(kind).."|"..name
 				local entry=byKey[key]
 				if entry then
-					entry.Count+=count
+					entry.Count=entry.Count+count
 					return
 				end
 				local quality=item.Quality or{}
@@ -210,7 +220,7 @@ L.TeleportTab=L.Window:Tab({Title="Teleport",Icon="map-pin"})
 L.SettingsTab=L.Window:Tab({ Title = "Settings", Icon = "sliders-horizontal" })
 L.FarmSettings:Section({Title="Weapon"})
 L.Main:Section({Title="Main"})
-L.QuestTab:Section({Title="Sea Progression"})
+L.QuestTab:Section({Title="Sea Progression",Side="Left"})
 L.ShopTab:Section({Title="Code"})
 L.ShopTab:Button({Title="Redeem All Codes",Callback=function()
 	if L.RedeemAll then L.RedeemAll()end
@@ -290,29 +300,7 @@ do
 	L.RaceTab:Button({Title="Teleport Back",Callback=function()task.spawn(templeTeleport,"TeleportBack")end})
 	L.RaceTab:Toggle({Title="Auto Buy Gear (ใช้ Fragment)",Default=false,Flag="RaceGear",Callback=function(v)want.Gear=v end})
 
-	local armed={}
-	local function confirmButton(title,run)
-		L.RaceTab:Button({Title=title,Callback=function()
-			if not armed[title] or os.clock()-armed[title]>5 then
-				armed[title]=os.clock()
-				Notify(title,"กดอีกครั้งใน 5 วิ เพื่อยืนยัน",5)
-				return
-			end
-			armed[title]=nil
-			task.spawn(function()Notify(title,tostring(run()),8)end)
-		end})
-	end
-	L.RaceTab:Section({Title="Draco"})
-	confirmButton("Buy Draco Upgrade",function()return call("UpgradeRace","Buy",2)end)
-	confirmButton("Start Draco Trial",function()
-		local remotes=L.ReplicatedStorage:FindFirstChild("Remotes")
-		local remote=remotes and remotes:FindFirstChild("DracoTrial")
-		if not remote then return "ไม่เจอ remote DracoTrial" end
-		local ok,res=pcall(remote.InvokeServer,remote)
-		return ok and (res==nil and "ส่งคำสั่งแล้ว" or res) or res
-	end)
-
-	-- ===== Flower / V3 Task / Trial =====
+	-- ===== Flower / V3 Task =====
 	local function raceName()
 		local data=L.LocalPlayer:FindFirstChild("Data")
 		local race=data and data:FindFirstChild("Race")
@@ -332,7 +320,17 @@ do
 		end
 	end
 	local function busy()return L.FarmEnabled or L.BossFarmEnabled or RaidEnabled end
+	local function otherFlyActive()
+		local users=L.FlyUsers
+		if not users or not isFlyToggleOn then return false end
+		local flower,race=users.flower,users.task
+		users.flower,users.task=nil,nil
+		local ok,active=pcall(isFlyToggleOn)
+		users.flower,users.task=flower,race
+		return ok and active or false
+	end
 	local function release()
+		if otherFlyActive() then return end -- ระบบอื่นใช้อยู่ อย่าไปยุ่ง
 		L.AttackTarget=nil
 		setNoclip(false)
 		Move.stop()
@@ -458,7 +456,7 @@ do
 					if mob then fight(mob,stop) end
 				end
 			end)
-			if not ok then  end
+			if not ok then L.warnErr("AutoV2",err) end
 			task.wait(0.5)
 		end
 	end
@@ -507,6 +505,12 @@ do
 		while not stop() do
 			local ok,err=pcall(function()
 				if L.Sea~=2 then return end
+				local current=raceName()
+				if current~=race then -- ข้อมูลเพิ่งโหลดหรือเปลี่ยนเผ่า
+					race,state,lastCheck,warned,killed=current,nil,0,false,{}
+					if chestOn then chestOn=false L.Logic.AutoChest(false) end
+				end
+				if race=="" then return end
 				if os.clock()-lastCheck>=15 then
 					lastCheck=os.clock()
 					if race=="Cyborg" then
@@ -549,83 +553,21 @@ do
 					end
 				end
 			end)
-			if not ok then  end
+			if not ok then L.warnErr("AutoV3",err) end
 			task.wait(0.5)
 		end
 		if chestOn then L.Logic.AutoChest(false) end
 		release()
 	end
 
-	local trialRun=0
-	local function mapPart(...)
-		local obj=workspace:FindFirstChild("Map")
-		for _,name in ipairs({...})do obj=obj and obj:FindFirstChild(name) end
-		return obj
-	end
-	local function doTrial(my)
-		local function stop()return trialRun~=my end
-		local race=raceName()
-		local root=getCharacterRoot()
-		if not root then return end
-		local goal
-		if race=="Mink" then
-			local p=mapPart("MinkTrial","Ceiling")
-			goal=p and p.CFrame*CFrame.new(0,-20,0)
-		elseif race=="Skypiea" then
-			local p=mapPart("SkyTrial","Model","FinishPart")
-			goal=p and p.CFrame
-		elseif race=="Cyborg" then
-			local p=mapPart("CyborgTrial","Floor")
-			goal=p and p.CFrame*CFrame.new(0,500,0)
-		elseif race=="Human" or race=="Ghoul" then
-			local origin,t0=root.Position,os.clock()
-			while not stop() and os.clock()-t0<180 do
-				local hum=getHumanoid()
-				if not hum or hum.Health<=0 then break end
-				local enemies=workspace:FindFirstChild("Enemies")
-				for _,m in ipairs(enemies and enemies:GetChildren() or {})do
-					if stop() then break end
-					if isAlive(m) and (m:GetPivot().Position-origin).Magnitude<500 then fight(m,stop) end
-				end
-				task.wait(0.3)
-			end
-			return
-		elseif race=="Fishman" then
-			local origin,t0,found=root.Position,os.clock(),false
-			while not stop()and os.clock()-t0<180 do
-				local hum=getHumanoid()
-				if not hum or hum.Health<=0 then break end
-				local beast=findBeast(origin,2000)
-				if beast then
-					found=true
-					fightBeast(beast,stop)
-				elseif os.clock()-t0>30 then
-					break
-				end
-				task.wait(0.3)
-			end
-			if not found and not stop()then Notify("Trial","ไม่เจอ Sea Beast ในด่าน เข้า Trial ก่อน",8)end
-			return
-		else
-			Notify("Trial","ไม่รู้จักเผ่า "..race,8)
-			return
-		end
-		-- ระยะกันพลาด: ต้องอยู่ในด่านแล้วเท่านั้น
-		if not goal or (goal.Position-root.Position).Magnitude>3000 then
-			Notify("Trial","ไม่เจอด่านของเผ่านี้ เข้า Trial ก่อน",8)
-			return
-		end
-		Move.snap(goal)
-	end
-
 	startFlower=function(v)
-		flowerRun+=1
+		flowerRun=flowerRun+1
 		L.FlyUsers.flower=v or nil
 		if v then task.spawn(flowerLoop,flowerRun) else release() end
 	end
 	if want.V2 then startFlower(true) end
 	startTask=function(v)
-		taskRun+=1
+		taskRun=taskRun+1
 		L.FlyUsers.task=v or nil
 		if v then task.spawn(taskLoop,taskRun) end
 	end
@@ -641,12 +583,6 @@ do
 		return v2,v3
 	end
 
-	L.RaceTab:Section({Title="Trial (ยังไม่ได้ยืนยัน)"})
-	L.RaceTab:Toggle({Title="Do Trial (เปิดตอนอยู่ในด่าน)",Default=false,Flag="DoTrial",Callback=function(v)
-		trialRun+=1
-		L.FlyUsers.trial=v or nil
-		if v then task.spawn(doTrial,trialRun) else release() end
-	end})
 	local env=(getgenv and getgenv()) or _G
 	local loopId=(env.CrystalRaceLoop or 0)+1
 	env.CrystalRaceLoop=loopId
@@ -685,12 +621,23 @@ BountySkills={"Z"}
 BountySkillIndex,BountySkillAt,BountySwingAt=0,0,0
 DungeonTab:Section({Title="Raid"})
 XmasWant={}
+-- เควสซานต้า = ส่งของขวัญ + มินิเกม + ฟาร์มกล่องหาถุงเท้า + แลกรอบใหม่
+setmetatable(XmasWant,{__index=function(t,k)
+	if rawget(t,"Quest")and(k=="Delivery"or k=="Mini"or k=="Box"or k=="Trade")then return true end
+	return nil
+end})
 XmasActive=false
-EventTab:Section({Title="Christmas 2026"})
+EventTab:Section({Title="Gifts",Side="Left"})
 EventTab:Toggle({Title="Auto Gift Box (Stocking)",Default=false,Flag="XmasBox",Callback=function(v)XmasWant.Box=v or nil end})
 EventTab:Toggle({Title="Auto Trade Stockings",Default=false,Flag="XmasTrade",Callback=function(v)XmasWant.Trade=v or nil end})
-EventTab:Toggle({Title="Auto Jump Chimney",Default=false,Flag="XmasChimney",Callback=function(v)XmasWant.Chimney=v or nil end})
 EventTab:Toggle({Title="Auto Go Present Drop",Default=false,Flag="XmasPresent",Callback=function(v)XmasWant.Present=v or nil end})
+EventTab:Toggle({Title="Auto Festive Gacha",Default=false,Flag="XmasGacha",Callback=function(v)XmasWant.Gacha=v or nil end})
+EventTab:Section({Title="Santa Delivery",Side="Right"})
+EventTab:Toggle({Title="Auto Santa Quest (Full Loop)",Default=false,Flag="XmasQuest",Callback=function(v)XmasWant.Quest=v or nil end})
+EventTab:Toggle({Title="Auto Santa Delivery",Default=false,Flag="XmasDelivery",Callback=function(v)XmasWant.Delivery=v or nil XmasWant.Mini=v or nil end})
+EventTab:Section({Title="Krampus",Side="Right"})
+EventTab:Toggle({Title="Auto Summon Krampus",Default=false,Flag="XmasSummon",Callback=function(v)XmasWant.Summon=v or nil end})
+EventTab:Toggle({Title="Auto Krampus",Default=false,Flag="XmasBoss",Callback=function(v)XmasWant.Boss=v or nil end})
 RaidChip="Flame"
 RaidBuyEnabled,KillAuraEnabled,RaidEnabled=false,false,false
 RaidBuyRun,KillAuraRun,RaidRun=0,0,0
@@ -801,6 +748,7 @@ ItemsTab:Toggle({Title="Hop Find Sword Boss",Default=false,Flag="SwordHop",
 	Callback=function(v)SwordHop=v end})
 ItemsTab:Section({Title="Auto Get Melee"})
 StyleWant={}
+L.StyleDone={} -- หมัดที่มีแล้ว ไม่ต้องทำอะไรต่อ
 StyleList={"Superhuman","Death Step","Sharkman Karate","Electric Claw","Dragon Talon","Godhuman"}
 for _,name in ipairs(StyleList)do
 	ItemsTab:Toggle({
@@ -917,7 +865,7 @@ function fxOff(inst)
 	end
 end
 function setDisableFx(on)
-	FxRun+=1
+	FxRun=FxRun+1
 	local myRun=FxRun
 	if FxConn then FxConn:Disconnect()FxConn=nil end
 	if on then
@@ -927,7 +875,7 @@ function setDisableFx(on)
 			for _,d in ipairs(workspace:GetDescendants())do
 				if FxRun ~=myRun then return end
 				pcall(fxOff,d)
-				n+=1
+				n=n+1
 				if n % 500==0 then task.wait()end
 			end
 		end)
@@ -1395,6 +1343,19 @@ L.QuestTab:Toggle({
 })
 L.QuestTab:Toggle({Title="Auto Saber",Default=false,Flag="AutoSaber",
 	Callback=function(v)fire("AutoSaber",v)end})
+L.QuestWant={}
+L.QuestTab:Section({Title="Bartilo Quest",Side="Left"})
+L.QuestTab:Toggle({Title="Auto Bartilo Quest",Default=false,Flag="AutoBartilo",Callback=function(v)fire("AutoBartilo",v)end})
+L.QuestTab:Section({Title="Ken",Side="Left"})
+L.QuestTab:Toggle({Title="Auto Upgrade Ken V2",Default=false,Flag="AutoKenV2",Callback=function(v)L.QuestWant.KenV2=v or nil end})
+L.QuestTab:Toggle({Title="Auto Farm Ken",Default=false,Flag="AutoFarmKen",Callback=function(v)L.QuestWant.FarmKen=v or nil end})
+L.QuestTab:Section({Title="Rainbow Haki",Side="Right"})
+L.QuestTab:Toggle({Title="Auto Rainbow Haki Quest",Default=false,Flag="AutoRainbow",Callback=function(v)L.QuestWant.Rainbow=v or nil end})
+L.QuestTab:Section({Title="Citizen Quest",Side="Right"})
+L.QuestTab:Toggle({Title="Auto Citizen Quest",Default=false,Flag="AutoCitizen",Callback=function(v)L.QuestWant.Citizen=v or nil end})
+L.QuestTab:Section({Title="Dragon Quest",Side="Right"})
+L.QuestTab:Toggle({Title="Auto Dojo Quest (Request/Claim)",Default=false,Flag="AutoDojo",Callback=function(v)L.QuestWant.Dojo=v or nil end})
+L.QuestTab:Toggle({Title="Auto Dragon Hunter",Default=false,Flag="AutoHunter",Callback=function(v)L.QuestWant.Hunter=v or nil end})
 L.ShopTab:Button({
 	Title="Buy Geppo (10,000 Beli)",
 	Callback=function()fire("BuyHaki","Geppo","Geppo")end,
@@ -1569,7 +1530,14 @@ L.IsFlying=false
 -- "zone" ตรึงหลังผ่านประตู > "fly" กำลังบิน > "follow" เกาะมอนตัวแรก > "hold" ลอยค้าง
 ZoneLocked,FollowFirstAt,FlyToken=false,-math.huge,0
 -- แจ้งเตือนบนจอจุดเดียว (ข้อความที่ต้องการเงียบใช้ logOnly)
+-- โชว์แค่ error กับปุ่มยืนยัน: ข้อความต้องมีคำใดคำหนึ่งในนี้
+L.NotifyWords={"ไม่","ต้อง","กดอีกครั้ง","กดเอง","error"}
 function Notify(title,text,duration)
+	local show=false
+	for _,word in ipairs(L.NotifyWords)do
+		if string.find(tostring(text),word,1,true)then show=true break end
+	end
+	if not show then return true end
 	local info={Title=title,Content=text,Duration=duration or 6,Type="info"}
 	return pcall(function()L.Window:Notify(info)end)or pcall(function()L.CrystalUI:Notify(info)end)
 end
@@ -1630,7 +1598,7 @@ function Move.hold(pos)local root=getCharacterRoot()if root then flyHold(root,po
 function Move.snap(cf) -- วาร์ปทันที และยกเลิกเที่ยวบินที่ค้างอยู่
 	local root=getCharacterRoot()
 	if not root then return false end
-	FlyToken+=1
+	FlyToken=FlyToken+1
 	L.IsFlying=false
 	HoldGoal=nil
 	root.CFrame=cf
@@ -1907,8 +1875,8 @@ function getSpawnPos(mobName)
 	local sum,n=Vector3.zero,0
 	for _,p in ipairs(points)do
 		if(p - anchor).Magnitude<=200 then
-			sum+=p
-			n+=1
+			sum=sum+p
+			n=n+1
 		end
 	end
 	local pos=sum/n+Vector3.new(0,20,0)
@@ -2145,7 +2113,7 @@ end
 -- พิมพ์ปลายทางเมื่อเปลี่ยน ใช้หาสาเหตุบินผิดที่ (ดูใน F9)
 function logDest(why,pos)
 	local root=getCharacterRoot()
-	local key=why..tostring(pos and Vector3.new(pos.X//50,pos.Y//50,pos.Z//50))
+	local key=why..tostring(pos and Vector3.new(math.floor(pos.X/50),math.floor(pos.Y/50),math.floor(pos.Z/50)))
 	if key==LastDestKey then return end
 	LastDestKey=key
 end
@@ -2522,7 +2490,7 @@ function clearHoverVelocity()
 end
 function farmOffset()
 	local offset=Vector3.new(L.FarmOffsetX,L.FarmHeightOffset,L.FarmOffsetZ)
-	if os.clock()<(L.DodgeUntil or 0)and L.DodgeDir then offset+=L.DodgeDir*L.DodgeDist end
+	if os.clock()<(L.DodgeUntil or 0)and L.DodgeDir then offset=offset+L.DodgeDir*L.DodgeDist end
 	return offset
 end
 function getHoverOffset(target)
@@ -2604,6 +2572,7 @@ function holdVelocity(root)
 	return Vector3.zero
 end
 function ensureHoverVelocity(root)
+	L.FlyCalledAt=os.clock() -- ทุกการบินผ่านตรงนี้ ให้ไฮไลท์/ป้ายสถานะรู้ก่อน
 	if not root then return end
 	if not L.FlyHighlight or L.FlyHighlight.Parent ~=L.LocalPlayer.Character then
 		setFlyHighlight(true)
@@ -2635,13 +2604,13 @@ function flyHold(root,pos)
 	updateHoverPosition(root)
 end
 function stopFly()
+	L.FlyCalledAt=nil
 	L.IsFlying=false
 	HoldGoal=nil
 	clearHoverVelocity()
 	setFlyHighlight(false)
 	setNoclip(false)
 end
-L.FlyUsers={} -- ปุ่มอื่นที่ต้องใช้การบิน
 function isAnyAutomationActive()
 	return next(L.FlyUsers)~=nil or FactoryBusy==true or BountyEnabled==true or L.FarmEnabled or L.AutoSecondSeaEnabled or AutoThirdSeaEnabled or L.BossFarmEnabled or AutoFruitEnabled==true or AutoChestEnabled==true or HopFruitEnabled==true or RaidEnabled==true or TeleportActive==true or AutoRengokuEnabled==true or AutoKenEnabled==true or AutoSaberEnabled==true or SwordActive==true or EventActive==true or XmasActive==true
 end
@@ -2651,8 +2620,8 @@ if L.env.CrystalFlyUiConn then
 end
 function isFlyToggleOn()
 	if isAnyAutomationActive()or AutoFactoryEnabled==true then return true end
-	for _,on in pairs(StyleWant or{})do
-		if on then return true end
+	for name,on in pairs(StyleWant or{})do
+		if on and not L.StyleDone[name]then return true end
 	end
 	if next(EventWant or{})or next(SwordWant or{})then return true end
 	return false
@@ -2660,7 +2629,7 @@ end
 L.env.CrystalFlyUiConn=game:GetService("RunService").Heartbeat:Connect(function()
 	local active=isFlyToggleOn()
 	local char=L.LocalPlayer.Character
-	if active then
+	if active or os.clock()-(L.FlyCalledAt or -1)<0.5 then
 		if char and(not L.FlyHighlight or L.FlyHighlight.Parent~=char)then setFlyHighlight(true)end
 	elseif L.FlyHighlight then
 		setFlyHighlight(false)
@@ -2680,6 +2649,71 @@ L.env.CrystalFlyUiConn=game:GetService("RunService").Heartbeat:Connect(function(
 	end
 end)
 
+-- ป้ายสถานะ: โชว์เมื่อเปิดฟังก์ชันสายบิน
+;(function() -- ใช้ฟังก์ชันครอบ กัน local ล้น
+	local parent=(gethui and gethui())or game:GetService("CoreGui")
+	local old=parent:FindFirstChild("CrystalTaskStatus")
+	if old then old:Destroy()end
+	local gui=Instance.new("ScreenGui")
+	gui.Name="CrystalTaskStatus"
+	gui.ResetOnSpawn=false
+	gui.IgnoreGuiInset=true
+	gui.DisplayOrder=998
+	local label=Instance.new("TextLabel")
+	label.AnchorPoint=Vector2.new(0.5,0)
+	label.Position=UDim2.new(0.5,0,0,100) -- ใต้ป้าย Crystal Hub (ขยับได้ตรงนี้)
+	label.Size=UDim2.fromOffset(240,30)
+	label.BackgroundColor3=Color3.fromRGB(15,15,20)
+	label.BackgroundTransparency=0.15
+	label.Font=Enum.Font.GothamBold
+	label.TextSize=13
+	label.TextColor3=Color3.new(1,1,1)
+	label.TextTruncate=Enum.TextTruncate.AtEnd
+	label.Visible=false
+	label.Parent=gui
+	Instance.new("UICorner",label).CornerRadius=UDim.new(1,0)
+	local stroke=Instance.new("UIStroke")
+	stroke.Color=Color3.fromRGB(150,60,255)
+	stroke.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
+	stroke.Thickness=1.5
+	stroke.Parent=label
+	gui.Parent=parent
+
+	local function taskName()
+		local flags={
+			{"Auto Farm",L.FarmEnabled},{"Boss Farm",L.BossFarmEnabled},
+			{"Second Sea",L.AutoSecondSeaEnabled},{"Third Sea",AutoThirdSeaEnabled},
+			{"Teleport",TeleportActive},{"Auto Fruit",AutoFruitEnabled},
+			{"Auto Chest",AutoChestEnabled},{"Hop Fruit",HopFruitEnabled},
+			{"Raid",RaidEnabled},{"Bounty",BountyEnabled},{"Factory",FactoryBusy or AutoFactoryEnabled},
+			{"Rengoku",AutoRengokuEnabled},{"Ken",AutoKenEnabled},{"Saber",AutoSaberEnabled},
+		}
+		for _,f in ipairs(flags)do
+			if f[2] then return f[1]end
+		end
+		for _,want in ipairs({EventWant or{},SwordWant or{},StyleWant or{},L.FlyUsers})do
+			for name,on in pairs(want)do
+				if on and not(want==StyleWant and L.StyleDone[name])then return tostring(name)end
+			end
+		end
+		return "Task"
+	end
+
+	local env=(getgenv and getgenv())or _G
+	env.CrystalStatusLoop=(env.CrystalStatusLoop or 0)+1
+	local id=env.CrystalStatusLoop
+	task.spawn(function()
+		while env.CrystalStatusLoop==id and gui.Parent do
+			local on=isFlyToggleOn()or os.clock()-(L.FlyCalledAt or -1)<0.5
+			label.Visible=on
+			if on then
+				label.Text="กำลังบิน  |  "..taskName()
+			end
+			task.wait(0.2)
+		end
+	end)
+end)()
+
 WaterPlaneRef,WaterPlaneAt=nil,-math.huge
 function getMinFlyY(pos)
 	if pos.X>30000 or pos.Z>30000 or pos.Y<-1500 then return nil end
@@ -2697,7 +2731,7 @@ function flyTo(runId,targetCFrame,abortFn,speedOverride)
 	if not isAnyAutomationActive()or isFactoryBlocked()then return false end
 	local root=getCharacterRoot()
 	if not root then return false end
-	FlyToken+=1
+	FlyToken=FlyToken+1
 	local token=FlyToken
 	L.IsFlying=true
 	HoldGoal=nil
@@ -3151,10 +3185,10 @@ L.Short.list={
 		{door={"Dressrosa","FlamingoEntrance"},dest={"Dressrosa","FlamingoExit"},front=true,need="FlamingoAccess"},
 		{door={"Dressrosa","FlamingoExit"},dest={"Dressrosa","FlamingoEntrance"},front=true,need="FlamingoAccess"},
 	},
-	[3]={ -- Castle A/B/C <-> Waterfall A, Turtle B, Tiki C
-		{door=Vector3.new(-5060.41,318.50,-3193.22),dest=Vector3.new(5650.95,1017.27,-350.38)},
-		{door=Vector3.new(5650.95,1017.27,-350.38),dest=Vector3.new(-5060.41,318.50,-3193.22)},
+	[3]={ -- Castle A <-> Mansion, Castle B <-> Hydra, Castle C <-> Tiki
 		{door=Vector3.new(-5027.03,318.50,-3206.70),dest=Vector3.new(-12463.60,378.33,-7566.08)},
+		{door=Vector3.new(5650.95,1017.27,-350.38),dest=Vector3.new(-5060.41,318.50,-3193.22)},
+		{door=Vector3.new(-5060.41,318.50,-3193.22),dest=Vector3.new(5650.95,1017.27,-350.38)},
 		{door=Vector3.new(-12463.60,378.33,-7566.08),dest=Vector3.new(-5027.03,318.50,-3206.70)},
 		{door=Vector3.new(-5097.13,318.50,-3178.40),dest=Vector3.new(-16799.09,84.32,291.07)},
 		{door=Vector3.new(-16799.09,84.32,291.07),dest=Vector3.new(-5097.13,318.50,-3178.40)},
@@ -3218,15 +3252,26 @@ function L.Short.use(runId,goal,abortFn)
 				for _,n in ipairs(L.Short.list[3])do
 					if(n.door-pick.to).Magnitude<10 then n.failUntil=os.clock()+15 end
 				end
+				for _,p in ipairs({ -- จุดที่บินไปหลังวาป: Mansion, Hydra, Castle
+					Vector3.new(-12471,375,-7552),
+					Vector3.new(5779,1013,-139),
+					Vector3.new(-5074,315,-2991),
+				})do
+					if(p-pick.to).Magnitude<400 then
+						flyTo(runId,CFrame.new(p),abortFn)
+						break
+					end
+				end
 			end
 			return true
 		end
-		if L.Sea==3 and os.clock()-lastBump>1 and(r.Position-pick.door).Magnitude<30 then
+		if L.Sea==3 and os.clock()-lastBump>1 and(r.Position-pick.door).Magnitude<60 then
 			lastBump=os.clock() -- ยังไม่วาป ขยับออกแล้วชนใหม่
-			r.CFrame=CFrame.new(pick.door+Vector3.new(0,8,0))
-			task.wait(0.15)
+			r.AssemblyLinearVelocity=Vector3.zero
+			r.CFrame=CFrame.new(pick.door+Vector3.new(0,10,0))
+			task.wait(0.3)
 			r=getCharacterRoot()
-			if r and(r.Position-pick.door).Magnitude<30 then r.CFrame=CFrame.new(pick.door)end
+			if r and(r.Position-pick.door).Magnitude<60 then r.CFrame=CFrame.new(pick.door)end
 		end
 		task.wait()
 	end
@@ -3730,7 +3775,7 @@ function BringMobs(target,names,range)
 					if owned==true or(owned==nil and(hrp.Position-PosMon.Position).Magnitude<=50)then
 						OrigCF[v]=OrigCF[v] or hrp.CFrame
 						L.Gathered[v]=L.Gathered[v] or os.clock()
-						pulled+=1
+						pulled=pulled+1
 						-- เขียนตำแหน่งเฉพาะตอนหลุดจากกอง ลดภาระฟิสิกส์
 						if not jungle then
 							hrp.CanCollide=false
@@ -3850,12 +3895,13 @@ task.spawn(function()
 	local knockback=scripts and scripts:WaitForChild("KnockbackRenderer",10)
 	if knockback then knockback.Enabled=false end
 end)
--- ตัวแรกยืนนิ่ง (ไม่ anchor) ตัวอื่นทะลุหมด
+-- ตัวแรกยืนนิ่ง (anchor) ตัวอื่นทะลุหมด
 if L.env.CrystalMobLock then L.env.CrystalMobLock:Disconnect()end
 L.env.CrystalMobLock=game:GetService("RunService").Stepped:Connect(function()
 	local enemies=workspace:FindFirstChild("Enemies")
 	if not(L.FarmEnabled and L.BringMobEnabled and enemies)then
 		L.LockMob,L.LockCF=nil,nil
+		anchorFirst(nil)
 		return
 	end
 	local first=FirstMob
@@ -3869,12 +3915,14 @@ L.env.CrystalMobLock=game:GetService("RunService").Stepped:Connect(function()
 	local hrp=first and isEnemyMob(first)and first:FindFirstChild("HumanoidRootPart")
 	if not hrp or not canPull(first)then
 		L.LockMob,L.LockCF=nil,nil
+		anchorFirst(nil)
 		return
 	end
 	if L.LockMob~=first then L.LockMob,L.LockCF=first,hrp.CFrame end
 	hrp.CFrame=L.LockCF
 	hrp.AssemblyLinearVelocity=Vector3.zero
 	hrp.AssemblyAngularVelocity=Vector3.zero
+	anchorFirst(hrp)
 end)
 L.bringLoopId=(L.env.CrystalBringLoop or 0)+1
 L.env.CrystalBringLoop=L.bringLoopId
@@ -4009,7 +4057,7 @@ function L.sendValidator()
 	state=(state*v46+low)%v47
 	v48=math.floor(state/v46)
 	v49=state-v48*v46
-	v50+=1
+	v50=v50+1
 	set(fn,b+1,v48)
 	set(fn,b-1,v49)
 	set(fn,b+5,v50)
@@ -4072,7 +4120,7 @@ function gunAttackRemotes(part,force)
 	-- ปืนแบบ Custom รอครั้งก่อนให้จบก่อน (ไม่เกิน 5 วิ)
 	if custom and L.Gun.customAt and os.clock()-L.Gun.customAt<5 then return false end
 	GunLastShot=os.clock()
-	L.Gun.count+=1
+	L.Gun.count=L.Gun.count+1
 	local delay=data.Cooldown
 	if kind~="HitscanBurst" and data.ShootStyle~="Gatling" and data.ShootInterval and(data.MagSize or 1)>1 and L.Gun.count%data.MagSize~=0 then
 		delay=data.ShootInterval
@@ -4182,7 +4230,7 @@ function L.attackDelay()
 		if not track or track.Length<=0 then return nil end
 		local speed=tool:GetAttribute("AttackSpeedMultiplier")or 1
 		local scale=needModule(L.ReplicatedStorage.Modules.FruitM1Speed)
-		if scale then speed/=scale.getWeaponCooldownScale(char,util:GetWeaponData(name).WeaponType)end
+		if scale then speed=speed/scale.getWeaponCooldownScale(char,util:GetWeaponData(name).WeaponType)end
 		return track.Length/(track:GetAttribute("SpeedMult")or 1)*util:GetAttackCancelMultiplier()/speed
 	end)
 	return ok and delay or manual
@@ -4423,26 +4471,26 @@ function L.boneFarmStep(myRun)
 	end)
 end
 function farmLoopInner(myRun)
-	while L.FarmEnabled and myRun==L.FarmRun do
+	while L.FarmEnabled and myRun==L.FarmRun do repeat
 		if FactoryBusy or BoltPending then
 			if os.clock()-(L.env.CrystalPauseLog or 0)>10 then
 				L.env.CrystalPauseLog=os.clock()
 			end
 		end
-		if FactoryBusy then task.wait(0.3)continue end
+		if FactoryBusy then task.wait(0.3)break end
 		if L.activeMode()=="Nearest"then
 			nearestFarmStep(myRun)
 			task.wait()
-			continue
+			break
 		end
 		if L.activeMode()=="Bone"then
 			L.boneFarmStep(myRun)
 			task.wait()
-			continue
+			break
 		end
 		if tryTravelToExpectedSea(myRun)then
 			task.wait(1)
-			continue
+			break
 		end
 		local quest=getQuestForLevel()
 		L.FarmMobName=quest and quest.MobName or nil
@@ -4486,7 +4534,7 @@ function farmLoopInner(myRun)
 				end)then
 					L.ActiveQuestKey=questKey
 					task.wait()
-					continue
+					break
 				end
 				if os.clock()-L.LastQuestAttempt>3 then
 					L.LastQuestAttempt=os.clock()
@@ -4555,6 +4603,7 @@ function farmLoopInner(myRun)
 			end
 		end
 		task.wait()
+	until true
 	end
 	if myRun==L.FarmRun then
 		L.FarmMobName=nil
@@ -4801,7 +4850,7 @@ function doSecondSeaQuest(runId)
 end
 L.Logic.AutoHaki=function(v)
 	L.AutoHakiEnabled=v
-	L.AutoHakiRun+=1
+	L.AutoHakiRun=L.AutoHakiRun+1
 	local myRun=L.AutoHakiRun
 	if not v then return end
 	task.spawn(function()
@@ -4819,7 +4868,7 @@ end
 L.Logic.FarmToggle=function(v)
 	PreGatherRun=nil
 	L.FarmEnabled=v
-	L.FarmRun+=1
+	L.FarmRun=L.FarmRun+1
 	local myRun=L.FarmRun
 	if not v then
 		L.FarmMobName=nil
@@ -4942,7 +4991,7 @@ function masteryAttack()
 			if click then click:FireServer((part.Position-root.Position).Unit,1)else swing(high)end
 		end
 	end)
-	if not ok then end
+	if not ok then L.warnErr("masteryAttack",err) end
 end
 L.MasteryStartedFarm=false
 L.Logic.AutoMastery=function(v)
@@ -5008,7 +5057,7 @@ function killAuraMobs()
 end
 L.Logic.KillAura=function(v)
 	KillAuraEnabled=v
-	KillAuraRun+=1
+	KillAuraRun=KillAuraRun+1
 	local run=KillAuraRun
 	if not v then return end
 	task.spawn(function()
@@ -5060,7 +5109,7 @@ function L.mobAuraAttack()
 	end
 end
 L.Logic.MobAura=function(v)
-	L.MobAuraRun+=1
+	L.MobAuraRun=L.MobAuraRun+1
 	local run=L.MobAuraRun
 	if not v then return end
 	task.spawn(function()
@@ -5306,7 +5355,7 @@ local function rengokuStep(run,stopped)
 end
 L.Logic.AutoRengoku=function(v)
 	AutoRengokuEnabled=v
-	RengokuRun+=1
+	RengokuRun=RengokuRun+1
 	local run=RengokuRun
 	releaseTarget()
 	if not v then
@@ -5369,7 +5418,7 @@ local function nearestMob(root)
 end
 L.Logic.AutoKen=function(v)
 	AutoKenEnabled=v
-	KenRun+=1
+	KenRun=KenRun+1
 	local run=KenRun
 	if not v then
 		if not isAnyAutomationActive()then Move.stop()end
@@ -5933,7 +5982,7 @@ local function runAll(run)
 end
 L.Logic.AutoSaber=function(v)
 	AutoSaberEnabled=v
-	SaberRun+=1
+	SaberRun=SaberRun+1
 	local run=SaberRun
 	if not v then
 		L.AttackTarget=nil
@@ -5957,7 +6006,7 @@ end
 end)()
 L.Logic.AutoFactory=function(v)
 	AutoFactoryEnabled=v
-	AutoFactoryRun+=1
+	AutoFactoryRun=AutoFactoryRun+1
 	local run=AutoFactoryRun
 	if not v then endFactory()return end
 	if L.Sea~=2 then travelToSea(2)return end
@@ -5994,11 +6043,11 @@ end
 function L.heldChipFruit()
 	local offer,raids=L.chipOffer()
 	for _,t in ipairs(backpackFruits())do
-		if isLockedFruit(t.Name)then continue end
+		if isLockedFruit(t.Name)then else
 		local base=string.match(t.Name,"^(.-) Fruit$")
 		local name=t:GetAttribute("OriginalName")or(base and base.."-"..base)
 		local rarity=name and L.rarityOf({Name=name})
-		if rarity and table.find(ChipRarity,rarity)and(not offer or raids.acceptsFruit(offer,t))then return t,name end
+		if rarity and table.find(ChipRarity,rarity)and(not offer or raids.acceptsFruit(offer,t))then return t,name end end
 	end
 end
 function L.tradeFruitChip(active)
@@ -6036,7 +6085,7 @@ function L.tradeFruitChip(active)
 end
 L.Logic.AutoBuyChip=function(v)
 	RaidBuyEnabled=v
-	RaidBuyRun+=1
+	RaidBuyRun=RaidBuyRun+1
 	local run=RaidBuyRun
 	if not v then return end
 	local function active()return RaidBuyEnabled and run==RaidBuyRun end
@@ -6236,7 +6285,7 @@ function L.raidStep(run)
 end
 L.Logic.AutoRaid=function(v)
 	RaidEnabled=v
-	RaidRun+=1
+	RaidRun=RaidRun+1
 	local run=RaidRun
 	if not v then
 		L.AttackTarget=nil
@@ -6255,7 +6304,7 @@ L.Logic.AutoRaid=function(v)
 end
 L.Logic.AutoSecondSea=function(v)
 	L.AutoSecondSeaEnabled=v
-	L.AutoSecondSeaRun+=1
+	L.AutoSecondSeaRun=L.AutoSecondSeaRun+1
 	local myRun=L.AutoSecondSeaRun
 	if not v then
 		L.AttackTarget=nil
@@ -6298,7 +6347,7 @@ end
 L.StatBlock={}
 L.Logic.AutoStats=function(v)
 	L.AutoStatsEnabled=v
-	L.AutoStatsRun+=1
+	L.AutoStatsRun=L.AutoStatsRun+1
 	local myRun=L.AutoStatsRun
 	if not v then return end
 	task.spawn(function()
@@ -6439,7 +6488,7 @@ L.Logic.BuyStyle=function(title,buy,check)
 		end
 	end)
 	L.BuyingStyle=false
-	if not ok then end
+	if not ok then L.warnErr("tryBuy",err) end
 end
 L.GunBuy={
 	["Kabucha"]={{"BlackbeardReward","Slingshot","1"},{"BlackbeardReward","Slingshot","2"}},
@@ -6603,6 +6652,8 @@ end
 		L.StyleHold=nil
 	end
 	local function goSea(sea)
+		-- เลเวลไม่ถึงโลกนั้น: ฟาร์มต่อไปก่อน
+		if getPlayerLevel()<(sea==3 and 1500 or sea==2 and 700 or 0)then return false end
 		Save.hold=sea save()
 		L.StyleHold=sea
 		unlock()
@@ -6621,7 +6672,12 @@ end
 	local function buy(style,current)
 		local toolName=L.StyleInfo[style][1]
 		if findTool(toolName)then clearHold()return true end
-		if notEnoughMoney(style,true)then return false end
+		if notEnoughMoney(style,true)then
+			-- Beli พอแล้วแต่ Frag ขาด: บอกไก่ตันให้ไปลงดัน
+			local p=ShopPrice[style]
+			if p and(money("Beli")or 0)>=p[1]and(money("Fragments")or 0)<p[2]then L.StyleNeedFrag=p[2]end
+			return false
+		end
 		if os.clock()<(BuyWait[style]or 0)then return false end
 		local reply
 		local function try(limit)
@@ -6716,7 +6772,7 @@ end
 		for _,mob in ipairs(mobs)do
 			if fightBoss(current,mob,mat)then return true end
 		end
-		matSpot+=1
+		matSpot=matSpot+1
 		for i=0,#mobs-1 do
 			local mob=mobs[(matSpot+i)%#mobs+1]
 			local pos=getSpawnPos(mob)
@@ -6750,11 +6806,30 @@ end
 		elseif name=="Electric Claw" then
 			if L.Sea~=3 then return goSea(3)end
 			if not every("claw",60)then return end
+			-- true = เช็กสถานะ: 3=ยังไม่ถึงเกณฑ์ 4=ต้องทำเควสวิ่ง ข้อความ=เกมแจ้งเหตุผล
+			local done,state=invoke(5,"BuyElectricClaw",true)
+			if not done then return say("เช็กสถานะ Electric Claw ไม่ได้")end
+			if type(state)=="string" then say(state) return false end
+			if state==3 then say("Previous Hero ยังไม่สอน คุณสมบัติยังไม่ถึง") return false end
 			local hero=getNpcPosByName("Previous Hero")
 			if not hero or not flyNear(current,hero+Vector3.new(0,4,0))then return say("บินไปหา Previous Hero ไม่ถึง")end
-			invoke(5,"BuyElectricClaw","Start")
-			flyNear(current,Vector3.new(-12550.53,336.22,-7510.42),400)
-			task.wait(2)
+			if state==4 then
+				invoke(5,"BuyElectricClaw","Start")
+				local t0=os.clock()
+				local arrived=flyNear(current,Vector3.new(-12550.53,336.22,-7510.42),400)
+				if not arrived or os.clock()-t0>30 then
+					LastSpecial.claw=nil -- ลองใหม่เลย ไม่ต้องรอ 60 วิ
+					say("ไป Mansion ไม่ทัน 30 วิ เดี๋ยวลองใหม่")
+					return true
+				end
+				task.wait(2)
+				local _,after=invoke(5,"BuyElectricClaw",true)
+				if after==4 then say("ถึง Mansion แล้วแต่เควสยังไม่ผ่าน") return false end
+				if not flyNear(current,hero+Vector3.new(0,4,0))then return true end
+			end
+			local _,res=invoke(5,"BuyElectricClaw")
+			if res==0 then say("เงินหรือ Frag ไม่พอซื้อ Electric Claw") return false end
+			if res==3 then say("ยังไม่แข็งแกร่งพอเรียน Electric Claw") return false end
 			BuyWait[name]=nil
 			return true
 		elseif name=="Dragon Talon" then
@@ -6795,7 +6870,7 @@ end
 	local cloudColor=setmetatable({},{__mode="k"})
 	local cloudFlash=setmetatable({},{__mode="k"})
 	local cloudSkip=setmetatable({},{__mode="k"})
-	local boltChecked,boltHave,patrol,scientistAt=-math.huge,false,0,-math.huge
+	local boltChecked,boltHave,patrol=-math.huge,false,0
 	local function endQuest()
 		BoltPending=false
 		if Save.bolt or Save.boltBuy then Save.bolt,Save.boltBuy=nil,nil save()end
@@ -6880,7 +6955,6 @@ end
 				if os.clock()-started>25 then break end
 				t0=os.clock() -- เวลาตีเริ่มนับตอนไปถึงเมฆ
 				task.wait()
-				continue
 			else
 				L.IsFlying=false
 				Move.snap(CFrame.lookAt(cloud.Position+Vector3.new(0,0,3),cloud.Position))
@@ -6892,8 +6966,8 @@ end
 				touch(cloud)
 				pcall(function()L.RegisterAttack:FireServer(0.000,1)end)
 				if tool then pcall(function()tool:Activate()end)end
+				task.wait(0.1)
 			end
-			task.wait(0.1)
 		end
 		L.IsFlying=false
 		local center=cloud.Position
@@ -6914,39 +6988,13 @@ end
 		end
 		return true
 	end
-	local function pressChoice(text)
-		local gui=L.LocalPlayer:FindFirstChildOfClass("PlayerGui")
-		if not gui then return false end
-		for _,d in ipairs(gui:GetDescendants())do
-			if(d:IsA("TextButton")or d:IsA("TextLabel"))
-			and string.find(string.lower((d.Text:gsub("’","'"))),text,1,true)then
-				local shown,o=d.AbsoluteSize.X>0,d
-				while o and o~=gui do
-					if(o:IsA("GuiObject")and not o.Visible)or(o:IsA("ScreenGui")and not o.Enabled)then shown=false break end
-					o=o.Parent
-				end
-				if shown then
-					if os.clock()-(ElectroHintAt or -math.huge)>15 then ElectroHintAt=os.clock() Notify("Electro","กดตัวเลือกในบทสนทนาเอง",6) end
-					return false
-				end
-			end
-		end
-		return false
-	end
-	local function talk(current,text)
-		if not toScientist(current)then return false end
-		for try=1,8 do
-			task.wait(0.5)
-			if pressChoice(text)then task.wait(1)return true end
-		end
-		return false
-	end
 	local function buyElectro()
 		invoke(5,"BuyElectro")
 		task.wait(1.5)
 		if findStyleTool("Electro")then
 			BuyWait["Electro"]=nil
 			endQuest()
+			clearHold()
 			unlock()
 			say("ซื้อ Electro สำเร็จ")
 			return true
@@ -6958,18 +7006,7 @@ end
 			hitCloud(current,cloud)
 			task.wait(0.8) -- รอของเข้ากระเป๋า
 			boltChecked=-math.huge
-			if hasBolt()then
-				if toScientist(current)then
-					for _=1,2 do -- ครั้งแรกส่งของ ครั้งที่สองซื้อ
-						invoke(5,"BuyElectro")
-						task.wait(1.5)
-						if findTool("Electro")then break end
-					end
-					BuyWait["Electro"]=nil
-					if not findTool("Electro")then say("ส่งของยังไม่สำเร็จ กดคุยกับ Mad Scientist เอง 1 ครั้ง")end
-				end
-				return
-			end
+			if hasBolt()then return end -- รอบหน้าส่งเควสตามสถานะ
 			cloud=findCloud()
 		end
 	end
@@ -6982,28 +7019,38 @@ end
 		end
 		BoltPending=true
 		if not Save.bolt then Save.bolt=true save()end
-		if findStyleTool("Electro")then endQuest()unlock()return true end
-		local got=hasBolt()
-		if got or Save.boltDone then
-			if L.Sea==1 and got then
-				say("ได้ Lightning Bolt แล้ว กลับไปส่งเควส")
-				if talk(current,"hand it over")then
-					Save.boltDone=true save()
-					boltChecked,boltHave=-math.huge,false
-					if not buyElectro()then say("ส่งเควสแล้ว กำลังลองซื้อใหม่")end
-				elseif not buyElectro()then
-					say("หาปุ่ม Hand it over ไม่เจอ กดคุยส่งของเอง 1 ครั้ง")
-					task.wait(3)
-				end
-				return true
-			elseif not got then
-				if toScientist(current)and not buyElectro()then task.wait(3)end
-				return true
-			end
-		end
+		if findStyleTool("Electro")then endQuest()clearHold()unlock()return true end
 		if L.Sea~=1 then
+			if L.Kaitun then return goSea(1)end
 			unlock()
 			say("เควส Lightning Bolt ต้องอยู่ Sea 1")
+			return true
+		end
+		-- ตามบทสนทนา Mad Scientist: 0/5=ยังไม่รับ 1=หา Bolt 3/4=ส่ง Bolt นอกนั้น=ซื้อได้
+		local done,state=invoke(5,"ElectroQuestState")
+		if not done or type(state)~="number" then
+			say("อ่านสถานะเควส Electro ไม่ได้: "..tostring(state))
+			task.wait(3)
+			return true
+		end
+		if state==0 or state==5 then
+			if toScientist(current)then
+				local _,res=invoke(5,"AcceptElectroQuest")
+				if res~=1 then say("ยังรับเควสไม่ได้ ลองใหม่ทีหลัง") task.wait(3)end
+			end
+			return true
+		elseif state==3 or state==4 then
+			if toScientist(current)then
+				local _,res=invoke(5,"DeliverLightningBolt")
+				boltChecked,boltHave=-math.huge,false
+				if res~=1 then say("ส่ง Lightning Bolt ยังไม่ได้ ลองใหม่ทีหลัง") task.wait(3)end
+			end
+			return true
+		elseif state~=1 then
+			if toScientist(current)and not buyElectro()then
+				say("ส่งเควสแล้วแต่ยังซื้อ Electro ไม่ได้ (เช็กเงิน หรือรอออกจากคอมแบต)")
+				task.wait(3)
+			end
 			return true
 		end
 		local drop=workspace:FindFirstChild(BoltName)
@@ -7011,14 +7058,6 @@ end
 			local part=drop:IsA("BasePart")and drop or drop:FindFirstChildWhichIsA("BasePart",true)
 			if part and flyNear(current,part.Position)then touch(part)end
 			boltChecked=-math.huge
-			return true
-		end
-		if scientistAt<0 then
-			if not talk(current,"get you one")then
-				say("ถ้ายังไม่ได้รับงาน ให้กดคุยกับ Mad Scientist เอง")
-				task.wait(3)
-			end
-			scientistAt=os.clock()
 			return true
 		end
 		local cloud=findCloud()
@@ -7097,6 +7136,7 @@ end
 					record()
 					if(Save.mastery[style]or 0)<target then
 						say(current..": ฟาร์ม "..style.." "..(Save.mastery[style]or 0).."/"..target)
+						L.StyleMastering=os.clock()
 						farm()
 					end
 				elseif style=="Electro" then
@@ -7112,6 +7152,7 @@ end
 
 	local function step()
 		record()
+		if L.Kaitun and L.KaitunBusy then return rest()end -- ไก่ตันทำงานอื่นอยู่ อย่าเสือกเปิดฟาร์มทับ
 		if findStyleTool("Electro")and(BoltPending or Save.boltBuy)then
 			endQuest()
 			unlock()
@@ -7123,12 +7164,18 @@ end
 		local name
 		for _,n in ipairs(StyleList)do
 			if StyleWant[n]then
-				if not Save.got[n]then name=n break end
+				local tool=L.StyleInfo[n]and L.StyleInfo[n][1]or n
+				if Save.got[n]or findStyleTool(tool)or gameHasItem(n)or gameHasItem(tool)then
+					L.StyleDone[n]=true
+					if not Save.got[n]then Save.got[n]=true save()end
+				else
+					name=n break
+				end
 				say("มี "..n.." แล้ว")
 			end
 		end
 		StyleSea2=name=="Superhuman"
-		if not name then endQuest()return rest()end
+		if not name then clearHold()endQuest()return rest()end
 		if FactoryActive then return end
 		if work(name,name)then return end
 		if notEnoughMoney(name,true)then
@@ -7192,10 +7239,10 @@ L.StatusTab:Section({Title="Local Stats"})
 for _,t in ipairs({"Elite Progress","Ken Level","Cake Prince","Mystic Island","Moon Status",
 	"Prehistoric Island","Spy Status","Awakened Bosses","Race Tier","Pull Lever"})do makeCard(t)end
 function fmtSession(sec)
-	return("%d Minute(s), %d Second(s)"):format(sec//60,sec % 60)
+	return("%d Minute(s), %d Second(s)"):format(math.floor(sec/60),sec % 60)
 end
 function fmtAge(sec)
-	return("%d Hr(s), %d Min(s), %d Sec(s)"):format(sec//3600,(sec % 3600)//60,sec % 60)
+	return("%d Hr(s), %d Min(s), %d Sec(s)"):format(math.floor(sec/3600),math.floor((sec % 3600)/60),sec % 60)
 end
 function statusMoon()
 	local lighting=game:GetService("Lighting")
@@ -7415,7 +7462,7 @@ function bossLoop(myRun)
 end
 L.Logic.BossFarm=function(v)
 	L.BossFarmEnabled=v
-	L.BossRun+=1
+	L.BossRun=L.BossRun+1
 	local myRun=L.BossRun
 	if not v then
 		if not L.FarmEnabled then L.AttackTarget=nil end
@@ -7600,7 +7647,7 @@ function teleportLoop(myRun)
 	end
 end
 L.Logic.TeleportGo=function(mode,v)
-	TeleportRun+=1
+	TeleportRun=TeleportRun+1
 	local myRun=TeleportRun
 	if not v then
 		if TeleportMode==mode then
@@ -7657,12 +7704,12 @@ function collectHopServers(browser,strict)
 	for _,page in ipairs(pages)do
 		local ok,servers=callTimeout(8,function()return browser:InvokeServer(page)end)
 		if not ok or type(servers)~="table" then
-			hardFails+=1
+			hardFails=hardFails+1
 			HopDiag=("หน้า %d: ok=%s ได้ %s %s"):format(page,tostring(ok),type(servers),type(servers)=="string" and servers or "")
 			if hardFails>=3 then break end
 		else
 			for key,info in pairs(servers)do
-				HopTotal+=1
+				HopTotal=HopTotal+1
 				if not sampled then
 					sampled=true
 					local keys={}
@@ -8172,12 +8219,13 @@ function thirdStep(run)
 		if getPlayerLevel()>=1500 then travelToSea(2)end
 		return
 	end
-	if getPlayerLevel()<1500 then return thirdNotify("ต้องเลเวล 1500 ขึ้นไป")end
+	if not L.BartiloOnly and getPlayerLevel()<1500 then return thirdNotify("ต้องเลเวล 1500 ขึ้นไป")end
 	local _,unlock=invoke(5,"GetUnlockables")
 	local _,bartilo=invoke(5,"BartiloQuestProgress","Bartilo")
 	if os.clock()-(ThirdStateAt or 0)>10 then
 		ThirdStateAt=os.clock()
 	end
+	if not L.BartiloOnly then
 	if bartilo==3 then
 		if type(unlock)~="table" then return thirdNotify("เช็กว่าส่งผลให้ Trevor แล้วหรือยังไม่ได้")end
 		if not unlock.FlamingoAccess then return giveTrevor(run)end
@@ -8195,6 +8243,7 @@ function thirdStep(run)
 			invoke(5,"ZQuestProgress","Begin")
 		end
 		return
+	end
 	end
 	local _,b=invoke(5,"BartiloQuestProgress","Bartilo")
 	if os.clock()-(ThirdDebugAt or 0)>15 then
@@ -8249,6 +8298,7 @@ function thirdStep(run)
 			end
 		end
 	elseif b==3 then
+		if L.BartiloOnly then return thirdNotify("เควส Bartilo ครบแล้ว")end
 		local _,u=invoke(5,"GetUnlockables")
 		if type(u)=="table" and not u.FlamingoAccess then
 			return giveTrevor(run)
@@ -8266,9 +8316,14 @@ function thirdStep(run)
 		thirdNotify("เช็กสถานะ Bartilo ไม่ได้")
 	end
 end
-L.Logic.AutoThirdSea=function(v)
+L.Logic.AutoBartilo=function(v)
+	if v then L.Logic.AutoThirdSea(true,true)
+	elseif L.BartiloOnly then L.Logic.AutoThirdSea(false)end
+end
+L.Logic.AutoThirdSea=function(v,bartiloOnly)
+	L.BartiloOnly=v and bartiloOnly==true
 	AutoThirdSeaEnabled=v
-	AutoThirdSeaRun+=1
+	AutoThirdSeaRun=AutoThirdSeaRun+1
 	BartiloSeen,BartiloAt,IndraAt=nil,nil,nil
 	local run=AutoThirdSeaRun
 	if not v then
@@ -8279,7 +8334,7 @@ L.Logic.AutoThirdSea=function(v)
 	task.spawn(function()
 		while AutoThirdSeaEnabled and run==AutoThirdSeaRun do
 			local ok,err=pcall(thirdStep,run)
-			if not ok then end
+			if not ok then L.warnErr("thirdStep",err) end
 			task.wait(1)
 		end
 	end)
@@ -8353,7 +8408,7 @@ function L.collectWorldFruitInner(prices,runId,stopFn,minPrice)
 end
 L.Logic.AutoFruit=function(v)
 	AutoFruitEnabled=v
-	L.AutoFruitRun+=1
+	L.AutoFruitRun=L.AutoFruitRun+1
 	local run=L.AutoFruitRun
 	if not v then
 		if not isAnyAutomationActive()then Move.stop()end
@@ -8369,7 +8424,7 @@ L.Logic.AutoFruit=function(v)
 				if not prices then return end
 				collectWorldFruit(prices,run,stopped,0)
 			end)
-			if not ok then end
+			if not ok then L.warnErr("AutoFruit",err) end
 			task.wait(1)
 		end
 	end)
@@ -8447,7 +8502,7 @@ function openFruitShop()
 	end)
 	if opened then return true end
 	if showFruitShop()then return true end
-	FruitShopRun+=1
+	FruitShopRun=FruitShopRun+1
 	local run=FruitShopRun
 	task.spawn(function()
 		local function finish()end
@@ -8486,7 +8541,7 @@ function openFruitShop()
 			end
 			if not aborted()then notifyTele("เปิด Shop จากระยะไกลไม่ได้ (เกมอาจเช็กระยะ)","error")end
 		end)
-		if not ok then end
+		if not ok then L.warnErr("FruitShop",err) end
 		finish()
 	end)
 	return false
@@ -8577,7 +8632,7 @@ function L.collectChest(runId,stopFn)
 end
 L.Logic.AutoChest=function(v)
 	AutoChestEnabled=v
-	L.AutoChestRun+=1
+	L.AutoChestRun=L.AutoChestRun+1
 	local run=L.AutoChestRun
 	if not v then
 		if not isAnyAutomationActive()then Move.stop()end
@@ -8606,7 +8661,7 @@ L.Logic.AutoChest=function(v)
 					end
 				end
 			end)
-			if not ok then end
+			if not ok then L.warnErr("AutoChest",err) end
 			if lastTook then task.wait()else task.wait(0.3)end
 		end
 	end)
@@ -8616,13 +8671,13 @@ do
 	local function loopToggle(title,flag,delay,action)
 		local run=0
 		ItemsTab:Toggle({Title=title,Default=false,Flag=flag,Callback=function(v)
-			run+=1
+			run=run+1
 			local my=run
 			if not v then return end
 			task.spawn(function()
 				while my==run do
 					local ok,err=pcall(action)
-					if not ok then end
+					if not ok then L.warnErr("AutoChestLoop",err) end
 					task.wait(delay)
 				end
 			end)
@@ -8643,7 +8698,7 @@ HopFruitEnabled=false
 HopFruitRun=0
 L.Logic.HopFruit=function(v)
 	HopFruitEnabled=v
-	HopFruitRun+=1
+	HopFruitRun=HopFruitRun+1
 	local run=HopFruitRun
 	if not v then
 		if not isAnyAutomationActive()then Move.stop()end
@@ -8674,7 +8729,7 @@ L.Logic.HopFruit=function(v)
 					task.wait(10)
 				end
 			end)
-			if not ok then end
+			if not ok then L.warnErr("HopFruit",err) end
 			task.wait(1)
 		end
 	end)
@@ -8767,7 +8822,7 @@ AutoStoreEnabled=false
 AutoStoreRun=0
 L.Logic.AutoStore=function(v)
 	AutoStoreEnabled=v
-	AutoStoreRun+=1
+	AutoStoreRun=AutoStoreRun+1
 	local run=AutoStoreRun
 	if not v then return end
 	task.spawn(function()
@@ -8775,7 +8830,7 @@ L.Logic.AutoStore=function(v)
 			local ok,err=pcall(function()
 				if not AutoThirdSeaEnabled then storeFruits({},function()return true end)end
 			end)
-			if not ok then end
+			if not ok then L.warnErr("FruitESP",err) end
 			task.wait(1)
 		end
 	end)
@@ -8783,7 +8838,7 @@ end
 AutoRandomEnabled,AutoRandomRun=false,0
 L.Logic.AutoRandomFruit=function(v)
 	AutoRandomEnabled=v
-	AutoRandomRun+=1
+	AutoRandomRun=AutoRandomRun+1
 	local run=AutoRandomRun
 	if not v then return end
 	task.spawn(function()
@@ -8798,7 +8853,7 @@ L.Logic.AutoRandomFruit=function(v)
 					return rf:InvokeServer({Context="Purchase",BoxName="ZiolesGacha"})
 				end)
 			end)
-			if not ok then end
+			if not ok then L.warnErr("AutoStoreFruit",err) end
 			for _=1,30 do
 				if not(AutoRandomEnabled and run==AutoRandomRun)then break end
 				task.wait(1)
@@ -8839,7 +8894,7 @@ function isSnipeTarget(name)
 end
 L.Logic.AutoSnipe=function(v)
 	AutoSnipeEnabled=v
-	AutoSnipeRun+=1
+	AutoSnipeRun=AutoSnipeRun+1
 	local run=AutoSnipeRun
 	if not v then return end
 	task.spawn(function()
@@ -8860,7 +8915,7 @@ L.Logic.AutoSnipe=function(v)
 					end
 				end
 			end)
-			if not ok then end
+			if not ok then L.warnErr("AutoSnipeFruit",err) end
 			if bought then
 				AutoSnipeEnabled=false
 				break
@@ -8908,7 +8963,10 @@ L.Stopped=false
 		if not isAnyAutomationActive()then Move.stop()end
 	end
 	local function off(key)
-		return function()return L.env.CrystalXmasLoop~=id or not XmasWant[key]end
+		return function()
+			local on=XmasWant[key]or(key=="Chimney" and XmasWant.Delivery)
+			return L.env.CrystalXmasLoop~=id or not on
+		end
 	end
 	local function go(pos,key,range)
 		local root=getCharacterRoot()
@@ -9036,28 +9094,985 @@ L.Stopped=false
 		end
 		return true
 	end
+	-- จุดคุยในบ้านตอนส่งของขวัญ (เกมส่งมาทาง ChristmasEvent "RoomRing")
+	local rings,ringAt={},{}
+	-- อยู่ในบ้าน = ห้ามไปทำอย่างอื่นจนกว่าเกมส่ง End
+	local houseUntil,houseChar=0,nil
+	local function stayHouse(sec)
+		houseUntil=math.max(houseUntil,os.clock()+sec)
+		houseChar=L.LocalPlayer.Character
+	end
+	local elfUntil,fightHold=0,0
+	local function inHouse()
+		return os.clock()<houseUntil and houseChar==L.LocalPlayer.Character
+	end
+	if L.env.CrystalXmasRingConn then L.env.CrystalXmasRingConn:Disconnect()end
+	local xmasEvent=L.ReplicatedStorage.Remotes:FindFirstChild("ChristmasEvent")
+	if xmasEvent then
+		L.env.CrystalXmasRingConn=xmasEvent.OnClientEvent:Connect(function(cmd,scene,ringId,data)
+			if cmd=="RoomHouse" then
+				stayHouse(180)
+				if scene=="Elves" or scene=="Bandits" then elfUntil=os.clock()+90 end
+				-- ช่วงคัทซีนยื้อถุงของโจร อย่าวาร์ปแทรก
+				if scene=="Bandits" and(ringId=="Spot" or ringId=="Creep" or ringId=="Grab" or ringId=="Tug")then
+					fightHold=os.clock()+6
+				end
+				return
+			end
+			if cmd~="RoomScene" then return end
+			if scene=="End" then houseUntil,elfUntil=0,0 else stayHouse(180) end
+			if scene=="End" then table.clear(rings) table.clear(ringAt) return end
+			if scene=="Ring" and type(ringId)=="number" then
+				rings[ringId]=type(data)=="table" and data or nil
+				if rings[ringId] and XmasWant.Delivery then print("[Crystal Hub][Xmas] ได้จุดคุย "..ringId) end
+			end
+		end)
+	end
+	-- จุดกลางวงคุย คิดแบบเดียวกับตัวเกม (เฉลี่ยจาก NPC ในวง)
+	local function ringPos(data)
+		local sum,n=Vector3.zero,0
+		for i,part in pairs(type(data.Parts)=="table" and data.Parts or {})do
+			if typeof(part)=="Instance" and part:IsA("BasePart") and part.Parent then
+				local stand=type(data.Stands)=="table" and data.Stands[i]
+				sum=sum+part.Position-Vector3.new(0,type(stand)=="number" and stand or 0,0)
+				n=n+1
+			end
+		end
+		if n>0 then return sum/n end
+		return typeof(data.Spot)=="CFrame" and data.Spot.Position or nil
+	end
+	local lastSay=0
+	local function say(text) -- บอกสถานะบนจอ ไม่เกินครั้งละ 5 วิ
+		if os.clock()-lastSay<5 then return end
+		lastSay=os.clock()
+		Notify("Delivery",text,4)
+	end
+	local function houseRings(freshOnly)
+		local root=getCharacterRoot()
+		if not root then return false end
+		local best,bestId,dist=nil,nil,300
+		for ringId,data in pairs(rings)do
+			local pos=ringPos(data)
+			if pos and os.clock()-(ringAt[ringId]or -math.huge)>3 and not(freshOnly and ringAt[ringId])then
+				local d=(pos-root.Position).Magnitude
+				if d<=dist then best,bestId,dist=pos,ringId,d end
+			end
+		end
+		if not best then
+			if indoors()then say(next(rings)and "มีจุดคุย แต่ไกลเกินหรือเพิ่งคุยไป" or "อยู่ในบ้านแต่ยังไม่ได้จุดคุยจากเกม")end
+			return false
+		end
+		if root.Anchored then say("ตัวละครถูกล็อกอยู่ รอคัทซีน") return true end
+		say("กำลังบินไปจุดคุย "..bestId.." ห่าง "..math.floor(dist))
+		XmasActive=true
+		-- บินตรง ไม่ให้ระบบประตู/โซนมาแทรกในบ้าน
+		if Combat.approach(CFrame.new(best+Vector3.new(0,3,0)),3,off("Delivery"),Move.direct)then
+			task.wait(0.6)
+			if XmasWant.Delivery and rings[bestId] then
+				ringAt[bestId]=os.clock()
+				xmasEvent:FireServer("RoomRing",bestId)
+			end
+		end
+		return true
+	end
+	local function krampus()
+		local enemies=workspace:FindFirstChild("Enemies")
+		for _,mob in ipairs(enemies and enemies:GetChildren()or{})do
+			local part=string.find(mob.Name,"^Krampus")and isAlive(mob)and getHitPart(mob)
+			if part then
+				XmasActive=true
+				L.AttackTarget=mob
+				Combat.approach(CFrame.new(part.Position+farmOffset()),6,off("Boss"))
+				if not off("Boss")()and isAlive(mob)then
+					equipWeapon(mob)
+					Combat.strike(mob)
+				end
+				return true
+			end
+		end
+		if workspace:GetAttribute("ChristmasKrampusFight")~="Open" then return false end
+		-- เข้าประตูใต้ต้นคริสต์มาส
+		local map=workspace:FindFirstChild("Map")
+		local arena=map and map:FindFirstChild("KrampusArena")
+		local center=arena and arena:GetAttribute("KrampusArenaCenter")
+		local root=getCharacterRoot()
+		if not root then return false end
+		if typeof(center)=="Vector3" and(root.Position-center).Magnitude<=450 then return false end
+		local island=map and map:FindFirstChild("CandyCane")
+		local gate=L.ReplicatedStorage.Remotes:FindFirstChild("ChristmasKrampusGate")
+		if not(island and island:IsA("Model")and gate)then return false end
+		local ref=CFrame.new(-1096.9974,122.6257,-14576.17,-1,0,0,0,1,0,0,0,-1)
+		local at=island:GetPivot()*ref:ToObjectSpace(CFrame.new(-1284.2,41.93,-14689.1))
+		if go(at.Position,"Boss",6)then
+			gate:FireServer("Enter")
+			task.wait(3)
+		end
+		return true
+	end
+	local lastElf,elfStatus=-math.huge,nil
+	local function summon()
+		local remote=L.ReplicatedStorage.Remotes:FindFirstChild("ChristmasTreeElf")
+		if not remote then return false end
+		if os.clock()-lastElf>=10 then
+			lastElf=os.clock()
+			local ok,res=pcall(remote.InvokeServer,remote,"Status")
+			elfStatus=ok and type(res)=="table" and res or nil
+		end
+		local st=elfStatus
+		if not st or not st.Open or type(st.Items)~="table" then return false end
+		local fight=st.Fight
+		if fight=="Open" or fight=="Fighting" or fight=="Full" or fight=="Summoning" or fight=="Cleared" then return false end
+		for _,item in pairs(st.Items)do
+			if(item.Have or 0)<(item.Need or math.huge)then return false end
+		end
+		local pos=getNpcPosByName("Tree Elf")or getIslandPosByName("North Pole")
+		if not pos then return false end
+		if go(pos+Vector3.new(0,3,0),"Summon",10)then
+			pcall(remote.InvokeServer,remote,"Summon")
+			elfStatus,lastElf=nil,-math.huge
+			task.wait(1)
+		end
+		return true
+	end
+	local lastRoll,rollReady=-math.huge,false
+	local function festive()
+		local rf=L.Net:FindFirstChild("RF/GachaNetworkRF")
+		if not rf then return false end
+		if os.clock()-lastRoll>=60 then
+			lastRoll=os.clock()
+			local ok,res=callTimeout(8,function()
+				return rf:InvokeServer({Context="Check",BoxName="Winter26Gacha",SpokeNPC="Blox Fruit Gacha"})
+			end)
+			local function met(k)return type(res[k])=="table" and res[k].RequirementMet==true end
+			rollReady=ok and type(res)=="table" and met("Level")and met("Cooldown")and met("Price")or false
+		end
+		if not rollReady then return false end
+		local pos=getNpcPosByName("Blox Fruit Gacha")
+		if not pos then return false end
+		if go(pos+Vector3.new(0,3,0),"Gacha",8)then
+			callTimeout(8,function()
+				return rf:InvokeServer({Context="Purchase",BoxName="Winter26Gacha"})
+			end)
+			rollReady=false
+		end
+		return true
+	end
+	-- กดตอบบทสนทนาในบ้าน: มีตัวเลือกกดอันแรก ไม่มีก็กดข้ามหน้า
+	local lastAnswer=0
+	-- ปุ่มเดิมค้างอยู่ = วิธีก่อนหน้าไม่ติด ให้สลับ: firesignal > เมาส์ > ทัช
+	local clickTries=setmetatable({},{__mode="k"})
+	local function clickButton(button)
+		local n=clickTries[button]or 0
+		clickTries[button]=n+1
+		local mode=n%3
+		if mode==0 and firesignal and pcall(firesignal,button.Activated)then return end
+		pcall(function()
+			local vim=game:GetService("VirtualInputManager")
+			local p=button.AbsolutePosition+button.AbsoluteSize/2
+			local screen=button:FindFirstAncestorOfClass("ScreenGui")
+			if not(screen and screen.IgnoreGuiInset)then
+				p=p+game:GetService("GuiService"):GetGuiInset()
+			end
+			if mode==2 then
+				vim:SendTouchEvent(7,0,p.X,p.Y)
+				task.wait(0.05)
+				vim:SendTouchEvent(7,2,p.X,p.Y)
+			else
+				vim:SendMouseButtonEvent(p.X,p.Y,0,true,game,0)
+				task.wait(0.05)
+				vim:SendMouseButtonEvent(p.X,p.Y,0,false,game,0)
+			end
+		end)
+	end
+	local function answerDialogue()
+		local playerGui=L.LocalPlayer:FindFirstChild("PlayerGui")
+		local gui=playerGui and playerGui:FindFirstChild("DialogueGui")
+		if not gui then return false end
+		local option,index,page=nil,math.huge,nil
+		for _,button in ipairs(gui:GetDescendants())do
+			if button:IsA("TextButton")and button.Active and button.AbsoluteSize.X>0 then
+				local node,number=button.Parent,nil
+				while node and node~=gui and not number do
+					number=tonumber(node.Name:match("Option(%d+)"))
+					node=node.Parent
+				end
+				-- เผื่อชื่อไม่ใช่ OptionN: ปุ่มตัวเลือกของเกมมีขนาดเต็มกรอบ (Scale 1,1) และไม่ใช่ลูกศรเลื่อน
+				if not number and button.Size==UDim2.fromScale(1,1) and button.ZIndex~=9
+					and button.AbsoluteSize.X<gui.AbsoluteSize.X*0.9 and button.AbsoluteSize.Y<gui.AbsoluteSize.Y*0.5 then
+					number=100
+				end
+				if number then
+					if number<index then option,index=button,number end
+				elseif button.AbsoluteSize.X>=gui.AbsoluteSize.X*0.9 and button.AbsoluteSize.Y>=gui.AbsoluteSize.Y*0.9 then
+					page=button
+				end
+			end
+		end
+		local target=option or page
+		if not target then return false end
+		if os.clock()-lastAnswer>=0.8 then
+			lastAnswer=os.clock()
+			clickButton(target)
+		end
+		return true
+	end
+	-- รันสคริปต์ตอนอยู่ในบ้านแล้ว: ใช้จุดคุยที่ตัวเกมสร้างค้างไว้ในแมพ
+	local hintAt=setmetatable({},{__mode="k"})
+	local function talkHint()
+		local root=getCharacterRoot()
+		local folder=workspace:FindFirstChild("ChristmasTalkRings")
+		if not root or not folder then return nil end
+		local best,dist=nil,300
+		for _,part in ipairs(folder:GetChildren())do
+			if part.Name=="TalkHint" and part:IsA("BasePart")then
+				local d=(part.Position-root.Position).Magnitude
+				if d<=dist then best,dist=part,d end
+			end
+		end
+		return best
+	end
+	-- แตะจอให้ตัวเกมส่งคำสั่งคุยเอง (ไม่ต้องรู้เลขจุดคุย)
+	local function tapScreen()
+		if firesignal then
+			pcall(firesignal,game:GetService("UserInputService").TouchTap,{},false)
+		end
+		task.wait(0.1)
+		pcall(function()
+			local camera=workspace.CurrentCamera
+			local vim=game:GetService("VirtualInputManager")
+			local x,y=camera.ViewportSize.X*0.5,camera.ViewportSize.Y*0.65
+			vim:SendMouseButtonEvent(x,y,0,true,game,0)
+			task.wait(0.05)
+			vim:SendMouseButtonEvent(x,y,0,false,game,0)
+		end)
+	end
+	local function hintTalk()
+		local hint=talkHint()
+		if not hint then return false end
+		local root=getCharacterRoot()
+		if not root or root.Anchored then return true end
+		if os.clock()-(hintAt[hint]or -math.huge)<3 then return true end
+		XmasActive=true
+		if Combat.approach(CFrame.new(hint.Position),3,off("Delivery"),Move.direct)then
+			task.wait(0.6)
+			if XmasWant.Delivery and hint.Parent then
+				hintAt[hint]=os.clock()
+				tapScreen()
+			end
+		end
+		return true
+	end
+	-- มินิเกมในบ้าน: ครอบฟังก์ชันที่เซิร์ฟเรียกถามผล แล้วตอบแทน
+	local miniUntil=0
+	local saved=L.env.CrystalHouseOrig or setmetatable({},{__mode="k"})
+	L.env.CrystalHouseOrig=saved
+	local hooked={}
+	local function goNear(inst,offset)
+		local root=getCharacterRoot()
+		if not root or typeof(inst)~="Instance" or not inst.Parent then return end
+		if not(inst:IsA("BasePart")or inst:IsA("Model"))then return end
+		Move.stop()
+		root.AssemblyLinearVelocity=Vector3.zero
+		root.CFrame=CFrame.new(inst:GetPivot().Position+(offset or Vector3.new(0,3,3)))
+	end
+	local function loadModule(module)
+		local old=getthreadidentity and getthreadidentity()
+		if setthreadidentity then pcall(setthreadidentity,2)end
+		local ok,res=pcall(require,module)
+		if setthreadidentity and old then pcall(setthreadidentity,old)end
+		return ok and type(res)=="table" and res or nil
+	end
+	local function hook(mod,name,make)
+		saved[mod]=saved[mod]or{}
+		local orig=saved[mod][name]or mod[name]
+		if type(orig)~="function" then
+			warn("[Crystal Hub][Mini] ไม่เจอฟังก์ชัน "..name)
+			return
+		end
+		saved[mod][name]=orig
+		local new=make(orig)
+		mod[name]=function(...)
+			if L.env.CrystalXmasLoop~=id or not XmasWant.Mini then return orig(...)end
+			miniUntil=os.clock()+4
+			return new(...)
+		end
+	end
+	local glowOpen,button,cannonHits,cannonNeed=false,nil,0,3
+	-- บ้านเศรษฐี: ตีแจกัน Ming ให้ Butler ออกจากจุดเฝ้า แล้ววาร์ปเข้าเป้า
+	local vaseShow=L.env.CrystalVaseShow -- {origin,ming,busy,done}
+	local function setupVase(m)
+		hook(m,"Open",function(orig)
+			return function(room,origin,butler,host,props,...)
+				local ming=type(props)=="table" and props.Ming
+				vaseShow=nil
+				if typeof(origin)=="CFrame" and typeof(ming)=="Instance" then
+					vaseShow={origin=origin,ming=ming,busy=false,done=false}
+				end
+				L.env.CrystalVaseShow=vaseShow
+				return orig(room,origin,butler,host,props,...)
+			end
+		end)
+		hook(m,"Errand",function(orig)
+			return function(...)
+				local show=vaseShow
+				if not show then return orig(...)end
+				show.busy=true
+				local running=true
+				task.spawn(function()
+					task.wait(1.5) -- รอ Butler พุ่งออกไปก่อน
+					while running and L.env.CrystalXmasLoop==id and XmasWant.Mini do
+						local root=getCharacterRoot()
+						if root then
+							Move.stop()
+							root.AssemblyLinearVelocity=Vector3.zero
+							root.CFrame=CFrame.new(show.origin:PointToWorldSpace(Vector3.new(0,4,28.8)))
+						end
+						task.wait(0.5)
+					end
+				end)
+				local ok,result=pcall(orig,...)
+				running=false
+				show.busy=false
+				if not ok then error(result,0)end
+				show.done=result=="Passed"
+				print("[Crystal Hub][Vase] "..tostring(result))
+				return result
+			end
+		end)
+	end
+	local setups={
+		Ignatius=function(m)
+			hook(m,"Stabilize",function()
+				return function(switch)
+					goNear(switch)
+					task.wait(0.5)
+					return true
+				end
+			end)
+		end,
+		Inspector=function(m)
+			hook(m,"Open",function(orig)
+				return function(model,...)
+					button=typeof(model)=="Instance" and model:FindFirstChild("Button",true)or nil
+					return orig(model,...)
+				end
+			end)
+			hook(m,"Hits",function()
+				return function()
+					if button then
+						goNear(button,Vector3.new(0,4,0))
+						task.wait(0.8)
+						return "Press"
+					end
+					task.wait(0.5)
+					return 0 -- ไม่เจอปุ่ม: รายงานแค่ว่าไม่โดนตี
+				end
+			end)
+		end,
+		Nutcracker=function(m)
+			hook(m,"Glow",function(orig)
+				return function(on,...)
+					glowOpen=on==true
+					return orig(on,...)
+				end
+			end)
+			hook(m,"Fight",function(orig)
+				return function(nut,on,...)
+					if on==true then goNear(nut,Vector3.new(0,2,5))end
+					return orig(nut,on,...)
+				end
+			end)
+			hook(m,"Tap",function()
+				return function(limit)
+					local stopAt=os.clock()+(type(limit)=="number" and limit or 1)
+					while not glowOpen and os.clock()<stopAt do task.wait()end
+					if not glowOpen then return false end
+					task.wait(0.2)
+					return true
+				end
+			end)
+		end,
+		Shafi=function(m)
+			hook(m,"Deleted",function()
+				return function(_,count)
+					task.wait(0.6)
+					return(type(count)=="number" and count or 0)+1
+				end
+			end)
+		end,
+		SnowGlobe=function(m,module)
+			local cfg=module:FindFirstChild("Config")
+			cfg=cfg and loadModule(cfg)
+			if cfg and type(cfg.MARKS)=="table" then cannonNeed=#cfg.MARKS end
+			hook(m,"Open",function(orig)
+				return function(...)
+					cannonHits=0
+					return orig(...)
+				end
+			end)
+			hook(m,"Cannon",function()
+				return function()
+					task.wait(2)
+					cannonHits=cannonHits+1
+					return cannonHits>=cannonNeed and "Freed" or "Hit"
+				end
+			end)
+		end,
+		-- บ้านกล่องหลอก: คำตอบที่ถูกอยู่ฝั่งเซิร์ฟ เก็บ log ไว้ก่อน ยังต้องกดเอง
+		Decoy=function(m)
+			for _,name in ipairs({"Snore","Lid","Squeeze","Spill","Rob","Put","Take","Pick","Noise","Dizzy"})do
+				saved[m]=saved[m]or{}
+				local orig=saved[m][name]or m[name]
+				if type(orig)=="function" then
+					saved[m][name]=orig
+					m[name]=function(...)
+						local args=table.pack(...)
+						local line="[Crystal Hub][Decoy] "..name
+						for i=1,args.n do
+							local v=args[i]
+							if typeof(v)=="Instance" then
+								v=v.Name..(v:IsA("Model")and("@"..tostring(v:GetPivot().Position))or"")
+							elseif type(v)=="table" then
+								local list={}
+								for k,o in pairs(v)do
+									table.insert(list,tostring(k).."="..(typeof(o)=="Instance" and o:IsA("Model")and tostring(o:GetPivot().Position)or tostring(o)))
+								end
+								v="{"..table.concat(list," ; ").."}"
+							end
+							line=line.." | "..tostring(v)
+						end
+						print(line)
+						if appendfile then pcall(appendfile,"CrystalDecoy.txt",line.."\n")end
+						if name=="Pick" then
+							miniUntil=os.clock()+10
+							local choice=orig(...)
+							print("[Crystal Hub][Decoy] เลือก "..tostring(choice))
+							if appendfile then pcall(appendfile,"CrystalDecoy.txt","CHOICE "..tostring(choice).."\n")end
+							return choice
+						end
+						return orig(...)
+					end
+				end
+			end
+		end,
+	}
+	local function installHooks()
+		local ps=L.LocalPlayer:FindFirstChild("PlayerScripts")
+		local folder=ps and ps:FindFirstChild("ChristmasLocal")
+		folder=folder and folder:FindFirstChild("HouseFx")
+		if not folder then return end
+		if not hooked.Vase then
+			-- หาโมดูลจากฟังก์ชันข้างใน ไม่เดาชื่อ
+			for _,module in ipairs(folder:GetChildren())do
+				local m=module:IsA("ModuleScript")and loadModule(module)
+				if m and type(m.Errand)=="function" and type(m.Bored)=="function" and type(m.Open)=="function" then
+					hooked.Vase=true
+					setupVase(m)
+					print("[Crystal Hub][Mini] hook "..module.Name.." (vase)")
+					break
+				end
+			end
+		end
+		for name,setup in pairs(setups)do
+			local module=not hooked[name]and folder:FindFirstChild(name)
+			local m=module and loadModule(module)
+			if m then
+				hooked[name]=true
+				setup(m,module)
+				print("[Crystal Hub][Mini] hook "..name)
+			end
+		end
+	end
+	local function riding() -- อยู่บนเลื่อนหรือรถไฟ
+		local char=L.LocalPlayer.Character
+		if not char then return false end
+		if char:GetAttribute("ChristmasSleighRider")or L.LocalPlayer:GetAttribute("ChristmasSleighRider")then return true end
+		local root=getCharacterRoot()
+		local kit=workspace:FindFirstChild("KrampusExpress",true)
+		return root~=nil and root.Anchored and kit~=nil
+	end
+	-- จบบ้านแล้วเกมสร้างลูกศร ChimneyPointer หน้าเตาผิง: เดินเข้าเตาเพื่อปีนออก
+	local lastExit=0
+	local function exitHouse()
+		local pointer=workspace:FindFirstChild("ChimneyPointer")
+		if not pointer then return false end
+		local char=L.LocalPlayer.Character
+		local hum=char and char:FindFirstChildOfClass("Humanoid")
+		local root=getCharacterRoot()
+		if not hum or not root then return false end
+		-- ลูกศรค้างจากบ้านอื่นไกล ๆ ไม่นับ / ตัวถูกล็อกคือกำลังปีนอยู่
+		if (pointer.Position-root.Position).Magnitude>200 then return false end
+		if root.Anchored then return true end
+		if os.clock()-lastExit<5 then return true end
+		lastExit=os.clock()
+		Move.stop()
+		setNoclip(false)
+		local front=pointer.CFrame*CFrame.new(0,-2.6,0) -- หน้าเตา
+		local inside=pointer.CFrame*CFrame.new(0,-2.6,8.5) -- ในเตา
+		root.AssemblyLinearVelocity=Vector3.zero
+		root.CFrame=CFrame.lookAt(front.Position,inside.Position)
+		task.wait(0.3)
+		hum:MoveTo(inside.Position)
+		task.wait(1.5)
+		if pointer.Parent and not root.Anchored and(root.Position-inside.Position).Magnitude>4 then
+			root.CFrame=inside
+		end
+		return true
+	end
+	-- บ้านเอลฟ์/โจร: ตีตัวในบ้าน (โมเดลมี Humanoid รอบตัวที่ไม่ใช่ผู้เล่น)
+	local function findJack(root) -- บ้าน Dapper Jack: workspace.Map.ChristmasChimneyRooms.ChimneyRoom
+		local map=workspace:FindFirstChild("Map")
+		local rooms=map and map:FindFirstChild("ChristmasChimneyRooms")
+		for _,room in ipairs(rooms and rooms:GetChildren()or{})do
+			local jack=room:FindFirstChild("Dapper Jack")
+			if jack and jack:IsA("Model")and(jack:GetPivot().Position-root.Position).Magnitude<=90 then
+				local hum=jack:FindFirstChildOfClass("Humanoid")
+				local part=jack:FindFirstChild("HumanoidRootPart")or jack.PrimaryPart or jack:FindFirstChildWhichIsA("BasePart",true)
+				if part and not(hum and hum.Health<=0)then return jack,part end
+			end
+		end
+		return nil
+	end
+	-- ลอยเหนือหัวมอนแล้วตี (ใช้ตัวส่งดาเมจชุดเดียวกับฟาร์ม)
+	local HOUSE_HEIGHT=7 -- สูงจากตัวมอน อย่าเยอะ เดี๋ยวทะลุหลังคา
+	local function killAbove(mob,part)
+		XmasActive=true
+		L.AttackTarget=mob
+		local goal=CFrame.new(part.Position+Vector3.new(0,HOUSE_HEIGHT,0))
+		local function abort()
+			return L.env.CrystalXmasLoop~=id or not(XmasWant.Delivery or XmasWant.Mini)or not isAlive(mob)
+		end
+		if Combat.approach(goal,4,abort,Move.direct)and not abort()then
+			Equip.byTooltip(L.SelectedToolTip)
+			swing({{mob=mob,part=part}})
+		end
+		return true
+	end
+	-- มอนจริงที่เกมเสกใน workspace.Enemies ตอนอยู่ในบ้าน
+	local function fightHouseMob()
+		if os.clock()<fightHold or not(inHouse()or indoors())then return false end
+		local root=getCharacterRoot()
+		if not root or root.Anchored then return false end
+		local enemies=workspace:FindFirstChild("Enemies")
+		local best,bestPart,dist=nil,nil,150
+		for _,mob in ipairs(enemies and enemies:GetChildren()or{})do
+			local part=mob:IsA("Model")and isAlive(mob)and getHitPart(mob)
+			if part then
+				local d=(part.Position-root.Position).Magnitude
+				if d<=dist then best,bestPart,dist=mob,part,d end
+			end
+		end
+		if not best then return false end
+		return killAbove(best,bestPart)
+	end
+	local function fightElf()
+		if os.clock()<fightHold then return false end
+		local root=getCharacterRoot()
+		if not root then return false end
+		local jack,jackPart=findJack(root)
+		if not jack and os.clock()>=elfUntil then return false end
+		local players=game:GetService("Players")
+		local best,bestPart,dist=nil,nil,math.huge
+		if jack then best,bestPart,dist=jack,jackPart,(jackPart.Position-root.Position).Magnitude end
+		for _,p in ipairs(jack and{}or workspace:GetPartBoundsInRadius(root.Position,90))do
+			local model=p:FindFirstAncestorOfClass("Model")
+			while model and not model:FindFirstChildOfClass("Humanoid")do
+				model=model:FindFirstAncestorOfClass("Model")
+			end
+			if model and not players:GetPlayerFromCharacter(model)and model:FindFirstChildOfClass("Humanoid").Health>0 then
+				local part=model:FindFirstChild("HumanoidRootPart")or model.PrimaryPart
+				if part then
+					local d=(part.Position-root.Position).Magnitude
+					if d<dist then best,bestPart,dist=model,part,d end
+				end
+			end
+		end
+		if not best then return false end
+		if root.Anchored then return false end
+		return killAbove(best,bestPart)
+	end
+	local function breakVase()
+		local show=vaseShow
+		if not show or show.done or not show.ming.Parent then return false end
+		local root=getCharacterRoot()
+		if not root then return false end
+		local pos=show.ming:GetPivot().Position
+		if (pos-root.Position).Magnitude>200 then return false end
+		XmasActive=true
+		if show.busy or root.Anchored then return true end
+		local part=show.ming.PrimaryPart or show.ming:FindFirstChildWhichIsA("BasePart",true)
+		if not part then return false end
+		Move.stop()
+		local stand=pos+show.origin:VectorToWorldSpace(Vector3.new(0,0,4))
+		root.CFrame=CFrame.lookAt(stand,Vector3.new(pos.X,stand.Y,pos.Z))
+		root.AssemblyLinearVelocity=Vector3.zero
+		Equip.byTooltip(L.SelectedToolTip)
+		local tool=L.LocalPlayer.Character:FindFirstChildOfClass("Tool")
+		if tool then tool:Activate()end
+		L.ComboIndex=L.ComboIndex%3+1
+		L.RegisterAttack:FireServer(0.000,L.ComboIndex)
+		L.RegisterHit:FireServer(part)
+		tapScreen()
+		task.wait(0.4)
+		return true
+	end
+	-- ในบ้าน: คุยจุดคุยที่ยังไม่ได้คุยก่อน ค่อยตีแจกัน/ตีมอน
+	local houseSince=nil
+	local function talkFirst()
+		if vaseShow and vaseShow.busy then return false end
+		for ringId,data in pairs(rings)do
+			if not ringAt[ringId]and ringPos(data)and houseRings(true)then return true end
+		end
+		local hint=talkHint()
+		if hint and not next(rings)and not hintAt[hint]then return hintTalk()end
+		-- จุดคุยอาจมาช้า: รอ 8 วิก่อนเริ่มเควส (ไม่รอตลอด เผื่อบ้านนั้นจุดคุยมาหลังทำเควส)
+		if not next(ringAt)and not(hint and hintAt[hint])and os.clock()-houseSince<8 then
+			Move.stop()
+			XmasActive=true
+			return true
+		end
+		return false
+	end
 	local function step()
 		if not next(XmasWant)then return stop()end
+		if XmasWant.Mini then installHooks()end
+		if riding()then return stop()end
 		if FactoryBusy or L.FarmEnabled or L.BossFarmEnabled or RaidEnabled or AutoRengokuEnabled or TeleportActive or SwordActive or EventActive then
 			return stop()
 		end
-		if indoors()then return stop()end
+		-- มีจุดคุยให้บินไปก่อน ไม่ต้องรอเช็กว่าอยู่ในบ้าน
+		if(XmasWant.Delivery or XmasWant.Mini)and(inHouse()or next(rings)or talkHint()or indoors())and answerDialogue()then
+			stayHouse(30)
+			Move.stop() -- หยุดบินก่อนตอบ
+			XmasActive=true -- เช็กถี่ขึ้นระหว่างคุย
+			return
+		end
+		if(XmasWant.Delivery or XmasWant.Mini)and exitHouse()then XmasActive=false return end
+		-- มีมอน = ฆ่าก่อน ค่อยคุย
+		if(XmasWant.Delivery or XmasWant.Mini)and fightHouseMob()then return end
+		if XmasWant.Delivery and(inHouse()or indoors())then
+			houseSince=houseSince or os.clock()
+			if talkFirst()then return end
+		else
+			houseSince=nil
+		end
+		if XmasWant.Mini and breakVase()then return end
+		if(XmasWant.Delivery or XmasWant.Mini)and fightElf()then return end
+		if os.clock()<miniUntil then return stop()end
+		if XmasWant.Delivery and houseRings()then return end
+		if XmasWant.Delivery and not next(rings)and hintTalk()then return end
+		if inHouse()or indoors()then
+			if not(XmasWant.Delivery or XmasWant.Mini)then return stop()end
+			-- อยู่ในบ้าน: ยืนรอจุดคุย/End จากเกม ไม่ให้หมดเวลา และกันระบบอื่นดึงตัวออก
+			stayHouse(180)
+			if not XmasActive then Move.stop()end
+			XmasActive=true
+			return
+		end
 		if XmasWant.Present and present()then return end
+		if XmasWant.Gacha and festive()then return end
+		if XmasWant.Boss and krampus()then return end
 		if XmasWant.Box and fightMob()then return end
+		if XmasWant.Summon and summon()then return end
 		if XmasWant.Trade and trade()then return end
-		if XmasWant.Chimney and chimney()then return end
+		if(XmasWant.Chimney or XmasWant.Delivery)and chimney()then return end
 		if XmasWant.Box and breakBox()then return end
 		stop()
 	end
 	task.spawn(function()
-		local lastWarn=0
 		while L.env.CrystalXmasLoop==id do
 			local ok,err=pcall(step)
-			if not ok and os.clock()-lastWarn>5 then
-				lastWarn=os.clock()
-			end
+			if not ok then L.warnErr("Xmas",err) end
 			task.wait(not ok and 2 or XmasActive and 0.12 or 1)
 		end
+	end)
+end)()
+-- เควส Citizen / Rainbow Haki
+;(function()
+	local id=(L.env.CrystalQuestLoop or 0)+1
+	L.env.CrystalQuestLoop=id
+	local lastSay,rainbowTaken=0,false
+	local function say(text)
+		if os.clock()-lastSay<8 then return end
+		lastSay=os.clock()
+		Notify("Quest",text,4)
+	end
+	local function alive(key)
+		return L.env.CrystalQuestLoop==id and not L.Stopped and L.QuestWant[key]==true
+	end
+	local function clean(name)
+		return (string.lower((string.gsub(name,"%s*%[.-%]",""))))
+	end
+	local function kill(mob,key)
+		while alive(key)and isAlive(mob)and mob.Parent do
+			local part=getHitPart(mob)
+			if not part then break end
+			L.AttackTarget=mob
+			local goal=CFrame.new(part.Position+farmOffset())
+			if Combat.approach(goal,6,function()return not alive(key)or not isAlive(mob)end)then
+				Equip.byTooltip(L.SelectedToolTip)
+				swing({{mob=mob,part=part}})
+			end
+			task.wait(0.1)
+		end
+		L.AttackTarget=nil
+	end
+	local function hunt(name,key)
+		local mob=findThirdMob(name)
+		if mob then return kill(mob,key)end
+		local pos=getPatrolPos(name)
+		if pos then
+			Move.to(CFrame.new(pos+Vector3.new(0,30,0)),function()return not alive(key)or findThirdMob(name)~=nil end)
+		else
+			say("รอ "..name.." เกิด")
+		end
+	end
+	local function visit(npc,key)
+		local pos=findNpcPos({Npc=npc})
+		if not pos then say("ไม่เจอ NPC "..npc) return false end
+		local goal=pos+Vector3.new(0,4,0)
+		Move.to(CFrame.new(goal),function()return not alive(key)end)
+		local root=getCharacterRoot()
+		if not root or(root.Position-goal).Magnitude>15 or not alive(key)then return false end
+		ensureHoverVelocity(root)
+		task.wait(1)
+		return true
+	end
+	local function citizen()
+		if getPlayerLevel()<1800 then return say("Citizen ต้องเลเวล 1800")end
+		local _,data=invoke(5,"CitizenQuestProgress")
+		if type(data)~="table" then return say("เช็กสถานะ Citizen ไม่ได้")end
+		if not data.KilledBandits then
+			local active=hasActiveQuest(true)
+			local text=string.lower(readQuestWindowText()or"")
+			if not(active and string.find(text,"forest pirate",1,true))then
+				if not visit("Citizen","Citizen")then return end
+				invoke(3,"CitizenQuestProgress","Citizen")
+				if active then invoke(3,"AbandonQuest")end
+				invoke(3,"StartQuest","CitizenQuest",1)
+				invalidateQuestCache()
+				task.wait(1)
+				return
+			end
+			hunt("Forest Pirate","Citizen")
+		elseif not data.KilledBoss then
+			if not findThirdMob("Captain Elephant")and visit("Citizen","Citizen")then
+				invoke(3,"CitizenQuestProgress","Citizen")
+			end
+			hunt("Captain Elephant","Citizen")
+		elseif not data.FoundTreasure then
+			local map=workspace:FindFirstChild("Map")
+			local turtle=map and map:FindFirstChild("Turtle")
+			local chest=turtle and turtle:FindFirstChild("Treasure")
+			if not chest then
+				local pos=findNpcPos({Npc="Citizen"})
+				if pos then Move.to(CFrame.new(pos+Vector3.new(0,30,0)),function()return not alive("Citizen")end)end
+				return say("กำลังโหลดสมบัติ")
+			end
+			local goal=chest:GetPivot().Position
+			Move.to(CFrame.new(goal),function()return not alive("Citizen")end)
+			local root=getCharacterRoot()
+			if root and(root.Position-goal).Magnitude<=15 then
+				invoke(3,"CitizenQuestProgress","FoundTreasure")
+			end
+		else
+			say("เควส Citizen ครบแล้ว")
+		end
+	end
+	-- หาชื่อบอสจากข้อความในหน้าต่างเควส ไม่ฟิกชื่อ
+	local function questBoss(text)
+		for _,folder in ipairs({workspace:FindFirstChild("Enemies"),L.ReplicatedStorage})do
+			for _,m in ipairs(folder and folder:GetChildren()or{})do
+				if m:IsA("Model")and m:FindFirstChildOfClass("Humanoid")and string.find(text,clean(m.Name),1,true)then
+					return (string.gsub(m.Name,"%s*%[.-%]",""))
+				end
+			end
+		end
+		local origin=workspace:FindFirstChild("_WorldOrigin")
+		local spawns=origin and origin:FindFirstChild("EnemySpawns")
+		for _,sp in ipairs(spawns and spawns:GetDescendants()or{})do
+			if sp:IsA("BasePart")and string.find(text,clean(sp.Name),1,true)then
+				return (string.gsub(sp.Name,"%s*%[.-%]",""))
+			end
+		end
+		return nil
+	end
+	local function rainbow()
+		local active=hasActiveQuest(true)
+		if not(rainbowTaken and active)then
+			if not visit("Horned Man","Rainbow")then return end
+			local _,res=invoke(5,"HornedMan")
+			if res==1 then return say("Rainbow Haki ครบแล้ว")end
+			if type(res)~="string" then return say("Horned Man ยังไม่ให้เควส")end
+			if active then invoke(3,"AbandonQuest")end
+			invoke(3,"HornedMan","Bet")
+			invalidateQuestCache()
+			rainbowTaken=true
+			task.wait(1)
+			return
+		end
+		local name=questBoss(string.lower(readQuestWindowText()or""))
+		if not name then return say("อ่านชื่อบอสจากเควสไม่ได้")end
+		hunt(name,"Rainbow")
+	end
+	local function hasTool(name)
+		for _,box in ipairs({L.LocalPlayer.Character,L.LocalPlayer:FindFirstChild("Backpack")})do
+			if box and box:FindFirstChild(name)then return true end
+		end
+		return false
+	end
+	local function kenV2()
+		local ok,res=invoke(5,"KenTalk2","Start")
+		if not ok then return say("เช็ก Ken V2 ไม่ได้")end
+		if res==0 then return say("มี Ken V2 แล้ว")end
+		if res==1 then
+			if visit("Hungry Man","KenV2")then invoke(5,"KenTalk2","Buy")end
+			return
+		end
+		if hasTool("Fruit Bowl")then
+			if visit("Hungry Man","KenV2")then invoke(5,"KenTalk2","Start")end
+			return
+		end
+		for _,fruit in ipairs({"Apple","Banana","Pineapple"})do
+			if not hasTool(fruit)then
+				local spawner=workspace:FindFirstChild(fruit.."Spawner")
+				local tool=spawner and spawner:FindFirstChild(fruit)
+				local handle=tool and tool:FindFirstChild("Handle")
+				if not handle then
+					if spawner then
+						Move.to(CFrame.new(spawner.Position+Vector3.new(0,5,0)),function()return not alive("KenV2")end)
+					end
+					return say("รอ "..fruit.." เกิด")
+				end
+				Move.to(CFrame.new(handle.Position),function()return not alive("KenV2")end)
+				local root=getCharacterRoot()
+				if root and firetouchinterest then
+					pcall(firetouchinterest,root,handle,0)
+					pcall(firetouchinterest,root,handle,1)
+				end
+				return
+			end
+		end
+		if visit("Citizen","KenV2")then
+			invoke(5,"CitizenQuestProgress","Citizen")
+			task.wait(1)
+			if not hasTool("Fruit Bowl")then say("Citizen ยังไม่ให้ชาม ต้องจบเควส Citizen ก่อน")end
+		end
+	end
+	local kenBefore,kenSaid=nil,0
+	local function farmKen()
+		if kenBefore==nil then kenBefore=L.KenAutoOn==true end
+		L.KenAutoOn=true
+		local root=getCharacterRoot()
+		if not root then return end
+		local best,part,dist=nil,nil,math.huge
+		local enemies=workspace:FindFirstChild("Enemies")
+		for _,m in ipairs(enemies and enemies:GetChildren()or{})do
+			local hit=m:IsA("Model")and isAlive(m)and getHitPart(m)
+			if hit then
+				local d=(hit.Position-root.Position).Magnitude
+				if d<dist then best,part,dist=m,hit,d end
+			end
+		end
+		if not best then return say("ไม่มีมอนใกล้ ๆ บินไปเกาะที่มีมอนก่อน")end
+		if os.clock()-kenSaid>60 then
+			kenSaid=os.clock()
+			local _,exp=invoke(5,"KenTalk","Status")
+			if exp then say("Instinct: "..tostring(exp))end
+		end
+		local events=L.ReplicatedStorage:FindFirstChild("Events")
+		local check=events and events:FindFirstChild("IsObservationActive")
+		local dodging=not check or check:Invoke()
+		-- มีฮาคิ = ลงไปให้มอนตี / หมด = หนีขึ้นฟ้ารอคูลดาวน์
+		local offset=dodging and Vector3.new(0,0,4)or Vector3.new(0,45,0)
+		Combat.approach(CFrame.new(part.Position+offset),5,function()return not alive("FarmKen")end)
+	end
+	local dojoNext=0
+	local function dojo()
+		local rf=L.Net:FindFirstChild("RF/InteractDragonQuest")
+		if not rf then return say("ไม่เจอ remote ของ Dojo")end
+		if not visit("Dojo Trainer","Dojo")then return end
+		local function ask(command)
+			local ok,res=callTimeout(8,function()
+				return rf:InvokeServer({NPC="Dojo Trainer",Command=command})
+			end)
+			return ok and res or nil
+		end
+		dojoNext=os.clock()+120
+		local data=ask("RequestQuest")
+		if type(data)~="table" then return say("Dojo ยังไม่รับ ต้องมี Dragon Talon ที่ชำนาญก่อน")end
+		local q=data.Quest
+		if not q then
+			return say(data.Completed and "Dojo ครบทุกสายแล้ว" or "วันนี้ Dojo หมดรอบแล้ว")
+		end
+		if q.Progress>=q.Goal then
+			ask("ClaimQuest")
+			dojoNext=os.clock()+3
+		else
+			say(tostring(q.BeltName).." Belt: "..tostring(q.Description).." ("..tostring(q.Progress).."/"..tostring(q.Goal)..")")
+		end
+	end
+	local emberRemote=L.Net:FindFirstChild("RE/DragonDojoEmber")
+	if L.env.CrystalEmberConn then L.env.CrystalEmberConn:Disconnect()L.env.CrystalEmberConn=nil end
+	if emberRemote then
+		L.env.CrystalEmberConn=emberRemote.OnClientEvent:Connect(function(data)
+			if not alive("Hunter")or type(data)~="table" or data.Context~="SpawnEmber" then return end
+			for _=1,#(data.Embers or{})do
+				task.wait(0.5)
+				emberRemote:FireServer()
+			end
+		end)
+	end
+	local rerollAt=0
+	local function hunter()
+		local rf=L.Net:FindFirstChild("RF/DragonHunter")
+		if not rf then return say("ไม่เจอ remote ของ Dragon Hunter")end
+		local function ask(context)
+			local ok,res=callTimeout(8,function()return rf:InvokeServer({Context=context})end)
+			return ok and res or nil
+		end
+		local data=ask("Check")
+		if data=="Locked" then return say("Dragon Hunter ยังล็อก ต้องผ่าน Dojo ก่อน")end
+		if type(data)~="table" then return say("เช็กเควส Dragon Hunter ไม่ได้")end
+		local name=data.Text and questBoss(string.lower(data.Text))
+		if name then return hunt(name,"Hunter")end
+		-- ไม่มีเควส หรือเป็นเควสตัดต้นไม้ที่ยังทำไม่ได้ = ขอใหม่
+		if os.clock()-rerollAt<15 then return end
+		if not visit("Dragon Hunter","Hunter")then return end
+		rerollAt=os.clock()
+		ask("RequestQuest")
+	end
+	task.spawn(function()
+		while L.env.CrystalQuestLoop==id and not L.Stopped do
+			-- ทำทีละเควสตามลำดับ
+			local want=L.QuestWant
+			local job=want.Rainbow and rainbow or want.Citizen and citizen or want.KenV2 and kenV2
+				or want.Hunter and hunter or want.Dojo and os.clock()>=dojoNext and dojo
+				or want.FarmKen and farmKen or nil
+			if not want.FarmKen and kenBefore~=nil then
+				L.KenAutoOn=kenBefore
+				kenBefore=nil
+			end
+			if job and not(L.FarmEnabled or L.BossFarmEnabled or AutoThirdSeaEnabled or XmasActive)then
+				L.FlyUsers.Quest=true
+				if L.Sea~=3 then
+					say("เควสนี้อยู่ Sea 3")
+					L.FlyUsers.Quest=nil
+				else
+					local ok,err=pcall(job)
+					if not ok then L.warnErr("Quest",err)end
+				end
+			else
+				if L.FlyUsers.Quest then
+					L.FlyUsers.Quest=nil
+					L.AttackTarget=nil
+					if not isAnyAutomationActive()then Move.stop()end
+				end
+				if not L.QuestWant.Rainbow then rainbowTaken=false end
+			end
+			task.wait(1)
+		end
+		L.FlyUsers.Quest=nil
 	end)
 end)()
 -- Dodge: หลบซ้าย/ขวา/หน้า/หลังตอนมอนใช้สกิล (Busy / อนิเมชันโจมตี / วงเตือน)
@@ -9083,7 +10098,7 @@ end)()
 		local right=Vector3.new(-look.Z,0,look.X)
 		local sides={look,-look,right,-right}
 		local pick=math.random(1,3)
-		if pick>=lastSide then pick+=1 end
+		if pick>=lastSide then pick=pick+1 end
 		lastSide=pick
 		L.DodgeDir=sides[pick]
 		L.DodgeUntil=os.clock()+L.DodgeTime
@@ -9209,6 +10224,9 @@ function StopAll()
 	if L.Stopped then return end
 	L.Stopped=true
 	table.clear(XmasWant)
+	table.clear(L.QuestWant)
+	if L.env.CrystalEmberConn then L.env.CrystalEmberConn:Disconnect()L.env.CrystalEmberConn=nil end
+	L.FlyUsers.Quest=nil
 	XmasActive=false
 	L.env.CrystalXmasLoop=(L.env.CrystalXmasLoop or 0)+1
 	L.env.CrystalKaitunOff=nil -- ปิดทางอื่นแล้ว รันรอบหน้าต้องเปิดใหม่
@@ -9219,26 +10237,26 @@ function StopAll()
 	table.clear(SwordWant)
 	BoltPending=false
 	L.env.CrystalStyleLoop=(L.env.CrystalStyleLoop or 0)+1
-	AutoFactoryRun+=1
+	AutoFactoryRun=AutoFactoryRun+1
 	MasteryEnabled=false
 	RaidBuyEnabled,KillAuraEnabled,RaidEnabled=false,false,false
-	L.MobAuraRun+=1
+	L.MobAuraRun=L.MobAuraRun+1
 	AutoStoreEnabled=false
 	AutoSnipeEnabled=false
 	L.FarmEnabled=false
-	L.FarmRun+=1
+	L.FarmRun=L.FarmRun+1
 	L.BossFarmEnabled=false
-	L.BossRun+=1
+	L.BossRun=L.BossRun+1
 	TeleportActive=false
 	TeleportRun=(TeleportRun or 0)+1
 	L.AutoSecondSeaEnabled=false
-	L.AutoSecondSeaRun+=1
+	L.AutoSecondSeaRun=L.AutoSecondSeaRun+1
 	AutoThirdSeaEnabled=false
-	AutoThirdSeaRun+=1
+	AutoThirdSeaRun=AutoThirdSeaRun+1
 	L.AutoStatsEnabled=false
-	L.AutoStatsRun+=1
+	L.AutoStatsRun=L.AutoStatsRun+1
 	L.AutoHakiEnabled=false
-	L.AutoHakiRun+=1
+	L.AutoHakiRun=L.AutoHakiRun+1
 	L.BringMobEnabled=false
 	L.SecondSeaBusyKey=false
 	L.AttackTarget=nil
@@ -9393,7 +10411,7 @@ do
 	local function legendaryCount()
 		local n=0
 		for _,sword in ipairs({"Shisui","Wando","Saddi"})do
-			if owned(sword)then n+=1 end
+			if owned(sword)then n=n+1 end
 		end
 		return n
 	end
@@ -9520,7 +10538,7 @@ do
 		touch(door)
 		task.wait(2)
 		if held("Holy Torch")then doorTries=0 return end
-		doorTries+=1
+		doorTries=doorTries+1
 		if doorTries<2 then return end
 		status("Tushita","ประตูยังปิด กดสกิลพังกำแพงเอง")
 		root=getCharacterRoot()
@@ -9998,14 +11016,14 @@ do
 									cdkAdded[sword]=true
 								end
 								ready=false
-								continue
-							end
+								else
 							local item=inventory[sword]
 							local mastery=item and tonumber(item.Mastery)
 							if mastery and mastery<350 then
 								train=train or sword
 								ready=false
 								break
+							end
 							end
 						end
 						if not ready then
@@ -10420,7 +11438,10 @@ if L.Kaitun then
 		local inventory={}
 		local warpAt,warpTries=0,0
 
+		L.KaitunBusy,L.StyleNeedFrag,L.StyleMastering=nil,nil,nil
+		local raidRetry,raidIdle,statRetry=0,nil,0
 		local function switch(name)
+			L.KaitunBusy=name~="FarmToggle" and name~="AutoMastery"
 			if current==name then return end
 			if current=="AutoRaid" then fire("AutoBuyChip",false)end
 			if current then fire(current,false)end
@@ -10713,22 +11734,53 @@ if L.Kaitun then
 			end
 			return true
 		end
-		function tasks.Raid(level,now)
+		function tasks.Raid(level,now,cap)
+			cap=cap or cfg.FragmentsCap or 0
 			local frags=tonumber(data("Fragments"))or 0
-			if not(L.Sea~=1 and level>=1100 and frags<(cfg.FragmentsCap or 0))then return false end
-			status=("ลงเรด หา Fragments %d/%d"):format(frags,cfg.FragmentsCap or 0)
+			if level<1100 or frags>=cap or now<raidRetry then raidIdle=nil return false end
+			if L.Sea==1 then
+				if L.StyleHold==1 then return false end
+				switch(nil)
+				status="วาปไปโลก 2 ลงเรด"
+				travelToSea(2)
+				return true
+			end
+			status=("ลงเรด หา Fragments %d/%d"):format(frags,cap)
 			if current~="AutoRaid" then
 				RaidChip,ChipPay,ChipRarity="Flame","Fruit",{"Common"} -- แลกชิปด้วยผลคอมมอน
 				switch(nil)
 				fire("AutoBuyChip",true)
 				current,since="AutoRaid",now
 				fire("AutoRaid",true)
+				raidIdle=nil
+			elseif hasRaidChip()or raidIsland()then
+				raidIdle=nil
+			else
+				raidIdle=raidIdle or now
+				if now-raidIdle>120 then -- ไม่ได้ชิป/ติดคูลดาวน์: ไปฟาร์มรอ
+					raidIdle,raidRetry=nil,now+600
+					return false
+				end
 			end
+			L.KaitunBusy=true
 			return true
 		end
-		function tasks.Mastery()
+		function tasks.Mastery(level,now)
+			-- มาสหมัด (ทาง Godhuman) มาก่อนมาสดาบ
+			if now-(L.StyleMastering or -math.huge)<90 then return false end
 			local sword=nextSword()
 			if not sword then return false end
+			-- อัพปืน/ผลไว้: รีแต้มก่อนฟาร์มมาสดาบ
+			if now>=statRetry and((getStatLevel("Gun")or 1)>1 or(getStatLevel("Demon Fruit")or 1)>1)then
+				if(tonumber(data("Fragments"))or 0)>=2500 then
+					status="รีแต้มก่อนฟาร์มมาสดาบ"
+					statRetry=now+600
+					invoke(5,"BlackbeardReward","Refund","2")
+					table.clear(L.StatBlock)
+					return true
+				end
+				if tasks.Raid(level,now,2500)then return true end
+			end
 			status="ฟาร์มมาสดาบ "..sword
 			if not(L.LocalPlayer.Backpack:FindFirstChild(sword)or L.LocalPlayer.Character and L.LocalPlayer.Character:FindFirstChild(sword))then
 				invoke(5,"LoadItem",sword)
@@ -10784,7 +11836,7 @@ if L.Kaitun then
 				end
 				local t=math.floor(os.clock()-started)
 				label.Text=("ไก่ตัน: %s\nLv.%s | โลก %s | %02d:%02d:%02d"):format(
-					status,tostring(getPlayerLevel()),tostring(L.Sea),t//3600,t//60%60,t%60)
+					status,tostring(getPlayerLevel()),tostring(L.Sea),math.floor(t/3600),math.floor(t/60)%60,t%60)
 				task.wait(1)
 			end
 			for notes in pairs(hidden)do pcall(function()notes.Enabled=true end)end
@@ -10832,14 +11884,19 @@ if L.Kaitun then
 		while L.env.CrystalKaitunLoop==id and not L.Stopped do
 			pcall(function()
 				local level,now=getPlayerLevel(),os.clock()
-				-- อัพหมัดให้ตันก่อน แล้วค่อยอัพป้องกัน
-				local melee=getStatLevel("Melee")
-				local meleeFull=(melee and melee>=L.MaxStat)or os.clock()<(L.StatBlock.Melee or 0)
-				L.SelectedStats={meleeFull and "Defense" or "Melee"}
+				-- อัพหมัด > ป้องกัน > ดาบ ทีละอย่างจนตัน
+				local pick="Sword"
+				for _,stat in ipairs({"Melee","Defense"})do
+					local lv=getStatLevel(stat)
+					if not((lv and lv>=L.MaxStat)or os.clock()<(L.StatBlock[stat]or 0))then pick=stat break end
+				end
+				L.SelectedStats={pick}
 				refresh()
 				abilities(level)
 				fruits()
-				if cfg.Godhuman and level>=1500 and not StyleWant["Godhuman"]then
+				if L.StyleNeedFrag and(tonumber(data("Fragments"))or 0)>=L.StyleNeedFrag then L.StyleNeedFrag=nil end
+				-- เปิดสายหมัดตั้งแต่แรก: ซื้อ v1 ฟาร์มมาส ไล่ไป Superhuman / v2 / Godhuman
+				if cfg.Godhuman and not StyleWant["Godhuman"]then
 					StyleWant["Godhuman"]=true
 					StyleKick=(StyleKick or 0)+1
 				end
@@ -10853,7 +11910,7 @@ if L.Kaitun then
 					status="วาปไปโลก "..want
 					if now>=warpAt then
 						warpAt=now+20
-						warpTries+=1
+						warpTries=warpTries+1
 						travelToSea(want)
 					end
 					return
@@ -10865,7 +11922,7 @@ if L.Kaitun then
 					if now-since<600 then return end
 					saberRetry=now+1200
 				end
-				if L.Sea==1 and level>=700 then
+				if L.Sea==1 and level>=700 and not hold then
 					status="ปลดโลก 2"
 					switch("AutoSecondSea")
 					if not L.AutoSecondSeaEnabled then travelToSea(2)end
@@ -10883,11 +11940,15 @@ if L.Kaitun then
 				-- เลเวล 2300+ เจอคืนจันทร์เต็มดวง (หรือเริ่มเควสไว้แล้ว) ทำกีตาร์ก่อน ไม่ต้องรอ MaxLevel
 				if not ready and tasks.Guitar(level,now)then return end
 				if ready and extras(level,now)then return end
+				-- หมัดขาด Frag ระหว่างฟาร์มเวล
+				if not ready and L.StyleNeedFrag and tasks.Raid(level,now,L.StyleNeedFrag)then return end
 				status="ฟาร์มเวล"
 				switch("FarmToggle")
+				if not L.FarmEnabled then fire("FarmToggle",true)end
 			end)
 			task.wait(5)
 		end
+		L.KaitunBusy,L.StyleNeedFrag=nil,nil
 		gfxConn:Disconnect()
 	end)
 end
@@ -11100,7 +12161,7 @@ local function cast(tool,key,getPos,hold)
 			until os.clock()-t0>=(hold or 0.25) or (done and not hold)
 			re:FireServer(false)
 		end)
-		if not ok then end
+		if not ok then L.warnErr("sendAim",err) end
 		casting=false
 	end)
 	return true
@@ -11292,6 +12353,7 @@ if not L.Kaitun then
 	for key, obj in pairs(CfgSaved) do Saved[key] = obj end
 
 	local function Say(text, kind)
+		if not kind or kind == "success" then return end
 		L.Window:Notify({ Title = "Config", Content = text, Duration = 3, Type = kind or "success" })
 	end
 
